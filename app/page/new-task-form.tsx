@@ -45,7 +45,7 @@ export const NewTaskForm = (props: {
 	return (
 		<form
 			aria-label="Новая задача"
-			className="absolute right-0 top-9 z-40 flex w-80 flex-col gap-2 rounded-md border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg"
+			className="absolute left-0 top-9 z-40 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-md border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg"
 			onSubmit={(event) => {
 				event.preventDefault();
 				create(false);

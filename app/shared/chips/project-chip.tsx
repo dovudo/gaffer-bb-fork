@@ -21,15 +21,18 @@ const projectDot = (id: string) => {
 	return PROJECT_DOTS[Math.abs(hash) % PROJECT_DOTS.length];
 };
 
-// `projectId` is the tracker id (the key prefix); `projectName` is what people read.
+// `projectId` is the tracker id (the key prefix); `projectName` is what people read. `color`, when given,
+// is the project's board colour (projectColor), so the chip matches the card's tag.
 export const ProjectChip = (props: {
 	projectId: string;
 	projectName: string;
+	color?: string | undefined;
 }) => (
 	<Chip title="Project">
 		<span
 			aria-hidden
-			className={`size-2.5 shrink-0 rounded-[3px] ${projectDot(props.projectId)}`}
+			className={`size-2.5 shrink-0 rounded-[3px] ${props.color ? "" : projectDot(props.projectId)}`}
+			style={props.color ? { backgroundColor: props.color } : undefined}
 		/>
 		{props.projectName}
 		<span className="font-mono text-muted-foreground">{props.projectId}</span>

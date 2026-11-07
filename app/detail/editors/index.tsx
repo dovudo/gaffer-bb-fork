@@ -5,6 +5,7 @@ import {
 	ProjectChip,
 	RelativeTime,
 	StatusChip,
+	useProjects,
 } from "../../shared/index.js";
 import { useTaskActions } from "../task-actions/index.js";
 import { LabelEditor } from "./labels.js";
@@ -16,6 +17,8 @@ export const TaskHeader = (props: { detail: TaskDetail }) => {
 	const actions = useTaskActions();
 	const { task, tracker, stageIcon, stageTitle, stageDrag } = props.detail;
 	const locked = stageDrag !== DragRule.Free;
+	const { tags } = useProjects();
+	const color = tags.find((tag) => tag.prefix === tracker?.prefix)?.color;
 
 	return (
 		<header className="space-y-2 px-4 pb-3">
@@ -30,6 +33,7 @@ export const TaskHeader = (props: { detail: TaskDetail }) => {
 					<ProjectChip
 						projectId={tracker.prefix}
 						projectName={tracker.projectName}
+						color={color}
 					/>
 				)}
 				<StatusChip icon={stageIcon} title={stageTitle} />
