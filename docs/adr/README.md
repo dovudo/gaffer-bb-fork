@@ -41,3 +41,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0035](0035-custom-step-resume.md) | Custom step resume | Proposed |
 | [0036](0036-build-in-check.md) | Build in check | Proposed |
 | [0037](0037-cli-operates-custom-flows.md) | CLI operates custom flows | Proposed |
+| [0038](0038-all-projects-tracker.md) | Virtual "all projects" tracker | Proposed |
