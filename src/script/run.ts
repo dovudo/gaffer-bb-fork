@@ -1,4 +1,4 @@
-import { childEnv, launchOf, startError } from "./launch.js";
+import { childEnv, launchOf, runtimeEnv, startError } from "./launch.js";
 import { listenChild } from "./listen.js";
 import { settleOnce } from "./settle.js";
 import type { ScriptRequest, ScriptResult } from "./types.js";
@@ -21,7 +21,10 @@ export const runWith = (
 		// Replaced by watchChild's cleanup only after a successful spawn.
 		let stop: () => void = () => undefined;
 		const settle = settleOnce({ resolve, reject }, () => stop());
-		const env = childEnv(host.env, request.env);
+		const env = {
+			...childEnv(host.env, request.env),
+			...runtimeEnv(host.env, request.program),
+		};
 		const { file, args } = launchOf(host, request.program);
 		const notStarted = (error: unknown) =>
 			settle.resolve({ started: false, error: startError(file, env, error) });

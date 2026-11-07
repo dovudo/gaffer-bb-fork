@@ -11,6 +11,20 @@ export const launchOf = (
 		? { file: host.node, args: [program.scriptPath] }
 		: { file: "bash", args: ["-c", program.command] };
 
+// bb runs plugins in Electron started with ELECTRON_RUN_AS_NODE=1, and `host.node` is its executable. A script
+// child needs the same flag, or it starts the desktop app instead of node, exits 0 and the script never runs
+// (a custom effect then reports "passed" for a script that did not execute). Only a script child gets it.
+export const runtimeEnv = (
+	hostEnv: ScriptHost["env"],
+	program: ScriptProgram,
+): Record<string, string> => {
+	const flag = hostEnv.ELECTRON_RUN_AS_NODE;
+
+	return "scriptPath" in program && flag !== undefined
+		? { ELECTRON_RUN_AS_NODE: flag }
+		: {};
+};
+
 // The AllowedEnv values from the host env plus the request's env.
 export const childEnv = (
 	hostEnv: ScriptHost["env"],
