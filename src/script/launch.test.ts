@@ -28,7 +28,10 @@ describe("runtimeEnv", () => {
 	// process.execPath), and without the flag it starts the desktop app, exits 0 and the script never runs.
 	it("passes ELECTRON_RUN_AS_NODE to a script child when the host has it", () => {
 		expect(
-			runtimeEnv({ ELECTRON_RUN_AS_NODE: "1", SECRET: "x" }, { scriptPath: "/s.mjs" }),
+			runtimeEnv(
+				{ ELECTRON_RUN_AS_NODE: "1", SECRET: "x" },
+				{ scriptPath: "/s.mjs" },
+			),
 		).toEqual({ ELECTRON_RUN_AS_NODE: "1" });
 	});
 
