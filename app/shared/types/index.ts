@@ -4,6 +4,7 @@ export type {
 	BoardSnapshot,
 	BoardStore,
 	LayoutQuery,
+	NewTask,
 	Rpc,
 } from "./board.js";
 export type { GafferNav, SelectionProps } from "./nav.js";

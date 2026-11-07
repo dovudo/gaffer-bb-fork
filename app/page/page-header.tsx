@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useMemo } from "react";
+import { needsYou } from "../../src/ui/index.js";
 import { createTask } from "./create-task.js";
 import { Header } from "./header.js";
 import type { PageHeaderProps } from "./types-header.js";
@@ -6,7 +7,8 @@ import type { PageHeaderProps } from "./types-header.js";
 // Header with props assembled from the page, its data, the panel route and the screen.
 export const PageHeader = (props: PageHeaderProps): ReactNode => {
 	const { page, data, taskKey } = props;
-	const { board, layout, activity, filters } = data;
+	const { board, layout, activity, filters, rows } = data;
+	const waiting = useMemo(() => (rows ?? []).filter(needsYou).length, [rows]);
 
 	return (
 		<Header
@@ -22,6 +24,7 @@ export const PageHeader = (props: PageHeaderProps): ReactNode => {
 			onView={(next) => page.tracker && page.go(page.tracker.id, next, taskKey)}
 			onCreate={createTask(board.store, props.openTask)}
 			screen={props.screen}
+			needsYou={waiting}
 		/>
 	);
 };

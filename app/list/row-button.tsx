@@ -2,8 +2,10 @@ import type { BoardRow } from "../../src/board/ui.js";
 import {
 	activateOnKey,
 	PriorityIcon,
+	ProjectTagChip,
 	type SelectionProps,
 	StatusIcon,
+	useProjects,
 } from "../shared/index.js";
 
 // The row's keyboard button. Its ::after covers the whole row, so a click anywhere opens
@@ -17,6 +19,8 @@ export const RowButton = (
 	} & Pick<SelectionProps, "onOpen">,
 ) => {
 	const { row } = props;
+	const projects = useProjects();
+	const tag = projects.all ? projects.tagOf(row.tracker) : undefined;
 
 	return (
 		<button
@@ -28,6 +32,7 @@ export const RowButton = (
 			className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 self-stretch rounded-sm text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
 		>
 			<PriorityIcon priority={row.priority} />
+			{tag && <ProjectTagChip tag={tag} />}
 			<span className="w-16 shrink-0 font-mono text-xs text-muted-foreground">
 				{row.key}
 			</span>

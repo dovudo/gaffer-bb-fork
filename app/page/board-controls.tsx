@@ -17,7 +17,14 @@ export const BoardControls = (props: BoardControlsProps): ReactNode => (
 			setFilters={props.setFilters}
 			labels={props.labels}
 			search={props.search}
+			needsYou={props.needsYou}
 		/>
-		{props.tracker !== null && <NewTask onCreate={props.onCreate} />}
+		{props.tracker !== null && (
+			<NewTask
+				tracker={props.tracker}
+				trackers={props.trackers ?? []}
+				onCreate={props.onCreate}
+			/>
+		)}
 	</>
 );

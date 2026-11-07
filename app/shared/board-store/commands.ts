@@ -1,6 +1,11 @@
 import { ButtonId } from "../../../src/board/ui.js";
 import type { StopTarget } from "../../actions/index.js";
-import type { BoardRpc, BoardStore, VersionedCall } from "../types/index.js";
+import type {
+	BoardRpc,
+	BoardStore,
+	NewTask,
+	VersionedCall,
+} from "../types/index.js";
 
 interface CommandOptions {
 	rpc: BoardRpc;
@@ -14,12 +19,14 @@ export const createCommands = (options: CommandOptions) => {
 	const { rpc, act, versioned } = options;
 
 	return {
-		create: (title: string) =>
+		// "all projects" is not a project: the form names one, else the server refuses it.
+		create: (input: NewTask) =>
 			act(() =>
 				rpc.call("create", {
-					tracker: options.requireTracker(),
-					title,
-					status: "todo",
+					tracker: input.tracker ?? options.requireTracker(),
+					title: input.title,
+					...(input.description ? { description: input.description } : {}),
+					status: input.start ? "todo" : "backlog",
 				}),
 			),
 		stop: (key: string, to: StopTarget) =>

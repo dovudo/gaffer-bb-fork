@@ -1,6 +1,10 @@
 import type { TaskDetail } from "../../../src/board/ui.js";
-import { flowActions, SPEC_BUTTON_TONE } from "../../../src/ui/index.js";
-import { Button } from "../../shared/index.js";
+import {
+	flowActions,
+	flowNeedsConfirm,
+	SPEC_BUTTON_TONE,
+} from "../../../src/ui/index.js";
+import { ConfirmButton } from "../../shared/index.js";
 import { ChangeForm } from "../review/index.js";
 import { Section } from "../section/index.js";
 import { useFlowActions } from "./use-flow-actions.js";
@@ -21,8 +25,10 @@ export const FlowActions = (props: { detail: TaskDetail }) => {
 		<Section title="Flow actions">
 			<div className="flex flex-wrap gap-2">
 				{shown.map((action) => (
-					<Button
+					<ConfirmButton
 						key={action.effect}
+						confirm={!action.needsComment && flowNeedsConfirm(action)}
+						label={action.label}
 						tone={SPEC_BUTTON_TONE[action.tone]}
 						aria-pressed={
 							action.needsComment ? asking === action.effect : undefined
@@ -30,9 +36,7 @@ export const FlowActions = (props: { detail: TaskDetail }) => {
 						loading={busy === action.effect}
 						disabled={busy !== null}
 						onClick={() => flow.pick(action)}
-					>
-						{action.label}
-					</Button>
+					/>
 				))}
 			</div>
 			{flow.error && (

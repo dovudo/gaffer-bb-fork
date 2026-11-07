@@ -32,6 +32,13 @@ export interface BoardSnapshot {
 	highlighted: ReadonlySet<string>;
 }
 
+export interface NewTask {
+	tracker?: string;
+	title: string;
+	description?: string;
+	start: boolean;
+}
+
 export interface BoardStore {
 	subscribe(listener: () => void): () => void;
 	getSnapshot(): BoardSnapshot;
@@ -42,7 +49,9 @@ export interface BoardStore {
 	report(cause: unknown): void;
 	// Optimistic move to a stage id; if the server refuses it, only that row goes back.
 	move(key: string, to: string): void;
-	create(title: string): Promise<TaskDetail>;
+	// A new task in `input.tracker` (the board's own when absent; required on "all projects"), in todo
+	// when `start`, else in the backlog.
+	create(input: NewTask): Promise<TaskDetail>;
 	approve(key: string): Promise<TaskDetail>;
 	// The error message, or null on success.
 	stop(key: string, to: StopTarget): Promise<string | null>;

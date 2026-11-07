@@ -1,52 +1,23 @@
 import { useState } from "react";
-import { Button, CONTROL } from "../shared/index.js";
+import type { Tracker } from "../../src/board/ui.js";
+import { Button } from "../shared/index.js";
+import { NewTaskForm } from "./new-task-form.js";
+import type { NewTaskDraft } from "./types-header.js";
 
-// "New task" opens a title field; Enter creates the task, Escape closes the field.
+// "New task" opens NewTaskForm under the button.
 export const NewTask = (props: {
-	onCreate: (title: string) => Promise<void>;
+	tracker: Tracker;
+	trackers: readonly Tracker[];
+	onCreate: (draft: NewTaskDraft) => Promise<void>;
 }) => {
-	const [title, setTitle] = useState<string | null>(null);
-	const [busy, setBusy] = useState(false);
-
-	if (title === null) {
-		return <Button onClick={() => setTitle("")}>New task</Button>;
-	}
+	const [open, setOpen] = useState(false);
 
 	return (
-		<form
-			className="flex items-center gap-1"
-			onSubmit={(event) => {
-				event.preventDefault();
-
-				if (title.trim() === "") {
-					return;
-				}
-
-				setBusy(true);
-				void props
-					.onCreate(title)
-					.then(() => setTitle(null))
-					.finally(() => setBusy(false));
-			}}
-		>
-			<input
-				// biome-ignore lint/a11y/noAutofocus: the field opens on a click and should take the typing
-				autoFocus
-				aria-label="New task title"
-				placeholder="Title"
-				value={title}
-				onChange={(event) => setTitle(event.target.value)}
-				onKeyDown={(event) => event.key === "Escape" && setTitle(null)}
-				className={`${CONTROL} w-56`}
-			/>
-			<Button
-				type="submit"
-				tone="primary"
-				loading={busy}
-				disabled={title.trim() === ""}
-			>
-				Create
+		<div className="relative">
+			<Button aria-expanded={open} onClick={() => setOpen(!open)}>
+				New task
 			</Button>
-		</form>
+			{open && <NewTaskForm {...props} close={() => setOpen(false)} />}
+		</div>
 	);
 };

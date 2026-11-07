@@ -1,4 +1,4 @@
-import { usePanelRoute } from "../shared/index.js";
+import { ProjectsProvider, usePanelRoute } from "../shared/index.js";
 import { loadMessage } from "./load-message.js";
 import { PageBody } from "./page-body.js";
 import { PageHeader } from "./page-header.js";
@@ -22,32 +22,34 @@ export const BoardPage = (props: BoardPageProps) => {
 	const { taskKey } = panel;
 
 	return (
-		<PageShell root={root} nav={panel}>
-			<PageHeader
-				page={props}
-				data={data}
-				search={search}
-				taskKey={taskKey}
-				openTask={panel.openTask}
-				screen={screen}
-			/>
-			<PageBody
-				trackerId={tracker?.id ?? null}
-				screen={screen}
-				view={view}
-				message={loadMessage(props)}
-				rows={rows}
-				layout={layout}
-				visible={filters.visible}
-				events={activity.events}
-				locked={locked}
-				highlighted={board.highlighted}
-				store={board.store}
-				approval={taskKey === null ? undefined : board.approvals[taskKey]}
-				onEpic={filters.filterEpic}
-				selection={panel.selection}
-				panel={{ ...prefs, ...panel }}
-			/>
-		</PageShell>
+		<ProjectsProvider tracker={tracker} trackers={props.trackers}>
+			<PageShell root={root} nav={panel}>
+				<PageHeader
+					page={props}
+					data={data}
+					search={search}
+					taskKey={taskKey}
+					openTask={panel.openTask}
+					screen={screen}
+				/>
+				<PageBody
+					trackerId={tracker?.id ?? null}
+					screen={screen}
+					view={view}
+					message={loadMessage(props)}
+					rows={rows}
+					layout={layout}
+					visible={filters.visible}
+					events={activity.events}
+					locked={locked}
+					highlighted={board.highlighted}
+					store={board.store}
+					approval={taskKey === null ? undefined : board.approvals[taskKey]}
+					onEpic={filters.filterEpic}
+					selection={panel.selection}
+					panel={{ ...prefs, ...panel }}
+				/>
+			</PageShell>
+		</ProjectsProvider>
 	);
 };

@@ -15,7 +15,19 @@ export interface BoardControlsProps {
 	labels: readonly string[];
 	search: RefObject<HTMLInputElement | null>;
 	onView: (view: View) => void;
-	onCreate: (title: string) => Promise<void>;
+	onCreate: (draft: NewTaskDraft) => Promise<void>;
+	// Cards that wait on a person, over every row of the board.
+	needsYou: number;
+	trackers: readonly Tracker[] | null;
+}
+
+// What the New task form sends: the project (the page's own, or the picked one on "all projects"),
+// the title and description, and whether to start it (todo) or leave it in the backlog.
+export interface NewTaskDraft {
+	tracker: string;
+	title: string;
+	description: string;
+	start: boolean;
 }
 
 // Setup and Settings buttons for a non-null tracker: screen.open(next), or screen.close() on the open one.
@@ -25,7 +37,6 @@ export interface ScreenButtonsProps {
 }
 
 export interface HeaderProps extends BoardControlsProps {
-	trackers: readonly Tracker[] | null;
 	error: string | null;
 	onProject: (trackerId: string) => void;
 	screen: ScreenState;

@@ -1,14 +1,27 @@
 import type { BoardStore } from "../shared/index.js";
+import { writePersisted } from "../shared/index.js";
+import type { NewTaskDraft } from "./types-header.js";
 
-// The handler for a new task in Todo, opened in the panel once the server has it.
+// Where the "all projects" form remembers the last project a task went to.
+export const LAST_PROJECT_KEY = "new-task-project";
+
+// The handler for a new task, opened in the panel once the server has it. The project is remembered for
+// the next task on the "all projects" board.
 export const createTask =
 	(store: BoardStore, openTask: (key: string | null) => void) =>
-	async (title: string) => {
+	async (draft: NewTaskDraft) => {
 		try {
-			const detail = await store.create(title);
+			const detail = await store.create({
+				tracker: draft.tracker,
+				title: draft.title,
+				description: draft.description,
+				start: draft.start,
+			});
 
+			writePersisted(LAST_PROJECT_KEY, draft.tracker);
 			openTask(detail.task.key);
 		} catch (cause) {
 			store.report(cause);
+			throw cause;
 		}
 	};

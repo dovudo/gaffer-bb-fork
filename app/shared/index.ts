@@ -2,6 +2,7 @@ export * from "./approvals.js";
 export { createBoardStore } from "./board-store/index.js";
 export * from "./button.js";
 export * from "./chips/index.js";
+export { ConfirmButton } from "./confirm-button.js";
 export { ErrorBoundary } from "./error-boundary.js";
 export * from "./fetch-loop.js";
 export {
@@ -25,6 +26,7 @@ export {
 	writePersisted,
 } from "./persist.js";
 export { PriorityIcon } from "./priority-icon/index.js";
+export * from "./projects/index.js";
 export { emptySnapshot } from "./query-entry/index.js";
 export { createQueryStore } from "./query-store/index.js";
 export type {
@@ -46,6 +48,7 @@ export type {
 	BoardStore,
 	GafferNav,
 	LayoutQuery,
+	NewTask,
 	Rpc,
 	SelectionProps,
 } from "./types/index.js";

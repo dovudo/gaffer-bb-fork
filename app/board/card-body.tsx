@@ -2,6 +2,8 @@ import type { BoardRow } from "../../src/board/ui.js";
 import {
 	activateOnKey,
 	PriorityIcon,
+	type ProjectTag,
+	ProjectTagChip,
 	type SelectionProps,
 	StatusText,
 } from "../shared/index.js";
@@ -9,7 +11,12 @@ import {
 // The card's keyboard button. Its ::after covers the whole card, so a click anywhere opens
 // it; the menu and the chips are positioned siblings that paint above the cover.
 export const CardBody = (
-	props: { row: BoardRow; selected: boolean } & Pick<SelectionProps, "onOpen">,
+	props: {
+		row: BoardRow;
+		// The project mark, on the "all projects" board only.
+		tag?: ProjectTag | undefined;
+		selected: boolean;
+	} & Pick<SelectionProps, "onOpen">,
 ) => {
 	const { row } = props;
 
@@ -24,6 +31,7 @@ export const CardBody = (
 		>
 			{/* pr-5 keeps room for the menu button laid over the end of this line. */}
 			<span className="flex items-center gap-2 pr-5 font-mono text-[11px] text-muted-foreground">
+				{props.tag && <ProjectTagChip tag={props.tag} />}
 				<span>{row.key}</span>
 				{row.ledger && row.ledger.attempt > 0 && (
 					<span>#{row.ledger.attempt}</span>

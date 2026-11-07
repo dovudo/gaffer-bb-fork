@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Tracker } from "../../src/board/ui.js";
+import { isAllTracker, type Tracker } from "../../src/board/ui.js";
 import { type OpenedScreens, Screen, screenOf } from "../../src/ui/index.js";
 import { useSetupState } from "../setup/index.js";
 import type { ScreenState } from "./types.js";
@@ -14,7 +14,8 @@ export const useScreen = (
 	tracker: Tracker | null,
 	panel: { open: boolean; openTask: (key: string | null) => void },
 ): ScreenState => {
-	const trackerId = tracker?.id ?? null;
+	// "All projects" has no setup or settings of its own: nothing is fetched and no screen opens.
+	const trackerId = isAllTracker(tracker?.id) ? null : (tracker?.id ?? null);
 	const setup = useSetupState(trackerId);
 	const [opened, setOpened] = useState(session);
 	const needsFlow = setup.value?.needsFlow ?? false;

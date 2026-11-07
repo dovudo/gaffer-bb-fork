@@ -4,6 +4,8 @@ export interface FilterOption {
 	value: string;
 	label: string;
 	icon?: ReactNode;
+	// Shown on hover, e.g. the bb project a tracker is linked to.
+	hint?: string;
 }
 
 export const OptionList = (props: {
@@ -20,11 +22,17 @@ export const OptionList = (props: {
 				<button
 					type="button"
 					aria-pressed={option.value === props.value}
+					title={option.hint}
 					onClick={() => props.onPick(option.value)}
 					className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left hover:bg-accent ${option.value === props.value ? "bg-accent" : ""}`}
 				>
 					{option.icon}
 					{option.label}
+					{option.hint && (
+						<span className="ml-auto pl-3 font-mono text-[10px] text-muted-foreground">
+							{option.hint}
+						</span>
+					)}
 				</button>
 			</li>
 		))}

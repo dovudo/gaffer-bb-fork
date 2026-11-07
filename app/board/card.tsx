@@ -1,7 +1,12 @@
 import { memo } from "react";
 import type { BoardRow } from "../../src/board/ui.js";
+import { needsYou } from "../../src/ui/index.js";
 import { useScrollIfSelected } from "../list/index.js";
-import { LabelChip, type SelectionProps } from "../shared/index.js";
+import {
+	LabelChip,
+	type SelectionProps,
+	useProjects,
+} from "../shared/index.js";
 import { EpicChip } from "../task-card/index.js";
 import { CardBody } from "./card-body.js";
 import { dragStartHandler } from "./card-drag.js";
@@ -20,14 +25,23 @@ type CardProps = {
 	onEpic: (key: string) => void;
 } & Pick<SelectionProps, "onOpen">;
 
-const borderClass = (props: CardProps) =>
-	props.selected
-		? "border-primary bg-accent"
+const borderClass = (props: CardProps) => {
+	if (props.selected) {
+		return "border-primary bg-accent";
+	}
+
+	// A card that waits on a person stands out (src/ui/needs-you.ts).
+	return needsYou(props.row)
+		? "border-amber-400/70 bg-amber-400/5 hover:border-amber-400"
 		: "border-border hover:border-foreground/20";
+};
 
 export const Card = memo(function Card(props: CardProps) {
 	const { row } = props;
 	const ref = useScrollIfSelected<HTMLElement>(props.selected);
+	const projects = useProjects();
+	// On the "all projects" board the card's left edge takes its project's colour.
+	const tag = projects.all ? projects.tagOf(row.tracker) : undefined;
 
 	return (
 		<article
@@ -42,9 +56,17 @@ export const Card = memo(function Card(props: CardProps) {
 				onDragStart: props.onDragStart,
 			})}
 			onDragEnd={props.onDragEnd}
+			style={
+				tag ? { borderLeftColor: tag.color, borderLeftWidth: 4 } : undefined
+			}
 			className={`relative flex flex-col gap-1.5 rounded-md border bg-card p-2.5 text-[13px] transition-shadow duration-700 motion-reduce:transition-none ${props.highlighted ? "ring-2 ring-primary" : ""} ${props.draggable ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"} ${borderClass(props)}`}
 		>
-			<CardBody row={row} selected={props.selected} onOpen={props.onOpen} />
+			<CardBody
+				row={row}
+				tag={tag}
+				selected={props.selected}
+				onOpen={props.onOpen}
+			/>
 			<div className="absolute right-2 top-2">
 				<CardMenu row={row} onStop={props.onStop} danger={props.danger} />
 			</div>
