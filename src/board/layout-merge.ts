@@ -1,0 +1,54 @@
+import type { BoardLayout, LayoutColumn } from "./schema-layout.js";
+
+// `column` inserted after the nearest stage before it in `order` that `merged` has, else first.
+const insertAfterKnown = (
+	merged: LayoutColumn[],
+	order: readonly LayoutColumn[],
+	column: LayoutColumn,
+) => {
+	const before = order.slice(0, order.indexOf(column)).reverse();
+	const anchor = before.find((item) =>
+		merged.some((known) => known.stage === item.stage),
+	);
+	const at = anchor
+		? merged.findIndex((known) => known.stage === anchor.stage) + 1
+		: 0;
+
+	merged.splice(at, 0, column);
+};
+
+// One layout over several flows: the richest layout's columns in its order (the first on a tie), each
+// stage the others add inserted after its nearest earlier known stage; fallback entries joined without
+// repeats and without stages a column already has.
+export const mergeLayouts = (layouts: readonly BoardLayout[]): BoardLayout => {
+	const richest = layouts.reduce<BoardLayout | undefined>(
+		(best, layout) =>
+			best === undefined || layout.columns.length > best.columns.length
+				? layout
+				: best,
+		undefined,
+	);
+	const merged = [...(richest?.columns ?? [])];
+
+	for (const layout of layouts) {
+		for (const column of layout.columns) {
+			if (!merged.some((known) => known.stage === column.stage)) {
+				insertAfterKnown(merged, layout.columns, column);
+			}
+		}
+	}
+
+	const fallback: LayoutColumn[] = [];
+
+	for (const column of layouts.flatMap((layout) => layout.fallback)) {
+		const seen = [...merged, ...fallback].some(
+			(known) => known.stage === column.stage,
+		);
+
+		if (!seen) {
+			fallback.push(column);
+		}
+	}
+
+	return { columns: merged, fallback };
+};

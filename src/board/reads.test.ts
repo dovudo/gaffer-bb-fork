@@ -10,6 +10,12 @@ describe("reads and stubs", () => {
 
 		expect(board.handlers.projects()).toEqual([
 			{
+				id: "all",
+				prefix: "ALL",
+				projectId: "all",
+				projectName: "Все проекты",
+			},
+			{
 				id: board.projectId,
 				prefix: "ABC",
 				projectId: board.projectId,
@@ -144,8 +150,13 @@ describe("reads and stubs", () => {
 		const board = createTestBoard();
 
 		expect(board.handlers.usage().totals.input).toBeNull();
-		expect(board.handlers.configSet().ok).toBe(false);
-		expect(board.handlers.configGet().error).toContain("not supported");
+		const projectId = board.projectId;
+		const patch = [{ path: ["x"], value: 1 }];
+
+		expect(board.handlers.configSet({ projectId, patch }).ok).toBe(false);
+		expect(board.handlers.configGet({ projectId }).error).toContain(
+			"not supported",
+		);
 		expect(board.handlers.trackerList()[0]?.prefix).toBe("ABC");
 		await expect(Promise.resolve().then(board.handlers.relate)).rejects.toThrow(
 			"Relations is not supported",

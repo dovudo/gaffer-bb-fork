@@ -1,4 +1,5 @@
 import { CommentKind } from "../store/index.js";
+import { ALL_TRACKER_ID } from "./all-tracker.js";
 import type { ActivityEvent } from "./schema-row.js";
 import type { BoardPorts } from "./types.js";
 
@@ -9,12 +10,13 @@ const ACTORS: Record<CommentKind, ActivityEvent["actor"]> = {
 	[CommentKind.System]: "gaffer",
 };
 
+// The newest LIMIT comments of one project, or of every project for the virtual tracker.
 export const activityOf = (
 	ports: BoardPorts,
 	trackerId: string,
 ): ActivityEvent[] =>
 	ports.store
-		.listTasks({ projectId: trackerId })
+		.listTasks(trackerId === ALL_TRACKER_ID ? {} : { projectId: trackerId })
 		.flatMap((task) =>
 			ports.store.listComments(task.id).map((comment) => ({ task, comment })),
 		)
