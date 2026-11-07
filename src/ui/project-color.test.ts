@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { PROJECT_PALETTE, projectColor } from "./project-color.js";
+
+const hslToRgb = (hue: number, saturation: number, lightness: number) => {
+	const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+	const part = (offset: number) => {
+		const angle = (offset + hue / 30) % 12;
+
+		return (
+			lightness - (chroma / 2) * Math.max(-1, Math.min(angle - 3, 9 - angle, 1))
+		);
+	};
+
+	return [part(0), part(8), part(4)].map((value) => value * 255);
+};
+
+// The colour as RGB 0–255, from `#rrggbb` or `hsl(h s% l%)`.
+const rgbOf = (color: string): number[] => {
+	if (color.startsWith("#")) {
+		return [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16));
+	}
+
+	const [hue = 0, saturation = 0, lightness = 0] = (
+		color.match(/[\d.]+/g) ?? []
+	).map(Number);
+
+	return hslToRgb(hue, saturation / 100, lightness / 100);
+};
+
+const distance = (left: number[], right: number[]) =>
+	Math.hypot(...left.map((value, at) => value - (right[at] ?? 0)));
+
+describe("projectColor", () => {
+	it("starts with a palette of at least 16 colours", () => {
+		expect(PROJECT_PALETTE.length).toBeGreaterThanOrEqual(16);
+		expect(projectColor(0)).toBe(PROJECT_PALETTE[0]);
+	});
+
+	it("is deterministic by index", () => {
+		expect(projectColor(23)).toBe(projectColor(23));
+	});
+
+	it("gives 40 projects 40 noticeably different colours", () => {
+		const colors = Array.from({ length: 40 }, (_, index) =>
+			projectColor(index),
+		);
+		const rgb = colors.map(rgbOf);
+		let closest = Number.POSITIVE_INFINITY;
+
+		for (const [at, left] of rgb.entries()) {
+			for (const right of rgb.slice(at + 1)) {
+				closest = Math.min(closest, distance(left, right));
+			}
+		}
+
+		expect(new Set(colors).size).toBe(40);
+		expect(closest).toBeGreaterThan(30);
+	});
+});

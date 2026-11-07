@@ -74,6 +74,8 @@ it("activeChips lists only the set filters", () => {
 			label: "ui",
 			hideClosed: true,
 			epic: "BBP-9",
+			projects: [],
+			attention: false,
 		}),
 	).toEqual([
 		{ kind: "priority", value: "high" },
@@ -90,6 +92,8 @@ it("clearFilters resets everything", () => {
 		label: "",
 		hideClosed: false,
 		epic: null,
+		projects: [],
+		attention: false,
 	});
 });
 

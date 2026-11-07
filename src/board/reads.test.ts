@@ -20,6 +20,7 @@ describe("reads and stubs", () => {
 				prefix: "ABC",
 				projectId: board.projectId,
 				projectName: "Demo",
+				configured: false,
 			},
 		]);
 	});

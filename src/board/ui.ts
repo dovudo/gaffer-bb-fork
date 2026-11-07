@@ -1,11 +1,6 @@
 import type { z } from "zod";
 import type { attention, tracker } from "./schema-row.js";
 
-// What the board UI may import. The app bundle runs in the browser, so it cannot use
-// index.ts (handlers, engine); this entry holds only enums, frozen tables, pure lookups and types.
-// Files outside ADR 0012's set (ADR 0022) have only `import type` lines, ../flow/types.js (./types.js
-// in src/flow), ./button-effects.js, or ../store/types.js for column.ts; ../setup/draft-state.js has none
-// (ADR 0027).
 export { kanbanMove } from "../flow/moves.js";
 export { isStageName } from "../flow/rules.js";
 export { EffectName, Tone } from "../flow/types.js";
@@ -22,6 +17,17 @@ export type {
 } from "../setup/types-rpc.js";
 export { DragRule } from "../spec/drag.js";
 export { Priority, Stage } from "../store/types.js";
+// What the board UI may import. The app bundle runs in the browser, so it cannot use
+// index.ts (handlers, engine); this entry holds only enums, frozen tables, pure lookups and types.
+// Files outside ADR 0012's set (ADR 0022) have only `import type` lines, ../flow/types.js (./types.js
+// in src/flow), ./button-effects.js, or ../store/types.js for column.ts; ../setup/draft-state.js has none
+// (ADR 0027).
+export {
+	ALL_TRACKER,
+	ALL_TRACKER_ID,
+	isAllTracker,
+	PICK_PROJECT,
+} from "./all-tracker.js";
 export { BUTTON_EFFECTS, ButtonId } from "./button-effects.js";
 export { Column, columnOfStageId } from "./column.js";
 export type { TaskDetail, WriteResult } from "./schema-detail.js";

@@ -6,9 +6,19 @@ export interface Filters {
 	label: string;
 	hideClosed: boolean;
 	epic: string | null;
+	// Tracker ids the "all projects" board is narrowed to; empty shows every project.
+	projects: readonly string[];
+	// Only the cards that wait on a person (needsYou).
+	attention: boolean;
 }
 
-export type FilterKind = "priority" | "label" | "hideClosed" | "epic";
+export type FilterKind =
+	| "priority"
+	| "label"
+	| "hideClosed"
+	| "epic"
+	| "project"
+	| "attention";
 
 export interface ActiveChip {
 	kind: FilterKind;
@@ -17,6 +27,8 @@ export interface ActiveChip {
 
 export interface FilterRow {
 	key: string;
+	// The task's own project; absent rows pass any project filter.
+	tracker?: string;
 	title: string;
 	column: Column;
 	// What Hide closed tests: the stage ids done and canceled.

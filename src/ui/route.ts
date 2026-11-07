@@ -1,4 +1,5 @@
 import type { Tracker } from "../board/ui.js";
+import { defaultTracker, trackerOfKey } from "./projects.js";
 import type { Route, View } from "./types.js";
 
 export const VIEWS: Record<View, string> = {
@@ -56,16 +57,14 @@ export const routePath = (
 		: `${base}/task/${encodeURIComponent(taskKey)}`;
 };
 
-export const pickTracker = (trackers: readonly Tracker[], route: Route) => {
-	const prefix = route.taskKey?.split("-")[0];
-
-	return (
-		trackers.find((item) => item.id === route.trackerId) ??
-		trackers.find((item) => item.id === prefix) ??
-		trackers[0] ??
-		null
-	);
-};
+// The routed tracker, else the task key's project, else defaultTracker ("all projects" when there are
+// several).
+export const pickTracker = (trackers: readonly Tracker[], route: Route) =>
+	trackers.find((item) => item.id === route.trackerId) ??
+	(route.taskKey === null
+		? undefined
+		: trackerOfKey(trackers, route.taskKey)) ??
+	defaultTracker(trackers);
 
 export const needsCanonical = (route: Route, tracker: Tracker | null) =>
 	tracker !== null && (route.trackerId !== tracker.id || route.view === null);

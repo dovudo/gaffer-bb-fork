@@ -16,6 +16,8 @@ export const tracker = z.object({
 	prefix: z.string(),
 	projectId: z.string(),
 	projectName: z.string(),
+	// Whether the project's settings were saved; absent on the virtual "all" tracker.
+	configured: z.boolean().optional(),
 });
 
 export const taskRow = z.object({

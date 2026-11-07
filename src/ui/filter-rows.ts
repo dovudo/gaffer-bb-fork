@@ -6,7 +6,9 @@ export const isFiltered = (filters: Filters) =>
 	filters.priority !== "" ||
 	filters.label !== "" ||
 	filters.epic !== null ||
-	filters.hideClosed;
+	filters.hideClosed ||
+	filters.projects.length > 0 ||
+	filters.attention;
 
 export const labelsOf = (rows: readonly BoardRow[] | null) =>
 	[...new Set((rows ?? []).flatMap((row) => row.labels))].sort();

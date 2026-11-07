@@ -1,4 +1,5 @@
 import { Stage } from "../board/ui.js";
+import { needsYou } from "./needs-you.js";
 import type { ActiveChip, FilterKind, FilterRow, Filters } from "./types.js";
 
 export const NO_FILTERS: Filters = {
@@ -7,6 +8,8 @@ export const NO_FILTERS: Filters = {
 	label: "",
 	hideClosed: false,
 	epic: null,
+	projects: [],
+	attention: false,
 };
 
 // Hide closed tests the stage id, so a custom stage on its own column stays (ADR 0022).
@@ -21,6 +24,10 @@ export const applyFilters = <Row extends FilterRow>(
 	return rows.filter(
 		(row) =>
 			(!filters.hideClosed || !CLOSED.has(row.stage)) &&
+			(!filters.attention || needsYou(row)) &&
+			(filters.projects.length === 0 ||
+				row.tracker === undefined ||
+				filters.projects.includes(row.tracker)) &&
 			(filters.priority === "" || row.priority === filters.priority) &&
 			(filters.label === "" || row.labels.includes(filters.label)) &&
 			(filters.epic === null ||
@@ -39,6 +46,17 @@ export const toggleFilter = (
 ): Filters => {
 	if (kind === "hideClosed") {
 		return { ...filters, hideClosed: !filters.hideClosed };
+	}
+	if (kind === "attention") {
+		return { ...filters, attention: !filters.attention };
+	}
+	if (kind === "project") {
+		return {
+			...filters,
+			projects: filters.projects.includes(value)
+				? filters.projects.filter((project) => project !== value)
+				: [...filters.projects, value],
+		};
 	}
 	if (kind === "epic") {
 		return { ...filters, epic: filters.epic === value ? null : value };
@@ -61,6 +79,12 @@ export const activeChips = (filters: Filters) => {
 	}
 	if (filters.hideClosed) {
 		chips.push({ kind: "hideClosed", value: "" });
+	}
+	for (const project of filters.projects) {
+		chips.push({ kind: "project", value: project });
+	}
+	if (filters.attention) {
+		chips.push({ kind: "attention", value: "" });
 	}
 
 	return chips;

@@ -16,6 +16,7 @@ export const readHandlers = (ports: BoardPorts) => ({
 			prefix: project.prefix,
 			projectId: project.bbProjectId ?? project.id,
 			projectName: project.name,
+			configured: ports.store.settingsConfigured(project.id),
 		})),
 	],
 	board: (input: TrackerInput) => boardOf(ports, input.trackerId),
