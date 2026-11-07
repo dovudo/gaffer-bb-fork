@@ -1,0 +1,55 @@
+import type {
+	PluginCliBooleanOption,
+	PluginCliConstraint,
+	PluginCliIntegerOption,
+	PluginCliStringOption,
+} from "@get-bb/plugin-sdk";
+
+const text = (placeholder: string, description: string) =>
+	({
+		type: "string",
+		placeholder,
+		description,
+	}) satisfies PluginCliStringOption;
+
+const flag = (description: string) =>
+	({ type: "boolean", description }) satisfies PluginCliBooleanOption;
+
+const attempts = (description: string) =>
+	({
+		type: "integer",
+		min: 1,
+		max: 20,
+		description,
+	}) satisfies PluginCliIntegerOption;
+
+// One option per settings field; settingFlags in src/settings names them in hints.
+export const settingsFields = {
+	base: text("branch", "Branch tasks start from and merge into"),
+	verify: {
+		...text("name=run", "Verify command; given values replace the whole list"),
+		repeatable: true,
+	} satisfies PluginCliStringOption,
+	"clear-verify": flag("Run no verify commands"),
+	install: text("command", "Command run in a new worktree before the agent"),
+	"clear-install": flag("Run no install command"),
+	"max-attempts": attempts("Verify failures before the task needs a human"),
+	"push-attempts": attempts("Merge tries while the base branch keeps moving"),
+	"worktree-root": text("path", "Absolute directory for task worktrees"),
+	"repo-path": text(
+		"path",
+		"Repository used when the linked bb project has no source path; does not replace the link",
+	),
+	"clear-repo-path": flag("Use only the linked bb project's path"),
+	preset: text("name", "Preset of the build agent"),
+	"clear-preset": flag("Unset the preset"),
+	"investigate-model": text("id", "Model of the investigate thread"),
+};
+
+export const settingsConstraints: PluginCliConstraint[] = [
+	{ kind: "at-most-one", options: ["verify", "clear-verify"] },
+	{ kind: "at-most-one", options: ["install", "clear-install"] },
+	{ kind: "at-most-one", options: ["repo-path", "clear-repo-path"] },
+	{ kind: "at-most-one", options: ["preset", "clear-preset"] },
+	{ kind: "at-least-one", options: ["reset", ...Object.keys(settingsFields)] },
+];

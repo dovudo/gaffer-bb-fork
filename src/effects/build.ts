@@ -1,0 +1,90 @@
+import type { Effect } from "gaffer";
+import type { BoardData } from "../flow/index.js";
+import { steerText, workspaceRules } from "../prompt/index.js";
+import type { Ports } from "./ports.js";
+import { readSettings } from "./settings.js";
+import { needsHuman } from "./shared.js";
+import { spawnAgent } from "./spawn.js";
+import type { BuildParams } from "./types.js";
+
+const isAlive = async (ports: Ports, threadId: string) => {
+	try {
+		const info = await ports.agents.get(threadId);
+
+		return !info.deleted && info.status !== "error";
+	} catch {
+		return false;
+	}
+};
+
+const hasFinished = async (ports: Ports, threadId: string) => {
+	try {
+		const info = await ports.agents.get(threadId);
+
+		return info.status === "idle" || info.status === "error";
+	} catch {
+		return false;
+	}
+};
+
+// Steers the live build thread, else spawns one in the task's worktree.
+export const buildEffect = (
+	ports: Ports,
+	targets: BuildParams,
+): Effect<BoardData> => ({
+	run: async (run) => {
+		const { step } = run;
+		const { data } = run.task;
+		const { threadId, worktreePath, branch } = data;
+
+		if (!worktreePath || !branch) {
+			return needsHuman("build: the task has no worktree");
+		}
+
+		// Before the thread check, so an unconfigured project reaches no agent.
+		const read = await readSettings(ports, run);
+
+		if ("error" in read) {
+			return needsHuman(`build: ${read.error}`);
+		}
+
+		if (
+			threadId &&
+			(await step("check thread", () => isAlive(ports, threadId)))
+		) {
+			await step("steer thread", async () => {
+				await ports.agents.send(
+					threadId,
+					steerText(data.reason, worktreePath, branch),
+				);
+
+				return true;
+			});
+
+			return { data: (latest) => ({ ...latest, reason: null }) };
+		}
+
+		const previous = data.reason ? `Previous attempt: ${data.reason}. ` : "";
+		const spawned = await spawnAgent(ports, run, read.settings, {
+			extra: previous + workspaceRules(worktreePath, branch),
+		});
+
+		if ("error" in spawned) {
+			return needsHuman(`build: could not spawn the agent: ${spawned.error}`);
+		}
+
+		// An idle event during this effect is dropped, so a fast agent is caught here.
+		const finished = await step("check finished", () =>
+			hasFinished(ports, spawned.threadId),
+		);
+
+		return {
+			data: (latest) => ({
+				...latest,
+				threadId: spawned.threadId,
+				reason: null,
+			}),
+			...(finished ? { goto: targets.finished } : {}),
+		};
+	},
+});

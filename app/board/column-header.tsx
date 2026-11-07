@@ -1,0 +1,28 @@
+import { StatusIcon } from "../shared/index.js";
+
+// The column's title button; it collapses the column to a narrow strip and back.
+export const ColumnHeader = (props: {
+	icon: string;
+	title: string;
+	count: number;
+	collapsed: boolean;
+	onToggle: () => void;
+}) => (
+	<button
+		type="button"
+		aria-expanded={!props.collapsed}
+		title={
+			props.collapsed ? `Expand ${props.title}` : `Collapse ${props.title}`
+		}
+		onClick={props.onToggle}
+		className={`flex items-center gap-2 rounded-lg text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+			props.collapsed ? "h-full flex-col px-0 py-3" : "h-9 px-3 text-left"
+		}`}
+	>
+		<StatusIcon icon={props.icon} title={props.title} />
+		<span className={props.collapsed ? "[writing-mode:vertical-rl]" : ""}>
+			{props.title}
+		</span>
+		<span className="text-muted-foreground">{props.count}</span>
+	</button>
+);

@@ -1,0 +1,53 @@
+import { usePanelRoute } from "../shared/index.js";
+import { loadMessage } from "./load-message.js";
+import { PageBody } from "./page-body.js";
+import { PageHeader } from "./page-header.js";
+import { PageShell } from "./page-shell.js";
+import type { BoardPageProps } from "./types.js";
+import { usePageData } from "./use-page-data.js";
+import { usePageKeys } from "./use-page-keys.js";
+import { usePanelPrefs } from "./use-panel-prefs.js";
+import { useScreen } from "./use-screen.js";
+
+// The board of one tracker. Composes usePageData (data, filters), usePanelRoute (side panel
+// and selection), useScreen (Setup and Settings) and usePageKeys (page keys).
+export const BoardPage = (props: BoardPageProps) => {
+	const { route, view, tracker, go } = props;
+	const data = usePageData(tracker?.id ?? null, view);
+	const { board, layout, rows, locked, activity, filters } = data;
+	const panel = usePanelRoute(route, tracker, view, go);
+	const screen = useScreen(tracker, panel);
+	const prefs = usePanelPrefs();
+	const { root, search } = usePageKeys(tracker, view, panel, go);
+	const { taskKey } = panel;
+
+	return (
+		<PageShell root={root} nav={panel}>
+			<PageHeader
+				page={props}
+				data={data}
+				search={search}
+				taskKey={taskKey}
+				openTask={panel.openTask}
+				screen={screen}
+			/>
+			<PageBody
+				trackerId={tracker?.id ?? null}
+				screen={screen}
+				view={view}
+				message={loadMessage(props)}
+				rows={rows}
+				layout={layout}
+				visible={filters.visible}
+				events={activity.events}
+				locked={locked}
+				highlighted={board.highlighted}
+				store={board.store}
+				approval={taskKey === null ? undefined : board.approvals[taskKey]}
+				onEpic={filters.filterEpic}
+				selection={panel.selection}
+				panel={{ ...prefs, ...panel }}
+			/>
+		</PageShell>
+	);
+};

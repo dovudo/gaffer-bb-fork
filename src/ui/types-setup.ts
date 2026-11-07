@@ -1,0 +1,23 @@
+import type { ProjectSettings } from "../board/ui.js";
+import type { Screen } from "./screen.js";
+
+// The screen a person last opened or closed to, by trackerId, for this page session; a project with no
+// entry falls back to screenOf's rule (ADR 0026).
+export type OpenedScreens = ReadonlyMap<string, Screen>;
+
+// Settings as projectSettings loaded them from a valid row.
+export type LoadedSettings = NonNullable<ProjectSettings["settings"]>;
+export type VerifyCommand = LoadedSettings["verify"][number];
+
+// The settings form as text fields; `verify` is `name=run` lines (ADR 0028).
+export interface SettingsDraft {
+	base: string;
+	verify: string;
+	install: string;
+	maxAttempts: string;
+	pushAttempts: string;
+	worktreeRoot: string;
+	repoPath: string;
+	presetName: string;
+	investigateModel: string;
+}

@@ -1,0 +1,27 @@
+import type { Engine } from "../engine/index.js";
+import type { Git } from "../git/index.js";
+import type { SetupPorts } from "../setup/index.js";
+import type { Store } from "../store/index.js";
+import type { Threads } from "../threads/index.js";
+import type { PinnedSpec } from "../versions/index.js";
+
+// What the board handlers use from the outside; the engine is null while the core starts.
+export type BoardPorts = {
+	store: Store;
+	engine: () => Engine | null;
+	threads: Threads;
+	git: Git;
+	// Publishes gaffer-changed after a write the engine did not announce.
+	changed: () => void;
+	// Tells the watcher a write was already announced, so it does not publish it again.
+	settled: () => void;
+	sleep: (ms: number) => Promise<void>;
+	warn: (message: string) => void;
+	// The linked bb project's default source path, or null (ADR 0027).
+	sourcePath: SetupPorts["sourcePath"];
+};
+
+// A task's readable pin and the stage id it is in (pinnedStage).
+export type PinnedStage = { pinned: PinnedSpec; stageId: string };
+
+export const PERSON = "You";

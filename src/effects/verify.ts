@@ -1,0 +1,57 @@
+import type { Effect } from "gaffer";
+import type { BoardData } from "../flow/index.js";
+import type { Ports } from "./ports.js";
+import { messageOf, say } from "./say.js";
+import { readSettings } from "./settings.js";
+import { needsHuman } from "./shared.js";
+import type { VerifyParams } from "./types.js";
+import { inspect } from "./verify-inspect.js";
+import { outcome } from "./verify-outcome.js";
+
+export const verifyEffect = (
+	ports: Ports,
+	targets: VerifyParams,
+): Effect<BoardData> => ({
+	run: async (run) => {
+		const { worktreePath, attempts: before = 0 } = run.task.data;
+		const attempts = before + 1;
+
+		try {
+			const read = await readSettings(ports, run);
+
+			if ("error" in read) {
+				throw new Error(read.error);
+			}
+
+			const { settings } = read;
+
+			if (!worktreePath) {
+				throw new Error("the task has no worktree");
+			}
+
+			const { review, failure } = await inspect(
+				ports,
+				run,
+				worktreePath,
+				settings,
+			);
+			const max = settings.maxAttempts;
+
+			await say(
+				ports,
+				run,
+				failure
+					? `verify failed (attempt ${attempts}/${max}): ${failure}`
+					: "checks passed",
+			);
+
+			return outcome(review, failure, attempts, max, targets);
+		} catch (error) {
+			const reason = `verify failed: ${messageOf(error)}`;
+
+			await say(ports, run, reason);
+
+			return needsHuman(reason);
+		}
+	},
+});

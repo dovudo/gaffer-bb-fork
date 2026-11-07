@@ -1,0 +1,45 @@
+import type { BoardRow } from "../../src/board/ui.js";
+import {
+	activateOnKey,
+	PriorityIcon,
+	type SelectionProps,
+	StatusText,
+} from "../shared/index.js";
+
+// The card's keyboard button. Its ::after covers the whole card, so a click anywhere opens
+// it; the menu and the chips are positioned siblings that paint above the cover.
+export const CardBody = (
+	props: { row: BoardRow; selected: boolean } & Pick<SelectionProps, "onOpen">,
+) => {
+	const { row } = props;
+
+	return (
+		<button
+			type="button"
+			data-card={row.key}
+			aria-current={props.selected || undefined}
+			onClick={() => props.onOpen(row.key)}
+			onKeyDown={activateOnKey(() => props.onOpen(row.key))}
+			className="flex w-full cursor-[inherit] flex-col gap-1.5 rounded-sm text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+		>
+			{/* pr-5 keeps room for the menu button laid over the end of this line. */}
+			<span className="flex items-center gap-2 pr-5 font-mono text-[11px] text-muted-foreground">
+				<span>{row.key}</span>
+				{row.ledger && row.ledger.attempt > 0 && (
+					<span>#{row.ledger.attempt}</span>
+				)}
+				<StatusText stage={row.stage} />
+				{row.stopping && <span className="text-amber-400">Stopping…</span>}
+				<span className="ml-auto flex items-center">
+					<PriorityIcon priority={row.priority} />
+				</span>
+			</span>
+			<span className="line-clamp-2">{row.title}</span>
+			{row.blockedOn && (
+				<span className="font-mono text-[11px] text-muted-foreground">
+					Blocked by {row.blockedOn.join(", ")}
+				</span>
+			)}
+		</button>
+	);
+};

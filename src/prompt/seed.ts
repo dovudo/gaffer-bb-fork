@@ -1,0 +1,55 @@
+import type { Comment, Project, Task } from "../store/index.js";
+
+export type SeedInput = {
+	task: Task;
+	project: Project;
+	comments: Comment[];
+	presetInstructions: string;
+	extraInstructions: string;
+};
+
+const RECENT_COMMENTS = 5;
+
+const section = (title: string, body: string) => `## ${title}\n\n${body}`;
+
+const formatComments = (comments: Comment[]) =>
+	comments.length === 0
+		? "None."
+		: comments
+				.slice(-RECENT_COMMENTS)
+				.map(
+					(comment) =>
+						`### ${comment.authorName} · ${comment.kind} · ${comment.createdAt}\n\n${comment.body}`,
+				)
+				.join("\n\n");
+
+export const seedPrompt = (input: SeedInput) => {
+	const { task } = input;
+	const sections = [
+		`# ${task.key} · ${task.title}`,
+		section(
+			"Description",
+			task.description.trim() || "No description provided.",
+		),
+		section("Project context", `- Name: ${input.project.name}`),
+		section("Recent comments", formatComments(input.comments)),
+		section(
+			"Report-back contract",
+			`You are working on task ${task.key}. Comment substantive updates with: bb gaffer-bb comment ${task.key} --body "...". Do not change the task status: Gaffer verifies and merges when you stop. Your thread is already attached to the task.`,
+		),
+	];
+
+	if (input.presetInstructions.trim()) {
+		sections.push(
+			section("Preset instructions", input.presetInstructions.trim()),
+		);
+	}
+
+	if (input.extraInstructions.trim()) {
+		sections.push(
+			section("Additional instructions", input.extraInstructions.trim()),
+		);
+	}
+
+	return `${sections.join("\n\n")}\n`;
+};

@@ -1,0 +1,50 @@
+import { z } from "zod";
+import { Priority, Stage } from "../store/index.js";
+import { Column } from "./columns.js";
+import { ledgerSummary } from "./schema-ledger.js";
+import { rowStageFields } from "./schema-stage.js";
+
+// Split by responsibility; re-exported so importers stay unchanged.
+export * from "./schema-activity.js";
+export * from "./schema-ledger.js";
+
+export const column = z.enum(Column);
+const version = z.number().int().min(1);
+
+export const tracker = z.object({
+	id: z.string(),
+	prefix: z.string(),
+	projectId: z.string(),
+	projectName: z.string(),
+});
+
+export const taskRow = z.object({
+	id: z.string(),
+	tracker: z.string(),
+	key: z.string(),
+	number: z.number(),
+	title: z.string(),
+	description: z.string(),
+	status: z.enum(Stage),
+	priority: z.enum(Priority),
+	labels: z.array(z.string()),
+	version,
+	blockedBy: z.array(z.string()),
+	createdAt: z.number(),
+	updatedAt: z.number(),
+});
+
+export const boardRow = taskRow.extend({
+	column,
+	...rowStageFields.shape,
+	ledger: ledgerSummary.nullable(),
+	stopping: z.boolean(),
+	tokens: z.number().nullable().optional(),
+	epic: z.string().optional(),
+	progress: z.object({ done: z.number(), total: z.number() }).optional(),
+	blockedOn: z.array(z.string()).optional(),
+});
+
+export const versionField = version;
+export type TaskRow = z.infer<typeof taskRow>;
+export type BoardRow = z.infer<typeof boardRow>;

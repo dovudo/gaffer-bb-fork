@@ -1,0 +1,26 @@
+import type { VerifyResult } from "./types.js";
+
+// What the reviewer sees; approve checks that the branch head is still reviewedSha.
+export type Review = {
+	reviewedSha: string;
+	commits: string[];
+	diffStat: string;
+	verify: VerifyResult[];
+};
+
+export type BoardData = {
+	taskId: string;
+	repoPath?: string;
+	worktreePath?: string;
+	branch?: string;
+	threadId?: string;
+	attempts?: number;
+	reason?: string | null;
+	review?: Review | null;
+	mergedSha?: string | null;
+	// The base the merge went to; revert targets it.
+	mergedBranch?: string | null;
+	baseSha?: string | null;
+	// The pin (ADR 0016): a flow_versions id; null or missing is KANBAN_SPEC.
+	flowVersionId?: number | null;
+};

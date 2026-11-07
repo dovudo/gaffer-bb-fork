@@ -1,0 +1,40 @@
+import type { BbPluginApi } from "@get-bb/plugin-sdk";
+import { executionOf } from "./execution.js";
+import { resolveHostId } from "./host.js";
+import type { Threads } from "./types.js";
+
+export const bbThreads = (bb: BbPluginApi): Threads => ({
+	spawn: async (input) => {
+		const thread = await bb.sdk.threads.spawn({
+			projectId: input.projectId,
+			environment: {
+				type: "host",
+				hostId: input.hostId,
+				workspace: { type: "unmanaged", path: input.worktreePath },
+			},
+			...executionOf(input.preset, input.model),
+			title: input.title,
+			prompt: input.prompt,
+		});
+
+		return thread.id;
+	},
+	send: async (threadId, text) => {
+		await bb.sdk.threads.send({
+			threadId,
+			input: [{ type: "text", text, mentions: [] }],
+			mode: "steer-if-active",
+		});
+	},
+	stop: async (threadId) => {
+		await bb.sdk.threads.stop({ threadId });
+	},
+	get: async (threadId) => {
+		const thread = await bb.sdk.threads.get({ threadId });
+
+		return { status: thread.status, deleted: thread.deletedAt != null };
+	},
+	output: async (threadId) =>
+		(await bb.sdk.threads.output({ threadId })).output,
+	resolveHostId: (machineId) => resolveHostId(bb, machineId),
+});

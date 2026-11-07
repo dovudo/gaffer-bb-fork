@@ -1,0 +1,175 @@
+import { describe, expect, it } from "vitest";
+import { DraftState, type FlowDraft } from "../board/ui.js";
+import {
+	boardControlsShown,
+	canRecheck,
+	keepPolling,
+	type LoadedSettings,
+	mainHidden,
+	nextIdleStreak,
+	parseVerify,
+	Screen,
+	type SettingsDraft,
+	screenOf,
+	settingsDraft,
+	settingsPatchOf,
+	verifyLocked,
+} from "./index.js";
+
+const opened = (entries: [string, Screen][]) => new Map(entries);
+
+describe("screenOf", () => {
+	it.each([
+		["A", true, opened([]), Screen.Setup],
+		["A", true, opened([["A", Screen.Main]]), Screen.Main],
+		["B", true, opened([["A", Screen.Main]]), Screen.Setup],
+		["B", false, opened([["A", Screen.Settings]]), Screen.Main],
+		["A", false, opened([["A", Screen.Settings]]), Screen.Settings],
+		[
+			"A",
+			true,
+			opened([
+				["A", Screen.Main],
+				["B", Screen.Main],
+			]),
+			Screen.Main,
+		],
+		[null, true, opened([]), Screen.Main],
+	])("%s, needsFlow %s, %o → %s", (trackerId, needsFlow, map, screen) => {
+		expect(screenOf({ trackerId, needsFlow, opened: map })).toBe(screen);
+	});
+});
+
+describe("board controls and main hiding", () => {
+	it("shows board controls only on Main", () => {
+		expect(boardControlsShown(Screen.Main)).toBe(true);
+		expect(boardControlsShown(Screen.Setup)).toBe(false);
+		expect(boardControlsShown(Screen.Settings)).toBe(false);
+	});
+
+	it("hides main for a full panel only on Main", () => {
+		expect(mainHidden(Screen.Main, true)).toBe(true);
+		expect(mainHidden(Screen.Main, false)).toBe(false);
+		expect(mainHidden(Screen.Setup, true)).toBe(false);
+		expect(mainHidden(Screen.Settings, true)).toBe(false);
+	});
+});
+
+const idle: FlowDraft = { state: DraftState.Running, idle: true };
+const busy: FlowDraft = { state: DraftState.Running, idle: false };
+const failed = (retry: boolean): FlowDraft => ({
+	state: DraftState.Failed,
+	reason: "no json block in the reply",
+	retry,
+});
+const done: FlowDraft = {
+	state: DraftState.Done,
+	preview: { ok: false, issues: ["bad"] },
+	draft: {},
+};
+
+describe("draft polling", () => {
+	it.each([0, 1, 2])("keeps polling a Running streak of %i", (streak) => {
+		expect(keepPolling(idle, streak)).toBe(true);
+	});
+
+	it("stops at IDLE_POLLS idle results, on Done and on Failed", () => {
+		expect(keepPolling(idle, 3)).toBe(false);
+		expect(keepPolling(done, 0)).toBe(false);
+		expect(keepPolling(failed(true), 0)).toBe(false);
+	});
+
+	it("counts idle results and resets on a non-idle Running result", () => {
+		expect(nextIdleStreak(idle, 2)).toBe(3);
+		expect(nextIdleStreak(busy, 2)).toBe(0);
+		expect(keepPolling(busy, nextIdleStreak(busy, 2))).toBe(true);
+	});
+
+	it("offers Check again after idle stops and on a retryable failure", () => {
+		expect(canRecheck(idle, 3)).toBe(true);
+		expect(canRecheck(idle, 2)).toBe(false);
+		expect(canRecheck(failed(true), 0)).toBe(true);
+		expect(canRecheck(failed(false), 0)).toBe(false);
+		expect(canRecheck(done, 0)).toBe(false);
+	});
+});
+
+const loaded: LoadedSettings = {
+	base: "main",
+	verify: [{ name: "tests", run: "npm test" }],
+	install: null,
+	maxAttempts: 3,
+	pushAttempts: 3,
+	worktreeRoot: "/work",
+	repoPath: "/repo",
+	presetName: null,
+	investigateModel: "haiku",
+};
+
+const edit = (fields: Partial<SettingsDraft>, from = loaded) =>
+	settingsPatchOf(from, { ...settingsDraft(from), ...fields });
+
+describe("settings form", () => {
+	it("gives an empty patch for an unchanged draft", () => {
+		expect(edit({})).toEqual({ patch: {} });
+	});
+
+	it("sends one key for one edit", () => {
+		expect(edit({ maxAttempts: "5" })).toEqual({ patch: { maxAttempts: 5 } });
+	});
+
+	it("gives issues for a verify line without = and a non-integer", () => {
+		expect(edit({ verify: "lint" })).toEqual({
+			issues: [{ field: "verify", message: 'expected name=run, got "lint"' }],
+		});
+		expect(edit({ maxAttempts: "x" })).toEqual({
+			issues: [{ field: "maxAttempts", message: "must be a whole number" }],
+		});
+	});
+
+	it("gives an issue for an emptied non-nullable field", () => {
+		expect(edit({ base: " " })).toEqual({
+			issues: [{ field: "base", message: "required" }],
+		});
+	});
+
+	it("sends null for an emptied repoPath", () => {
+		expect(edit({ repoPath: "" })).toEqual({ patch: { repoPath: null } });
+	});
+
+	it("round-trips a=b and trims both sides", () => {
+		const from = { ...loaded, verify: [{ name: "a", run: "b" }] };
+
+		expect(settingsDraft(from).verify).toBe("a=b");
+		expect(edit({}, from)).toEqual({ patch: {} });
+		expect(parseVerify(" a = b ")).toEqual({
+			commands: [{ name: "a", run: "b" }],
+		});
+	});
+
+	it("splits at the first = and skips whitespace-only lines", () => {
+		expect(edit({ verify: "a=b=c\n   \nlint=npm run lint" })).toEqual({
+			patch: {
+				verify: [
+					{ name: "a", run: "b=c" },
+					{ name: "lint", run: "npm run lint" },
+				],
+			},
+		});
+	});
+
+	it.each([
+		["a name holding =", { name: "a=b", run: "c" }],
+		["a run holding a newline", { name: "a", run: "b\nc" }],
+		["an untrimmed name", { name: " a", run: "b" }],
+	])("locks verify for %s and never sends it", (_label, command) => {
+		const from = { ...loaded, verify: [command] };
+
+		expect(verifyLocked([command])).toBe(true);
+		expect(edit({ verify: "x=y" }, from)).toEqual({ patch: {} });
+	});
+
+	it("does not lock a plain command", () => {
+		expect(verifyLocked([{ name: "a", run: "b" }])).toBe(false);
+	});
+});

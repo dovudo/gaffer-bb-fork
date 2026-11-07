@@ -1,0 +1,41 @@
+import type { SpawnInput, ThreadInfo, Threads } from "./types.js";
+
+// In-memory Threads for tests: records every call; `outputs` scripts each thread's reply.
+export const fakeThreads = () => {
+	const spawned: SpawnInput[] = [];
+	const sent: { threadId: string; text: string }[] = [];
+	const stopped: string[] = [];
+	const infos = new Map<string, ThreadInfo>();
+	const outputs = new Map<string, string>();
+
+	const threads: Threads = {
+		spawn: async (input) => {
+			spawned.push(input);
+			infos.set(`thread-${spawned.length}`, {
+				status: "active",
+				deleted: false,
+			});
+
+			return `thread-${spawned.length}`;
+		},
+		send: async (threadId, text) => {
+			sent.push({ threadId, text });
+		},
+		stop: async (threadId) => {
+			stopped.push(threadId);
+		},
+		get: async (threadId) => {
+			const info = infos.get(threadId);
+
+			if (!info) {
+				throw new Error(`thread not found: ${threadId}`);
+			}
+
+			return info;
+		},
+		output: async (threadId) => outputs.get(threadId) ?? null,
+		resolveHostId: async (machineId) => machineId ?? "host-1",
+	};
+
+	return { threads, spawned, sent, stopped, infos, outputs };
+};

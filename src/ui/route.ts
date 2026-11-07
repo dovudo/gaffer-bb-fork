@@ -1,0 +1,71 @@
+import type { Tracker } from "../board/ui.js";
+import type { Route, View } from "./types.js";
+
+export const VIEWS: Record<View, string> = {
+	list: "List",
+	board: "Board",
+	activity: "Activity",
+};
+
+export const VIEW_KEYS: Record<string, View> = {
+	l: "list",
+	b: "board",
+	a: "activity",
+};
+
+export const isView = (value: unknown): value is View =>
+	value === "list" || value === "board" || value === "activity";
+
+const decode = (segment: string | undefined) => {
+	if (!segment) {
+		return null;
+	}
+
+	try {
+		return decodeURIComponent(segment);
+	} catch {
+		return segment;
+	}
+};
+
+export const parseRoute = (subPath: string): Route => {
+	const parts = subPath.split("/");
+
+	if (parts[0] === "task") {
+		return { trackerId: null, view: null, taskKey: decode(parts[1]) };
+	}
+
+	const view = parts[1];
+
+	return {
+		trackerId: decode(parts[0]),
+		view: isView(view) ? view : null,
+		taskKey: parts[2] === "task" ? decode(parts[3]) : null,
+	};
+};
+
+export const routePath = (
+	trackerId: string,
+	view: View,
+	taskKey: string | null,
+) => {
+	const base = `${encodeURIComponent(trackerId)}/${view}`;
+
+	return taskKey === null
+		? base
+		: `${base}/task/${encodeURIComponent(taskKey)}`;
+};
+
+export const pickTracker = (trackers: readonly Tracker[], route: Route) => {
+	const prefix = route.taskKey?.split("-")[0];
+
+	return (
+		trackers.find((item) => item.id === route.trackerId) ??
+		trackers.find((item) => item.id === prefix) ??
+		trackers[0] ??
+		null
+	);
+};
+
+export const needsCanonical = (route: Route, tracker: Tracker | null) =>
+	tracker !== null && (route.trackerId !== tracker.id || route.view === null);

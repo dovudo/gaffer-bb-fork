@@ -1,0 +1,53 @@
+{
+	"name": "gaffer-bb",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=22.12",
+		"bb": ">=0.46.0",
+		"bbPluginSdk": ">=0.6.37"
+	},
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"scripts": {
+		"check": "biome check . && tsc --noEmit && tsc --noEmit -p tsconfig.plugin.json && npm run build && vitest run && npm run build:plugin",
+		"test": "vitest run",
+		"build": "tsc -p tsconfig.build.json",
+		"coverage": "vitest run --coverage --coverage.include=src --coverage.reporter=text --coverage.reporter=lcov --coverage.reporter=json-summary --coverage.reportsDirectory=coverage/tests",
+		"build:plugin": "bb plugin build ."
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.5.15",
+		"@get-bb/plugin-sdk": "0.6.37",
+		"@types/better-sqlite3": "^7.6.13",
+		"@types/node": "^22.20.5",
+		"@types/pg": "^8.23.1",
+		"@types/react": "^19.3.0",
+		"@vitest/coverage-v8": "^5.0.5",
+		"better-sqlite3": "^13.0.3",
+		"react": "^19.3.1",
+		"typescript": "^7.0.2",
+		"vitest": "^5.0.5",
+		"zod": "^4.6.7"
+	},
+	"bb": {
+		"name": "Gaffer",
+		"description": "Runs tasks through the Gaffer core: agents build, Gaffer verifies and merges, you review.",
+		"branding": {
+			"icon": "./assets/icon.svg"
+		},
+		"server": "./server.ts",
+		"app": "./app.tsx",
+		"skills": [
+			"skills"
+		]
+	},
+	"keywords": [
+		"bb-plugin"
+	],
+	"dependencies": {
+		"embedded-postgres": "^18.4.0-beta.17",
+		"gaffer": "file:../gaffer"
+	}
+}

@@ -1,0 +1,37 @@
+import { verifyText } from "./settings-verify.js";
+import type { LoadedSettings, SettingsDraft } from "./types-setup.js";
+
+// The settings form's fields by how settingsPatchOf reads their text (ADR 0028).
+type TextField = "base" | "worktreeRoot" | "investigateModel";
+type NullableField = "install" | "repoPath" | "presetName";
+type AttemptsField = "maxAttempts" | "pushAttempts";
+
+// Non-nullable text: an emptied field is an issue.
+export const TEXT_FIELDS: readonly TextField[] = [
+	"base",
+	"worktreeRoot",
+	"investigateModel",
+];
+// An emptied field is null.
+export const NULLABLE_FIELDS: readonly NullableField[] = [
+	"install",
+	"repoPath",
+	"presetName",
+];
+export const ATTEMPTS_FIELDS: readonly AttemptsField[] = [
+	"maxAttempts",
+	"pushAttempts",
+];
+
+// The form's text for loaded settings; null fields are "".
+export const settingsDraft = (settings: LoadedSettings): SettingsDraft => ({
+	base: settings.base,
+	verify: verifyText(settings.verify),
+	install: settings.install ?? "",
+	maxAttempts: String(settings.maxAttempts),
+	pushAttempts: String(settings.pushAttempts),
+	worktreeRoot: settings.worktreeRoot,
+	repoPath: settings.repoPath ?? "",
+	presetName: settings.presetName ?? "",
+	investigateModel: settings.investigateModel,
+});

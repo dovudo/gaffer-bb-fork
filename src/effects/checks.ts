@@ -1,0 +1,61 @@
+import type { Review, VerifyResult } from "../flow/index.js";
+import type { VerifyCommand } from "../settings/index.js";
+import type { Ports } from "./ports.js";
+import type { Run } from "./say.js";
+
+// Run every configured verify command, one durable step each.
+export const runChecks = async (
+	ports: Ports,
+	run: Run,
+	cwd: string,
+	verify: VerifyCommand[],
+) => {
+	const results: VerifyResult[] = [];
+
+	for (const check of verify) {
+		const result = await run.step(`verify ${check.name}`, (signal) =>
+			ports.git.run(check.run, cwd, signal),
+		);
+
+		results.push({ name: check.name, ok: result.ok, output: result.output });
+	}
+
+	return results;
+};
+
+// Commit leftovers, then count the commits ahead of base.
+export const commitLeftovers = (
+	ports: Ports,
+	run: Run,
+	cwd: string,
+	base: string,
+) =>
+	run.step("commit leftovers", async (signal) => {
+		const { git } = ports;
+
+		if (await git.isDirty(cwd, signal)) {
+			await git.commitAll(cwd, "gaffer: commit agent changes", signal);
+		}
+
+		return git.aheadCount(cwd, base, signal);
+	});
+
+export const buildReview = (
+	ports: Ports,
+	run: Run,
+	cwd: string,
+	base: string,
+	verify: VerifyResult[],
+): Promise<Review> =>
+	run.step("review", async (signal) => ({
+		reviewedSha: await ports.git.revParse("HEAD", cwd, signal),
+		commits: await ports.git.commitLines(cwd, base, signal),
+		diffStat: await ports.git.diffStat(cwd, base, signal),
+		verify,
+	}));
+
+export const failureOf = (verify: VerifyResult[]) => {
+	const failed = verify.find((result) => !result.ok);
+
+	return failed ? `${failed.name}: ${failed.output.trim().slice(-500)}` : null;
+};

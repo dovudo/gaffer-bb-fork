@@ -1,0 +1,17 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"lib": ["ES2022", "DOM"],
+		"jsx": "react-jsx",
+		"skipLibCheck": true,
+		"exactOptionalPropertyTypes": false
+	},
+	"include": [
+		"server.ts",
+		"app.tsx",
+		"app",
+		"src/rpc",
+		"src/server",
+		"src/board/index.ts"
+	]
+}

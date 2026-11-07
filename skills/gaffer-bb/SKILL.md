@@ -1,0 +1,106 @@
+---
+name: gaffer-bb
+description: "Work on or manage Gaffer tasks, or change a project's flow when a person asks, with the bb gaffer-bb CLI, including task keys such as ABC-12."
+---
+
+# Gaffer tasks
+
+Use the `bb gaffer-bb` CLI to read your task, report progress on it, and manage tasks. Gaffer owns a task's stage: an agent never changes the stage of the task it works on.
+
+## Work a task
+
+1. Read the task before acting. The detail has the description, stage, branch, worktree, the reason of the last verify or review, attached threads and all comments:
+
+   ```sh
+   bb gaffer-bb show ABC-12
+   ```
+
+   Use `--json` when the result drives commands or code.
+
+2. Do the work in the worktree you were started in, and commit it. When your turn ends and the thread goes idle, Gaffer takes the branch to verification. You do not report completion by a command.
+
+3. Post one substantive comment at each meaningful milestone: a finished investigation, an implementation ready for checks, a concrete blocker:
+
+   ```sh
+   bb gaffer-bb comment ABC-12 --body "Implemented the change; focused tests pass."
+   ```
+
+   Comments from your thread are kind `agent`. Use `--body-file <path>` for long text. Add `--notify` to also send the comment to the task's live agent thread.
+
+4. If this thread was not started by Gaffer, attach it so the task shows the work, and detach a finished or dead thread:
+
+   ```sh
+   bb gaffer-bb attach ABC-12
+   bb gaffer-bb detach ABC-12 --thread thr_dead
+   ```
+
+## Stage changes only when a person asks
+
+Do not run `move` or `action` on the task you work on. Run them on a task only when a person asks you to; stages and effects (start, verify, approve, merge, cancel...) are otherwise for people and for Gaffer itself. Flow commands that move tasks (`--mode migrate`, `flow migrate`) run only when a person explicitly asks. If the task cannot proceed, comment with the blocker, what you tried and what would unblock it, then stop.
+
+## Manage tasks (people and planning agents)
+
+`move` and `action` change a task's stage: run them only when a person asks.
+
+```sh
+bb gaffer-bb project list
+bb gaffer-bb create --project ABC --title "Fix login" --description-file ./spec.md --priority high --label bug
+bb gaffer-bb list --project ABC --stage review --search login --limit 20
+bb gaffer-bb update ABC-12 --priority urgent --add-label ui
+bb gaffer-bb action ABC-12 start
+bb gaffer-bb move ABC-12 todo
+```
+
+- `action <key> <effect>` runs any action the task's stage lists (`show <key>`, Actions), custom ones included. An action that needs a change request takes `--comment "<text>"`, stored as a user comment; any other action takes none. A refusal prints its reason and exits 1.
+- `move <key> <stage>` takes any stage of the task's flow. Between two built-in stages it runs the kanban effect for that pair when the current stage lists it unchanged from kanban; otherwise the current stage's first own action that goes to the target directly (goto, stopThen or notify). If neither exists, run the named action with `action`; an impossible move is refused. `show <key>` lists the actions; `flow show` the stages.
+- `list` knows only built-in stages: `--stage` cannot select a custom stage, and a task in a custom stage lists with the last built-in stage it was in. Read its stage with `show <key>`.
+- Presets say how agent threads start: `preset create|list|show|update|delete`.
+- Each project's pipeline settings (base, verify commands, preset, ...) are `settings show|set --project <PREFIX>`; a project's tasks park in `needs_human` until `settings set` has run once.
+
+## Change the flow (only when a person asks)
+
+A project's flow (stages, effects, columns) is a list of versions; the latest is active. Change it only when a person asks, for example "add a security-review stage":
+
+1. Save one snapshot: `bb gaffer-bb flow show --project ABC --json > snapshot.json`.
+2. Copy its `spec` into `flow.json`. The `--base` for step 5 is the same file's `version` (`null` → `builtin`). Never take the spec and the base from separate commands.
+3. Edit `flow.json`. A security review reached from review:
+   - add the stage `"security_review": {"actions": ["approve", "rework", "cancel"]}` to `stages`;
+   - add the effect `"securityReview": {"block": "goto", "params": {"stage": "security_review"}, "label": "Security review"}` to `effects`;
+   - append `"securityReview"` to `stages.review.actions`;
+   - append `{"stage": "security_review", "title": "Security review", "icon": "shield"}` to `columns`.
+
+   Stage ids allow `_` (`security_review`); effect names allow only letters and digits (`securityReview`).
+4. `bb gaffer-bb flow validate flow.json --project ABC` until it prints `valid` (warnings follow it). On `invalid_spec`, fix each `path: message` line and validate again.
+5. `bb gaffer-bb flow apply flow.json --project ABC --base <N|builtin>`. Drain is the default: existing tasks stay on their version. On `refused`, follow the hint, not the message (the message mentions a preview, which the CLI does not have): take a new snapshot, redo the edit, apply again.
+6. Stop and report the stored version. The output names the migrate command; report it, do not run it.
+
+### Add a custom effect (only when a person asks)
+
+A `custom` block runs a project script or shell command as the plugin's OS user, with no sandbox, and its output is shown on the board and stored. Add one only when a person asks for it, for example "run lint before review":
+
+1. Write the script to `.gaffer/effects/<name>.mjs` in the repository root (not a task worktree): it is read from there and runs at once on the next launch, committed or not. Commit it only if the person asks.
+2. Add the effect, with exactly one of `script` or `command`: `"lint": {"block": "custom", "params": {"script": "lint", "pass": "review", "fail": "needs_human"}, "label": "Run lint"}`, then use it as an action or as a stage's `onEnter`. `timeoutSeconds` defaults to 600 (max 3600).
+3. Show the person the script and the `flow.json` change before `flow apply`; `flow show` only confirms what is active afterwards.
+4. Exit 0 goes to `pass`; a failure goes to `fail` (unset: `needs_human`) with `custom <x> failed: …` as the reason. Point `fail` at a person or reviewed work, never back into the same custom stage: nothing retries or counts attempts, so that loops.
+5. The script can run twice (a plugin reload kills it and runs it again; a plugin crash re-runs it while the old run may continue). Make it safe to repeat: exit 0 when `gaffer-$GAFFER_STEP_ID.done` exists in `os.tmpdir()` (or in the output of `git rev-parse --git-dir`), and write that file after success. It must not print secrets.
+
+A custom action runs from the board, a stage's `onEnter`, or `bb gaffer-bb action` when a person asks.
+
+### Moving existing tasks (only when the person explicitly asks)
+
+`bb gaffer-bb flow migrate --project ABC` moves every task to the latest version: idle tasks are repinned, or displaced to `needs_human` when their stage was removed; busy tasks drain, so run it again once they settle. `flow apply --mode migrate` stores and moves in one step. Run either only on an explicit request.
+
+### History and rollback
+
+- `bb gaffer-bb flow history --project ABC` lists VERSION, CREATED, TASKS and STATE. TASKS counts all tasks pinned to a version, done and canceled included.
+- `bb gaffer-bb flow rollback <N|builtin> --project ABC --base <the active VERSION from flow history>` stores that version's spec again as the next version. Drain is the default, and the migrate rule above applies. Rolling back to the active spec stores nothing. On `invalid_spec`, pick another version.
+- If `flow show` fails with `invalid_version` (the latest version is corrupt), run `flow history`, roll back to an older version with `--base` set to the active VERSION from history, then run `flow show --json` again. This is the one case where `--base` comes from `flow history`.
+
+## Conventions
+
+- `bb gaffer-bb --help` lists the commands; `bb gaffer-bb <command> --help` prints options and limits.
+- `--project` takes a project prefix or id (`ABC`), never a bb project id (`proj_...`).
+- Repeatable options (`--label`, `--add-label`, `--remove-label`) take a repeated flag or a comma-separated list.
+- With `--json` a failure prints `{"ok":false,"error":{"code","message","hint"}}` on stdout.
+- One comment per milestone: what changed or was learned, what was validated, remaining risk. No progress pings.
+- Link a task in answers with its key, for example `ABC-12`.

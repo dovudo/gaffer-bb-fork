@@ -1,0 +1,235 @@
+import { describe, expect, it } from "vitest";
+import { createTestCli } from "../../test/fakes/cli.js";
+import { defaultSettings, settingFlags } from "../settings/index.js";
+import { writeSettingsRow } from "../store/test-db.js";
+import { settingsFields } from "./settings-options.js";
+
+const set = (...args: string[]) => ["settings", "set", ...args];
+const show = ["settings", "show"];
+
+describe("settings", () => {
+	it("has a settings set option for every flag that messages name", () => {
+		for (const flag of Object.values(settingFlags)) {
+			expect(Object.keys(settingsFields)).toContain(flag.slice(2));
+		}
+	});
+
+	it("shows the defaults of an unconfigured project, and --reset alone configures it", async () => {
+		const cli = createTestCli();
+		const fresh = await cli.json(show);
+		const text = await cli.run(show);
+
+		expect(fresh.body).toMatchObject({
+			project: { prefix: "ABC" },
+			configured: false,
+			settings: defaultSettings,
+		});
+		expect(text.stdout).toContain(
+			"Configured         no (effects go to needs_human",
+		);
+		expect(text.stdout).toContain(
+			"Repo path          - (none: set --repo-path)",
+		);
+		expect(text.stdout).toContain("Preset             - (none set)");
+		expect(text.stdout).toContain("Verify             - (no checks)");
+
+		const reset = await cli.run(set("--reset"));
+		const after = await cli.json(show);
+
+		expect(reset.stdout).toBe("Updated settings of project ABC");
+		expect(after.body).toMatchObject({
+			configured: true,
+			settings: defaultSettings,
+		});
+		expect(cli.changes).toHaveLength(1);
+	});
+
+	it("shows where the repository comes from", async () => {
+		const cli = createTestCli();
+		await cli.run([
+			"project",
+			"create",
+			"--name",
+			"Linked",
+			"--prefix",
+			"LNK",
+			"--bb-project",
+			"proj_1",
+		]);
+		const linked = await cli.run([...show, "--project", "LNK"]);
+
+		await cli.run(set("--project", "LNK", "--repo-path", "/repo"));
+		const explicit = await cli.run([...show, "--project", "LNK"]);
+
+		expect(linked.stdout).toContain(
+			"Repo path          - (uses linked bb project)",
+		);
+		expect(explicit.stdout).toContain("Repo path          /repo");
+		expect(explicit.stdout).toContain("Project            LNK — Linked");
+	});
+
+	it("changes only the given fields; --verify replaces the list and --clear-verify empties it", async () => {
+		const cli = createTestCli();
+		await cli.run(set("--base", "dev", "--verify", "tests=npm test"));
+		await cli.run(set("--preset", "p"));
+
+		expect((await cli.json(show)).body.settings).toMatchObject({
+			base: "dev",
+			presetName: "p",
+			verify: [{ name: "tests", run: "npm test" }],
+		});
+		expect((await cli.run(show)).stdout).toContain(
+			"Preset             p (missing)",
+		);
+		expect((await cli.run(show)).stdout).toContain(
+			"Verify             tests=npm test",
+		);
+
+		await cli.run(set("--verify", "lint=a=b", "--verify", "types=tsc"));
+
+		expect((await cli.json(show)).body.settings.verify).toEqual([
+			{ name: "lint", run: "a=b" },
+			{ name: "types", run: "tsc" },
+		]);
+
+		await cli.run(set("--install", "npm ci", "--repo-path", "/repo"));
+		await cli.run(
+			set(
+				"--clear-verify",
+				"--clear-preset",
+				"--clear-install",
+				"--clear-repo-path",
+			),
+		);
+
+		expect((await cli.json(show)).body.settings).toMatchObject({
+			base: "dev",
+			verify: [],
+			presetName: null,
+			install: null,
+			repoPath: null,
+		});
+	});
+
+	it("maps every value option to its field", async () => {
+		const cli = createTestCli();
+		await cli.run(
+			set(
+				"--base",
+				"dev",
+				"--verify",
+				"tests=npm test",
+				"--install",
+				"npm ci",
+				"--max-attempts",
+				"4",
+				"--push-attempts",
+				"5",
+				"--worktree-root",
+				"/trees",
+				"--repo-path",
+				"/repo",
+				"--preset",
+				"p",
+				"--investigate-model",
+				"model-x",
+			),
+		);
+
+		expect((await cli.json(show)).body.settings).toEqual({
+			base: "dev",
+			verify: [{ name: "tests", run: "npm test" }],
+			install: "npm ci",
+			maxAttempts: 4,
+			pushAttempts: 5,
+			worktreeRoot: "/trees",
+			repoPath: "/repo",
+			presetName: "p",
+			investigateModel: "model-x",
+		});
+	});
+
+	it("starts from the defaults with --reset combined with fields", async () => {
+		const cli = createTestCli();
+		await cli.run(set("--base", "dev", "--max-attempts", "5"));
+		await cli.run(
+			set(
+				"--reset",
+				"--base",
+				"main",
+				"--preset",
+				"p",
+				"--verify",
+				"tests=npm test",
+			),
+		);
+
+		expect((await cli.json(show)).body.settings).toEqual({
+			...defaultSettings,
+			presetName: "p",
+			verify: [{ name: "tests", run: "npm test" }],
+		});
+	});
+
+	it("names the flag of an invalid value and refuses a verify value without =", async () => {
+		const cli = createTestCli();
+		const relative = await cli.json(set("--worktree-root", "rel"));
+		const empty = await cli.json(set("--verify", "=npm test"));
+		const bare = await cli.json(set("--verify", "lint"));
+
+		expect(relative.body.error).toMatchObject({
+			code: "invalid_settings",
+			message: "--worktree-root: must be an absolute path",
+		});
+		expect(empty.body.error.message).toMatch(/^--verify 0\.name: /);
+		expect(bare.body.error).toMatchObject({
+			code: "invalid_value",
+			message: "--verify lint: use name=run",
+		});
+		expect((await cli.json(show)).body.configured).toBe(false);
+	});
+
+	it("fails show on a corrupt row, and --reset or the bad field repairs it", async () => {
+		const cli = createTestCli();
+		const projectId = cli.store.listProjects()[0]?.id ?? "";
+		const corrupt = () =>
+			writeSettingsRow(cli.db, projectId, '{"maxAttempts":0}');
+
+		corrupt();
+		const failed = await cli.json(show);
+
+		expect(failed.body.error.code).toBe("invalid_settings");
+		expect(failed.body.error.message).toContain("or set --max-attempts");
+
+		await cli.run(set("--reset"));
+		expect((await cli.json(show)).body.settings.maxAttempts).toBe(2);
+
+		corrupt();
+		await cli.run(set("--max-attempts", "3"));
+		expect((await cli.json(show)).body.settings.maxAttempts).toBe(3);
+	});
+
+	it("reports a store failure that is not about settings as command_failed", async () => {
+		const cli = createTestCli();
+		cli.store.updateSettings = () => {
+			throw new Error("database is locked");
+		};
+
+		const failed = await cli.json(set("--base", "dev"));
+
+		expect(failed.body.error).toMatchObject({
+			code: "command_failed",
+			message: "database is locked",
+		});
+	});
+
+	it("needs at least one option and at most one of a value and its clear flag", async () => {
+		const cli = createTestCli();
+		const none = await cli.json(set());
+		const both = await cli.json(set("--preset", "p", "--clear-preset"));
+
+		expect(none.body.error.code).toBe("missing_required");
+		expect(both.body.error.code).toBe("unexpected_argument");
+		expect((await cli.json(show)).body.configured).toBe(false);
+	});
+});

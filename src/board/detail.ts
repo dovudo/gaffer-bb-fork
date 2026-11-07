@@ -1,0 +1,64 @@
+import { StageName } from "../flow/index.js";
+import type { Task } from "../store/index.js";
+import { columnOfStage } from "./columns.js";
+import { commentView, revertOf, threadOf } from "./detail-parts.js";
+import { taskStageFields } from "./detail-stage.js";
+import { engineTaskOf, stageFor, stageOf } from "./engine-tasks.js";
+import { historyOf } from "./history.js";
+import { ledgerRowOf } from "./ledger-row.js";
+import { reviewOf } from "./review.js";
+import { taskRowOf } from "./rows.js";
+import type { TaskDetail } from "./schema-detail.js";
+import type { BoardPorts } from "./types.js";
+
+export const requireTaskByKey = (ports: BoardPorts, key: string) => {
+	const task = ports.store.getTaskByKey(key);
+
+	if (!task) {
+		throw new Error(`task ${key} not found`);
+	}
+
+	return task;
+};
+
+export const detailOf = async (
+	ports: BoardPorts,
+	task: Task,
+): Promise<TaskDetail> => {
+	const { store } = ports;
+	const core = await engineTaskOf(ports, task.id).catch(() => undefined);
+	const project = store.getProject(task.projectId);
+
+	return {
+		task: taskRowOf(store, task, core),
+		column: columnOfStage(stageFor(task, core)),
+		...taskStageFields(ports, task, core),
+		comments: store.listComments(task.id).map(commentView),
+		ledger: ledgerRowOf(task, core),
+		...(await reviewOf(ports, task, core)),
+		history: historyOf(core, Date.parse(task.updatedAt)),
+		deps: [],
+		adoptable:
+			stageOf(core) === StageName.NeedsHuman && Boolean(core?.data.branch),
+		tracker: project
+			? { prefix: project.prefix, projectName: project.name }
+			: null,
+		events: [],
+		attachments: [],
+		thread: threadOf(store, task, core),
+		stopping: false,
+		children: store
+			.listTasks({ projectId: task.projectId })
+			.filter((child) => child.parentTaskId === task.id)
+			.map((child) => ({
+				key: child.key,
+				title: child.title,
+				status: child.stage,
+			})),
+		childEdges: null,
+		revert: revertOf(core),
+	};
+};
+
+export const detailByKey = async (ports: BoardPorts, key: string) =>
+	detailOf(ports, requireTaskByKey(ports, key));

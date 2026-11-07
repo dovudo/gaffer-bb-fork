@@ -1,0 +1,17 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Settings } from "./types.js";
+
+// No machine or demo values: a project sets its own repo path, preset and checks.
+export const defaultSettings: Settings = {
+	base: "main",
+	verify: [],
+	install: null,
+	maxAttempts: 2,
+	pushAttempts: 3,
+	worktreeRoot: join(tmpdir(), "gaffer-bb-worktrees"),
+	// Used when the task's project has no linked bb project with a path.
+	repoPath: null,
+	presetName: null,
+	investigateModel: "claude-opus-5-5",
+};

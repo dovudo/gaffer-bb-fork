@@ -1,0 +1,38 @@
+import { LiveStatus } from "../store/index.js";
+import { submitOnIdle } from "./complete.js";
+import type { Lifecycle } from "./types.js";
+
+export type { Lifecycle } from "./types.js";
+
+const setStatus = (
+	lifecycle: Lifecycle,
+	threadId: string,
+	status: LiveStatus,
+) => {
+	lifecycle.store.setLiveStatus(threadId, status);
+};
+
+const finish = async (
+	lifecycle: Lifecycle,
+	threadId: string,
+	status: LiveStatus,
+) => {
+	setStatus(lifecycle, threadId, status);
+
+	try {
+		await submitOnIdle(lifecycle, threadId);
+	} catch (error) {
+		lifecycle.warn(`submit on ${status} ${threadId}: ${String(error)}`);
+	}
+};
+
+// Handlers for bb's thread events, keyed by the thread id.
+export const lifecycleHandlers = (lifecycle: Lifecycle) => ({
+	active: (threadId: string) =>
+		setStatus(lifecycle, threadId, LiveStatus.Working),
+	deleted: (threadId: string) =>
+		setStatus(lifecycle, threadId, LiveStatus.Completed),
+	idle: (threadId: string) => finish(lifecycle, threadId, LiveStatus.Idle),
+	// A failed build thread also ends the build: verify decides what is left.
+	failed: (threadId: string) => finish(lifecycle, threadId, LiveStatus.Failed),
+});

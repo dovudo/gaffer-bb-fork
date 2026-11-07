@@ -1,0 +1,51 @@
+import { bindGit } from "../git/index.js";
+import type { PortStore, Ports } from "./ports.js";
+
+const noopStore: PortStore = {
+	getTaskById: () => undefined,
+	getProject: () => undefined,
+	getPreset: () => undefined,
+	listComments: () => [],
+	attachThread: () => {
+		throw new Error("no store");
+	},
+	listTaskThreads: () => [],
+	getThread: () => undefined,
+	setLiveStatus: () => false,
+};
+
+export const noopPorts: Ports = {
+	threads: { stopTaskThreads: async () => {} },
+	agents: {
+		spawn: async () => {
+			throw new Error("no threads");
+		},
+		send: async () => {},
+		stop: async () => {},
+		get: async () => ({ status: "idle", deleted: true }),
+		output: async () => null,
+		resolveHostId: async () => undefined,
+	},
+	store: noopStore,
+	comment: () => {},
+	projects: {
+		locate: async () => {
+			throw new Error("no projects port");
+		},
+	},
+	git: bindGit(async () => ({
+		ok: false,
+		code: null,
+		stdout: "",
+		output: "no git port",
+	})),
+	scripts: {
+		run: async () => {
+			throw new Error("no scripts port");
+		},
+		exists: async () => false,
+	},
+	settings: () => {
+		throw new Error("no settings port");
+	},
+};

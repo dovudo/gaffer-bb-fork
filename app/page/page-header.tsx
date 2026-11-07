@@ -1,0 +1,27 @@
+import type { ReactNode } from "react";
+import { createTask } from "./create-task.js";
+import { Header } from "./header.js";
+import type { PageHeaderProps } from "./types-header.js";
+
+// Header with props assembled from the page, its data, the panel route and the screen.
+export const PageHeader = (props: PageHeaderProps): ReactNode => {
+	const { page, data, taskKey } = props;
+	const { board, layout, activity, filters } = data;
+
+	return (
+		<Header
+			tracker={page.tracker}
+			trackers={page.trackers}
+			view={page.view}
+			filters={filters.filters}
+			setFilters={filters.setFilters}
+			labels={filters.labels}
+			search={props.search}
+			error={board.error ?? activity.error ?? layout.error}
+			onProject={(value) => page.go(value, page.view, null)}
+			onView={(next) => page.tracker && page.go(page.tracker.id, next, taskKey)}
+			onCreate={createTask(board.store, props.openTask)}
+			screen={props.screen}
+		/>
+	);
+};

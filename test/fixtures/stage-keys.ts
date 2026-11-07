@@ -1,0 +1,37 @@
+import { BlockKind, type BlockParams } from "../../src/blocks/index.js";
+
+// Every param of every kind (Required makes tsc demand the optional ones too); custom takes
+// its script variant, since script and command exclude each other.
+export const base: {
+	[Kind in BlockKind]: Kind extends BlockKind.Custom
+		? Required<Omit<BlockParams[Kind], "command">>
+		: Required<BlockParams[Kind]>;
+} = {
+	[BlockKind.Goto]: { stage: "x" },
+	[BlockKind.StopThen]: { stage: "x" },
+	[BlockKind.Notify]: { body: "note", stage: "x" },
+	[BlockKind.Escalate]: { reason: "why" },
+	[BlockKind.Claim]: { next: "x" },
+	[BlockKind.Build]: { finished: "x" },
+	[BlockKind.Verify]: { pass: "x", retry: "x" },
+	[BlockKind.Approve]: { merge: "x", reverify: "x" },
+	[BlockKind.Merge]: { done: "x", reverify: "x" },
+	[BlockKind.Rework]: { stage: "x" },
+	[BlockKind.Rebuild]: { stage: "x" },
+	[BlockKind.Retry]: { stage: "x" },
+	[BlockKind.Investigate]: {},
+	[BlockKind.Revert]: { stage: "x" },
+	[BlockKind.Custom]: {
+		script: "lint",
+		timeoutSeconds: 600,
+		pass: "x",
+		fail: "x",
+	},
+};
+
+// The only params that are not stages; any other param must be in stageKeys.
+export const otherKeys: Partial<Record<BlockKind, string[]>> = {
+	[BlockKind.Notify]: ["body"],
+	[BlockKind.Escalate]: ["reason"],
+	[BlockKind.Custom]: ["script", "timeoutSeconds"],
+};

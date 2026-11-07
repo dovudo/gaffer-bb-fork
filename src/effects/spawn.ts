@@ -1,0 +1,86 @@
+import { seedPrompt } from "../prompt/index.js";
+import type { Settings } from "../settings/index.js";
+import { LiveStatus } from "../store/index.js";
+import type { Ports } from "./ports.js";
+import { messageOf, type Run, say } from "./say.js";
+import { spawnTarget } from "./target.js";
+
+export type Spawned = { threadId: string } | { error: string };
+
+type Options = { extra: string; model?: string; title?: string };
+
+// Spawns an agent in the task's worktree, then attaches the thread to the task.
+export const spawnAgent = async (
+	ports: Ports,
+	run: Run,
+	settings: Settings,
+	options: Options,
+): Promise<Spawned> => {
+	const { store } = ports;
+	const target = spawnTarget(ports, run.task.data, settings);
+
+	if ("error" in target) {
+		return { error: target.error };
+	}
+
+	const { task, project, preset } = target;
+	const title = options.title ?? `${task.key} · ${task.title}`;
+
+	const spawned = await run.step("spawn", async (): Promise<Spawned> => {
+		try {
+			const hostId = await ports.agents.resolveHostId(preset.machineId);
+
+			if (!hostId) {
+				return { error: "no connected host to run the agent on" };
+			}
+
+			const threadId = await ports.agents.spawn({
+				projectId: target.bbProjectId,
+				preset,
+				...(options.model === undefined ? {} : { model: options.model }),
+				title,
+				prompt: seedPrompt({
+					task,
+					project,
+					comments: store.listComments(task.id),
+					presetInstructions: preset.instructions,
+					extraInstructions: options.extra,
+				}),
+				worktreePath: target.worktreePath,
+				hostId,
+			});
+
+			return { threadId };
+		} catch (error) {
+			return { error: messageOf(error) };
+		}
+	});
+
+	if ("error" in spawned) {
+		return spawned;
+	}
+
+	const attached = await run.step("attach", async (): Promise<Spawned> => {
+		try {
+			store.attachThread({
+				taskId: task.id,
+				threadId: spawned.threadId,
+				presetName: preset.name,
+				title,
+				liveStatus: LiveStatus.Starting,
+			});
+
+			return spawned;
+		} catch (error) {
+			await ports.agents.stop(spawned.threadId).catch(() => {});
+
+			return { error: `could not attach the thread: ${messageOf(error)}` };
+		}
+	});
+
+	if ("threadId" in attached) {
+		await say(ports, run, `dispatched to ${preset.name}`);
+	}
+
+	return attached;
+};

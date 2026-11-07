@@ -1,0 +1,14 @@
+import type { Settings } from "./types.js";
+
+// The `settings set` option that fixes each field; error hints name it.
+export const settingFlags: Record<keyof Settings, string> = {
+	base: "--base",
+	verify: "--verify",
+	install: "--install",
+	maxAttempts: "--max-attempts",
+	pushAttempts: "--push-attempts",
+	worktreeRoot: "--worktree-root",
+	repoPath: "--repo-path",
+	presetName: "--preset",
+	investigateModel: "--investigate-model",
+};

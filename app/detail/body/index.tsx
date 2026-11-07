@@ -1,0 +1,53 @@
+// The loaded task in the detail panel: header, description, the needs-human banner,
+// the review buttons, the run facts, the agent thread, the review packet,
+// and one activity feed of comments and events.
+import { DragRule, type TaskDetail } from "../../../src/board/ui.js";
+import { buildFeed } from "../../../src/ui/index.js";
+import { type Approval, TaskPrefixesContext } from "../../shared/index.js";
+import { ActivityFeed, CommentForm } from "../comments/index.js";
+import { Description } from "../description/index.js";
+import { TaskHeader } from "../editors/index.js";
+import { Section } from "../section/index.js";
+import { StepsSection } from "../steps/index.js";
+import { ActionSections } from "./action-sections.js";
+import { PacketSections } from "./packet-sections.js";
+import { RunSection } from "./run-section.js";
+import { StatusSections } from "./status-sections.js";
+import { ThreadSection } from "./thread-section.js";
+
+export const DetailBody = (props: {
+	detail: TaskDetail;
+	/** Known tracker prefixes: task keys of these link in Markdown. */
+	taskPrefixes: readonly string[];
+	/** The board's optimistic Approve state for this task, if any. */
+	approval: Approval | undefined;
+}) => {
+	const { detail } = props;
+	const { task, ledger, history, reviewPacket, comments } = detail;
+	// buildFeed leaves the newest review packet comment out; the panel shows the ledger's copy.
+	const feed = buildFeed({ comments, history, events: detail.events });
+
+	return (
+		<TaskPrefixesContext.Provider value={props.taskPrefixes}>
+			<TaskHeader detail={detail} />
+			<Description
+				key={task.key}
+				description={task.description}
+				locked={detail.stageDrag !== DragRule.Free}
+				attachments={detail.attachments}
+			/>
+			<StatusSections detail={detail} approval={props.approval} />
+			<ActionSections detail={detail} />
+			{ledger && <RunSection ledger={ledger} />}
+			{detail.thread && <ThreadSection thread={detail.thread} />}
+			<StepsSection taskKey={task.key} />
+			{reviewPacket && <PacketSections packet={reviewPacket} />}
+			<Section title="Activity">
+				<ActivityFeed items={feed} />
+			</Section>
+			<Section title="Comment">
+				<CommentForm key={task.key} />
+			</Section>
+		</TaskPrefixesContext.Provider>
+	);
+};

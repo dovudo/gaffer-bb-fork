@@ -1,0 +1,138 @@
+import { z } from "zod";
+import { reviewPacket, reviewRecord } from "./schema-review.js";
+import { column, ledgerSummary, taskRow } from "./schema-row.js";
+import { detailStageFields } from "./schema-stage.js";
+
+const actor = z.enum(["human", "gaffer", "agent", "imported"]);
+
+const ledgerRow = ledgerSummary.extend({
+	taskKey: z.string(),
+	type: z.string(),
+	step: z.enum(["plan", "build"]),
+	hostId: z.string().nullable(),
+	worktree: z.string().nullable(),
+	runStartedAt: z.number().nullable(),
+	plan: z.unknown(),
+	feedback: z.string().nullable(),
+	reviewedSha: z.string().nullable(),
+	reviewAt: z.string().nullable(),
+	boardApprovedSha: z.string().nullable(),
+	conflictStop: z.number().nullable().optional(),
+	conflictFiles: z.array(z.string()).nullable().optional(),
+	revertRange: z.string().nullable().optional(),
+	createdAt: z.number(),
+	updatedAt: z.number(),
+});
+
+const childEdges = z.object({
+	nodes: z.array(
+		z.object({
+			key: z.string(),
+			status: z.string(),
+			deps: z.array(z.string()),
+			layer: z.number(),
+		}),
+	),
+	edges: z.array(z.object({ key: z.string(), dep: z.string() })),
+	layers: z.array(z.array(z.string())),
+});
+
+export const taskDetail = z.object({
+	task: taskRow,
+	column,
+	...detailStageFields.shape,
+	comments: z.array(
+		z.object({
+			id: z.string(),
+			actor,
+			authorName: z.string(),
+			threadId: z.string().nullable(),
+			body: z.string(),
+			createdAt: z.number(),
+		}),
+	),
+	ledger: ledgerRow.nullable(),
+	review: reviewRecord.nullable(),
+	history: z.array(
+		z.object({
+			at: z.number(),
+			event: z.string(),
+			detail: z.string().nullable(),
+		}),
+	),
+	deps: z.array(
+		z.object({
+			key: z.string(),
+			title: z.string(),
+			column,
+			source: z.enum(["depends-on", "explicit"]),
+		}),
+	),
+	adoptable: z.boolean(),
+	reviewPacket: reviewPacket.nullable(),
+	tracker: z.object({ prefix: z.string(), projectName: z.string() }).nullable(),
+	events: z.array(
+		z.object({
+			at: z.number(),
+			actor,
+			kind: z.string(),
+			payload: z.unknown(),
+		}),
+	),
+	attachments: z.array(
+		z.object({
+			id: z.string(),
+			kind: z.string(),
+			ref: z.string(),
+			title: z.string().nullable(),
+			createdAt: z.number(),
+		}),
+	),
+	thread: z
+		.object({
+			id: z.string(),
+			title: z.string().nullable(),
+			startedAt: z.number().nullable(),
+		})
+		.nullable(),
+	stopping: z.boolean(),
+	children: z.array(
+		z.object({ key: z.string(), title: z.string(), status: z.string() }),
+	),
+	childEdges: childEdges.nullable(),
+	revert: z.object({
+		state: z.enum([
+			"unavailable",
+			"available",
+			"pending",
+			"parked",
+			"reverted",
+		]),
+		range: z.object({ base: z.string(), tip: z.string() }).nullable(),
+		reason: z.string().nullable(),
+		sha: z.string().nullable(),
+	}),
+});
+
+const conflict = z.object({
+	key: z.string(),
+	expected: z.number(),
+	message: z.string(),
+});
+
+export const writeResult = z.discriminatedUnion("ok", [
+	z.object({ ok: z.literal(true), detail: taskDetail }),
+	z.object({ ok: z.literal(false), conflict, detail: taskDetail }),
+]);
+
+export const deleteResult = z.discriminatedUnion("ok", [
+	z.object({ ok: z.literal(true), deleted: z.string() }),
+	z.object({ ok: z.literal(false), conflict, detail: taskDetail }),
+]);
+
+export const detailPaused = taskDetail.extend({
+	paused: z.boolean().optional(),
+});
+export type TaskDetail = z.infer<typeof taskDetail>;
+export type WriteResult = z.infer<typeof writeResult>;
+export type DeleteResult = z.infer<typeof deleteResult>;

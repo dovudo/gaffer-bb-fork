@@ -1,0 +1,34 @@
+import type { SettingsIssue } from "../../src/board/ui.js";
+import type { SettingsDraft } from "../../src/ui/index.js";
+
+type InputField = Exclude<keyof SettingsDraft, "verify" | "presetName">;
+
+// The plain text inputs, in form order.
+export const INPUT_FIELDS: readonly { field: InputField; label: string }[] = [
+	{ field: "base", label: "Base branch" },
+	{ field: "install", label: "Install command (empty: none)" },
+	{ field: "maxAttempts", label: "Build attempts" },
+	{ field: "pushAttempts", label: "Push attempts" },
+	{ field: "worktreeRoot", label: "Worktree root" },
+	{
+		field: "repoPath",
+		label: "Repository path (when the bb project has no source path)",
+	},
+	{ field: "investigateModel", label: "Investigate model" },
+];
+
+const FORM_FIELDS: ReadonlySet<string> = new Set([
+	...INPUT_FIELDS.map((input) => input.field),
+	"presetName",
+	"verify",
+]);
+
+// The form field an issue belongs to: its path's first segment (ADR 0028).
+const fieldOf = (issue: SettingsIssue) => issue.field.replace(/\..*$/s, "");
+
+export const issuesOf = (issues: readonly SettingsIssue[], field: string) =>
+	issues.filter((issue) => fieldOf(issue) === field);
+
+// "" issues and issues with no matching form field, shown at the top.
+export const topIssues = (issues: readonly SettingsIssue[]) =>
+	issues.filter((issue) => !FORM_FIELDS.has(fieldOf(issue)));

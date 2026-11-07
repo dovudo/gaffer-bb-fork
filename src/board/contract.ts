@@ -1,0 +1,59 @@
+import { defineRpcContract } from "@get-bb/plugin-sdk";
+import { z } from "zod";
+import { setupContract } from "../setup/index.js";
+import * as input from "./inputs.js";
+import { runActionInput } from "./inputs-flow.js";
+import {
+	deleteResult,
+	detailPaused,
+	taskDetail,
+	writeResult,
+} from "./schema-detail.js";
+import { boardLayout } from "./schema-layout.js";
+import { activityEvent, attention, boardRow, tracker } from "./schema-row.js";
+import * as stub from "./schema-stubs.js";
+import { taskSteps, taskUsage } from "./schema-stubs.js";
+
+// The old Gaffer board contract, trimmed to what the board UI calls, plus layout, retry and runAction
+// (ADRs 0022, 0025; setup 0026–0028).
+export const rpcContract = defineRpcContract({
+	projects: { input: input.emptyInput, output: z.array(tracker) },
+	board: { input: input.trackerInput, output: z.array(boardRow) },
+	layout: { input: input.trackerInput, output: boardLayout },
+	task: { input: input.keyInput, output: taskDetail },
+	activity: { input: input.trackerInput, output: z.array(activityEvent) },
+	attention: { input: input.emptyInput, output: attention },
+	steps: { input: input.keyInput, output: taskSteps },
+	create: { input: input.createInput, output: taskDetail },
+	update: { input: input.updateInput, output: writeResult },
+	edit: { input: input.editInput, output: writeResult },
+	comment: { input: input.commentInput, output: taskDetail },
+	move: { input: input.moveInput, output: writeResult },
+	stop: { input: input.stopInput, output: writeResult },
+	cancel: { input: input.versionInput, output: writeResult },
+	retry: { input: input.versionInput, output: writeResult },
+	runAction: { input: runActionInput, output: writeResult },
+	approve: { input: input.keyInput, output: detailPaused },
+	requestChanges: { input: input.requestChangesInput, output: taskDetail },
+	rebuild: { input: input.versionInput, output: writeResult },
+	investigate: {
+		input: input.keyInput,
+		output: z.object({ threadId: z.string() }).strict(),
+	},
+	resolveConflicts: { input: input.versionInput, output: writeResult },
+	adopt: { input: input.keyInput, output: detailPaused },
+	markMerged: { input: input.markMergedInput, output: writeResult },
+	revert: { input: input.revertInput, output: detailPaused },
+	release: { input: input.versionInput, output: writeResult },
+	setStatus: { input: input.setStatusInput, output: writeResult },
+	delete: { input: input.deleteInput, output: deleteResult },
+	pool: { input: input.emptyInput, output: stub.poolState },
+	usage: { input: input.usageInput, output: taskUsage },
+	configGet: { input: input.projectInput, output: stub.configView },
+	configSet: { input: input.configSetInput, output: stub.configResult },
+	configReset: { input: input.configResetInput, output: stub.configResult },
+	relate: { input: input.edgeInput, output: taskDetail },
+	unrelate: { input: input.edgeInput, output: taskDetail },
+	trackerList: { input: input.emptyInput, output: z.array(stub.trackerRecord) },
+	...setupContract,
+});

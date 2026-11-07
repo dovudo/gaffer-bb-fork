@@ -1,0 +1,41 @@
+import type { Effect } from "gaffer";
+import type { BoardData } from "../flow/index.js";
+import { claimSteps } from "./claim-steps.js";
+import type { Ports } from "./ports.js";
+import { messageOf, say } from "./say.js";
+import { readSettings } from "./settings.js";
+import { needsHuman } from "./shared.js";
+import type { ClaimParams } from "./types.js";
+
+export const claimEffect = (
+	ports: Ports,
+	{ next }: ClaimParams,
+): Effect<BoardData> => ({
+	run: async (run) => {
+		try {
+			const read = await readSettings(ports, run);
+
+			if ("error" in read) {
+				throw new Error(read.error);
+			}
+
+			const claimed = await claimSteps(ports, run, read.settings);
+
+			return {
+				data: ({ threadId: _previous, ...latest }) => ({
+					...latest,
+					...claimed,
+					attempts: 0,
+					reason: null,
+				}),
+				goto: next,
+			};
+		} catch (error) {
+			const reason = `claim failed: ${messageOf(error)}`;
+
+			await say(ports, run, reason);
+
+			return needsHuman(reason);
+		}
+	},
+});

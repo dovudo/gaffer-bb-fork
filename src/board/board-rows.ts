@@ -1,0 +1,48 @@
+import { pinResolver, taskPinned } from "../engine/index.js";
+import { Stage } from "../store/index.js";
+import { columnOfStage } from "./columns.js";
+import { rowStageOf } from "./detail-stage.js";
+import { engineTasks, stageFor, stageIdFor } from "./engine-tasks.js";
+import { ledgerOf } from "./ledger.js";
+import { taskRowOf } from "./rows.js";
+import type { BoardRow } from "./schema-row.js";
+import type { BoardPorts } from "./types.js";
+
+export const boardRows = async (
+	ports: BoardPorts,
+	trackerId: string,
+): Promise<BoardRow[]> => {
+	const tasks = ports.store.listTasks({ projectId: trackerId });
+	const cores = await engineTasks(ports);
+	const keyOf = new Map(tasks.map((task) => [task.id, task.key]));
+	const resolver = pinResolver(ports.store, ports.engine());
+
+	return tasks.map((task) => {
+		const core = cores.get(task.id);
+		const pinned = taskPinned(ports.store, resolver, task, core);
+		const children = tasks.filter((child) => child.parentTaskId === task.id);
+		const counted = children.filter((child) => child.stage !== Stage.Canceled);
+		const parentKey = task.parentTaskId
+			? keyOf.get(task.parentTaskId)
+			: undefined;
+
+		return {
+			...taskRowOf(ports.store, task, core),
+			column: columnOfStage(stageFor(task, core)),
+			...rowStageOf(pinned, stageIdFor(task, core)),
+			ledger: ledgerOf(core),
+			stopping: false,
+			tokens: null,
+			...(parentKey ? { epic: parentKey } : {}),
+			...(children.length > 0
+				? {
+						progress: {
+							done: counted.filter((child) => child.stage === Stage.Done)
+								.length,
+							total: counted.length,
+						},
+					}
+				: {}),
+		};
+	});
+};

@@ -1,0 +1,23 @@
+import type { ReactNode } from "react";
+import { FilterBar } from "../filter-bar/index.js";
+import { NewTask } from "./new-task.js";
+import type { BoardControlsProps } from "./types-header.js";
+import { ViewToggle } from "./view-toggle.js";
+
+// ViewToggle, FilterBar and NewTask.
+export const BoardControls = (props: BoardControlsProps): ReactNode => (
+	<>
+		<ViewToggle
+			view={props.view}
+			disabled={props.tracker === null}
+			onPick={props.onView}
+		/>
+		<FilterBar
+			filters={props.filters}
+			setFilters={props.setFilters}
+			labels={props.labels}
+			search={props.search}
+		/>
+		{props.tracker !== null && <NewTask onCreate={props.onCreate} />}
+	</>
+);

@@ -1,0 +1,43 @@
+# ADRs
+
+Format and rules: `AGENTS.md`, section ADR Rules.
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [0001](0001-use-architecture-decision-records.md) | Use Architecture Decision Records | Accepted |
+| [0002](0002-toolchain.md) | Toolchain | Accepted; check extended by [0036](0036-build-in-check.md) |
+| [0003](0003-coverage.md) | Coverage | Proposed |
+| [0004](0004-gaffer-bb-is-a-bb-plugin.md) | gaffer-bb is a bb plugin | Accepted; build in check per [0036](0036-build-in-check.md) |
+| [0005](0005-gaffer-core-and-postgres-loaded-at-run-time.md) | Gaffer core and Postgres loaded at run time | Accepted |
+| [0006](0006-own-task-store.md) | Own task store | Accepted |
+| [0007](0007-stages-and-effects.md) | Stages and effects | Accepted; closed flow superseded by [0015](0015-flow-spec.md); dispatch by pinned version per [0017](0017-dynamic-registration-by-pinned-version.md) |
+| [0008](0008-git-pipeline.md) | Git pipeline | Accepted; settings superseded by [0013](0013-project-settings-stored-as-data.md) |
+| [0009](0009-agent-threads.md) | Agent threads | Accepted; fixed `built` completion superseded by [0020](0020-build-completion-from-the-pinned-spec.md) |
+| [0010](0010-board-rpc-keeps-the-old-gaffer-contract.md) | Board RPC keeps the old gaffer contract | Accepted; columns and move rules superseded by [0022](0022-board-layout-from-the-active-spec.md)/[0023](0023-moves-from-the-pinned-spec.md); methods extended by [0022](0022-board-layout-from-the-active-spec.md)/[0025](0025-checked-spec-action-calls.md)/[0026](0026-setup-view-and-setup-rpcs.md)/[0027](0027-flow-drafts-from-an-agent-thread.md)/[0028](0028-settings-over-board-rpc.md) |
+| [0011](0011-cli.md) | CLI | Accepted; commands extended by [0030](0030-flow-cli-commands.md); skill rule, `action`'s `callEffect` and, for `action --comment`, the thread comment kind partly superseded by [0037](0037-cli-operates-custom-flows.md) |
+| [0012](0012-browser-safe-board-entry.md) | Browser-safe board entry | Accepted; exports extended by [0022](0022-board-layout-from-the-active-spec.md), [0027](0027-flow-drafts-from-an-agent-thread.md) |
+| [0013](0013-project-settings-stored-as-data.md) | Project settings stored as data | Proposed; extended by [0028](0028-settings-over-board-rpc.md) |
+| [0014](0014-effect-building-blocks.md) | Effect building blocks | Proposed; extended by [0033](0033-custom-effects-as-code.md) |
+| [0015](0015-flow-spec.md) | Flow spec | Proposed; extended by [0033](0033-custom-effects-as-code.md) |
+| [0016](0016-flow-versions-and-task-pins.md) | Flow versions and task pins | Proposed |
+| [0017](0017-dynamic-registration-by-pinned-version.md) | Dynamic registration by pinned version | Proposed |
+| [0018](0018-fenced-effect-calls.md) | Fenced effect calls | Proposed |
+| [0019](0019-keyed-in-process-serializer.md) | Keyed in-process serializer | Proposed |
+| [0020](0020-build-completion-from-the-pinned-spec.md) | Build completion from the pinned spec | Proposed |
+| [0021](0021-applying-a-flow-version.md) | Applying a flow version | Proposed; extended by [0029](0029-expected-latest-guard-on-flow-apply.md) |
+| [0022](0022-board-layout-from-the-active-spec.md) | Board layout from the active spec | Proposed |
+| [0023](0023-moves-from-the-pinned-spec.md) | Moves from the pinned spec | Proposed |
+| [0024](0024-spec-actions-on-the-board.md) | Spec actions on the board | Proposed |
+| [0025](0025-checked-spec-action-calls.md) | Checked spec action calls | Proposed |
+| [0026](0026-setup-view-and-setup-rpcs.md) | Setup view and setup RPCs | Proposed |
+| [0027](0027-flow-drafts-from-an-agent-thread.md) | Flow drafts from an agent thread | Proposed |
+| [0028](0028-settings-over-board-rpc.md) | Settings over board RPC | Proposed |
+| [0029](0029-expected-latest-guard-on-flow-apply.md) | Expected-latest guard on flow apply | Proposed |
+| [0030](0030-flow-cli-commands.md) | Flow CLI commands | Proposed; skill rule, move/action open question and, for `action --comment`, the no-`changed()` rule superseded by [0037](0037-cli-operates-custom-flows.md) |
+| [0031](0031-flow-migrate-command.md) | Flow migrate command | Proposed |
+| [0032](0032-flow-rollback-as-new-version.md) | Flow rollback as a new version | Proposed |
+| [0033](0033-custom-effects-as-code.md) | Custom effects as code | Proposed |
+| [0034](0034-script-runner-in-a-child-process.md) | Script runner in a child process | Proposed |
+| [0035](0035-custom-step-resume.md) | Custom step resume | Proposed |
+| [0036](0036-build-in-check.md) | Build in check | Proposed |
+| [0037](0037-cli-operates-custom-flows.md) | CLI operates custom flows | Proposed |

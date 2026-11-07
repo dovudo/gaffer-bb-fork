@@ -1,0 +1,32 @@
+import { isAbsolute } from "node:path";
+import { z } from "zod";
+
+const text = z.string().min(1);
+const absolutePath = text.refine(isAbsolute, "must be an absolute path");
+const attempts = z.number().int().min(1).max(20);
+
+export const verifyCommand = z.strictObject({ name: text, run: text });
+
+const verifyList = z
+	.array(verifyCommand)
+	.refine(
+		(commands) =>
+			new Set(commands.map((command) => command.name)).size === commands.length,
+		"verify names must be unique",
+	);
+
+// No refinement on the object itself, so `.partial()` stays allowed.
+export const settingsSchema = z.strictObject({
+	base: text,
+	verify: verifyList,
+	install: text.nullable(),
+	maxAttempts: attempts,
+	pushAttempts: attempts,
+	worktreeRoot: absolutePath,
+	repoPath: absolutePath.nullable(),
+	presetName: text.nullable(),
+	investigateModel: text,
+});
+
+// The fields a user sets; `null` clears a nullable field.
+export const settingsPatch = settingsSchema.partial().strict();

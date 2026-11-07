@@ -1,0 +1,54 @@
+import { useState } from "react";
+import { Button } from "../../shared/index.js";
+import { useTaskActions } from "../task-actions/index.js";
+
+/** A plain comment as the person; it does not change the task's status. */
+export const CommentForm = () => {
+	const actions = useTaskActions();
+	const [text, setText] = useState("");
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState<string | null>(null);
+
+	const submit = async () => {
+		setBusy(true);
+		setError(null);
+
+		try {
+			const message = await actions.comment(text);
+
+			setError(message);
+
+			// The text stays when the comment fails, so nothing typed is lost.
+			if (message === null) {
+				setText("");
+			}
+		} finally {
+			setBusy(false);
+		}
+	};
+
+	return (
+		<form
+			className="space-y-2"
+			onSubmit={(event) => {
+				event.preventDefault();
+
+				if (text.trim() !== "") {
+					void submit();
+				}
+			}}
+		>
+			<textarea
+				value={text}
+				onChange={(event) => setText(event.target.value)}
+				aria-label="Comment"
+				placeholder="Leave a comment…"
+				className="h-20 w-full rounded-md border border-border bg-background p-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+			/>
+			<Button type="submit" loading={busy} disabled={text.trim() === ""}>
+				Comment
+			</Button>
+			{error && <p className="text-xs text-destructive">{error}</p>}
+		</form>
+	);
+};

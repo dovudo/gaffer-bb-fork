@@ -1,0 +1,60 @@
+import type { Result } from "gaffer";
+import type { z } from "zod";
+import type { BoardData } from "../flow/index.js";
+import type { Settings } from "../settings/index.js";
+import type { Store } from "../store/index.js";
+import type {
+	approveParams,
+	buildParams,
+	claimParams,
+	customParams,
+	escalateParams,
+	gotoParams,
+	mergeParams,
+	notifyParams,
+	rebuildParams,
+	retryParams,
+	revertParams,
+	reworkParams,
+	stopThenParams,
+	verifyParams,
+} from "./params.js";
+
+// The JSON-serializable result of the durable `settings` step.
+export type SettingsRead = { settings: Settings } | { error: string };
+
+// What the settings getter reads; effects themselves see only `Ports.settings`.
+export type SettingsStore = Pick<
+	Store,
+	"getTaskById" | "getProject" | "getSettings" | "settingsConfigured"
+>;
+
+// The JSON-serializable `custom cwd` step result (ADR 0035); worktree = data.worktreePath ?? null.
+export type CwdFound = {
+	root: string;
+	cwd: string;
+	worktree: string | null;
+	key: string;
+	prefix: string;
+};
+export type CwdRead = CwdFound | { error: string };
+
+// A custom effect's note body (without the `Gaffer: ` prefix) and its routing.
+export type CustomOutcome = { body: string; result: Result<BoardData> };
+
+export type Shas = { baseSha: string | null; mergedSha: string | null };
+
+export type GotoParams = z.infer<typeof gotoParams>;
+export type StopThenParams = z.infer<typeof stopThenParams>;
+export type NotifyParams = z.infer<typeof notifyParams>;
+export type EscalateParams = z.infer<typeof escalateParams>;
+export type ClaimParams = z.infer<typeof claimParams>;
+export type BuildParams = z.infer<typeof buildParams>;
+export type VerifyParams = z.infer<typeof verifyParams>;
+export type ApproveParams = z.infer<typeof approveParams>;
+export type MergeParams = z.infer<typeof mergeParams>;
+export type ReworkParams = z.infer<typeof reworkParams>;
+export type RebuildParams = z.infer<typeof rebuildParams>;
+export type RetryParams = z.infer<typeof retryParams>;
+export type RevertParams = z.infer<typeof revertParams>;
+export type CustomParams = z.infer<typeof customParams>;

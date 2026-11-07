@@ -1,0 +1,34 @@
+import { CommentKind } from "../store/index.js";
+import type { ActivityEvent } from "./schema-row.js";
+import type { BoardPorts } from "./types.js";
+
+const LIMIT = 200;
+const ACTORS: Record<CommentKind, ActivityEvent["actor"]> = {
+	[CommentKind.User]: "you",
+	[CommentKind.Agent]: "agent",
+	[CommentKind.System]: "gaffer",
+};
+
+export const activityOf = (
+	ports: BoardPorts,
+	trackerId: string,
+): ActivityEvent[] =>
+	ports.store
+		.listTasks({ projectId: trackerId })
+		.flatMap((task) =>
+			ports.store.listComments(task.id).map((comment) => ({ task, comment })),
+		)
+		.sort(
+			(left, right) =>
+				right.comment.createdAt.localeCompare(left.comment.createdAt) ||
+				right.comment.id - left.comment.id,
+		)
+		.slice(0, LIMIT)
+		.map(({ task, comment }) => ({
+			taskKey: task.key,
+			title: task.title,
+			at: Date.parse(comment.createdAt),
+			event: comment.kind === CommentKind.System ? "gaffer" : "comment",
+			actor: ACTORS[comment.kind],
+			text: comment.body.split("\n")[0] ?? "",
+		}));

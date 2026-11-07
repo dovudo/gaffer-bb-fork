@@ -1,0 +1,44 @@
+import type { PluginCliOptionValues } from "@get-bb/plugin-sdk";
+import { fail } from "./errors.js";
+import type { settingsFields } from "./settings-options.js";
+
+// `name=run`, split at the first `=`; an empty name or run is left to zod.
+const verifyOf = (value: string) => {
+	const separator = value.indexOf("=");
+
+	return separator < 0
+		? fail(`--verify ${value}: use name=run`, "invalid_value")
+		: { name: value.slice(0, separator), run: value.slice(separator + 1) };
+};
+
+// The SDK resolves an absent repeatable `--verify` to `[]`, so only `--clear-verify`
+// empties the list; given values replace it.
+const verifyPatch = (values: string[], clear: boolean) => {
+	if (clear) {
+		return [];
+	}
+
+	return values.length > 0 ? values.map(verifyOf) : undefined;
+};
+
+// The settings patch from the given options; options that were not given are left
+// out. `--clear-*` stores null. The store validates the patch.
+export const settingsPatchOf = (
+	options: PluginCliOptionValues<typeof settingsFields>,
+) => {
+	const fields = {
+		base: options.base,
+		verify: verifyPatch(options.verify, options["clear-verify"]),
+		install: options["clear-install"] ? null : options.install,
+		maxAttempts: options["max-attempts"],
+		pushAttempts: options["push-attempts"],
+		worktreeRoot: options["worktree-root"],
+		repoPath: options["clear-repo-path"] ? null : options["repo-path"],
+		presetName: options["clear-preset"] ? null : options.preset,
+		investigateModel: options["investigate-model"],
+	};
+
+	return Object.fromEntries(
+		Object.entries(fields).filter(([, value]) => value !== undefined),
+	);
+};
