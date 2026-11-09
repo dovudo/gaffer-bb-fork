@@ -232,7 +232,7 @@ const review = async (
 		const detail = waited.detail ? ` (${waited.detail})` : "";
 
 		return {
-			error: `the reviewer thread ended as ${waited.outcome}${detail}`,
+			error: `the reviewer thread ${threadId} ended as ${waited.outcome}${detail}`,
 		};
 	}
 

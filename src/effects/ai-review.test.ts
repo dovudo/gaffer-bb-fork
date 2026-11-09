@@ -259,7 +259,7 @@ describe("aiReview", () => {
 
 		expect(result.goto).toBe(StageName.NeedsHuman);
 		expect(result.data?.reason).toBe(
-			"AI-ревью не выполнено: the reviewer thread ended as error",
+			"AI-ревью не выполнено: the reviewer thread thread-1 ended as error",
 		);
 		expect(world.stopped).toEqual(["thread-1"]);
 	});
@@ -269,7 +269,7 @@ describe("aiReview", () => {
 		const result = await runOnce(world);
 
 		expect(result.data?.reason).toBe(
-			"AI-ревью не выполнено: the reviewer thread ended as blocked",
+			"AI-ревью не выполнено: the reviewer thread thread-1 ended as blocked",
 		);
 		expect(world.stopped).toEqual(["thread-1"]);
 	});
@@ -279,7 +279,7 @@ describe("aiReview", () => {
 		const result = await runOnce(world, { waitSeconds: 60 });
 
 		expect(result.data?.reason).toBe(
-			"AI-ревью не выполнено: the reviewer thread ended as timeout",
+			"AI-ревью не выполнено: the reviewer thread thread-1 ended as timeout",
 		);
 	});
 
