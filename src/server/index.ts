@@ -1,6 +1,7 @@
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { boardMark, boardRealtime, registerBoard } from "../board/index.js";
 import { registerCli } from "../cli/index.js";
+import { pluginPlace } from "../core/index.js";
 import { bindGit, realExec } from "../git/index.js";
 import { registerRpc } from "../rpc/index.js";
 import { createStore, migrations } from "../store/index.js";
@@ -48,6 +49,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	registerEvents(bb, store, current);
 	registerService(bb, {
 		...engine,
+		place: pluginPlace(db.name),
 		onEngine: (next) => {
 			ref.engine = next;
 		},

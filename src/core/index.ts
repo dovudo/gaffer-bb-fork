@@ -1,5 +1,10 @@
 export { loadModules } from "./load.js";
-export { startPostgres } from "./postgres.js";
+export {
+	LEGACY_DATA_DIR,
+	pluginPlace,
+	prepareDataDir,
+	startPostgres,
+} from "./postgres.js";
 export { runCore } from "./start.js";
 export { getRuntime, isReady, isRunning } from "./state.js";
 export {

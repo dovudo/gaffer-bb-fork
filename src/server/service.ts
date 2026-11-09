@@ -8,6 +8,8 @@ export const PASS_INTERVAL_MS = 1000;
 type Service = {
 	load: () => Promise<Core>;
 	postgres: () => Promise<Parameters<typeof startPostgres>[0]>;
+	// Where the engine's Postgres keeps its data.
+	place: Parameters<typeof startPostgres>[1];
 	build: () => Promise<Engine>;
 	onEngine: (engine: Engine | null) => void;
 	watchBoard: (signal: AbortSignal) => Promise<void>;
@@ -24,7 +26,12 @@ export const registerService = (bb: BbPluginApi, service: Service) => {
 				runCore(
 					{
 						load: service.load,
-						startPostgres: async () => startPostgres(await service.postgres()),
+						startPostgres: async () =>
+							startPostgres(
+								await service.postgres(),
+								service.place,
+								(message) => bb.log.warn(`postgres: ${message}`),
+							),
 					},
 					signal,
 				),
