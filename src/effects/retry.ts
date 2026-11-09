@@ -28,7 +28,7 @@ export const retryEffect = (
 		}
 
 		return {
-			data: ({ threadId: _threadId, ...rest }) => ({
+			data: ({ threadId: _threadId, budgetStage: _stopped, ...rest }) => ({
 				...rest,
 				reason: null,
 				review: null,

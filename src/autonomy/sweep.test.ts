@@ -8,6 +8,7 @@ describe("sweep", () => {
 		let waiting: { text: string | null } | null = { text: "Q?" };
 		const sweep = createSweep({
 			threads: {
+				get: async () => ({ status: "active", deleted: false }),
 				waiting: async (threadId) => {
 					asked.push(threadId);
 
@@ -47,6 +48,7 @@ describe("sweep", () => {
 		const escalated: string[] = [];
 		const sweep = createSweep({
 			threads: {
+				get: async () => ({ status: "active", deleted: false }),
 				waiting: async (threadId) => {
 					if (threadId === "bad") {
 						throw new Error("gone");
@@ -66,5 +68,60 @@ describe("sweep", () => {
 
 		expect(warns).toEqual(["sweep of bad: Error: gone"]);
 		expect(escalated).toEqual(["good"]);
+	});
+
+	describe("a dropped idle event", () => {
+		const world = (
+			statuses: string[],
+			waiting: { text: string | null } | null = null,
+		) => {
+			const finished: string[] = [];
+			const sweep = createSweep({
+				threads: {
+					get: async () => ({
+						status: statuses.shift() ?? "idle",
+						deleted: false,
+					}),
+					waiting: async () => waiting,
+				},
+				escalate: async () => {},
+				finished: async (threadId) => finished.push(threadId),
+				warn: () => {},
+				every: 1,
+			});
+			const passes = async (n: number) => {
+				for (let pass = 0; pass < n; pass += 1) {
+					sweep.building("thr-1");
+					await sweep.pass();
+				}
+			};
+
+			return { finished, passes };
+		};
+
+		it("is recovered once a builder is seen idle on two sweeps in a row", async () => {
+			const w = world(["idle", "idle"]);
+
+			await w.passes(1);
+			expect(w.finished).toEqual([]);
+			await w.passes(1);
+			expect(w.finished).toEqual(["thr-1"]);
+		});
+
+		it("is not recovered from a single sighting, nor when the thread worked in between", async () => {
+			const w = world(["idle", "active", "idle"]);
+
+			await w.passes(3);
+
+			expect(w.finished).toEqual([]);
+		});
+
+		it("never finishes a thread that waits for an answer", async () => {
+			const w = world(["idle", "idle", "idle"], { text: "Q?" });
+
+			await w.passes(3);
+
+			expect(w.finished).toEqual([]);
+		});
 	});
 });

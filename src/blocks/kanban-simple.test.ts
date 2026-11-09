@@ -56,7 +56,7 @@ describe("moves, recorded before the blocks refactor", () => {
 			goto: "todo",
 			group: undefined,
 			limit: undefined,
-			steps: ["stop threads", "remove ai review copy"],
+			steps: ["stop threads", "remove ai review copy", "remove planner copy"],
 		});
 	});
 
@@ -66,7 +66,7 @@ describe("moves, recorded before the blocks refactor", () => {
 			goto: "backlog",
 			group: undefined,
 			limit: undefined,
-			steps: ["stop threads", "remove ai review copy"],
+			steps: ["stop threads", "remove ai review copy", "remove planner copy"],
 		});
 	});
 
@@ -76,7 +76,7 @@ describe("moves, recorded before the blocks refactor", () => {
 			goto: "canceled",
 			group: undefined,
 			limit: undefined,
-			steps: ["stop threads", "remove ai review copy"],
+			steps: ["stop threads", "remove ai review copy", "remove planner copy"],
 		});
 	});
 });

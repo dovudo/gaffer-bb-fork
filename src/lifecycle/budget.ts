@@ -10,13 +10,18 @@ import {
 import { InternalEffect } from "../versions/index.js";
 import type { Lifecycle } from "./types.js";
 
-// Stages where a stop makes no sense: a person already has the task, or it is not running.
-const NOT_RUNNING: string[] = [
-	StageName.NeedsHuman,
-	StageName.Done,
-	StageName.Canceled,
-	StageName.Backlog,
-	StageName.Todo,
+// The stages where an agent of the task is at work, so a stop over the budget makes sense: the code flow,
+// the flow without git (preparing, working) and the planner. Anywhere else (a person has the task, a pull
+// request is open, a plan waits for review, it is done or not started) a late idle event of an earlier thread
+// must not stop the task. An allow list, so a stage added later is never stopped by accident.
+const RUNNING: string[] = [
+	StageName.Claiming,
+	StageName.Building,
+	StageName.Verifying,
+	"ai_review",
+	"preparing",
+	"working",
+	"planning",
 ];
 
 // After an agent turn: keeps the thread's token total (idempotent), then, if the task is over its budget,
@@ -45,7 +50,7 @@ export const afterAgentTurn = async (
 	return engine.versions.serialize(task.projectId, async () => {
 		const core = await coreTaskOf(engine, link.taskId);
 
-		if (!core || core.effectName || NOT_RUNNING.includes(core.stageName)) {
+		if (!core || core.effectName || !RUNNING.includes(core.stageName)) {
 			return false;
 		}
 

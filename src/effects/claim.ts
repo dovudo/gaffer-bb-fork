@@ -22,7 +22,7 @@ export const claimEffect = (
 			const claimed = await claimSteps(ports, run, read.settings);
 
 			return {
-				data: ({ threadId: _previous, ...latest }) => ({
+				data: ({ threadId: _previous, budgetStage: _stopped, ...latest }) => ({
 					...latest,
 					...claimed,
 					attempts: 0,

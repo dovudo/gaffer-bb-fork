@@ -1,7 +1,7 @@
 import type { Effect } from "gaffer";
 import type { BoardData } from "../flow/index.js";
 import type { Ports } from "./ports.js";
-import { removeReviewCopy } from "./retry-worktree.js";
+import { removePlannerCopy, removeReviewCopy } from "./retry-worktree.js";
 import { goTo } from "./shared.js";
 import type { GotoParams, StopThenParams } from "./types.js";
 
@@ -27,6 +27,13 @@ export const stopThenEffect = (
 		// A review cut short by the stop leaves its checkout behind.
 		await step("remove ai review copy", async (signal) => {
 			await removeReviewCopy(ports, task.data, signal);
+
+			return true;
+		});
+
+		// A goal canceled while its planner ran leaves the planner's checkout behind.
+		await step("remove planner copy", async (signal) => {
+			await removePlannerCopy(ports, task.data, signal);
 
 			return true;
 		});

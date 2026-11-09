@@ -227,6 +227,13 @@ export const createE2e = (
 		send: async (threadId, text) => {
 			calls.push(`send ${threadId}`);
 			await fake.threads.send(threadId, text);
+			// Like bb: a steered thread starts a turn at once, so it is no longer idle.
+			const steered = fake.infos.get(threadId);
+
+			if (steered && !steered.deleted) {
+				steered.status = "active";
+			}
+
 			await world.afterSend?.(threadId);
 		},
 		stop: async (threadId) => {
@@ -309,6 +316,8 @@ export const createE2e = (
 					threadId,
 					text,
 				),
+			// As in the server: a builder seen idle on two sweeps is handed to the idle handler.
+			finished: (threadId) => lifecycle.idle(threadId),
 			warn,
 			every: 1,
 		});

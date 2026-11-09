@@ -7,6 +7,7 @@ import { registerCli } from "../cli/index.js";
 import { pluginPlace } from "../core/index.js";
 import { bindGit, realExec } from "../git/index.js";
 import { IMPORT_SETTINGS } from "../import/settings.js";
+import { lifecycleHandlers } from "../lifecycle/index.js";
 import {
 	bbSend,
 	createNotifier,
@@ -18,6 +19,7 @@ import { type HostCall, remoteMachines } from "../remote/index.js";
 import { registerRpc } from "../rpc/index.js";
 import { createStore, migrations } from "../store/index.js";
 import { bbThreads } from "../threads/index.js";
+import { bbThreadTokens } from "../threads/tokens.js";
 import { registerAutonomy } from "./autonomy.js";
 import { engineHost } from "./engine-host.js";
 import { engineRef } from "./engine-ref.js";
@@ -61,10 +63,18 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		now: Date.now,
 		warn,
 	});
+	// The same handlers as bb's thread events (events.ts), for the sweep's recovered idle events.
+	const lifecycle = lifecycleHandlers({
+		store,
+		agents: { tokens: bbThreadTokens(bb) },
+		engine: current,
+		warn,
+	});
 	const sweep = createSweep({
 		threads,
 		escalate: (threadId, text) =>
 			escalateWaiting({ store, engine: current, warn }, threadId, text),
+		finished: (threadId) => lifecycle.idle(threadId),
 		warn,
 	});
 	const plans = plannerWiring(bb, store);

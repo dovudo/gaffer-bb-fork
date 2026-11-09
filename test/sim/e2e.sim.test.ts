@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	createE2e,
 	type E2e,
@@ -9,6 +9,9 @@ import {
 	MINUTE,
 	planOf,
 } from "./e2e-world.js";
+
+// Real git in every scenario: alone a full path takes about 5 s, more under a parallel test run.
+vi.setConfig({ testTimeout: 30_000 });
 
 let w: E2e;
 
@@ -1122,12 +1125,9 @@ describe("9. races", () => {
 		expect(w.ghCreates()).toBe(1);
 	});
 
-	// Expected: an idle event that arrives while `build` is steering a live thread (after a person's answer or
-	// a rework) is not lost, as the spawn path guarantees with its `check finished` step. Actual: the steer
-	// path (src/effects/build.ts, `check thread` / `steer thread`) returns with no goto and no finished
-	// check; the lifecycle drops the idle event because an effect is running (src/lifecycle/complete.ts);
-	// the task stays in `building` with an idle agent until a person stops it.
-	it.fails("an idle event while build steers the live thread still moves the task on", async () => {
+	// D2 (fixed): an idle event dropped while `build` steers the live thread is recovered by the builder
+	// sweep (src/autonomy/sweep.ts), which hands a thread seen idle on two sweeps to the idle handler.
+	it("an idle event while build steers the live thread still moves the task on", async () => {
 		await afterA({ a: [], b: ["a"] });
 		const { threadId } = w.builder("ABC-3");
 
@@ -1148,6 +1148,7 @@ describe("9. races", () => {
 			await w.lifecycle.idle(id);
 		};
 		await w.act("ABC-3", "answer", "ответ");
+		await w.settle();
 
 		expect(w.stageOf("ABC-3")).not.toBe("building");
 	});
@@ -1334,7 +1335,7 @@ describe("extra: seams between the features", () => {
 	// for it. Actual: src/lifecycle/budget.ts NOT_RUNNING lacks `review`, `pr_open`, `plan_review`, `epic`; a
 	// late idle event of the builder (the user talked to the thread by hand) with a total above the limit
 	// calls the internal overBudget effect, which moves the task with an open PR to needs_human.
-	it.fails("a late idle event of the builder does not pull a task with an open PR into needs_human", async () => {
+	it("a late idle event of the builder does not pull a task with an open PR into needs_human", async () => {
 		await single({ settings: { tokenBudget: 5000 } });
 		await built("ABC-1", 1000);
 		expect(w.stageOf("ABC-1")).toBe("pr_open");
@@ -1347,7 +1348,7 @@ describe("extra: seams between the features", () => {
 	// Expected: a person who restarts a budget-stopped task with "retry" does not leave the old stop behind
 	// (budgetStage names the stage "continue with a new limit" would jump back to, and the detail still says
 	// "stopped by the budget"). Actual: claim/retry do not clear data.budgetStage.
-	it.fails("retry after a budget stop clears the stop mark", async () => {
+	it("retry after a budget stop clears the stop mark", async () => {
 		await single({ settings: { tokenBudget: 5000 } });
 		w.agentCommit("ABC-1");
 		await w.agentIdle("ABC-1", 6000);
@@ -1363,7 +1364,7 @@ describe("extra: seams between the features", () => {
 	// Expected: cancelling a goal whose planner died leaves no checkout of the planner behind (ADR 0046: the
 	// planner's checkout `<worktreeRoot>/<KEY>.plan` is removed afterwards). Actual: only the effect itself
 	// removes it (`planner: cleanup`); `stopThen` removes the AI review copy only (src/effects/simple.ts).
-	it.fails("cancelling a goal after the planner's process died removes the planner checkout", async () => {
+	it("cancelling a goal after the planner's process died removes the planner checkout", async () => {
 		w = createE2e();
 		w.world.planAgent = () => "idle";
 		await w.pass();

@@ -63,3 +63,35 @@ export const removeWorktree = async (
 		return messageOf(error);
 	}
 };
+
+// A goal's planner works in `<worktreeRoot>/<KEY>.plan` (plan-steps.ts). A goal canceled while the planner ran,
+// or after its process died, would keep that checkout forever. Best effort and silent, and only for a goal:
+// any other task has no plan record and nothing to remove.
+export const removePlannerCopy = async (
+	ports: Ports,
+	data: BoardData,
+	signal: AbortSignal,
+): Promise<void> => {
+	try {
+		if (ports.store.getPlanData(data.taskId) === undefined) {
+			return;
+		}
+
+		const located = await ports.projects.locate(data.taskId, signal);
+		const root = ports.settings(data.taskId).worktreeRoot.replace(/\/+$/, "");
+		const directory = `${root}/${located.key}.plan`;
+		const repoPath = located.repoPath ?? ports.settings(data.taskId).repoPath;
+
+		if (repoPath) {
+			await ports.git.removeWorktree(repoPath, directory, signal);
+		} else {
+			await ports.git.run(
+				`rm -rf '${directory.replace(/'/g, "'\\''")}'`,
+				"/",
+				signal,
+			);
+		}
+	} catch {
+		// Nothing more can be done here.
+	}
+};

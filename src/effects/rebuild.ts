@@ -12,7 +12,7 @@ export const rebuildEffect = (
 		const reason = rebuildReason(task.data.reason);
 
 		return {
-			data: (current) => ({
+			data: ({ budgetStage: _stopped, ...current }) => ({
 				...current,
 				reason,
 				attempts: 0,
