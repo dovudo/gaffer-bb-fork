@@ -15,6 +15,9 @@ export const projectSettingsOutput = z.object({
 	settings: settingsSchema.nullable(),
 	issue: settingsIssue.nullable(),
 	presetNames: z.array(z.string()),
+	// The project's prefix and the bb project it is linked to (read-only here; ADR 0049).
+	prefix: z.string(),
+	bbProjectId: z.string().nullable(),
 });
 
 // `patch` holds only the changed fields; store.updateSettings validates it.

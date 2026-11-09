@@ -73,6 +73,8 @@ export type Host = {
 		bbProjectId: string,
 		signal: AbortSignal,
 	) => Promise<string | null>;
+	// The host ids of the sources of a bb project; absent turns the machine guard off (ADR 0049).
+	sourceHosts?: (bbProjectId: string, signal: AbortSignal) => Promise<string[]>;
 	threads: Threads;
 	// Aborts when the current service start stops; scripts are fenced by it.
 	stopSignal: () => AbortSignal;

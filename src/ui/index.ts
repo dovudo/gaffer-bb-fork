@@ -24,6 +24,7 @@ export * from "./layout-drop.js";
 export * from "./layout-group.js";
 export * from "./layout-page.js";
 export { moveRefusalIn } from "./layout-refusal.js";
+export { type LinkView, linkView } from "./link-view.js";
 export { parseMarkdown } from "./markdown.js";
 export { parseInline } from "./markdown-inline.js";
 export * from "./needs-you.js";

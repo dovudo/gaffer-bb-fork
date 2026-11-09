@@ -2,6 +2,7 @@ import { readContract } from "../contract/index.js";
 import { autonomyRules, BUILDER_ROLE, seedPrompt } from "../prompt/index.js";
 import { Autonomy, type Settings } from "../settings/index.js";
 import { LiveStatus } from "../store/index.js";
+import { linkProblem } from "./link-guard.js";
 import type { Ports } from "./ports.js";
 import { messageOf, type Run, say } from "./say.js";
 import { spawnTarget } from "./target.js";
@@ -30,6 +31,12 @@ export const spawnAgent = async (
 
 	if ("error" in target) {
 		return { error: target.error };
+	}
+
+	const problem = await linkProblem(ports, run, settings);
+
+	if (problem) {
+		return { error: problem };
 	}
 
 	const { task, project, preset } = target;

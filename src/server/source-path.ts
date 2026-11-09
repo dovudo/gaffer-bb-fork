@@ -14,3 +14,20 @@ export const sourcePathOf =
 
 		return source?.path ?? null;
 	};
+
+// The distinct bb hosts that hold a source of the project.
+export const hostIdsOf = (project: { sources: { hostId: string }[] }) => [
+	...new Set(project.sources.map((source) => source.hostId)),
+];
+
+// The ids of the bb hosts that hold a source of the bb project (ADR 0049); throws when bb cannot read it.
+export const sourceHostsOf =
+	(bb: BbPluginApi) =>
+	async (bbProjectId: string, signal: AbortSignal): Promise<string[]> => {
+		const project = await bb.sdk.projects.get({
+			projectId: bbProjectId,
+			signal,
+		});
+
+		return hostIdsOf(project);
+	};

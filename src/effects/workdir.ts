@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { Effect } from "gaffer";
 import type { BoardData } from "../flow/index.js";
+import { linkProblem } from "./link-guard.js";
 import type { Ports } from "./ports.js";
 import { messageOf, say } from "./say.js";
 import { readSettings } from "./settings.js";
@@ -23,6 +24,14 @@ export const workdirEffect = (
 
 			if ("error" in read) {
 				throw new Error(read.error);
+			}
+
+			const problem = await linkProblem(ports, run, read.settings);
+
+			if (problem) {
+				await say(ports, run, problem);
+
+				return needsHuman(problem);
 			}
 
 			const task = ports.store.getTaskById(taskId);

@@ -46,6 +46,19 @@ export const projectFunctions = (db: Database.Database) => {
 			.all()
 			.map((row) => projectRow.parse(row));
 
+	// Points the project at another bb project; undefined when the project does not exist.
+	const setBbProjectId = (
+		id: string,
+		bbProjectId: string,
+	): Project | undefined => {
+		db.prepare("UPDATE projects SET bb_project_id = ? WHERE id = ?").run(
+			bbProjectId,
+			id,
+		);
+
+		return getProject(id);
+	};
+
 	const deleteProject = (id: string): boolean =>
 		db.prepare("DELETE FROM projects WHERE id = ?").run(id).changes > 0;
 
@@ -54,6 +67,7 @@ export const projectFunctions = (db: Database.Database) => {
 		getProject,
 		getProjectByPrefix,
 		listProjects,
+		setBbProjectId,
 		deleteProject,
 	};
 };

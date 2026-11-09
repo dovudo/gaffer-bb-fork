@@ -14,7 +14,7 @@ import type { Lifecycle } from "./types.js";
 // the flow without git (preparing, working) and the planner. Anywhere else (a person has the task, a pull
 // request is open, a plan waits for review, it is done or not started) a late idle event of an earlier thread
 // must not stop the task. An allow list, so a stage added later is never stopped by accident.
-const RUNNING: string[] = [
+export const RUNNING: string[] = [
 	StageName.Claiming,
 	StageName.Building,
 	StageName.Verifying,

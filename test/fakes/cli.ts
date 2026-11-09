@@ -1,10 +1,14 @@
 import type { PluginCliContext } from "@get-bb/plugin-sdk";
 import { cliSpec } from "../../src/cli/index.js";
+import type { MachinePort } from "../../src/cli/types.js";
 import { fakeThreads } from "../../src/threads/index.js";
 import { createTestEngine } from "./engine.js";
 
 // The CLI over the fake core, an in-memory store and fake threads.
-export const createTestCli = (files: Record<string, string> = {}) => {
+export const createTestCli = (
+	files: Record<string, string> = {},
+	machine?: MachinePort,
+) => {
 	const base = createTestEngine();
 	const fake = fakeThreads();
 	const changes: number[] = [];
@@ -16,6 +20,7 @@ export const createTestCli = (files: Record<string, string> = {}) => {
 			files[path] ?? Promise.reject(new Error("ENOENT")),
 		changed: () => changes.push(changes.length),
 		engineStatus: () => ({ ready: true, message: null }),
+		...(machine ? { machine } : {}),
 	});
 	const run = (argv: string[], ctx: PluginCliContext = {}) =>
 		registration.run(argv, ctx);

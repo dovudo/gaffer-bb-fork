@@ -18,6 +18,23 @@ describe("projects", () => {
 		expect(store.listProjects()).toEqual([project]);
 	});
 
+	it("re-points a project at another bb project", () => {
+		const store = openStore();
+		const project = store.createProject({
+			prefix: "GAF",
+			name: "x",
+			bbProjectId: "proj_old",
+		});
+		const other = store.createProject({ prefix: "OTH", name: "y" });
+
+		expect(store.setBbProjectId(project.id, "proj_new")?.bbProjectId).toBe(
+			"proj_new",
+		);
+		expect(store.getProject(project.id)?.bbProjectId).toBe("proj_new");
+		expect(store.getProject(other.id)?.bbProjectId).toBeNull();
+		expect(store.setBbProjectId("missing", "proj_new")).toBeUndefined();
+	});
+
 	it("rejects lowercase and duplicate prefixes", () => {
 		const store = openStore();
 

@@ -116,6 +116,9 @@ export const createE2e = (
 		flow?: URL;
 		// Turns the PR self-check on (the server always has it); absent leaves it out of the world.
 		prWatch?: Partial<PrWatchConfig>;
+		// The bb hosts that hold a source of each bb project (ADR 0049); given, it wires the machine guard and
+		// the lookups of `project link`. A bb project missing here is one bb cannot read. Absent leaves it off.
+		sources?: Record<string, string[]>;
 	} = {},
 ) => {
 	const dir = mkdtempSync(join(tmpdir(), "gaffer-e2e-"));
@@ -244,7 +247,20 @@ export const createE2e = (
 			...options.prWatch,
 		} as PrWatchConfig,
 		watchGit: null as null | ((taskId: string) => Git),
+		// The sources by bb project id, edited by tests; the lookups read it on every call.
+		sources: { ...options.sources } as Record<string, string[]>,
 	};
+	const sourceHosts = options.sources
+		? async (bbProjectId: string): Promise<string[]> => {
+				const hosts = world.sources[bbProjectId];
+
+				if (!hosts) {
+					throw new Error(`project ${bbProjectId} not found`);
+				}
+
+				return hosts;
+			}
+		: undefined;
 	let store = setup;
 
 	const agents: Ports["agents"] = {
@@ -321,6 +337,7 @@ export const createE2e = (
 				publish: () => {},
 				warn: (message) => warns.push(message),
 				sourcePath: async () => repo,
+				...(sourceHosts ? { sourceHosts } : {}),
 				stopSignal: () => new AbortController().signal,
 				plans,
 			},
@@ -401,6 +418,17 @@ export const createE2e = (
 		readFile: async () => "",
 		changed: () => {},
 		engineStatus: () => ({ ready: true, message: null }),
+		...(sourceHosts
+			? {
+					machine: {
+						sourceHosts,
+						sourcePath: async () => repo,
+						check: async () => {
+							throw new Error("machine check is not simulated");
+						},
+					},
+				}
+			: {}),
 	});
 	const boardPorts: BoardPorts = {
 		store: v.store,
@@ -412,6 +440,7 @@ export const createE2e = (
 		sleep: async () => {},
 		warn,
 		sourcePath: async () => repo,
+		...(sourceHosts ? { sourceHosts } : {}),
 	};
 	const board = boardHandlers(boardPorts);
 

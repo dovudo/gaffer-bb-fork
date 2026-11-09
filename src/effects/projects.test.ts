@@ -54,4 +54,38 @@ describe("storeProjects", () => {
 			`project of task ${task.id} not found`,
 		);
 	});
+
+	it("lists the hosts of the linked project's sources, none without a link", async () => {
+		const linked = setup("bb1");
+		const asked: string[] = [];
+		const hosts = async (id: string) => {
+			asked.push(id);
+
+			return ["host-a", "host-b"];
+		};
+		const projects = storeProjects(linked.store, async () => null, hosts);
+
+		expect(await projects.sourceHosts?.(linked.task.id, signal)).toEqual({
+			prefix: "ABC",
+			bbProjectId: "bb1",
+			hostIds: ["host-a", "host-b"],
+		});
+		expect(asked).toEqual(["bb1"]);
+
+		const bare = setup();
+		const unlinked = storeProjects(bare.store, async () => null, hosts);
+
+		expect(await unlinked.sourceHosts?.(bare.task.id, signal)).toEqual({
+			prefix: "ABC",
+			bbProjectId: null,
+			hostIds: [],
+		});
+		expect(asked).toEqual(["bb1"]);
+	});
+
+	it("has no sourceHosts without a host lookup", () => {
+		expect(
+			storeProjects(openStore(), async () => null).sourceHosts,
+		).toBeUndefined();
+	});
 });
