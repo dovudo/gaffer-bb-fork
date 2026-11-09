@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Priority, Stage } from "../store/index.js";
 import { Column } from "./columns.js";
+import { prView } from "./pr.js";
 import { ledgerSummary } from "./schema-ledger.js";
 import { rowStageFields } from "./schema-stage.js";
 
@@ -42,6 +43,7 @@ export const boardRow = taskRow.extend({
 	column,
 	...rowStageFields.shape,
 	ledger: ledgerSummary.nullable(),
+	pr: prView.optional(),
 	stopping: z.boolean(),
 	tokens: z.number().nullable().optional(),
 	epic: z.string().optional(),

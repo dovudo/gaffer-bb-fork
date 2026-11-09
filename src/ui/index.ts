@@ -26,6 +26,7 @@ export { moveRefusalIn } from "./layout-refusal.js";
 export { parseMarkdown } from "./markdown.js";
 export { parseInline } from "./markdown-inline.js";
 export * from "./needs-you.js";
+export { prChipText, prStateText, stageCaption } from "./pr-text.js";
 export { PRIORITIES } from "./priorities.js";
 export { PROJECT_PALETTE, projectColor } from "./project-color.js";
 export * from "./projects.js";

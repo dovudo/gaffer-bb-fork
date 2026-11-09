@@ -40,7 +40,12 @@ const unavailable = async (
 		);
 
 		return {
-			data: (latest) => ({ ...latest, aiReviewRound: null, reason: null }),
+			data: (latest) => ({
+				...latest,
+				aiReviewRound: null,
+				aiVerdict: null,
+				reason: null,
+			}),
 			goto: params.pass,
 		};
 	}
@@ -59,6 +64,7 @@ const unavailable = async (
 		data: (latest) => ({
 			...(parked.data ? parked.data(latest) : latest),
 			aiReviewRound: null,
+			aiVerdict: null,
 		}),
 	};
 };
@@ -70,6 +76,7 @@ const decide = async (
 	round: number,
 	key: string,
 	reply: Reviewed,
+	sha: string,
 ): Promise<Result<BoardData>> => {
 	const label = `AI review (${params.model}), round ${round}/${params.maxRounds}`;
 	const lead = reply.summary ? `Summary: ${reply.summary}\n\n` : "";
@@ -85,7 +92,12 @@ const decide = async (
 		await say("passed");
 
 		return {
-			data: (latest) => ({ ...latest, aiReviewRound: null, reason: null }),
+			data: (latest) => ({
+				...latest,
+				aiReviewRound: null,
+				aiVerdict: { sha, verdict: "passed" },
+				reason: null,
+			}),
 			goto: params.pass,
 		};
 	}
@@ -104,6 +116,7 @@ const decide = async (
 			data: (latest) => ({
 				...(parked.data ? parked.data(latest) : latest),
 				aiReviewRound: null,
+				aiVerdict: null,
 			}),
 		};
 	}
@@ -117,7 +130,12 @@ const decide = async (
 		);
 
 	return {
-		data: (latest) => ({ ...latest, aiReviewRound: round, reason }),
+		data: (latest) => ({
+			...latest,
+			aiReviewRound: round,
+			aiVerdict: null,
+			reason,
+		}),
 		goto: params.fail,
 	};
 };
@@ -167,7 +185,12 @@ export const aiReviewEffectWith =
 				);
 
 				return {
-					data: (latest) => ({ ...latest, aiReviewRound: null, reason: null }),
+					data: (latest) => ({
+						...latest,
+						aiReviewRound: null,
+						aiVerdict: { sha: diff.sha, verdict: "skipped_docs" },
+						reason: null,
+					}),
 					goto: params.pass,
 				};
 			}
@@ -200,7 +223,7 @@ export const aiReviewEffectWith =
 
 			return "error" in reply
 				? unavailable(ports, run, params, reply.error)
-				: decide(ports, run, params, round, task.key, reply);
+				: decide(ports, run, params, round, task.key, reply, diff.sha);
 		},
 	});
 

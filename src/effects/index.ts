@@ -1,6 +1,8 @@
 export { aiReviewEffect, aiReviewEffectWith } from "./ai-review.js";
+export { approvalGateEffect } from "./approval-gate.js";
 export { approveEffect } from "./approve.js";
 export { buildEffect } from "./build.js";
+export { checkPrEffect } from "./check-pr.js";
 export { claimEffect } from "./claim.js";
 export { customEffect } from "./custom.js";
 export { escalateEffect } from "./escalate.js";
@@ -8,10 +10,13 @@ export { investigateEffect } from "./investigate.js";
 export { mergeEffect } from "./merge.js";
 export { noopPorts } from "./noop-ports.js";
 export { notifyEffect } from "./notify.js";
+export { openPrEffect } from "./open-pr.js";
 export {
 	aiReviewParams,
+	approvalGateParams,
 	approveParams,
 	buildParams,
+	checkPrParams,
 	claimParams,
 	customParams,
 	escalateParams,
@@ -19,6 +24,7 @@ export {
 	investigateParams,
 	mergeParams,
 	notifyParams,
+	openPrParams,
 	rebuildParams,
 	retryParams,
 	revertParams,

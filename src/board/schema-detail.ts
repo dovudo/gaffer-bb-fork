@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { prView } from "./pr.js";
 import { reviewPacket, reviewRecord } from "./schema-review.js";
 import { column, ledgerSummary, taskRow } from "./schema-row.js";
 import { detailStageFields } from "./schema-stage.js";
@@ -52,6 +53,7 @@ export const taskDetail = z.object({
 		}),
 	),
 	ledger: ledgerRow.nullable(),
+	pr: prView.optional(),
 	review: reviewRecord.nullable(),
 	history: z.array(
 		z.object({

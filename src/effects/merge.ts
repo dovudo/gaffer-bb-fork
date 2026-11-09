@@ -1,5 +1,6 @@
 import type { Effect } from "gaffer";
 import type { BoardData } from "../flow/index.js";
+import { Delivery } from "../settings/index.js";
 import { attempt } from "./merge-attempt.js";
 import type { Ports } from "./ports.js";
 import { say } from "./say.js";
@@ -9,7 +10,7 @@ import type { MergeParams } from "./types.js";
 
 export const mergeEffect = (
 	ports: Ports,
-	{ done, reverify }: MergeParams,
+	{ done, reverify, pr }: MergeParams,
 ): Effect<BoardData> => ({
 	limit: 1,
 	group: "main",
@@ -28,6 +29,12 @@ export const mergeEffect = (
 
 		const { settings } = read;
 
+		if (settings.delivery === Delivery.Pr && !pr) {
+			return needsHuman(
+				"delivery pr: локальное слияние отключено, а в flow нет стадии pull request (merge.pr)",
+			);
+		}
+
 		const review = run.task.data.review;
 		const head = review
 			? await run.step("branch head", (signal) =>
@@ -39,6 +46,10 @@ export const mergeEffect = (
 			await say(ports, run, "branch changed since review; verifying again");
 
 			return goTo(reverify);
+		}
+
+		if (settings.delivery === Delivery.Pr && pr) {
+			return goTo(pr);
 		}
 
 		const paths = { repoPath, worktreePath, branch };

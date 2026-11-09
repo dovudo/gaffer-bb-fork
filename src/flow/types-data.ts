@@ -8,6 +8,8 @@ export type Review = {
 	verify: VerifyResult[];
 };
 
+export type AiVerdict = { sha: string; verdict: "passed" | "skipped_docs" };
+
 export type BoardData = {
 	taskId: string;
 	repoPath?: string;
@@ -25,6 +27,12 @@ export type BoardData = {
 	flowVersionId?: number | null;
 	// The AI review round of the current cycle; null after a pass or a hand-off to a person.
 	aiReviewRound?: number | null;
+	// Set when the AI review passed or was skipped for docs, bound to the commit it judged (ADR 0042).
+	aiVerdict?: AiVerdict | null;
+	// The pull request of a task delivered with delivery pr (ADR 0042); state is gh's OPEN, MERGED or CLOSED.
+	prUrl?: string | null;
+	prNumber?: number | null;
+	prState?: string | null;
 	// The task works in a plain directory (workdir block): no branch, no commits, no merge.
 	noGit?: boolean;
 };

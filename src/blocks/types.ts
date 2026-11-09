@@ -27,6 +27,12 @@ export enum BlockKind {
 	AiReview = "aiReview",
 	// A plain per-task directory, no git (operations flows).
 	Workdir = "workdir",
+	// Push the branch and open or reuse the task's pull request (ADR 0042).
+	OpenPr = "openPr",
+	// Read the task's pull request: merged finishes the task, closed parks it, open waits (ADR 0042).
+	CheckPr = "checkPr",
+	// After the AI review: auto-approve a green task (only with delivery pr) or leave it to a person.
+	ApprovalGate = "approvalGate",
 }
 
 // `schema` types BlockParams (and the flow spec's upfront check); `create` validates, then builds.

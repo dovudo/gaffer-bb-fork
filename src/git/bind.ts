@@ -27,6 +27,8 @@ const bind =
 
 // Every git function with the process boundary fixed; effects take this, tests fake it.
 export const bindGit = (exec: Exec) => ({
+	// A program with arguments, no shell: `gh` and `git push` go through the same boundary (ADR 0042).
+	exec,
 	run: (command: string, cwd: string, signal?: AbortSignal) =>
 		shell(exec, command, cwd, signal),
 	ensureWorktree: bind(ensureWorktree, exec),

@@ -5,16 +5,24 @@ import { useAttention } from "./shared/index.js";
 export const SidebarCounter = () => {
 	const { attention } = useAttention();
 
-	if (!attention || (attention.needsHuman === 0 && attention.review === 0)) {
+	if (
+		!attention ||
+		(attention.needsHuman === 0 &&
+			attention.review === 0 &&
+			attention.prOpen === 0)
+	) {
 		return null;
 	}
 
-	const { needsHuman, review } = attention;
+	const { needsHuman, prOpen } = attention;
+	// A pull request that waits for its check is a review too, just later in the flow.
+	const review = attention.review + prOpen;
 	const title = [
 		needsHuman > 0
 			? `${needsHuman} need${needsHuman === 1 ? "s" : ""} a human`
 			: null,
-		review > 0 ? `${review} in review` : null,
+		attention.review > 0 ? `${attention.review} in review` : null,
+		prOpen > 0 ? `${prOpen} PR to check` : null,
 	]
 		.filter(Boolean)
 		.join(" · ");

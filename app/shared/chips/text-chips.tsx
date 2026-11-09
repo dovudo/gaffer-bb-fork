@@ -1,3 +1,5 @@
+import { stageCaption } from "../../../src/ui/index.js";
+
 export const LabelChip = (props: { label: string }) => (
 	<span className="whitespace-nowrap rounded border border-border px-1.5 font-mono text-[10.5px] leading-4 text-muted-foreground">
 		{props.label}
@@ -15,6 +17,9 @@ export const Avatar = (props: { name: string }) => (
 );
 
 // The task's stage id as words: row.stage, which keeps a custom stage the stored status lacks (ADR 0022).
+// A stage with a caption (pr_open: "PR ждёт проверки") shows it instead of its id.
 export const StatusText = (props: { stage: string }) => (
-	<span title="Status">{props.stage.replaceAll("_", " ")}</span>
+	<span title="Status">
+		{stageCaption(props.stage) || props.stage.replaceAll("_", " ")}
+	</span>
 );

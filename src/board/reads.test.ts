@@ -37,7 +37,7 @@ describe("reads and stubs", () => {
 		});
 	});
 
-	it("counts tasks that wait on a person", () => {
+	it("counts tasks that wait on a person", async () => {
 		const board = createTestBoard();
 		const stages = [Stage.Review, Stage.Review, Stage.NeedsHuman, Stage.Todo];
 
@@ -45,7 +45,11 @@ describe("reads and stubs", () => {
 			board.store.setStage(board.addTask("work").id, stage);
 		}
 
-		expect(board.handlers.attention()).toEqual({ needsHuman: 1, review: 2 });
+		expect(await board.handlers.attention()).toEqual({
+			needsHuman: 1,
+			review: 2,
+			prOpen: 0,
+		});
 	});
 
 	it("lists activity newest first, with the actor apart from the text", () => {

@@ -43,6 +43,20 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 
 Новые места конфликтов с upstream: `src/blocks/block.ts` (маршрутизация `Ports.route`), `src/effects/build.ts` (режим `noGit`), `src/board/reads.ts` (`projects` асинхронный, поле `machine`), `src/server/index.ts`, `src/settings/schema.ts` (`machineId`), `package.json` (`bb.host`).
 
+### Четвёртая волна: финал через pull request и автоодобрение (ветка `feat/pr`, ADR 0042)
+
+| Что | Где |
+|---|---|
+| Настройки `delivery` (`merge`/`pr`), `remote`, `autoApprove` (`off`/`when-green`); `when-green` только при `delivery=pr`, иначе отказ при сохранении. Старые строки читаются как `merge`/`origin`/`off`, миграция не нужна | `src/settings/*`, `src/cli/settings-*.ts`, `src/ui/settings-*.ts`, `app/settings/field-list.ts` |
+| Порт git получил `exec` (программа с аргументами, без shell) | `src/git/bind.ts`, `test/fakes/git.ts` |
+| Блоки `openPr`, `checkPr`, `approvalGate`; `merge` с необязательным `pr` | `src/effects/{open-pr*,check-pr,approval-gate,merge}.ts`, `src/pr/*`, `src/blocks/*` |
+| `aiReview` пишет `data.aiVerdict {sha, verdict}` для шлюза автоодобрения | `src/effects/ai-review.ts` |
+| Интерфейс: `pr_open` в полосе «Нужно вам», чип и раздел PR, счётчик в сайдбаре | `src/ui/{needs-you,pr-text,icon-column}.ts`, `app/{board/card,detail/body/pr-section,shared/chips/pr-chip,sidebar-counter}.tsx`, `src/board/{pr,attention}.ts` |
+| Предлагаемый flow v4 (применяет координатор: `bb gaffer-bb flow apply`) | `flows-proposed/claude-sol.v4.flow.json` |
+| Симуляция | `test/sim/pr.sim.test.ts` (+ `vitest.config.ts` включает `test/sim/**`) |
+
+Места конфликтов с другими ветками: `src/effects/ai-review.ts` (данные), `src/effects/merge.ts`, `src/effects/{params,types,index}.ts`, `src/blocks/{types,stage-keys,catalogue-git}.ts`, `src/settings/*`, `src/cli/settings-*.ts`, `src/ui/{needs-you,settings-*}.ts`, `src/board/{attention,schema-row,schema-detail}.ts`, `test/fakes/git.ts`, `test/fixtures/stage-keys.ts`, `vitest.config.ts`.
+
 ## Сборка и перезагрузка
 
 ```sh

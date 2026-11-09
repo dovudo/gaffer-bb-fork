@@ -15,7 +15,7 @@ export const base: {
 	[BlockKind.Build]: { finished: "x" },
 	[BlockKind.Verify]: { pass: "x", retry: "x" },
 	[BlockKind.Approve]: { merge: "x", reverify: "x" },
-	[BlockKind.Merge]: { done: "x", reverify: "x" },
+	[BlockKind.Merge]: { done: "x", reverify: "x", pr: "x" },
 	[BlockKind.Rework]: { stage: "x" },
 	[BlockKind.Rebuild]: { stage: "x" },
 	[BlockKind.Retry]: { stage: "x" },
@@ -28,6 +28,9 @@ export const base: {
 		fail: "x",
 	},
 	[BlockKind.Workdir]: { next: "x" },
+	[BlockKind.OpenPr]: { open: "x", reviewAuthor: "Sol · AI review" },
+	[BlockKind.CheckPr]: { done: "x" },
+	[BlockKind.ApprovalGate]: { manual: "x", auto: "x" },
 	[BlockKind.AiReview]: {
 		pass: "x",
 		fail: "x",
@@ -50,6 +53,7 @@ export const otherKeys: Partial<Record<BlockKind, string[]>> = {
 	[BlockKind.Notify]: ["body"],
 	[BlockKind.Escalate]: ["reason"],
 	[BlockKind.Custom]: ["script", "timeoutSeconds"],
+	[BlockKind.OpenPr]: ["reviewAuthor"],
 	[BlockKind.AiReview]: [
 		"provider",
 		"model",
@@ -63,4 +67,9 @@ export const otherKeys: Partial<Record<BlockKind, string[]>> = {
 		"onUnavailable",
 		"author",
 	],
+};
+
+// Stage params a spec may leave out: KANBAN's own references do not carry them.
+export const optionalStageKeys: Partial<Record<BlockKind, string[]>> = {
+	[BlockKind.Merge]: ["pr"],
 };

@@ -8,6 +8,7 @@ import {
 import type { Approval } from "../../shared/index.js";
 import { NeedsHumanBanner } from "../banner/index.js";
 import { HumanReviewSection } from "../review/index.js";
+import { PrSection } from "./pr-section.js";
 
 /** The needs-human banner or the human review buttons, by the task's column. */
 export const StatusSections = (props: {
@@ -20,6 +21,7 @@ export const StatusSections = (props: {
 
 	return (
 		<>
+			<PrSection detail={detail} />
 			{column === Column.NeedsHuman && (
 				<NeedsHumanBanner
 					key={task.key}

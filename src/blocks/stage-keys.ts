@@ -10,7 +10,8 @@ export const stageKeys = {
 	[BlockKind.Build]: ["finished"],
 	[BlockKind.Verify]: ["pass", "retry"],
 	[BlockKind.Approve]: ["merge", "reverify"],
-	[BlockKind.Merge]: ["done", "reverify"],
+	// Optional pr: the stage a delivery-pr task goes to instead of the local merge.
+	[BlockKind.Merge]: ["done", "reverify", "pr"],
 	[BlockKind.Rework]: ["stage"],
 	[BlockKind.Rebuild]: ["stage"],
 	[BlockKind.Retry]: ["stage"],
@@ -20,4 +21,7 @@ export const stageKeys = {
 	[BlockKind.Custom]: ["pass", "fail"],
 	[BlockKind.AiReview]: ["pass", "fail"],
 	[BlockKind.Workdir]: ["next"],
+	[BlockKind.OpenPr]: ["open"],
+	[BlockKind.CheckPr]: ["done"],
+	[BlockKind.ApprovalGate]: ["manual", "auto"],
 } satisfies StageKeys;
