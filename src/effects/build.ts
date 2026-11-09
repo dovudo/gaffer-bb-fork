@@ -76,6 +76,7 @@ export const buildEffect = (
 		const previous = data.reason ? `Previous attempt: ${data.reason}. ` : "";
 		const spawned = await spawnAgent(ports, run, read.settings, {
 			extra: previous + rules,
+			builder: true,
 		});
 
 		if ("error" in spawned) {

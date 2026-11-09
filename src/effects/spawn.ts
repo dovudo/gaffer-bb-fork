@@ -1,5 +1,5 @@
-import { seedPrompt } from "../prompt/index.js";
-import type { Settings } from "../settings/index.js";
+import { autonomyRules, BUILDER_ROLE, seedPrompt } from "../prompt/index.js";
+import { Autonomy, type Settings } from "../settings/index.js";
 import { LiveStatus } from "../store/index.js";
 import type { Ports } from "./ports.js";
 import { messageOf, type Run, say } from "./say.js";
@@ -7,7 +7,13 @@ import { spawnTarget } from "./target.js";
 
 export type Spawned = { threadId: string } | { error: string };
 
-type Options = { extra: string; model?: string; title?: string };
+// `builder`: the thread builds the task, so it gets the autonomy rules when the project asks for them.
+type Options = {
+	extra: string;
+	model?: string;
+	title?: string;
+	builder?: boolean;
+};
 
 // Spawns an agent in the task's worktree, then attaches the thread to the task.
 export const spawnAgent = async (
@@ -25,6 +31,7 @@ export const spawnAgent = async (
 
 	const { task, project, preset } = target;
 	const title = options.title ?? `${task.key} · ${task.title}`;
+	const autonomous = options.builder && settings.autonomy === Autonomy.Strict;
 
 	const spawned = await run.step("spawn", async (): Promise<Spawned> => {
 		try {
@@ -45,9 +52,19 @@ export const spawnAgent = async (
 					comments: store.listComments(task.id),
 					presetInstructions: preset.instructions,
 					extraInstructions: options.extra,
+					...(autonomous ? { autonomy: autonomyRules(task.key) } : {}),
 				}),
 				worktreePath: target.worktreePath,
 				hostId,
+				...(autonomous
+					? {
+							metadata: {
+								role: BUILDER_ROLE,
+								autonomy: settings.autonomy,
+								taskKey: task.key,
+							},
+						}
+					: {}),
 			});
 
 			return { threadId };

@@ -1,3 +1,4 @@
+import { escalateWaiting } from "../autonomy/index.js";
 import { LiveStatus, REFERENCE_PRESET } from "../store/index.js";
 import { submitOnIdle } from "./complete.js";
 import type { Lifecycle } from "./types.js";
@@ -40,4 +41,12 @@ export const lifecycleHandlers = (lifecycle: Lifecycle) => ({
 	idle: (threadId: string) => finish(lifecycle, threadId, LiveStatus.Idle),
 	// A failed build thread also ends the build: verify decides what is left.
 	failed: (threadId: string) => finish(lifecycle, threadId, LiveStatus.Failed),
+	// A pending interaction in a builder thread parks its task for a person (ADR 0042).
+	waiting: async (threadId: string, text: string | null) => {
+		try {
+			await escalateWaiting(lifecycle, threadId, text);
+		} catch (error) {
+			lifecycle.warn(`pending interaction of ${threadId}: ${String(error)}`);
+		}
+	},
 });

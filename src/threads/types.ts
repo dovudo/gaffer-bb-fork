@@ -8,6 +8,8 @@ export type SpawnInput = {
 	prompt: string;
 	worktreePath: string;
 	hostId: string;
+	// Plugin metadata of the thread (bb.agents.configure reads it); absent for none.
+	metadata?: Record<string, string>;
 };
 
 export type ThreadInfo = { status: string; deleted: boolean };
@@ -27,6 +29,8 @@ export type Threads = {
 	output: (threadId: string) => Promise<string | null>;
 	// How many interactions (approvals, questions) wait for an answer.
 	pending: (threadId: string) => Promise<number>;
+	// The first interaction that still waits for an answer, with its text when readable; null when none.
+	waiting: (threadId: string) => Promise<{ text: string | null } | null>;
 	// The preset's machine, else bb's primary host, else the first connected one.
 	resolveHostId: (machineId: string | null) => Promise<string | undefined>;
 };

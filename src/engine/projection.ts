@@ -11,6 +11,15 @@ const TOAST_STAGES: string[] = [
 	StageName.Done,
 ];
 
+// The observer must never break the pass: its failure is reported and the pass goes on.
+const observe = (engine: Engine, work: () => void) => {
+	try {
+		work();
+	} catch (error) {
+		engine.onError(error);
+	}
+};
+
 // Returns one pass: it creates missing core tasks, then makes the store follow the core's stages.
 export const createProjection = (engine: Engine) => {
 	const prints = new Map<string, string>();
@@ -28,6 +37,7 @@ export const createProjection = (engine: Engine) => {
 			}
 
 			followStage(engine, task, core);
+			observe(engine, () => engine.observer?.task(task, core));
 
 			const print = [
 				core.stageName,
@@ -59,5 +69,7 @@ export const createProjection = (engine: Engine) => {
 				});
 			}
 		}
+
+		await engine.observer?.pass().catch(engine.onError);
 	};
 };

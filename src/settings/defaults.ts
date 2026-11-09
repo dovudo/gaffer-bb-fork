@@ -1,5 +1,6 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Autonomy } from "./schema.js";
 import type { Settings } from "./types.js";
 
 // No machine or demo values: a project sets its own repo path, preset and checks.
@@ -16,4 +17,6 @@ export const defaultSettings: Settings = {
 	machineId: null,
 	presetName: null,
 	investigateModel: "claude-opus-5-5",
+	// Stored settings without it read as strict, so old rows need no migration.
+	autonomy: Autonomy.Strict,
 };

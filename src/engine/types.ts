@@ -7,6 +7,7 @@ import type {
 } from "gaffer";
 import type { BoardData } from "../flow/index.js";
 import type { HostCall } from "../remote/index.js";
+import type { Task as StoreTask } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
 import type { Versions } from "../versions/index.js";
 import type { EngineStore } from "./types-store.js";
@@ -33,6 +34,13 @@ export type EngineCore = {
 	listTasks: () => Promise<Task<BoardData>[]>;
 };
 
+// What the projection pass tells the plugin around it (ADR 0042): every projected task, then the end of the pass.
+// Errors in either are reported and never stop the pass.
+export type Observer = {
+	task: (task: StoreTask, core: Task<BoardData>) => void;
+	pass: () => Promise<void>;
+};
+
 export type Engine = {
 	core: EngineCore;
 	flow: Flow<BoardData>;
@@ -40,6 +48,7 @@ export type Engine = {
 	versions: Versions;
 	publish: (channel: string, payload: unknown) => void;
 	onError: (error: unknown) => void;
+	observer?: Observer;
 };
 
 // What the plugin host gives the engine; moved here from plugin.ts.
@@ -55,4 +64,5 @@ export type Host = {
 	stopSignal: () => AbortSignal;
 	// Gaffer's host entry on other machines (bb.host); absent runs every project here.
 	hostCall?: HostCall;
+	observer?: Observer;
 };

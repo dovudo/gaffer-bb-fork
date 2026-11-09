@@ -11,6 +11,9 @@ export enum BlockKind {
 	StopThen = "stopThen",
 	Notify = "notify",
 	Escalate = "escalate",
+	// A builder agent's question parks the task for a person; the person's answer resumes it (ADR 0042).
+	Ask = "ask",
+	Answer = "answer",
 	Claim = "claim",
 	Build = "build",
 	Verify = "verify",

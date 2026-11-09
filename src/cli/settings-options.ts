@@ -1,6 +1,7 @@
 import type {
 	PluginCliBooleanOption,
 	PluginCliConstraint,
+	PluginCliEnumOption,
 	PluginCliIntegerOption,
 	PluginCliStringOption,
 } from "@get-bb/plugin-sdk";
@@ -49,6 +50,12 @@ export const settingsFields = {
 	preset: text("name", "Preset of the build agent"),
 	"clear-preset": flag("Unset the preset"),
 	"investigate-model": text("id", "Model of the investigate thread"),
+	autonomy: {
+		type: "enum",
+		values: ["strict", "off"],
+		description:
+			"strict: builder agents decide on their own and escalate only blockers; off: no autonomy rules",
+	} satisfies PluginCliEnumOption,
 };
 
 export const settingsConstraints: PluginCliConstraint[] = [

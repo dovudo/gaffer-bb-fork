@@ -6,6 +6,8 @@ export const stageKeys = {
 	// Optional: notify without a stage stays where it is.
 	[BlockKind.Notify]: ["stage"],
 	[BlockKind.Escalate]: [],
+	[BlockKind.Ask]: [],
+	[BlockKind.Answer]: ["stage"],
 	[BlockKind.Claim]: ["next"],
 	[BlockKind.Build]: ["finished"],
 	[BlockKind.Verify]: ["pass", "retry"],

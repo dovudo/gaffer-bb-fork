@@ -1,5 +1,7 @@
 export { aiReviewEffect, aiReviewEffectWith } from "./ai-review.js";
+export { answerEffect } from "./answer.js";
 export { approveEffect } from "./approve.js";
+export { askEffect } from "./ask.js";
 export { buildEffect } from "./build.js";
 export { claimEffect } from "./claim.js";
 export { customEffect } from "./custom.js";
@@ -10,7 +12,9 @@ export { noopPorts } from "./noop-ports.js";
 export { notifyEffect } from "./notify.js";
 export {
 	aiReviewParams,
+	answerParams,
 	approveParams,
+	askParams,
 	buildParams,
 	claimParams,
 	customParams,

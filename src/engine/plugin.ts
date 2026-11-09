@@ -51,6 +51,7 @@ export const enginePlugin = (
 			versions: engineVersions(pinned),
 			publish: host.publish,
 			onError: (error) => host.warn(`engine: ${String(error)}`),
+			...(host.observer ? { observer: host.observer } : {}),
 		};
 		await reconcileAll(engine);
 

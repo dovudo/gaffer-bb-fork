@@ -135,6 +135,8 @@ describe("settings", () => {
 				"p",
 				"--investigate-model",
 				"model-x",
+				"--autonomy",
+				"off",
 			),
 		);
 
@@ -149,7 +151,18 @@ describe("settings", () => {
 			machineId: "host_srv",
 			presetName: "p",
 			investigateModel: "model-x",
+			autonomy: "off",
 		});
+	});
+
+	it("reads settings stored before the autonomy field as strict", async () => {
+		const cli = createTestCli();
+		await cli.run(set("--base", "dev"));
+		expect((await cli.json(show)).body.settings.autonomy).toBe("strict");
+		await cli.run(set("--autonomy", "off"));
+		expect((await cli.json(show)).body.settings.autonomy).toBe("off");
+		await cli.run(set("--autonomy", "strict"));
+		expect((await cli.json(show)).body.settings.autonomy).toBe("strict");
 	});
 
 	it("keeps settings stored before the machine field and reads them as this machine", async () => {

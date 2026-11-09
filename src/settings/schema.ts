@@ -1,6 +1,12 @@
 import { isAbsolute } from "node:path";
 import { z } from "zod";
 
+// How much a builder agent may ask a person (ADR 0042): strict hands it the autonomy rules, off leaves it as before.
+export enum Autonomy {
+	Strict = "strict",
+	Off = "off",
+}
+
 const text = z.string().min(1);
 const absolutePath = text.refine(isAbsolute, "must be an absolute path");
 const attempts = z.number().int().min(1).max(20);
@@ -30,6 +36,7 @@ export const settingsSchema = z.strictObject({
 		.nullable(),
 	presetName: text.nullable(),
 	investigateModel: text,
+	autonomy: z.enum(Autonomy),
 });
 
 // The fields a user sets; `null` clears a nullable field.

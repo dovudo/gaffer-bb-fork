@@ -11,6 +11,8 @@ export const notifyParams = z.strictObject({
 	stage: stage.optional(),
 });
 export const escalateParams = z.strictObject({ reason: z.string().min(1) });
+export const askParams = z.strictObject({});
+export const answerParams = z.strictObject({ stage });
 export const claimParams = z.strictObject({ next: stage });
 export const buildParams = z.strictObject({ finished: stage });
 export const verifyParams = z.strictObject({ pass: stage, retry: stage });

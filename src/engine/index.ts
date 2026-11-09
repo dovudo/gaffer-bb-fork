@@ -14,7 +14,7 @@ export { coreTaskOf, readState } from "./read.js";
 export { pinnedActions } from "./read-names.js";
 export { requestStage, type StageRequest } from "./status.js";
 export { pinResolver, taskPinned } from "./task-pin.js";
-export type { Engine, EngineCore, Host } from "./types.js";
+export type { Engine, EngineCore, Host, Observer } from "./types.js";
 export {
 	ActionKind,
 	type CheckedResult,
