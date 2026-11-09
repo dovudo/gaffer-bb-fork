@@ -85,6 +85,21 @@ const startReady = async (engine: Engine, warned: Set<string>) => {
 			continue;
 		}
 
+		// A canceled goal stops the rest of its plan: its tasks keep their place in the backlog, a person decides.
+		const goal = task.parentTaskId
+			? engine.store.getTaskById(task.parentTaskId)
+			: undefined;
+
+		if (goal?.stage === Stage.Canceled) {
+			engine.store.setAutostart(task.id, false);
+			say(
+				engine,
+				task.id,
+				`Gaffer: цель ${goal.key} отменена, автозапуск снят`,
+			);
+			continue;
+		}
+
 		const pinned = engine.versions.pinned.ofTask(core);
 		const action = pinned.ok && startActionOf(pinned.spec, core.stageName);
 

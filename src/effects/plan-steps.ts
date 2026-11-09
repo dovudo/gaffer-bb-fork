@@ -2,6 +2,7 @@ import type { ModelChoice } from "../import/index.js";
 import { PLANNER_PRESET } from "../plan/index.js";
 import type { Settings } from "../settings/index.js";
 import { LiveStatus, type Preset } from "../store/index.js";
+import { baseRefOf, fetchBase } from "./base-ref.js";
 import type { Ports } from "./ports.js";
 import { messageOf, type Run } from "./say.js";
 
@@ -50,7 +51,9 @@ export const prepareWorkspace = (ports: Ports, run: Run, settings: Settings) =>
 			return { directory, repoPath: null };
 		}
 
-		const sha = await ports.git.revParse(settings.base, repoPath, signal);
+		await fetchBase(ports, repoPath, settings, signal);
+
+		const sha = await ports.git.revParse(baseRefOf(settings), repoPath, signal);
 
 		await ports.git.addDetachedWorktree(repoPath, directory, sha, signal);
 

@@ -241,11 +241,9 @@ describe("1. full path of a goal", () => {
 		expect(w.ghCreates()).toBe(3);
 	});
 
-	// Expected: B starts from a base that contains A (ADR 0047: "start when dependencies are done" only makes
-	// sense if the dependent can build on A's result). Actual: delivery=pr merges A on the remote only; claim
-	// branches the worktree from the local `main` (src/effects/claim-steps.ts: `git worktree add -B <branch>
-	// <path> <settings.base>`) and nothing fetches or fast-forwards it.
-	it.fails("a dependent task builds on top of its merged dependency", async () => {
+	// D1 (fixed): with delivery pr, claim fetches the remote base and branches from <remote>/<base>, so B builds
+	// on top of A merged on the remote (src/effects/base-ref.ts).
+	it("a dependent task builds on top of its merged dependency", async () => {
 		const epic = await goalWith({ a: [], b: ["a"] });
 
 		await w.act(epic, "approvePlanStart");
@@ -676,7 +674,7 @@ describe("5. a dependency is canceled", () => {
 	// that runs is stopped, or at least the autostart marks are dropped). Actual: `cancel` on the epic only
 	// moves the epic (stopThen on the epic's own threads); its children keep their autostart marks and are
 	// started by src/engine/schedule.ts `startReady` once A is done.
-	it.fails("cancelling the goal stops the rest of the plan from starting", async () => {
+	it("cancelling the goal stops the rest of the plan from starting", async () => {
 		const epic = await goalWith({ a: [], b: ["a"] });
 
 		await w.act(epic, "approvePlanStart");

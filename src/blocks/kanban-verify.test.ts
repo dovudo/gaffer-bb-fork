@@ -55,6 +55,7 @@ describe("claim, verify and approve, recorded before the blocks refactor", () =>
 			steps: [
 				"settings",
 				"resolve repo",
+				"fetch base",
 				"worktree",
 				"note: created worktree /wt/ABC-1 on gaffer/abc-1 (base main abc1234)",
 			],

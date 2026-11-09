@@ -1,4 +1,5 @@
 import type { Settings } from "../settings/index.js";
+import { baseRefOf, fetchBase } from "./base-ref.js";
 import type { Ports } from "./ports.js";
 import { type Run, say } from "./say.js";
 
@@ -23,15 +24,17 @@ export const claimSteps = async (
 	const branch = `gaffer/${located.key.toLowerCase()}`;
 	const worktreePath = `${settings.worktreeRoot}/${located.key}`;
 
+	const base = baseRefOf(settings);
+
+	await run.step("fetch base", async (signal) => {
+		await fetchBase(ports, repoPath, settings, signal);
+
+		return true;
+	});
+
 	const { reused, baseSha } = await run.step("worktree", async (signal) => ({
-		...(await git.ensureWorktree(
-			repoPath,
-			worktreePath,
-			branch,
-			settings.base,
-			signal,
-		)),
-		baseSha: await git.revParse(settings.base, repoPath, signal),
+		...(await git.ensureWorktree(repoPath, worktreePath, branch, base, signal)),
+		baseSha: await git.revParse(base, repoPath, signal),
 	}));
 
 	const install = settings.install;
@@ -51,7 +54,7 @@ export const claimSteps = async (
 	await say(
 		ports,
 		run,
-		`${reused ? "reused" : "created"} worktree ${worktreePath} on ${branch} (base ${settings.base} ${baseSha.slice(0, 7)})`,
+		`${reused ? "reused" : "created"} worktree ${worktreePath} on ${branch} (base ${base} ${baseSha.slice(0, 7)})`,
 	);
 
 	return { repoPath, worktreePath, branch, baseSha };

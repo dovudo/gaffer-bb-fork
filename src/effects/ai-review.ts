@@ -14,6 +14,7 @@ import {
 	reviewComment,
 } from "./ai-review-steps.js";
 import { type Clock, realClock } from "./ai-review-wait.js";
+import { baseRefOf } from "./base-ref.js";
 import { stopIfOver } from "./budget.js";
 import type { Ports } from "./ports.js";
 import type { Run } from "./say.js";
@@ -165,7 +166,12 @@ export const aiReviewEffectWith =
 			}
 
 			const { worktreePath, task } = target;
-			const diff = await readDiff(ports, run, worktreePath, settings.base);
+			const diff = await readDiff(
+				ports,
+				run,
+				worktreePath,
+				baseRefOf(settings),
+			);
 
 			if ("error" in diff) {
 				return unavailable(
