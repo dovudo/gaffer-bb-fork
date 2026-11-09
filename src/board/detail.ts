@@ -1,3 +1,4 @@
+import { pinResolver, shownFailure, taskPinned } from "../engine/index.js";
 import { StageName } from "../flow/index.js";
 import type { Task } from "../store/index.js";
 import { columnOfStage } from "./columns.js";
@@ -46,6 +47,12 @@ export const detailOf = async (
 			column: columnOfStage(blocker.stage),
 			source: "explicit" as const,
 		})),
+		effectError: core
+			? shownFailure(
+					taskPinned(store, pinResolver(store, ports.engine()), task, core),
+					core,
+				)
+			: null,
 		adoptable:
 			stageOf(core) === StageName.NeedsHuman && Boolean(core?.data.branch),
 		tracker: project

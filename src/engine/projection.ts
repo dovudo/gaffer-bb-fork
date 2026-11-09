@@ -2,6 +2,7 @@ import { FLOW_NAME, StageName } from "../flow/index.js";
 import { backfill } from "./backfill.js";
 import { CHANGED_CHANNEL } from "./call.js";
 import { followStage } from "./follow.js";
+import { parkFailed } from "./park-failed.js";
 import { scheduleDependencies } from "./schedule.js";
 import type { Engine } from "./types.js";
 
@@ -30,13 +31,21 @@ export const createProjection = (engine: Engine) => {
 	return async () => {
 		await backfill(engine);
 
-		for (const core of await engine.core.listTasks()) {
-			const link = engine.store.findByCoreTask(core.id);
+		for (const listed of await engine.core.listTasks()) {
+			const link = engine.store.findByCoreTask(listed.id);
 			const task = link && engine.store.getTaskById(link.taskId);
 
-			if (core.flowName !== FLOW_NAME || !task) {
+			if (listed.flowName !== FLOW_NAME || !task) {
 				continue;
 			}
+
+			// An effect that threw would hold the task silently: park it for a person first, so the
+			// stage, the toast and the notifier below already see needs_human.
+			const core = await parkFailed(engine, task, listed).catch((error) => {
+				engine.onError(error);
+
+				return listed;
+			});
 
 			followStage(engine, task, core);
 			observe(engine, () => engine.observer?.task(task, core));

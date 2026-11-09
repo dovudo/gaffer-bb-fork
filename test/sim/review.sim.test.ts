@@ -206,7 +206,7 @@ describe("fallback reviewer", () => {
 		);
 		const context = fakeContext(w.core.data);
 		const first = await effect.run(context);
-		const second = await effect.run(context);
+		const second = await effect.run(context.rerun());
 
 		expect(second.goto).toBe(first.goto);
 		expect(w.spawned).toHaveLength(2);
@@ -343,7 +343,7 @@ describe("token accounting", () => {
 		w.tokenTotals.set("thread-2", 250);
 		await effect.run(context);
 		w.tokenTotals.set("thread-2", 9999);
-		await effect.run(context);
+		await effect.run(context.rerun());
 
 		expect(w.store.getThread("thread-2")?.tokens).toBe(250);
 	});

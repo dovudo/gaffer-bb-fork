@@ -7,6 +7,7 @@ export * from "./collapsed.js";
 export * from "./confirm.js";
 export * from "./draft-poll.js";
 export { dropRefusal } from "./drop-refusal.js";
+export { effectErrorLine } from "./effect-error.js";
 export { explainStop, showsConflictActions } from "./explain.js";
 export { FaceTone } from "./face-tone.js";
 export { buildFeed, type FeedInput } from "./feed.js";

@@ -1,6 +1,6 @@
 import type { Effect } from "gaffer";
 import { describe, expect, it, vi } from "vitest";
-import { fakeAgentPorts, replayContext } from "../../test/fakes/agent-ports.js";
+import { fakeAgentPorts } from "../../test/fakes/agent-ports.js";
 import { fakeContext } from "../../test/fakes/context.js";
 import { fakeSettings } from "../../test/fakes/ports.js";
 import { type BoardData, EffectName, StageName } from "../flow/index.js";
@@ -108,11 +108,11 @@ describe("build", () => {
 
 	it("replays without a second spawn or comment", async () => {
 		const setup = fakeAgentPorts();
-		const context = replayContext(dataOf(setup.task.id));
+		const context = fakeContext(dataOf(setup.task.id));
 		const effect = agentRoutes(setup.ports)[EffectName.Build];
 
 		await effect?.run(context);
-		await effect?.run(context);
+		await effect?.run(context.rerun());
 
 		expect(setup.spawned).toHaveLength(1);
 		expect(setup.comments).toEqual(["Gaffer: dispatched to haiku-demo"]);

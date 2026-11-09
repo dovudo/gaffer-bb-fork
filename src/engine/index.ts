@@ -5,10 +5,17 @@ export { type BudgetResumed, resumeWithLimit } from "./budget.js";
 export { CHANGED_CHANNEL, callEffect, callUnlocked } from "./call.js";
 export { checkedCall } from "./checked-call.js";
 export { ensureCoreTask } from "./create.js";
+export {
+	currentFailure,
+	effectFailedReason,
+	shownFailure,
+	unparkedFailure,
+} from "./failed.js";
 export { createGoal, DECOMPOSE, type GoalInput } from "./goal.js";
 export { migrateFlow } from "./migrate.js";
 export { moveEffect } from "./move-effect.js";
 export { builtIn, kanbanRouted, sameAsKanban } from "./move-guard.js";
+export { parkFailed } from "./park-failed.js";
 export { enginePlugin } from "./plugin.js";
 export { engineCoreOf } from "./port.js";
 export { createProjection } from "./projection.js";

@@ -10,6 +10,9 @@ export type Review = {
 
 export type AiVerdict = { sha: string; verdict: "passed" | "skipped_docs" };
 
+// The effect that threw and what it said; set while the engine's parking keeps a task in needs_human (ADR 0013).
+export type EffectError = { effect: string; message: string };
+
 export type BoardData = {
 	taskId: string;
 	repoPath?: string;
@@ -41,4 +44,6 @@ export type BoardData = {
 	tokenLimit?: number | null;
 	// The stage the task was in when the budget stopped it; set only while it waits in needs_human.
 	budgetStage?: string | null;
+	// An effect failed with an exception and the engine parked the task; cleared when the task leaves needs_human.
+	effectError?: EffectError | null;
 };

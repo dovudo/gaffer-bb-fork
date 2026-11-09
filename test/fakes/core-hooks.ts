@@ -33,6 +33,11 @@ export const coreHooks = (
 			return;
 		}
 
+		// Only a success of the effect that failed clears its error (ADR 0013).
+		if (task.lastError?.effectName === task.effectName) {
+			task.lastError = null;
+		}
+
 		task.effectName = null;
 		task.effectState = null;
 

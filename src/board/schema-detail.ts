@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { prView } from "./pr.js";
 import { reviewPacket, reviewRecord } from "./schema-review.js";
-import { column, ledgerSummary, taskRow } from "./schema-row.js";
+import { column, effectError, ledgerSummary, taskRow } from "./schema-row.js";
 import { detailStageFields } from "./schema-stage.js";
 
 const actor = z.enum(["human", "gaffer", "agent", "imported"]);
@@ -85,6 +85,8 @@ export const taskDetail = z.object({
 			source: z.enum(["depends-on", "explicit"]),
 		}),
 	),
+	// An effect threw: its name and message, shown in red; absent from an older server.
+	effectError: effectError.optional(),
 	adoptable: z.boolean(),
 	reviewPacket: reviewPacket.nullable(),
 	tracker: z.object({ prefix: z.string(), projectName: z.string() }).nullable(),

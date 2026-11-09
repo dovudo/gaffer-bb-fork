@@ -2,29 +2,24 @@ import type { Context } from "gaffer";
 import { z } from "zod";
 import type { BoardData } from "../../src/flow/index.js";
 
+// Step results kept by name across the runs of one launch, as the core keeps them in its database.
 type Done = Map<string, unknown>;
 
-// Like the core: a step that already ran returns its stored result instead of running again.
-const remember = async <Result>(
-	done: Done,
-	name: string,
-	work: (signal: AbortSignal, name: string) => Promise<Result>,
-): Promise<Result> => {
-	if (done.has(name)) {
-		return z.custom<Result>().parse(done.get(name));
-	}
+// What one run of an effect gets: the context, and `rerun` for the same launch started again after a crash.
+export type FakeContext = Context<BoardData> & { rerun: () => FakeContext };
 
-	const result = await work(new AbortController().signal, name);
+// The core stores a step result as JSON: undefined, a Map or a Date do not survive the trip.
+const viaJson = <Result>(value: Result): Result =>
+	value === undefined ? value : JSON.parse(JSON.stringify(value));
 
-	done.set(name, result);
-
-	return result;
-};
-
-// A context for running one effect: the task and a step that remembers results by name.
-// Use the same context twice to replay an effect.
-export const fakeContext = (data: BoardData): Context<BoardData> => {
-	const done: Done = new Map();
+// A context for running one effect, as strict as the core: a step name may be used once per run (the core
+// rejects a repeat), and a step result goes through JSON. A step that already ran in an earlier run of the
+// same launch returns its stored result instead of running again: build that run with `rerun()`.
+export const fakeContext = (
+	data: BoardData,
+	done: Done = new Map(),
+): FakeContext => {
+	const used = new Set<string>();
 
 	return {
 		task: {
@@ -41,6 +36,25 @@ export const fakeContext = (data: BoardData): Context<BoardData> => {
 			lastRequestCounter: null,
 			lastError: null,
 		},
-		step: (name, work) => remember(done, name, work),
+		step: async (name, work) => {
+			if (used.has(name)) {
+				throw new Error(`gaffer: step name "${name}" used twice in one effect`);
+			}
+
+			used.add(name);
+
+			if (done.has(name)) {
+				return z
+					.custom<Awaited<ReturnType<typeof work>>>()
+					.parse(done.get(name));
+			}
+
+			const result = viaJson(await work(new AbortController().signal, name));
+
+			done.set(name, result);
+
+			return result;
+		},
+		rerun: () => fakeContext(data, done),
 	};
 };

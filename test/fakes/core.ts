@@ -23,6 +23,7 @@ export const createFakeCore = () => {
 
 		task.stageName = stageName;
 		task.counter += 1;
+		task.enteredAt = task.counter;
 		task.effectName = null;
 		task.effectState = null;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fakeAgentPorts, replayContext } from "../../test/fakes/agent-ports.js";
+import { fakeAgentPorts } from "../../test/fakes/agent-ports.js";
 import { fakeContext } from "../../test/fakes/context.js";
 import { type BoardData, StageName } from "../flow/index.js";
 import { aiReviewEffectWith } from "./ai-review.js";
@@ -326,11 +326,11 @@ describe("aiReview", () => {
 	it("a replayed launch reuses the reviewer thread and comments once", async () => {
 		const world = setup();
 		const data = dataOf(world.task.id);
-		const context = replayContext(data);
+		const context = fakeContext(data);
 		const effect = effectOf(world);
 
 		await effect.run(context);
-		const again = await effect.run(context);
+		const again = await effect.run(context.rerun());
 
 		expect(again.goto).toBe("review");
 		expect(world.spawned).toHaveLength(1);

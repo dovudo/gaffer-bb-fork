@@ -48,7 +48,7 @@ describe("merge", () => {
 		const context = fakeContext(data);
 
 		await merge(ports).run(context);
-		await merge(ports).run(context);
+		await merge(ports).run(context.rerun());
 
 		expect(git.fastForward).toHaveBeenCalledTimes(1);
 		expect(ports.comment).toHaveBeenCalledTimes(1);

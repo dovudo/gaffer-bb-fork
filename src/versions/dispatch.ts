@@ -12,7 +12,7 @@ import {
 } from "./internal.js";
 import { registeredOptions } from "./options.js";
 import { pinnedEffects } from "./pinned-effects.js";
-import { keepPin, missingEffect } from "./results.js";
+import { keepPin, leaveMarks, missingEffect } from "./results.js";
 import { InternalEffect, type PinnedSpecs } from "./types.js";
 import { effectNames } from "./union.js";
 
@@ -43,7 +43,7 @@ export const dispatchers = (
 					const effect = effectOf(context.task, name);
 
 					return effect
-						? keepPin(await effect.run(context))
+						? keepPin(leaveMarks(await effect.run(context), context.task.data))
 						: missingEffect(name, read);
 				},
 			};
@@ -55,7 +55,8 @@ export const dispatchers = (
 	return {
 		...effects,
 		[InternalEffect.Enter]: {
-			run: async (context) => keepPin(await enter.run(context)),
+			run: async (context) =>
+				keepPin(leaveMarks(await enter.run(context), context.task.data)),
 		},
 		[InternalEffect.Displace]: displaceEffect(pinned),
 		[InternalEffect.Repin]: repinEffect(),
