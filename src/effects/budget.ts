@@ -99,7 +99,11 @@ export const stopIfOver = async (
 	settings: Settings,
 	threadId: string,
 ): Promise<Result<BoardData> | null> => {
-	await run.step(`tokens: ${threadId}`, () => recordTokens(ports, threadId));
+	// Its own step name: the AI review has already kept the reviewer's total under `tokens: <thread>`, and the
+	// core rejects a step name used twice in one effect. Reading the total again is harmless (it keeps the maximum).
+	await run.step(`budget: tokens ${threadId}`, () =>
+		recordTokens(ports, threadId),
+	);
 	const state = budgetOf(ports, run.task.data, settings);
 
 	if (state.limit === null || !isOver(state)) {

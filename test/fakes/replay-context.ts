@@ -15,8 +15,8 @@ export const stopMessage = ({ at, name }: Checkpoint): string =>
 const mismatch = (expected: string, got: string) =>
 	new Error(`replay mismatch: expected ${expected}, got ${got}`);
 
-// Like DBOS under the core: the Nth step replays stored[N] by position and rejects a name
-// mismatch; later steps run under `<launch>:<name>` and are stored (as JSON), unless the next
+// Like DBOS under the core: a step name may be used once per run of an effect (the core rejects a repeat);
+// the Nth step replays stored[N] by position and rejects a name mismatch; later steps run under `<launch>:<name>` and are stored (as JSON), unless the next
 // checkpoint stops the launch before or after the step's work.
 export const replayContext = (
 	data: BoardData,
@@ -33,9 +33,16 @@ export const replayContext = (
 	const pending = [...checkpoints];
 	const kept = [...stored];
 	const ran: string[] = [];
+	const used = new Set<string>();
 	let position = 0;
 
 	const step: Context<BoardData>["step"] = async (name, work) => {
+		if (used.has(name)) {
+			throw new Error(`gaffer: step name "${name}" used twice in one effect`);
+		}
+
+		used.add(name);
+
 		const at = position++;
 		const previous = kept[at];
 
