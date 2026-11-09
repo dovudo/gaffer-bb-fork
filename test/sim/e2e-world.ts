@@ -55,6 +55,12 @@ export const V5 = new URL(
 	import.meta.url,
 );
 
+// Flow v6: every stage that starts an effect has a way out for a person (ADR 0013, the exits branch).
+export const V6 = new URL(
+	"../../flows-proposed/claude-sol.v6.flow.json",
+	import.meta.url,
+);
+
 export const MINUTE = 60_000;
 
 const git = (cwd: string, ...args: string[]) =>
@@ -92,7 +98,12 @@ type Reviewed = { status: "idle" | "error"; output: string };
 // a fake core. What the fake core cannot do for itself (running a started effect, as the core does) is the
 // `drain` below: one effect at a time, steps kept by launch so a crash replays them.
 export const createE2e = (
-	options: { settings?: Record<string, unknown>; notify?: NotifyMode } = {},
+	options: {
+		settings?: Record<string, unknown>;
+		notify?: NotifyMode;
+		// The flow file the project runs; v5 unless given.
+		flow?: URL;
+	} = {},
 ) => {
 	const dir = mkdtempSync(join(tmpdir(), "gaffer-e2e-"));
 	const bare = join(dir, "remote.git");
@@ -136,6 +147,14 @@ export const createE2e = (
 	const warns: string[] = [];
 	const spy: Exec = async (file, args, cwd, signal) => {
 		execCalls.push({ file, args, cwd });
+
+		const throws = world.execThrows;
+
+		if (throws && file === "git" && args.join(" ").includes(throws.match)) {
+			world.execThrows = null;
+
+			throw new Error(throws.message);
+		}
 
 		return realExec(file, args, cwd, signal);
 	};
@@ -195,6 +214,15 @@ export const createE2e = (
 		ran: [] as string[],
 		now: 1_000_000,
 		failSend: false,
+		// An effect that throws is what the core records as `lastError` and never starts again; without this
+		// the world rethrows it, so an unexpected exception fails the test.
+		coreFails: false,
+		// Exceptions for the next runs of an effect, as if its work threw: `<effect>` -> messages, one per run.
+		throwIn: new Map<string, string[]>(),
+		// Makes a git command throw (not fail): the first match of `args` joined by space, once.
+		// The projection does not run (the engine is slow or down): effects still run and fail, nothing parks them.
+		passesOff: false,
+		execThrows: null as null | { match: string; message: string },
 	};
 	let store = setup;
 
@@ -282,7 +310,9 @@ export const createE2e = (
 	const v = createVersionedEngine({ db, ports: loggedPorts });
 
 	store = v.store;
-	const parsed = parseFlowSpec(JSON.parse(readFileSync(V5, "utf8")));
+	const parsed = parseFlowSpec(
+		JSON.parse(readFileSync(options.flow ?? V5, "utf8")),
+	);
 
 	if ("issues" in parsed) {
 		throw new Error(parsed.issues.join("; "));
@@ -392,6 +422,12 @@ export const createE2e = (
 		let result: Awaited<ReturnType<typeof effect.run>>;
 
 		try {
+			const message = world.throwIn.get(name)?.shift();
+
+			if (message !== undefined) {
+				throw new Error(message);
+			}
+
 			result = await effect.run({
 				...replay.context,
 				task: structuredClone(core) as CoreTask<BoardData>,
@@ -405,7 +441,23 @@ export const createE2e = (
 				return "crashed";
 			}
 
-			throw error;
+			if (!world.coreFails) {
+				throw error;
+			}
+
+			// As the core's fail(): the effect is over, the task stays where it is with `lastError`.
+			const failed = v.fake.tasks.get(coreTaskId);
+
+			if (failed && failed.counter === counter) {
+				failed.effectName = null;
+				failed.effectState = null;
+				failed.lastError = {
+					message: error instanceof Error ? error.message : String(error),
+					effectName: name,
+				};
+			}
+
+			return "done";
 		}
 
 		const now = v.fake.tasks.get(coreTaskId);
@@ -491,9 +543,15 @@ export const createE2e = (
 
 			const before = snapshot();
 
-			await pass();
+			if (!world.passesOff) {
+				await pass();
+			}
+
 			await drain();
-			await pass();
+
+			if (!world.passesOff) {
+				await pass();
+			}
 
 			if (snapshot() === before) {
 				return;

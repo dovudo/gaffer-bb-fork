@@ -45,9 +45,10 @@ describe.each(["claude-sol.v6.flow.json", "ops.v2.flow.json"])(
 					actionTarget(spec, action),
 				);
 
-				expect(targets).toContain(StageName.Canceled);
+				expect(targets, `${id} cancels`).toContain(StageName.Canceled);
 				expect(
 					targets.some((target) => target && LEAVES.includes(target)),
+					`${id} hands over`,
 				).toBe(true);
 			},
 		);
