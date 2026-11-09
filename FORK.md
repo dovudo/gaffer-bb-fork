@@ -115,6 +115,20 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 Не проверено вживую: PR на настоящем GitHub, запасной ревьюер при недоступном Codex, бюджет, вопрос агента (`ask`) — только симуляцией.
 Известное старое: `tsc -p tsconfig.build.json` падает на `src/remote/contract.ts` (типы SDK и zod), сборку плагина не блокирует.
 
+### Ветка fix/exits: выход из упавших стадий, видимая ошибка эффекта, строгие фейки (`REPORT-exits.md`)
+
+| Что | Где |
+|---|---|
+| Страховка: задача, чей эффект упал исключением (`lastError`, стадия не `needs_human`, ничего не бежит, ошибка относится к этой стадии), парковится в `needs_human` через внутренний `block` с причиной «Эффект <имя> упал: <сообщение>»; один раз на ошибку, `lastError` остаётся | `src/engine/{failed,park-failed,projection}.ts` |
+| Поле `effectError {effect, message}` в строке доски и в деталях (красная строка), «Нужно вам» и `attention.needsHuman` считают такую карточку | `src/board/{board-rows,detail,attention,schema-row,schema-detail}.ts`, `src/ui/{effect-error,needs-you}.ts`, `app/board/card-body.tsx`, `app/detail/body/status-sections.tsx` |
+| Выходы из стадий с эффектом: предлагаемые flow `claude-sol.v6` (`gateRetry`, `mergeRetry`, `toHuman`, `aiRetry`/`toReview` как `stopThen`) и `ops.v2` (`toHuman`); применяет координатор | `flows-proposed/`, `src/cli/flow-proposed-exits.test.ts` |
+| `budgetStage` и `effectError` снимаются, когда задача выходит из `needs_human` любым действием (`leaveMarks` в диспетчере) и когда `needsHuman()` паркует заново | `src/versions/{results,dispatch}.ts`, `src/effects/shared.ts` |
+| `stopThen` в `needs_human` пишет причину «Передано человеку вручную» | `src/effects/simple.ts` |
+| `fakeContext` строгий: повтор имени шага в одном запуске бросает, результат шага проходит через JSON; повторный запуск того же эффекта — `context.rerun()`. Фейковое ядро ведёт `enteredAt` и снимает `lastError` успехом того же эффекта | `test/fakes/{context,core,core-hooks}.ts` |
+| Симуляция | `test/sim/exits.sim.test.ts` (мир `e2e-world.ts`: опции `flow`, `coreFails`, `throwIn`, `execThrows`, `passesOff`) |
+
+Места конфликтов с другими ветками: `flows-proposed/` (новые файлы; `ops.v2` собран из `ops.flow.json`, ветка opsplan меняет тот же поток), `src/board/{attention,board-rows,detail,schema-row,schema-detail}.ts`, `src/effects/shared.ts`, `src/effects/simple.ts`, `src/engine/{projection,index}.ts`, `src/versions/{dispatch,results}.ts`, `src/flow/{types-data,index}.ts`, `test/fakes/{context,core,core-hooks,agent-ports}.ts`, `test/sim/{e2e-world,pr-session,review.sim.test}.ts`.
+
 ## Сборка и перезагрузка
 
 ```sh
