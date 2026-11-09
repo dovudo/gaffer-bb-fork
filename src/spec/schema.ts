@@ -16,9 +16,12 @@ export const effectName = z
 	.string()
 	.regex(/^[a-z][A-Za-z0-9]*$/, { message: EFFECT_NAME_RULE });
 
+// `attention` says a person is expected to act in the stage; without it the stage's actions decide
+// (src/spec/roles.ts, ADR 0048).
 export const specStage = z.strictObject({
 	onEnter: effectName.optional(),
 	actions: z.array(effectName),
+	attention: z.boolean().optional(),
 });
 
 // A block reference plus how a person sees it; no tone means secondary.

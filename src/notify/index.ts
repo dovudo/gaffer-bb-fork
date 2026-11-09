@@ -9,5 +9,5 @@ export {
 	type Seen,
 	WINDOW_MS,
 } from "./notifier.js";
-export { NOTIFY_STAGES, notifyStages } from "./stages.js";
+export { announces, type Notice, noticeOf } from "./stages.js";
 export { type Message, NotifyMode, type Send } from "./types.js";

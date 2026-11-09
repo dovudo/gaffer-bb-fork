@@ -55,6 +55,11 @@ export const V5 = new URL(
 	import.meta.url,
 );
 
+export const OPS_V2 = new URL(
+	"../../flows-proposed/ops.v2.flow.json",
+	import.meta.url,
+);
+
 export const MINUTE = 60_000;
 
 const git = (cwd: string, ...args: string[]) =>
@@ -92,7 +97,12 @@ type Reviewed = { status: "idle" | "error"; output: string };
 // a fake core. What the fake core cannot do for itself (running a started effect, as the core does) is the
 // `drain` below: one effect at a time, steps kept by launch so a crash replays them.
 export const createE2e = (
-	options: { settings?: Record<string, unknown>; notify?: NotifyMode } = {},
+	options: {
+		settings?: Record<string, unknown>;
+		notify?: NotifyMode;
+		// The flow file the project runs; flow v5 unless said (e.g. OPS_V2).
+		flow?: URL;
+	} = {},
 ) => {
 	const dir = mkdtempSync(join(tmpdir(), "gaffer-e2e-"));
 	const bare = join(dir, "remote.git");
@@ -282,7 +292,9 @@ export const createE2e = (
 	const v = createVersionedEngine({ db, ports: loggedPorts });
 
 	store = v.store;
-	const parsed = parseFlowSpec(JSON.parse(readFileSync(V5, "utf8")));
+	const parsed = parseFlowSpec(
+		JSON.parse(readFileSync(options.flow ?? V5, "utf8")),
+	);
 
 	if ("issues" in parsed) {
 		throw new Error(parsed.issues.join("; "));

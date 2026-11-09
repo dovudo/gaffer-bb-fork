@@ -9,6 +9,8 @@ export const rowStageFields = z.object({
 	actions: z.array(layoutAction),
 	hiddenEffects: z.array(z.string()),
 	missingStages: z.array(z.string()),
+	// A person is expected to act in the stage, by the task's pin (ADR 0048): "Нужно вам".
+	attention: z.boolean(),
 });
 
 // The detail also carries the stage's column title, icon and drag rule (ADR 0022).

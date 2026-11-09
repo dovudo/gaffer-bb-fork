@@ -49,6 +49,7 @@ describe("reads and stubs", () => {
 			needsHuman: 1,
 			review: 2,
 			prOpen: 0,
+			planReview: 0,
 		});
 	});
 

@@ -1,4 +1,3 @@
-import { labelOf, waitsFor } from "./stages.js";
 import type { Message, Pending } from "./types.js";
 
 const BODY_LIMIT = 180;
@@ -14,12 +13,12 @@ const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
 // What the task waits for: its own reason when it has one (needs_human), else the stage's label.
 export const waitingFor = (entry: Pending) =>
-	entry.reason ? oneLine(entry.reason) : labelOf(entry.stage);
+	entry.reason ? oneLine(entry.reason) : entry.label;
 
 // One entry: "<KEY> ждёт вас: <reason or stage>", the task title and the link in the body.
 // A stage that only reports (done, under notify=all) drops the "waits" wording.
 const single = (entry: Pending): Message => ({
-	title: waitsFor(entry.stage)
+	title: entry.waits
 		? `${entry.key} ждёт вас: ${waitingFor(entry)}`
 		: `${entry.key}: ${waitingFor(entry)}`,
 	body: clip(`${oneLine(entry.title)} · ${taskLink(entry.key)}`, BODY_LIMIT),
@@ -32,7 +31,7 @@ const summary = (entries: Pending[]): Message => {
 		.join(", ");
 
 	return {
-		title: entries.every((entry) => waitsFor(entry.stage))
+		title: entries.every((entry) => entry.waits)
 			? `${entries.length} задач(и) ждут вас`
 			: `${entries.length} задач(и): нужно внимание`,
 		body: clip(`${BOARD}/all/board · ${list}`, BODY_LIMIT),

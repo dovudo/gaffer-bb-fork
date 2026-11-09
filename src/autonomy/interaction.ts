@@ -1,6 +1,6 @@
 import { coreTaskOf, type Engine } from "../engine/index.js";
-import { StageName } from "../flow/index.js";
 import { Autonomy } from "../settings/index.js";
+import { rolesUnder } from "../spec/index.js";
 import { REFERENCE_PRESET, type Store } from "../store/index.js";
 import { askPerson, isBuilderOf, QUEUED } from "./ask.js";
 
@@ -22,7 +22,7 @@ const autonomyOff = (store: Escalation["store"], projectId: string) => {
 export const waitingReason = (text: string | null) =>
 	text ? `Агент ждёт ответа в треде: ${text}` : "Агент ждёт ответа в треде";
 
-// The safety net for a "silent" question (ADR 0045): a builder thread of a task in building waits for an
+// The safety net for a "silent" question (ADR 0045): a builder thread of a task in a builder stage waits for an
 // answer in a pending interaction. The task goes to needs_human through the flow's `ask` action with the
 // question as the reason, so it shows up under "Нужно вам". Nothing is answered for the person. Reference
 // threads, helpers (reviewer, investigator), other stages and projects with autonomy off are left alone.
@@ -46,8 +46,10 @@ export const escalateWaiting = async (
 
 	const core = await coreTaskOf(engine, task.id);
 
+	// The stage is a builder's by the task's own pin, not by its name: ops calls it `working`.
 	if (
-		core?.stageName !== StageName.Building ||
+		!core ||
+		!rolesUnder(engine.versions.pinned.ofTask(core), core.stageName).builder ||
 		!(await isBuilderOf(engine, task, threadId))
 	) {
 		return false;

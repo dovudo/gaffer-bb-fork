@@ -1,0 +1,272 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { NotifyMode } from "../../src/notify/index.js";
+import { Autonomy } from "../../src/settings/index.js";
+import { createE2e, type E2e, MINUTE, OPS_V2 } from "./e2e-world.js";
+
+// Real git and a real temporary directory in every scenario, as in the e2e simulation.
+vi.setConfig({ testTimeout: 30_000 });
+
+let w: E2e;
+
+afterEach(() => w?.cleanup());
+
+const titles = () => w.pushed.map((message) => message.title);
+
+// A person's click on an action of the pinned flow, then the engine settles.
+const click = async (key: string, effect: string, comment?: string) => {
+	try {
+		await w.board.runAction({
+			key,
+			version: 1,
+			effect,
+			...(comment === undefined ? {} : { comment }),
+		});
+		await w.settle();
+
+		return { ok: true as const };
+	} catch (error) {
+		await w.settle();
+
+		return { ok: false as const, error: String(error) };
+	}
+};
+
+// The ops flow (flows-proposed/ops.v2.flow.json) over a project without git use: one task in `working`.
+const ops = async (options: Parameters<typeof createE2e>[0] = {}) => {
+	w = createE2e({
+		flow: OPS_V2,
+		settings: { delivery: "merge", autoApprove: "off" },
+		...options,
+	});
+	// The notifier only records where tasks stand on its first pass; start from an empty board.
+	await w.pass();
+
+	const key = w.task("Разобрать почту").key;
+
+	await click(key, "start");
+
+	return key;
+};
+
+describe("ops: the agent works in `working` and a person checks in `check`", () => {
+	it("starts: preparing makes the directory, working spawns the builder, nothing is pushed", async () => {
+		const key = await ops();
+
+		expect(w.stageOf(key)).toBe("working");
+		expect(w.dataOf(key).noGit).toBe(true);
+		expect(w.dataOf(key).threadId).toBeTruthy();
+		expect(w.fake.spawned).toHaveLength(1);
+		expect(w.pushed).toEqual([]);
+		expect(w.pushes()).toBe(0);
+	});
+
+	it("a silent question in `working` parks the task and pushes once, with the question", async () => {
+		const key = await ops();
+		const { threadId } = w.builder(key);
+
+		w.fake.waitings.set(threadId, "Какой ящик разбирать?");
+		await w.lifecycle.waiting(threadId, "Какой ящик разбирать?");
+		await w.settle();
+
+		expect(w.stageOf(key)).toBe("needs_human");
+		expect(w.dataOf(key).reason).toBe(
+			"Агент ждёт ответа в треде: Какой ящик разбирать?",
+		);
+		expect(
+			w.commentsOf(key).some((c) => c.body.includes("Какой ящик разбирать?")),
+		).toBe(true);
+		expect(w.pushed).toEqual([]);
+
+		await w.time(MINUTE);
+		expect(titles()).toEqual([
+			"ABC-1 ждёт вас: Агент ждёт ответа в треде: Какой ящик разбирать?",
+		]);
+	});
+
+	it("the same wait twice (event, then sweep, then event again) is one question and one push", async () => {
+		const key = await ops();
+		const { threadId } = w.builder(key);
+
+		w.fake.waitings.set(threadId, "Можно?");
+		await w.lifecycle.waiting(threadId, "Можно?");
+		await w.lifecycle.waiting(threadId, "Можно?");
+		await w.settle();
+		await w.settle();
+		await w.time(MINUTE);
+		await w.time(MINUTE);
+
+		expect(w.commentsOf(key).filter((c) => c.kind === "agent")).toHaveLength(1);
+		expect(titles()).toHaveLength(1);
+	});
+
+	it("the sweep finds a wait whose event was missed", async () => {
+		const key = await ops();
+		const { threadId } = w.builder(key);
+
+		w.fake.waitings.set(threadId, "Куда положить?");
+		await w.settle();
+
+		expect(w.stageOf(key)).toBe("needs_human");
+	});
+
+	it("entering `check` pushes exactly one notification, and a restart repeats nothing", async () => {
+		const key = await ops();
+
+		// The ops task has no repository: the agent just ends its turn.
+		await w.agentIdle(key, 1000);
+		expect(w.stageOf(key)).toBe("check");
+		expect(w.pushed).toEqual([]);
+
+		await w.time(MINUTE);
+		expect(titles()).toEqual(["ABC-1 ждёт вас: нужно ваше действие"]);
+
+		// More passes and a restart of the plugin: the mark in the database says it was announced.
+		await w.time(MINUTE);
+		w.restart();
+		await w.time(MINUTE);
+		await w.time(MINUTE);
+		expect(titles()).toHaveLength(1);
+	});
+
+	it("a restart inside the window keeps the pending entry and announces it once", async () => {
+		const key = await ops();
+
+		await w.agentIdle(key, 1000);
+		await w.time(30_000);
+		w.restart();
+		await w.time(29_000);
+		expect(w.pushed).toEqual([]);
+		await w.time(2_000);
+		expect(titles()).toHaveLength(1);
+		w.restart();
+		await w.time(MINUTE);
+		expect(titles()).toHaveLength(1);
+	});
+
+	it("rework and a new `check` entry announce again", async () => {
+		const key = await ops();
+
+		await w.agentIdle(key, 1000);
+		await w.time(MINUTE);
+		expect(titles()).toHaveLength(1);
+
+		expect((await click(key, "rework", "Ещё раз")).ok).toBe(true);
+		expect(w.stageOf(key)).toBe("working");
+		await w.agentIdle(key, 2000);
+		await w.time(MINUTE);
+		expect(titles()).toHaveLength(2);
+	});
+
+	it("an answer from the person resumes `working`; the task is then not announced for it", async () => {
+		const key = await ops();
+		const { threadId } = w.builder(key);
+
+		w.fake.waitings.set(threadId, "Какой?");
+		await w.lifecycle.waiting(threadId, "Какой?");
+		await w.settle();
+		await w.time(MINUTE);
+		expect(titles()).toHaveLength(1);
+
+		w.fake.waitings.delete(threadId);
+		expect((await click(key, "answer", "Рабочий")).ok).toBe(true);
+		expect(w.stageOf(key)).toBe("working");
+		await w.time(MINUTE);
+		expect(titles()).toHaveLength(1);
+	});
+
+	it("notify=off pushes nothing, and the question still parks the task", async () => {
+		const key = await ops({ notify: NotifyMode.Off });
+		const { threadId } = w.builder(key);
+
+		w.fake.waitings.set(threadId, "Можно?");
+		await w.lifecycle.waiting(threadId, "Можно?");
+		await w.settle();
+		expect(w.stageOf(key)).toBe("needs_human");
+
+		await w.time(MINUTE);
+		expect(w.pushed).toEqual([]);
+	});
+
+	it("autonomy off leaves a waiting builder alone", async () => {
+		const key = await ops();
+		const { threadId } = w.builder(key);
+
+		w.store.updateSettings(w.project.id, { autonomy: Autonomy.Off });
+		w.fake.waitings.set(threadId, "Можно?");
+		await w.lifecycle.waiting(threadId, "Можно?");
+		await w.settle();
+
+		expect(w.stageOf(key)).toBe("working");
+	});
+
+	it("a wait in another stage (check) is ignored", async () => {
+		const key = await ops();
+		const { threadId } = w.builder(key);
+
+		await w.agentIdle(key, 1);
+		w.fake.waitings.set(threadId, "Можно?");
+		await w.lifecycle.waiting(threadId, "Можно?");
+		await w.settle();
+
+		expect(w.stageOf(key)).toBe("check");
+	});
+
+	it("the sidebar counts the task in `check`, and the row says it needs you", async () => {
+		const key = await ops();
+
+		expect(await w.board.attention()).toMatchObject({ review: 0 });
+		await w.agentIdle(key, 1);
+		expect(await w.board.attention()).toMatchObject({ review: 1 });
+
+		const rows = await w.board.board({ trackerId: w.project.id });
+
+		expect(rows.map((row) => [row.stage, row.attention])).toEqual([
+			["check", true],
+		]);
+	});
+});
+
+describe("claude-sol v5 behaves as before", () => {
+	it("a silent question in building, then review: the same two pushes, the same counts", async () => {
+		w = createE2e({ settings: { delivery: "merge", autoApprove: "off" } });
+		await w.pass();
+		w.task("Add sum");
+		await w.act("ABC-1", "plan");
+		await w.act("ABC-1", "start");
+
+		const { threadId } = w.builder("ABC-1");
+
+		w.fake.waitings.set(threadId, "Какой формат?");
+		await w.lifecycle.waiting(threadId, "Какой формат?");
+		await w.settle();
+		expect(w.stageOf("ABC-1")).toBe("needs_human");
+		expect(await w.board.attention()).toMatchObject({
+			needsHuman: 1,
+			review: 0,
+			prOpen: 0,
+			planReview: 0,
+		});
+		await w.time(MINUTE);
+		expect(titles()).toEqual([
+			"ABC-1 ждёт вас: Агент ждёт ответа в треде: Какой формат?",
+		]);
+
+		w.fake.waitings.delete(threadId);
+		expect((await w.act("ABC-1", "answer", "JSON")).ok).toBe(true);
+		w.agentCommit("ABC-1");
+		await w.agentIdle("ABC-1", 1000);
+		expect(w.stageOf("ABC-1")).toBe("review");
+		await w.time(MINUTE);
+		expect(titles()).toEqual([
+			"ABC-1 ждёт вас: Агент ждёт ответа в треде: Какой формат?",
+			"ABC-1 ждёт вас: ревью",
+		]);
+		expect(await w.board.attention()).toMatchObject({ review: 1 });
+
+		const rows = await w.board.board({ trackerId: w.project.id });
+
+		expect(rows.map((row) => [row.stage, row.attention])).toEqual([
+			["review", true],
+		]);
+	});
+});
