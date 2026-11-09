@@ -10,4 +10,4 @@ export {
 	Tone,
 	type VerifyResult,
 } from "./types.js";
-export type { BoardData, Review } from "./types-data.js";
+export type { AiVerdict, BoardData, Review } from "./types-data.js";

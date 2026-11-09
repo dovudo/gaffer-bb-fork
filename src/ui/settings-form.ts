@@ -1,4 +1,5 @@
 import type { SettingsIssue } from "../board/ui.js";
+import { AutoApprove, Delivery } from "../settings/delivery.js";
 import {
 	ATTEMPTS_FIELDS,
 	NULLABLE_FIELDS,
@@ -45,6 +46,25 @@ export const settingsPatchOf = (
 		} else {
 			issues.push({ field, message: "must be a whole number" });
 		}
+	}
+
+	const delivery = Object.values(Delivery).find(
+		(value) => value === draft.delivery.trim(),
+	);
+	const autoApprove = Object.values(AutoApprove).find(
+		(value) => value === draft.autoApprove.trim(),
+	);
+
+	if (changed("delivery") && delivery) {
+		patch.delivery = delivery;
+	} else if (changed("delivery")) {
+		issues.push({ field: "delivery", message: "must be merge or pr" });
+	}
+
+	if (changed("autoApprove") && autoApprove) {
+		patch.autoApprove = autoApprove;
+	} else if (changed("autoApprove")) {
+		issues.push({ field: "autoApprove", message: "must be off or when-green" });
 	}
 
 	const verify = verifyEdit(loaded.verify, draft.verify);

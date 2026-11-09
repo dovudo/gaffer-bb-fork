@@ -12,6 +12,8 @@ export const activityEvent = z.object({
 export const attention = z.object({
 	needsHuman: z.number(),
 	review: z.number(),
+	// Tasks whose pull request waits for a check (stage pr_open).
+	prOpen: z.number(),
 });
 
 export type ActivityEvent = z.infer<typeof activityEvent>;

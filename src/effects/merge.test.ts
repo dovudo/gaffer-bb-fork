@@ -3,6 +3,7 @@ import { fakeContext } from "../../test/fakes/context.js";
 import { fakeGit } from "../../test/fakes/git.js";
 import { fakePorts, fakeSettings } from "../../test/fakes/ports.js";
 import { StageName } from "../flow/index.js";
+import { Delivery } from "../settings/index.js";
 import { mergeEffect } from "./merge.js";
 import type { Ports } from "./ports.js";
 
@@ -225,5 +226,62 @@ describe("merge params", () => {
 		expect((await effect.run(fakeContext({ ...data, review }))).goto).toBe(
 			"recheck",
 		);
+	});
+});
+
+describe("merge with delivery pr (ADR 0042)", () => {
+	const pr = { ...fakeSettings, delivery: Delivery.Pr };
+	const routed = (ports: Ports) =>
+		mergeEffect(ports, {
+			done: StageName.Done,
+			reverify: StageName.Verifying,
+			pr: "pr_opening",
+		});
+
+	it("goes to the PR stage and merges nothing", async () => {
+		const git = fakeGit();
+		const ports = fakePorts({ git, settings: () => pr });
+
+		const result = await routed(ports).run(fakeContext(data));
+
+		expect(result.goto).toBe("pr_opening");
+		expect(git.rebaseOnto).not.toHaveBeenCalled();
+		expect(git.fastForward).not.toHaveBeenCalled();
+		expect(git.removeWorktree).not.toHaveBeenCalled();
+	});
+
+	it("still verifies again when the branch moved after the review", async () => {
+		const review = {
+			reviewedSha: "old",
+			commits: [],
+			diffStat: "",
+			verify: [],
+		};
+		const ports = fakePorts({ settings: () => pr });
+
+		const result = await routed(ports).run(fakeContext({ ...data, review }));
+
+		expect(result.goto).toBe(StageName.Verifying);
+	});
+
+	it("refuses to merge locally when the flow has no PR stage", async () => {
+		const git = fakeGit();
+		const ports = fakePorts({ git, settings: () => pr });
+
+		const result = await merge(ports).run(fakeContext(data));
+
+		expect(result.goto).toBe(StageName.NeedsHuman);
+		expect(result.data?.(data).reason).toContain("merge.pr");
+		expect(git.fastForward).not.toHaveBeenCalled();
+	});
+
+	it("ignores the PR stage when delivery is merge", async () => {
+		const git = fakeGit();
+		const ports = fakePorts({ git });
+
+		const result = await routed(ports).run(fakeContext(data));
+
+		expect(result.goto).toBe(StageName.Done);
+		expect(git.fastForward).toHaveBeenCalled();
 	});
 });

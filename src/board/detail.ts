@@ -6,6 +6,7 @@ import { taskStageFields } from "./detail-stage.js";
 import { engineTaskOf, stageFor, stageOf } from "./engine-tasks.js";
 import { historyOf } from "./history.js";
 import { ledgerRowOf } from "./ledger-row.js";
+import { prOf } from "./pr.js";
 import { reviewOf } from "./review.js";
 import { taskRowOf } from "./rows.js";
 import type { TaskDetail } from "./schema-detail.js";
@@ -35,6 +36,7 @@ export const detailOf = async (
 		...taskStageFields(ports, task, core),
 		comments: store.listComments(task.id).map(commentView),
 		ledger: ledgerRowOf(task, core),
+		pr: prOf(core),
 		...(await reviewOf(ports, task, core)),
 		history: historyOf(core, Date.parse(task.updatedAt)),
 		deps: [],

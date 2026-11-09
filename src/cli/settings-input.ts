@@ -37,6 +37,9 @@ export const settingsPatchOf = (
 		machineId: options["clear-machine"] ? null : options.machine,
 		presetName: options["clear-preset"] ? null : options.preset,
 		investigateModel: options["investigate-model"],
+		delivery: options.delivery,
+		remote: options.remote,
+		autoApprove: options["auto-approve"],
 	};
 
 	return Object.fromEntries(

@@ -106,7 +106,32 @@ describe("project and attention filters", () => {
 			"GDM2-1",
 			"GDM2-2",
 		]);
-		expect(NEEDS_YOU_STAGES).toEqual(["review", "needs_human"]);
+		expect(NEEDS_YOU_STAGES).toEqual(["review", "pr_open", "needs_human"]);
+	});
+});
+
+describe("pull request stage", () => {
+	it("counts a pr_open card as needing you although its stored column is stale", () => {
+		expect(needsYou({ column: Column.Verifying, stage: "pr_open" })).toBe(true);
+		expect(needsYou({ column: Column.Verifying, stage: "pr_opening" })).toBe(
+			false,
+		);
+	});
+
+	it("puts pr_open in the lane between review and needs_human", () => {
+		expect(
+			needsYouLane([
+				"backlog",
+				"review",
+				"pr_open",
+				"needs_human",
+				"merging",
+				"done",
+			]),
+		).toEqual({
+			order: ["backlog", "review", "pr_open", "needs_human", "merging", "done"],
+			lane: ["review", "pr_open", "needs_human"],
+		});
 	});
 });
 

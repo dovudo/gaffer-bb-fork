@@ -19,6 +19,16 @@ export const INPUT_FIELDS: readonly { field: InputField; label: string }[] = [
 		label: "Machine: bb host id (empty: this machine)",
 	},
 	{ field: "investigateModel", label: "Investigate model" },
+	{
+		field: "delivery",
+		label: "Delivery: merge (local merge) or pr (push and open a pull request)",
+	},
+	{ field: "remote", label: "Git remote for pull requests (default origin)" },
+	{
+		field: "autoApprove",
+		label:
+			"Auto-approve: off, or when-green (checks green and AI review passed; only with delivery pr)",
+	},
 ];
 
 const FORM_FIELDS: ReadonlySet<string> = new Set([

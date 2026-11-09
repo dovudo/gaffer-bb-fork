@@ -1,5 +1,6 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { AutoApprove, Delivery } from "./delivery.js";
 import type { Settings } from "./types.js";
 
 // No machine or demo values: a project sets its own repo path, preset and checks.
@@ -16,4 +17,8 @@ export const defaultSettings: Settings = {
 	machineId: null,
 	presetName: null,
 	investigateModel: "claude-opus-5-5",
+	// Stored settings without these read as the local merge, so old rows need no migration (ADR 0042).
+	delivery: Delivery.Merge,
+	remote: "origin",
+	autoApprove: AutoApprove.Off,
 };

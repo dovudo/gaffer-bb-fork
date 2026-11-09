@@ -367,3 +367,52 @@ describe("aiReview params", () => {
 		).toBe(false);
 	});
 });
+
+describe("aiReview verdict for the approval gate (ADR 0042)", () => {
+	const old = { sha: "old", verdict: "passed" as const };
+
+	it("a pass records the reviewed commit", async () => {
+		const result = await runOnce(setup());
+
+		expect(result.data?.aiVerdict).toEqual({
+			sha: "abc1234567",
+			verdict: "passed",
+		});
+	});
+
+	it("a docs-only skip records it as skipped, for the same commit", async () => {
+		const result = await runOnce(setup({ files: ["README.md"] }));
+
+		expect(result.data?.aiVerdict).toEqual({
+			sha: "abc1234567",
+			verdict: "skipped_docs",
+		});
+	});
+
+	it("a fail, a parked review and an unchecked pass clear an earlier verdict", async () => {
+		const failed = await runOnce(
+			setup({ output: "- x\nVERDICT: FAIL" }),
+			{},
+			{ aiVerdict: old },
+		);
+		const last = await runOnce(
+			setup({ output: "- x\nVERDICT: FAIL" }),
+			{},
+			{ aiReviewRound: 1, aiVerdict: old },
+		);
+		const parked = await runOnce(
+			setup({ spawnFails: "down" }),
+			{},
+			{ aiVerdict: old },
+		);
+		const unchecked = await runOnce(
+			setup({ spawnFails: "down" }),
+			{ onUnavailable: "pass" },
+			{ aiVerdict: old },
+		);
+
+		for (const result of [failed, last, parked, unchecked]) {
+			expect(result.data?.aiVerdict).toBeNull();
+		}
+	});
+});

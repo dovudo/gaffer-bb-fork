@@ -15,7 +15,12 @@ export const claimParams = z.strictObject({ next: stage });
 export const buildParams = z.strictObject({ finished: stage });
 export const verifyParams = z.strictObject({ pass: stage, retry: stage });
 export const approveParams = z.strictObject({ merge: stage, reverify: stage });
-export const mergeParams = z.strictObject({ done: stage, reverify: stage });
+// `pr` is where a task goes instead of the local merge when the project's delivery is pr (ADR 0042).
+export const mergeParams = z.strictObject({
+	done: stage,
+	reverify: stage,
+	pr: stage.optional(),
+});
 export const reworkParams = z.strictObject({ stage });
 export const rebuildParams = z.strictObject({ stage });
 export const retryParams = z.strictObject({ stage });
@@ -92,3 +97,18 @@ export const aiReviewParams = z.strictObject({
 
 // A plain per-task directory instead of a git worktree (operations without a repository).
 export const workdirParams = z.strictObject({ next: stage });
+
+// Push the branch and open (or reuse) the task's pull request, then wait in `open` (ADR 0042).
+export const openPrParams = z.strictObject({
+	open: stage,
+	reviewAuthor: z.string().min(1).max(80).default("Sol · AI review"),
+});
+
+// Look at the task's pull request: merged goes to `done`, closed unmerged to needs_human, open stays.
+export const checkPrParams = z.strictObject({ done: stage });
+
+// Decides after the AI review whether a person approves (`manual`) or the task is delivered at once (`auto`).
+export const approvalGateParams = z.strictObject({
+	manual: stage,
+	auto: stage,
+});

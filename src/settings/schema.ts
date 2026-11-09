@@ -1,5 +1,6 @@
 import { isAbsolute } from "node:path";
 import { z } from "zod";
+import { AutoApprove, Delivery } from "./delivery.js";
 
 const text = z.string().min(1);
 const absolutePath = text.refine(isAbsolute, "must be an absolute path");
@@ -30,7 +31,33 @@ export const settingsSchema = z.strictObject({
 		.nullable(),
 	presetName: text.nullable(),
 	investigateModel: text,
+	// How an approved task is delivered: merged into the base locally, or pushed and opened as a pull request (ADR 0042).
+	delivery: z.enum(Delivery),
+	// The git remote the pull-request branch is pushed to.
+	remote: z
+		.string()
+		.regex(/^[A-Za-z0-9._-]+$/, "must be a git remote name such as origin"),
+	// `when-green` sends a task whose checks and AI review passed straight to delivery; only with delivery pr.
+	autoApprove: z.enum(AutoApprove),
 });
+
+// Fails the combination that would merge locally with no person in the loop; the path names the
+// field to change so the CLI hint points at `--auto-approve`.
+export const checkedSettingsSchema = settingsSchema.superRefine(
+	(settings, context) => {
+		if (
+			settings.autoApprove === AutoApprove.WhenGreen &&
+			settings.delivery !== Delivery.Pr
+		) {
+			context.addIssue({
+				code: "custom",
+				path: ["autoApprove"],
+				message:
+					"when-green needs delivery pr: a local merge without a person is not allowed (use --delivery pr, or --auto-approve off)",
+			});
+		}
+	},
+);
 
 // The fields a user sets; `null` clears a nullable field.
 export const settingsPatch = settingsSchema.partial().strict();

@@ -3,6 +3,7 @@ import type { Git } from "../../src/git/index.js";
 
 // A Git that succeeds with plausible values; tests override single functions.
 export const fakeGit = (overrides: Partial<Git> = {}): Git => ({
+	exec: vi.fn(async () => ({ ok: true, code: 0, stdout: "", output: "" })),
 	run: vi.fn(async () => ({ ok: true, code: 0, stdout: "", output: "" })),
 	ensureWorktree: vi.fn(async () => ({ reused: false })),
 	removeWorktree: vi.fn(async () => true),

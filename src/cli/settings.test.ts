@@ -135,6 +135,12 @@ describe("settings", () => {
 				"p",
 				"--investigate-model",
 				"model-x",
+				"--delivery",
+				"pr",
+				"--remote",
+				"upstream",
+				"--auto-approve",
+				"when-green",
 			),
 		);
 
@@ -149,6 +155,9 @@ describe("settings", () => {
 			machineId: "host_srv",
 			presetName: "p",
 			investigateModel: "model-x",
+			delivery: "pr",
+			remote: "upstream",
+			autoApprove: "when-green",
 		});
 	});
 
@@ -163,6 +172,77 @@ describe("settings", () => {
 		});
 		await cli.run(set("--clear-machine"));
 		expect((await cli.json(show)).body.settings.machineId).toBeNull();
+	});
+
+	it("reads a row stored before delivery existed as local merge, keeping every stored field", async () => {
+		const cli = createTestCli();
+		const projectId = cli.store.listProjects()[0]?.id ?? "";
+
+		writeSettingsRow(
+			cli.db,
+			projectId,
+			'{"base":"dev","machineId":"host_srv","verify":[{"name":"t","run":"x"}]}',
+		);
+
+		const shown = await cli.json(show);
+
+		expect(shown.body.settings).toMatchObject({
+			base: "dev",
+			machineId: "host_srv",
+			verify: [{ name: "t", run: "x" }],
+			delivery: "merge",
+			remote: "origin",
+			autoApprove: "off",
+		});
+
+		await cli.run(set("--delivery", "pr"));
+		expect((await cli.json(show)).body.settings).toMatchObject({
+			base: "dev",
+			machineId: "host_srv",
+			delivery: "pr",
+		});
+	});
+
+	it("shows delivery, remote and auto-approve", async () => {
+		const cli = createTestCli();
+		await cli.run(set("--delivery", "pr", "--remote", "upstream"));
+		const text = await cli.run(show);
+
+		expect(text.stdout).toContain("Delivery           pr (push to upstream");
+		expect(text.stdout).toContain("Remote             upstream");
+		expect(text.stdout).toContain("Auto-approve       off (a person approves)");
+	});
+
+	it("refuses auto-approve with a local merge and writes nothing", async () => {
+		const cli = createTestCli();
+		await cli.run(set("--base", "dev"));
+
+		const refused = await cli.json(set("--auto-approve", "when-green"));
+
+		expect(refused.body.error).toMatchObject({ code: "invalid_settings" });
+		expect(refused.body.error.message).toContain("--auto-approve");
+		expect(refused.body.error.message).toContain("delivery pr");
+		expect((await cli.json(show)).body.settings.autoApprove).toBe("off");
+
+		await cli.run(set("--delivery", "pr", "--auto-approve", "when-green"));
+		expect((await cli.json(show)).body.settings).toMatchObject({
+			delivery: "pr",
+			autoApprove: "when-green",
+		});
+
+		const back = await cli.json(set("--delivery", "merge"));
+
+		expect(back.body.error.code).toBe("invalid_settings");
+		expect((await cli.json(show)).body.settings.delivery).toBe("pr");
+	});
+
+	it("rejects an unknown delivery and a bad remote name", async () => {
+		const cli = createTestCli();
+		const unknown = await cli.json(set("--delivery", "ftp"));
+		const remote = await cli.json(set("--remote", "bad name"));
+
+		expect(unknown.body.error).toBeDefined();
+		expect(remote.body.error.message).toContain("--remote");
 	});
 
 	it("starts from the defaults with --reset combined with fields", async () => {

@@ -4,6 +4,7 @@ import { needsYou } from "../../src/ui/index.js";
 import { useScrollIfSelected } from "../list/index.js";
 import {
 	LabelChip,
+	PrChip,
 	type SelectionProps,
 	useProjects,
 } from "../shared/index.js";
@@ -70,8 +71,9 @@ export const Card = memo(function Card(props: CardProps) {
 			<div className="absolute right-2 top-2">
 				<CardMenu row={row} onStop={props.onStop} danger={props.danger} />
 			</div>
-			{(row.labels.length > 0 || row.epic || row.progress) && (
+			{(row.labels.length > 0 || row.epic || row.progress || row.pr) && (
 				<div className="relative flex flex-wrap gap-1 self-start">
+					{row.pr && <PrChip pr={row.pr} />}
 					<EpicChip row={row} onEpic={props.onEpic} />
 					{row.labels.map((label) => (
 						<LabelChip key={label} label={label} />

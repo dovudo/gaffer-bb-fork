@@ -12,4 +12,7 @@ export const settingFlags: Record<keyof Settings, string> = {
 	machineId: "--machine",
 	presetName: "--preset",
 	investigateModel: "--investigate-model",
+	delivery: "--delivery",
+	remote: "--remote",
+	autoApprove: "--auto-approve",
 };

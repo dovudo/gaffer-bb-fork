@@ -9,6 +9,7 @@ const ICON_COLUMNS: Readonly<Record<string, Column>> = {
 	"flask-conical": Column.Verifying,
 	eye: Column.Review,
 	"git-merge": Column.Merging,
+	"git-pull-request": Column.Review,
 	"alert-triangle": Column.NeedsHuman,
 	"check-circle": Column.Done,
 	"x-circle": Column.Canceled,

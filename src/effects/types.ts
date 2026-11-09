@@ -5,14 +5,17 @@ import type { Settings } from "../settings/index.js";
 import type { Store } from "../store/index.js";
 import type {
 	aiReviewParams,
+	approvalGateParams,
 	approveParams,
 	buildParams,
+	checkPrParams,
 	claimParams,
 	customParams,
 	escalateParams,
 	gotoParams,
 	mergeParams,
 	notifyParams,
+	openPrParams,
 	rebuildParams,
 	retryParams,
 	revertParams,
@@ -62,3 +65,6 @@ export type RevertParams = z.infer<typeof revertParams>;
 export type CustomParams = z.infer<typeof customParams>;
 export type AiReviewParams = z.infer<typeof aiReviewParams>;
 export type WorkdirParams = z.infer<typeof workdirParams>;
+export type OpenPrParams = z.infer<typeof openPrParams>;
+export type CheckPrParams = z.infer<typeof checkPrParams>;
+export type ApprovalGateParams = z.infer<typeof approvalGateParams>;

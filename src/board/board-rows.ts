@@ -4,6 +4,7 @@ import { columnOfStage } from "./columns.js";
 import { rowStageOf } from "./detail-stage.js";
 import { engineTasks, stageFor, stageIdFor } from "./engine-tasks.js";
 import { ledgerOf } from "./ledger.js";
+import { prOf } from "./pr.js";
 import { taskRowOf } from "./rows.js";
 import type { BoardRow } from "./schema-row.js";
 import type { BoardPorts } from "./types.js";
@@ -31,6 +32,7 @@ export const boardRows = async (
 			column: columnOfStage(stageFor(task, core)),
 			...rowStageOf(pinned, stageIdFor(task, core)),
 			ledger: ledgerOf(core),
+			pr: prOf(core),
 			stopping: false,
 			tokens: null,
 			...(parentKey ? { epic: parentKey } : {}),

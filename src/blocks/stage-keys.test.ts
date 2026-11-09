@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { base, otherKeys } from "../../test/fixtures/stage-keys.js";
+import {
+	base,
+	optionalStageKeys,
+	otherKeys,
+} from "../../test/fixtures/stage-keys.js";
 import { isStageName } from "../flow/index.js";
 import { BlockKind, KANBAN, paramsSchemaOf, stageKeys } from "./index.js";
 
@@ -37,6 +41,10 @@ describe("stageKeys", () => {
 			typeof value === "string" && isStageName(value) ? [key] : [],
 		);
 
-		expect(new Set(keys)).toEqual(new Set(stageKeys[ref.block]));
+		const required = stageKeys[ref.block].filter(
+			(key) => !optionalStageKeys[ref.block]?.includes(key),
+		);
+
+		expect(new Set(keys)).toEqual(new Set(required));
 	});
 });

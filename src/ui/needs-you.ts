@@ -1,5 +1,8 @@
 import { Column, Stage } from "../board/ui.js";
 
+// The stage of a task whose pull request is open and waits for a check.
+export const PR_OPEN = "pr_open";
+
 // Columns whose cards wait on a person, as the server's attention count has them (src/board/attention.ts).
 const NEEDS_YOU: ReadonlySet<Column> = new Set([
 	Column.Review,
@@ -9,10 +12,14 @@ const NEEDS_YOU: ReadonlySet<Column> = new Set([
 // The stages the "all projects" board shows in one "Нужно вам" lane.
 export const NEEDS_YOU_STAGES: readonly string[] = [
 	Stage.Review,
+	PR_OPEN,
 	Stage.NeedsHuman,
 ];
 
-export const needsYou = (row: { column: Column }) => NEEDS_YOU.has(row.column);
+// A pull request waits for a person's check (ADR 0042). It is a custom stage, so the stored column
+// does not follow it: the stage id counts on its own.
+export const needsYou = (row: { column: Column; stage?: string }) =>
+	row.stage === PR_OPEN || NEEDS_YOU.has(row.column);
 
 // The stages in board order with the needs-you stages moved next to the first of them, and which ones
 // form the lane; no lane when fewer than two of them are shown.
