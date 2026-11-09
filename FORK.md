@@ -166,6 +166,13 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 Проверено после выкладки: 300 файлов, 1823 теста (с Postgres), `tsc` обоих конфигов и `biome` чистые. Вживую: задача потока `ops` дошла до `check`, по ней ушло уведомление (отметка `sent`), счётчик «ждёт человека» её учёл (раньше не мог).
 Не проверено вживую: самопроверка влитого PR (нужен настоящий GitHub), парковка по исключению эффекта на настоящем ядре (симуляция на фейковом), красная строка ошибки в браузере, клон планировщика на удалённой машине.
 
+### Branch feat/p0: project link and the machine guard (ADR 0049, `REPORT-p0.md`)
+
+- `bb gaffer-bb project link --project <prefix> --bb-project <proj_id>` and the RPC `projectLink` re-point a project at another bb project (`src/project-link/`). Refused for a malformed id, an unreadable bb project, a project with a task at work, and while the engine starts for a project that has tasks. The same link twice is a no-op.
+- A project with a machine whose linked bb project has no source there no longer reaches bb's HTTP 400: `claim`, `workdir`, `spawnAgent` and the planner park the task in `needs_human` with the reason and the `project link` command (`src/effects/link-guard.ts`; the optional port `Projects.sourceHosts`, wired from `bb.sdk.projects.get`).
+- `settings set --machine` and `project link` warn about the same mismatch; the project settings screen shows the linked bb project and the machine read-only.
+- Touches: `src/effects/{claim,workdir,spawn,plan,ports,projects}.ts`, `src/engine/{ports,types}.ts`, `src/server/{index,engine-host,source-path}.ts`, `src/board/{contract,handlers,types}.ts`, `src/cli/{projects,settings-set,types}.ts`, `src/setup/{handlers-settings,schemas-settings}.ts`, `src/lifecycle/{budget,index}.ts` (the running-stage list is exported), `app/settings/`. No migration.
+
 ## Сборка и перезагрузка
 
 ```sh

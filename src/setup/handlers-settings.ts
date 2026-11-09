@@ -9,9 +9,13 @@ import type {
 } from "./types-rpc.js";
 
 const requireProject = (store: Store, trackerId: string) => {
-	if (!store.getProject(trackerId)) {
+	const project = store.getProject(trackerId);
+
+	if (!project) {
 		throw new Error(`Gaffer: project ${trackerId} not found`);
 	}
+
+	return project;
 };
 
 // Both check getProject first and throw `Gaffer: project <id> not found`; saveSettings calls changed()
@@ -19,12 +23,14 @@ const requireProject = (store: Store, trackerId: string) => {
 export const settingsHandlers = (ports: SetupPorts) => ({
 	projectSettings: (input: TrackerInput): ProjectSettings => {
 		const { store } = ports;
-		requireProject(store, input.trackerId);
+		const project = requireProject(store, input.trackerId);
 
 		return {
 			configured: store.settingsConfigured(input.trackerId),
 			...loaded(store, input.trackerId),
 			presetNames: store.listPresets().map((preset) => preset.name),
+			prefix: project.prefix,
+			bbProjectId: project.bbProjectId,
 		};
 	},
 	saveSettings: (input: SaveSettingsInput): SaveSettingsResult => {

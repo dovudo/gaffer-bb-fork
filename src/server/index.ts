@@ -29,7 +29,7 @@ import { importWiring } from "./imports.js";
 import { pluginObserver } from "./observer.js";
 import { plannerWiring } from "./planner.js";
 import { PASS_INTERVAL_MS, registerService } from "./service.js";
-import { sourcePathOf } from "./source-path.js";
+import { sourceHostsOf, sourcePathOf } from "./source-path.js";
 
 const sleepFor = (ms: number) =>
 	new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -115,6 +115,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		sleep: sleepFor,
 		warn,
 		sourcePath: sourcePathOf(bb),
+		sourceHosts: sourceHostsOf(bb),
 		hostNames: async () =>
 			new Map(
 				(await bb.sdk.hosts.list()).map(
@@ -138,6 +139,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		threads,
 		machine: {
 			sourcePath: sourcePathOf(bb),
+			sourceHosts: sourceHostsOf(bb),
 			check: async (hostId, { repoPath, worktreeRoot }) => {
 				try {
 					const ping = await client.call("ping", {}, { hostId });

@@ -10,6 +10,7 @@ export { claimEffect } from "./claim.js";
 export { customEffect } from "./custom.js";
 export { escalateEffect } from "./escalate.js";
 export { investigateEffect } from "./investigate.js";
+export { noSourceReason } from "./link-guard.js";
 export { mergeEffect } from "./merge.js";
 export { noopPorts } from "./noop-ports.js";
 export { notifyEffect } from "./notify.js";

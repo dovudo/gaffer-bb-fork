@@ -11,6 +11,7 @@ import {
 	updateRecord,
 } from "../plan/index.js";
 import { type Clock, realClock, waitForReviewer } from "./ai-review-wait.js";
+import { linkProblem } from "./link-guard.js";
 import {
 	prepareWorkspace,
 	removeWorkspace,
@@ -140,6 +141,12 @@ export const planEffectWith =
 					run,
 					`project ${project.name} is not linked to a bb project`,
 				);
+			}
+
+			const problem = await linkProblem(ports, run, read.settings);
+
+			if (problem) {
+				return failed(ports, run, problem);
 			}
 
 			const picked = await run.step("planner: model", async () =>

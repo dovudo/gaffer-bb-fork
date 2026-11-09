@@ -28,7 +28,7 @@ export const enginePorts = (host: Host, store: Store): Ports => {
 	const settings = taskSettings(store);
 	const ports: Ports = {
 		...noopPorts,
-		projects: storeProjects(store, host.sourcePath),
+		projects: storeProjects(store, host.sourcePath, host.sourceHosts),
 		git: bindGit(realExec),
 		scripts: fence(realScripts),
 		settings,

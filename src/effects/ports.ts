@@ -16,6 +16,16 @@ export type Projects = {
 		taskId: string,
 		signal: AbortSignal,
 	) => Promise<{ key: string; prefix: string; repoPath: string | null }>;
+	// The bb hosts that hold a source of the task's linked bb project (ADR 0049); absent skips the machine
+	// guard (src/effects/link-guard.ts). Throws when bb cannot read the project.
+	sourceHosts?: (
+		taskId: string,
+		signal: AbortSignal,
+	) => Promise<{
+		prefix: string;
+		bbProjectId: string | null;
+		hostIds: string[];
+	}>;
 };
 
 export type PortStore = Pick<

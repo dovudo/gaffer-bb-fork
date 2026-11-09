@@ -4,13 +4,16 @@ import { reply } from "./format.js";
 import { JSON_OPTION, PROJECT_OPTION } from "./options.js";
 import { pickProject } from "./resolve.js";
 import { settingsPatchOf } from "./settings-input.js";
+import { machineWarning } from "./settings-machine.js";
 import { settingsConstraints, settingsFields } from "./settings-options.js";
 import type { CliDeps } from "./types.js";
 
 // The store validates the resulting overrides, not the stored row, so `--reset` or a
 // field option repairs an invalid row.
-export const settingsSet = ({ store, changed }: CliDeps) =>
-	cliCommand({
+export const settingsSet = (deps: CliDeps) => {
+	const { store, changed } = deps;
+
+	return cliCommand({
 		summary: "Change the settings of a project",
 		description:
 			"Only the given fields change. A project's effects run only once its settings are set; `--reset` alone accepts the defaults (no preset, no checks).",
@@ -34,10 +37,14 @@ export const settingsSet = ({ store, changed }: CliDeps) =>
 				);
 				changed();
 
+				const warning = await machineWarning(deps, project, options.machine);
+				const text = `Updated settings of project ${project.prefix}`;
+
 				return reply(
 					options.json,
-					{ project, settings },
-					`Updated settings of project ${project.prefix}`,
+					{ project, settings, warning },
+					warning ? `${text}\nWarning: ${warning}` : text,
 				);
 			}),
 	});
+};

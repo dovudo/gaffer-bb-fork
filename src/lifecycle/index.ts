@@ -5,6 +5,7 @@ import { submitOnIdle } from "./complete.js";
 import { mirrorReply } from "./reply.js";
 import type { Lifecycle } from "./types.js";
 
+export { RUNNING as RUNNING_STAGES } from "./budget.js";
 export type { Lifecycle } from "./types.js";
 
 const setStatus = (

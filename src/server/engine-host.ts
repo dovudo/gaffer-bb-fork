@@ -5,7 +5,7 @@ import { enginePlugin, type Host, type Observer } from "../engine/index.js";
 import type { HostCall } from "../remote/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
-import { sourcePathOf } from "./source-path.js";
+import { sourceHostsOf, sourcePathOf } from "./source-path.js";
 
 // The engine's host: bb's publish, projects and the run-time loaded core.
 export const engineHost = (
@@ -30,6 +30,7 @@ export const engineHost = (
 			publish: (channel, payload) => bb.realtime.publish(channel, payload),
 			warn: (message) => bb.log.warn(message),
 			sourcePath: sourcePathOf(bb),
+			sourceHosts: sourceHostsOf(bb),
 			stopSignal: () => stopSignal,
 			...(hostCall ? { hostCall } : {}),
 			...(observer ? { observer } : {}),

@@ -7,6 +7,7 @@ import {
 } from "../../src/ui/index.js";
 import { topIssues } from "./field-list.js";
 import { Fields } from "./fields.js";
+import { LinkInfo } from "./link-info.js";
 import { SettingsActions } from "./settings-actions.js";
 import { SettingsHeader } from "./settings-header.js";
 import type { SettingsViewProps } from "./types.js";
@@ -37,6 +38,13 @@ export const SettingsView = (props: SettingsViewProps): ReactNode => {
 				issues={topIssues(issues)}
 				close={props.close}
 			/>
+			{data && (
+				<LinkInfo
+					prefix={data.prefix}
+					bbProjectId={data.bbProjectId}
+					machineId={loaded ? loaded.machineId : undefined}
+				/>
+			)}
 			{loaded && draft && (
 				<Fields
 					draft={draft}

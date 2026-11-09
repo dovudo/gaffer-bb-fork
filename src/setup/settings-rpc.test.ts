@@ -22,6 +22,16 @@ const board = () => {
 };
 
 describe("projectSettings and saveSettings", () => {
+	it("shows the prefix and the linked bb project, read-only", () => {
+		const test = board();
+
+		expect(test.load()).toMatchObject({ prefix: "ABC", bbProjectId: null });
+
+		test.store.setBbProjectId(test.projectId, "proj_server");
+
+		expect(test.load().bbProjectId).toBe("proj_server");
+	});
+
 	it("shows the defaults unconfigured, then saves a patch and publishes", () => {
 		const test = board();
 

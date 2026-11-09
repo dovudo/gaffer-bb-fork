@@ -39,6 +39,8 @@ export type MachinePort = {
 		bbProjectId: string,
 		signal: AbortSignal,
 	) => Promise<string | null>;
+	// The host ids of the sources of a bb project; throws when bb cannot read it (ADR 0049).
+	sourceHosts: (bbProjectId: string, signal: AbortSignal) => Promise<string[]>;
 };
 
 export type CliBase = Pick<CliDeps, "store" | "engine" | "threads" | "machine">;

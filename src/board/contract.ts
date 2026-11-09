@@ -2,6 +2,7 @@ import { defineRpcContract } from "@get-bb/plugin-sdk";
 import { z } from "zod";
 import { setupContract } from "../setup/index.js";
 import { importContract } from "./contract-import.js";
+import { linkContract } from "./contract-link.js";
 import { planContract } from "./contract-plan.js";
 import * as input from "./inputs.js";
 import { runActionInput } from "./inputs-flow.js";
@@ -61,4 +62,5 @@ export const rpcContract = defineRpcContract({
 	...setupContract,
 	...importContract,
 	...planContract,
+	...linkContract,
 });

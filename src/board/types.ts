@@ -22,6 +22,8 @@ export type BoardPorts = {
 	warn: (message: string) => void;
 	// The linked bb project's default source path, or null (ADR 0027).
 	sourcePath: SetupPorts["sourcePath"];
+	// The host ids of the sources of a bb project; absent skips the source checks of project link (ADR 0049).
+	sourceHosts?: (bbProjectId: string, signal: AbortSignal) => Promise<string[]>;
 	// bb host names by id, for showing a project's machine; absent shows the id.
 	hostNames?: () => Promise<ReadonlyMap<string, string>>;
 	// "Triage unfinished threads" (ADR 0041); absent refuses the import RPCs.

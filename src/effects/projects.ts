@@ -8,8 +8,10 @@ export const storeProjects = (
 		bbProjectId: string,
 		signal: AbortSignal,
 	) => Promise<string | null>,
-): Projects => ({
-	locate: async (taskId, signal) => {
+	// The host ids of the sources of a bb project; without it the machine guard is off.
+	sourceHosts?: (bbProjectId: string, signal: AbortSignal) => Promise<string[]>,
+): Projects => {
+	const projectOf = (taskId: string) => {
 		const task = store.getTaskById(taskId);
 
 		if (!task) {
@@ -22,12 +24,35 @@ export const storeProjects = (
 			throw new Error(`project of task ${taskId} not found`);
 		}
 
-		const { bbProjectId, prefix } = project;
+		return { task, project };
+	};
 
-		return {
-			key: task.key,
-			prefix,
-			repoPath: bbProjectId ? await sourcePath(bbProjectId, signal) : null,
-		};
-	},
-});
+	return {
+		locate: async (taskId, signal) => {
+			const { task, project } = projectOf(taskId);
+			const { bbProjectId, prefix } = project;
+
+			return {
+				key: task.key,
+				prefix,
+				repoPath: bbProjectId ? await sourcePath(bbProjectId, signal) : null,
+			};
+		},
+		...(sourceHosts
+			? {
+					sourceHosts: async (taskId: string, signal: AbortSignal) => {
+						const { project } = projectOf(taskId);
+						const { bbProjectId, prefix } = project;
+
+						return {
+							prefix,
+							bbProjectId,
+							hostIds: bbProjectId
+								? await sourceHosts(bbProjectId, signal)
+								: [],
+						};
+					},
+				}
+			: {}),
+	};
+};

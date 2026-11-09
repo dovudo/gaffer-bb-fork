@@ -3,11 +3,13 @@ import { guarded } from "./errors.js";
 import { detail, reply, table } from "./format.js";
 import { JSON_OPTION, PROJECT_OPTION } from "./options.js";
 import { projectCreate } from "./project-create.js";
+import { projectLink } from "./project-link.js";
 import { resolveProject } from "./resolve.js";
 import type { CliDeps } from "./types.js";
 
 export const projectCommands = (deps: CliDeps) => ({
 	"project create": projectCreate(deps),
+	"project link": projectLink(deps),
 	"project list": cliCommand({
 		summary: "List projects",
 		options: { json: JSON_OPTION },
