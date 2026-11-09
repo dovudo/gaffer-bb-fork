@@ -13,7 +13,12 @@ export const registerEvents = (
 ) => {
 	const lifecycle = lifecycleHandlers({
 		store,
-		agents: { tokens: bbThreadTokens(bb) },
+		agents: {
+			tokens: bbThreadTokens(bb),
+			output: async (threadId) =>
+				(await bb.sdk.threads.output({ threadId })).output,
+		},
+		publish: (channel, payload) => bb.realtime.publish(channel, payload),
 		engine,
 		warn: (message) => bb.log.warn(message),
 	});

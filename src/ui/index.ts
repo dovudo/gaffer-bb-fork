@@ -43,6 +43,7 @@ export * from "./settings-verify.js";
 export { shownRows } from "./show-more.js";
 export { kanbanColumnOf } from "./stage-column.js";
 export { statusMoves } from "./status-moves.js";
+export { type StatusNotice, statusNotice } from "./status-notice.js";
 export * from "./stop.js";
 export * from "./stop-choices.js";
 export { isNotFound, nowHint, parseTaskKey } from "./task-card.js";

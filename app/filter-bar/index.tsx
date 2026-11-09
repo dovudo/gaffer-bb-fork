@@ -9,6 +9,7 @@ import { Button, CONTROL, FilterChip } from "../shared/index.js";
 import { FilterMenus } from "./menus.js";
 import { NeedsYouCount } from "./needs-you-count.js";
 import { ProjectToggles } from "./project-toggles.js";
+import { SoundToggle } from "./sound-toggle.js";
 
 // The toolbar's filter controls: "Needs you: N" (only the cards that wait on a person), the text box
 // (focused with /), the Priority and Label chips, the Epic chip while an epic is picked,
@@ -30,6 +31,7 @@ export const FilterBar = (props: {
 				filters={filters}
 				setFilters={setFilters}
 			/>
+			<SoundToggle />
 			<input
 				ref={props.search}
 				type="search"

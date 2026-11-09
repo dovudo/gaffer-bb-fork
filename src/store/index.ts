@@ -8,6 +8,7 @@ import { labelFunctions } from "./labels.js";
 import { planFunctions } from "./plans.js";
 import { presetFunctions } from "./presets.js";
 import { projectFunctions } from "./projects.js";
+import { replyFunctions } from "./replies.js";
 import { settingFunctions } from "./settings.js";
 import { taskPinFunctions } from "./task-pins.js";
 import { taskFunctions } from "./tasks.js";
@@ -46,6 +47,7 @@ export const createStore = (db: Database.Database) => {
 		...commentFunctions(db),
 		...presetFunctions(db),
 		...threadFunctions(db),
+		...replyFunctions(db),
 		...coreTaskFunctions(db),
 		...settingFunctions(db),
 		...flowVersionFunctions(db),

@@ -98,9 +98,32 @@ describe("projection pass", () => {
 		).toEqual([
 			{
 				channel: "gaffer-task-status",
-				payload: { key: "ABC-1", title: "One", status: "done" },
+				payload: {
+					key: "ABC-1",
+					title: "One",
+					status: "done",
+					attention: false,
+				},
 			},
 		]);
+
+		// A stage that waits on a person carries `attention`, so the page chimes for it.
+		fake.enter(coreTaskId, StageName.Review);
+		await pass();
+
+		expect(
+			published
+				.filter((event) => event.channel === "gaffer-task-status")
+				.at(-1),
+		).toEqual({
+			channel: "gaffer-task-status",
+			payload: {
+				key: "ABC-1",
+				title: "One",
+				status: "review",
+				attention: true,
+			},
+		});
 	});
 
 	it("ignores core tasks of other flows and unlinked ones", async () => {

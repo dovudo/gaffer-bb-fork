@@ -79,15 +79,22 @@ export const createProjection = (engine: Engine) => {
 			const before = stages.get(core.id);
 			stages.set(core.id, core.stageName);
 
+			// A stage that waits on a person by the task's own pinned flow counts too (ops `check`).
+			const attention = rolesUnder(
+				engine.versions.pinned.ofTask(core),
+				core.stageName,
+			).attention;
+
 			if (
 				before &&
 				before !== core.stageName &&
-				TOAST_STAGES.includes(core.stageName)
+				(TOAST_STAGES.includes(core.stageName) || attention)
 			) {
 				engine.publish(STATUS_CHANNEL, {
 					key: task.key,
 					title: task.title,
 					status: core.stageName,
+					attention,
 				});
 			}
 		}

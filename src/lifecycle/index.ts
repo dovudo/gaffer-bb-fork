@@ -2,6 +2,7 @@ import { escalateWaiting } from "../autonomy/index.js";
 import { LiveStatus, REFERENCE_PRESET } from "../store/index.js";
 import { afterAgentTurn } from "./budget.js";
 import { submitOnIdle } from "./complete.js";
+import { mirrorReply } from "./reply.js";
 import type { Lifecycle } from "./types.js";
 
 export type { Lifecycle } from "./types.js";
@@ -25,6 +26,12 @@ const finish = async (
 	status: LiveStatus,
 ) => {
 	setStatus(lifecycle, threadId, status);
+
+	try {
+		await mirrorReply(lifecycle, threadId);
+	} catch (error) {
+		lifecycle.warn(`reply on ${status} ${threadId}: ${String(error)}`);
+	}
 
 	try {
 		// Over the task's token budget: the engine parks it, so this turn does not complete the stage.

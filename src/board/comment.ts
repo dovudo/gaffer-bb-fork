@@ -19,6 +19,8 @@ const steerAgent = async (ports: BoardPorts, task: Task, body: string) => {
 			thread.threadId,
 			`${PERSON} commented on ${task.key}: ${body}`,
 		);
+		// The thread's answer is copied to the task's comments when its turn ends (lifecycle/reply.ts).
+		ports.store.markReply(thread.threadId, task.id);
 	} catch (error) {
 		ports.warn(`comment ${task.key}: ${String(error)}`);
 	}

@@ -1,35 +1,32 @@
 import { useRealtime } from "@get-bb/plugin-sdk/app";
 import { toast } from "sonner";
+import { statusNotice } from "../../src/ui/index.js";
+import { readPersisted } from "../shared/index.js";
+import { playChime } from "./chime.js";
 
 // Same string the engine publishes; a value import would pull the backend into the app bundle.
 const TASK_STATUS_CHANNEL = "gaffer-task-status";
+// The "sound" preference of SoundToggle; read per message, so the toggle acts at once.
+export const SOUND_KEY = "sound";
 
-const TOASTS = {
-	needs_human: toast.warning,
-	review: toast.info,
-	done: toast.success,
-} as const;
+const isBoolean = (value: unknown): value is boolean =>
+	typeof value === "boolean";
 
-const isToastStatus = (status: unknown): status is keyof typeof TOASTS =>
-	typeof status === "string" && Object.hasOwn(TOASTS, status);
-
-// Invisible: toasts when a task moves to review, needs_human or done.
+// Invisible: a toast and a quiet chime when a task starts to wait on the person, when an agent answers
+// their comment, and when a task is done.
 export const StatusToasts = () => {
 	useRealtime(TASK_STATUS_CHANNEL, (payload) => {
-		if (typeof payload !== "object" || payload === null) {
+		const notice = statusNotice(payload);
+
+		if (!notice) {
 			return;
 		}
 
-		const status = "status" in payload ? payload.status : null;
+		toast[notice.tone](notice.text);
 
-		if (!isToastStatus(status)) {
-			return;
+		if (readPersisted(SOUND_KEY, true, isBoolean)) {
+			playChime(notice.chime);
 		}
-
-		const key = "key" in payload ? String(payload.key) : "";
-		const title = "title" in payload ? String(payload.title) : "";
-
-		TOASTS[status](`${key} · ${title} — ${status}`);
 	});
 
 	return null;

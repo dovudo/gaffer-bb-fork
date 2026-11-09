@@ -68,7 +68,8 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	// The same handlers as bb's thread events (events.ts), for the sweep's recovered idle events.
 	const lifecycle = lifecycleHandlers({
 		store,
-		agents: { tokens: bbThreadTokens(bb) },
+		agents: { tokens: bbThreadTokens(bb), output: threads.output },
+		publish: (channel, payload) => bb.realtime.publish(channel, payload),
 		engine: current,
 		warn,
 	});
