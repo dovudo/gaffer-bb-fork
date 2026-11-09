@@ -2,6 +2,7 @@ import { FLOW_NAME, StageName } from "../flow/index.js";
 import { backfill } from "./backfill.js";
 import { CHANGED_CHANNEL } from "./call.js";
 import { followStage } from "./follow.js";
+import { prWatchState, watchPrs } from "./pr-watch.js";
 import { scheduleDependencies } from "./schedule.js";
 import type { Engine } from "./types.js";
 
@@ -26,11 +27,14 @@ export const createProjection = (engine: Engine) => {
 	const prints = new Map<string, string>();
 	const stages = new Map<string, string>();
 	const warned = new Set<string>();
+	const prWatch = prWatchState();
 
 	return async () => {
 		await backfill(engine);
 
-		for (const core of await engine.core.listTasks()) {
+		const cores = await engine.core.listTasks();
+
+		for (const core of cores) {
 			const link = engine.store.findByCoreTask(core.id);
 			const task = link && engine.store.getTaskById(link.taskId);
 
@@ -74,6 +78,7 @@ export const createProjection = (engine: Engine) => {
 
 		// Dependencies first: a task they start shows up for the observer on the next pass.
 		await scheduleDependencies(engine, warned).catch(engine.onError);
+		await watchPrs(engine, prWatch, cores).catch(engine.onError);
 		await engine.observer?.pass().catch(engine.onError);
 	};
 };

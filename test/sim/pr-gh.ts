@@ -7,6 +7,8 @@ export type GhState = {
 	nextNumber: number;
 	// `gh pr create` stores the PR and then fails, as if the connection dropped after GitHub answered.
 	createDropsAfterStoring: boolean;
+	// The next N `gh pr view` calls fail as if the network were down.
+	failViews: number;
 	prs: {
 		number: number;
 		url: string;
@@ -39,6 +41,11 @@ if (!state.authed) {
   fail(4, "To get started with GitHub CLI, please run:  gh auth login\\nAlternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.");
 }
 if (args[0] === "pr" && args[1] === "view") {
+  if (state.failViews > 0) {
+    state.failViews--;
+    save();
+    fail(1, "error connecting to api.github.com");
+  }
   const ref = args[2];
   const found = [...state.prs].reverse().find((pr) => pr.head === ref || pr.url === ref || String(pr.number) === ref);
   if (!found) fail(1, 'no pull requests found for branch "' + ref + '"');
@@ -67,6 +74,7 @@ export const ghFake = (dir: string) => {
 		authed: true,
 		nextNumber: 7,
 		createDropsAfterStoring: false,
+		failViews: 0,
 		prs: [],
 	};
 	const statePath = join(dir, "state.json");

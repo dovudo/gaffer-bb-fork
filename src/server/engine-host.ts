@@ -1,7 +1,7 @@
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { loadModules } from "../core/index.js";
 import type { Plans } from "../effects/index.js";
-import { enginePlugin, type Observer } from "../engine/index.js";
+import { enginePlugin, type Host, type Observer } from "../engine/index.js";
 import type { HostCall } from "../remote/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
@@ -15,6 +15,7 @@ export const engineHost = (
 	hostCall?: HostCall,
 	observer?: Observer,
 	plans?: Plans,
+	prWatch?: Host["prWatch"],
 ) => {
 	const modules = async () => {
 		const source = await bb.sdk.plugins.getSource({ pluginId: bb.pluginId });
@@ -33,6 +34,7 @@ export const engineHost = (
 			...(hostCall ? { hostCall } : {}),
 			...(observer ? { observer } : {}),
 			...(plans ? { plans } : {}),
+			...(prWatch ? { prWatch } : {}),
 		},
 		store,
 		async () => (await modules()).core,

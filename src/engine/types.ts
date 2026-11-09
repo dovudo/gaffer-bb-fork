@@ -7,6 +7,8 @@ import type {
 } from "gaffer";
 import type { Plans } from "../effects/index.js";
 import type { BoardData } from "../flow/index.js";
+import type { Git } from "../git/index.js";
+import type { PrWatchConfig } from "../pr/index.js";
 import type { HostCall } from "../remote/index.js";
 import type { Task as StoreTask } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
@@ -42,6 +44,14 @@ export type Observer = {
 	pass: () => Promise<void>;
 };
 
+// What the PR self-check needs from the plugin (ADR: PR self-check): its settings, the clock, and the git
+// port of a task's project machine (`gh` runs there, as in openPr and checkPr).
+export type PrWatch = {
+	config: () => Promise<PrWatchConfig>;
+	git: (taskId: string) => Git;
+	now: () => number;
+};
+
 export type Engine = {
 	core: EngineCore;
 	flow: Flow<BoardData>;
@@ -50,6 +60,7 @@ export type Engine = {
 	publish: (channel: string, payload: unknown) => void;
 	onError: (error: unknown) => void;
 	observer?: Observer;
+	prWatch?: PrWatch;
 };
 
 // What the plugin host gives the engine; moved here from plugin.ts.
@@ -66,6 +77,11 @@ export type Host = {
 	// Gaffer's host entry on other machines (bb.host); absent runs every project here.
 	hostCall?: HostCall;
 	observer?: Observer;
+	// The PR self-check's settings; absent turns the self-check off.
+	prWatch?: {
+		config: PrWatch["config"];
+		now?: PrWatch["now"];
+	};
 	// The planner's models, catalog and limit; absent means no model is available.
 	plans?: Plans;
 };

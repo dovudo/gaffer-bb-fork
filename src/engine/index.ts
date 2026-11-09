@@ -11,13 +11,21 @@ export { moveEffect } from "./move-effect.js";
 export { builtIn, kanbanRouted, sameAsKanban } from "./move-guard.js";
 export { enginePlugin } from "./plugin.js";
 export { engineCoreOf } from "./port.js";
+export { prWatchState, watchPrs } from "./pr-watch.js";
+export { routedGit } from "./pr-watch-git.js";
 export { createProjection } from "./projection.js";
 export { coreTaskOf, readState } from "./read.js";
 export { pinnedActions } from "./read-names.js";
 export { EPIC_DONE, scheduleDependencies } from "./schedule.js";
 export { requestStage, type StageRequest } from "./status.js";
 export { pinResolver, taskPinned } from "./task-pin.js";
-export type { Engine, EngineCore, Host, Observer } from "./types.js";
+export type {
+	Engine,
+	EngineCore,
+	Host,
+	Observer,
+	PrWatch,
+} from "./types.js";
 export {
 	ActionKind,
 	type CheckedResult,

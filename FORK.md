@@ -115,6 +115,17 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 Не проверено вживую: PR на настоящем GitHub, запасной ревьюер при недоступном Codex, бюджет, вопрос агента (`ask`) — только симуляцией.
 Известное старое: `tsc -p tsconfig.build.json` падает на `src/remote/contract.ts` (типы SDK и zod), сборку плагина не блокирует.
 
+### Ветка fix/prwatch: влитый PR замечается движком сам (`REPORT-prwatch.md`)
+
+| Что | Где |
+|---|---|
+| Самопроверка PR на проходе проекции: задачи в стадии с действием `checkPr` (по спеку, не по имени стадии) опрашиваются через порт git проекта не чаще `prPollSeconds`, не больше 5 за проход, самая давняя проверка первой; открытый PR ничего не пишет; merged/closed/пропавший — действие стадии через `callEffect` (ворота, пин, ограда счётчика) | `src/engine/pr-watch*.ts`, `src/engine/projection.ts` |
+| Ошибки `gh`/сети считаются подряд, предупреждение в лог; `prPollMaxErrors` подряд — один раз `needs_human` «не удаётся проверить PR: …» (внутренний эффект `block`); успех обнуляет | `src/engine/pr-watch.ts`, `src/engine/pr-watch-block.ts` |
+| Настройки плагина `prPollSeconds` (60; 0 — выкл.), `prPollMaxErrors` (5) | `src/pr/watch-settings.ts`, `src/server/index.ts`, `src/server/engine-host.ts` |
+| Симуляция | `test/sim/prwatch.sim.test.ts` (+ опция `prWatch` и `world.watchGit` в `e2e-world.ts`, `failViews` в `pr-gh.ts`) |
+
+Места конфликтов: `src/engine/projection.ts`, `src/engine/types.ts`, `src/engine/plugin.ts`, `src/engine/index.ts`, `src/server/index.ts`, `src/server/engine-host.ts`, `src/pr/index.ts`, `test/sim/e2e-world.ts`, `test/sim/pr-gh.ts`.
+
 ## Сборка и перезагрузка
 
 ```sh
