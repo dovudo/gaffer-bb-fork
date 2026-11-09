@@ -14,6 +14,7 @@ import {
 	modeOf,
 	NOTIFY_SETTINGS,
 } from "../notify/index.js";
+import { PR_WATCH_SETTINGS, prWatchConfig } from "../pr/index.js";
 import { hostContract } from "../remote/contract.js";
 import { type HostCall, remoteMachines } from "../remote/index.js";
 import { registerRpc } from "../rpc/index.js";
@@ -51,10 +52,11 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	const machines = remoteMachines(hostCall);
 	const localGit = bindGit(realExec);
 	const warn = (message: string) => bb.log.warn(message);
-	// One handle for all plugin settings: the import models and `notify`.
+	// One handle for all plugin settings: the import models, `notify` and the PR self-check.
 	const settings = bb.settings.define({
 		...IMPORT_SETTINGS,
 		...NOTIFY_SETTINGS,
+		...PR_WATCH_SETTINGS,
 	});
 	const notifier = createNotifier({
 		db,
@@ -85,6 +87,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		hostCall,
 		pluginObserver({ notifier, sweep, warn }),
 		plans,
+		{ config: async () => prWatchConfig(await settings.get()) },
 	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);

@@ -20,7 +20,7 @@ import type { Ports } from "../../src/effects/index.js";
 import { createProjection, type Observer } from "../../src/engine/index.js";
 import { enginePorts } from "../../src/engine/ports.js";
 import type { BoardData } from "../../src/flow/index.js";
-import { bindGit, type Exec, realExec } from "../../src/git/index.js";
+import { bindGit, type Exec, type Git, realExec } from "../../src/git/index.js";
 import { lifecycleHandlers } from "../../src/lifecycle/index.js";
 import {
 	createNotifier,
@@ -28,6 +28,12 @@ import {
 	NotifyMode,
 } from "../../src/notify/index.js";
 import { type Proposed, proposePlan } from "../../src/plan/index.js";
+import {
+	DEFAULT_BATCH,
+	DEFAULT_MAX_ERRORS,
+	DEFAULT_POLL_SECONDS,
+	type PrWatchConfig,
+} from "../../src/pr/index.js";
 import { pluginObserver } from "../../src/server/observer.js";
 import { parseFlowSpec } from "../../src/spec/index.js";
 import {
@@ -103,6 +109,8 @@ export const createE2e = (
 		notify?: NotifyMode;
 		// The flow file the project runs; v5 unless given.
 		flow?: URL;
+		// Turns the PR self-check on (the server always has it); absent leaves it out of the world.
+		prWatch?: Partial<PrWatchConfig>;
 	} = {},
 ) => {
 	const dir = mkdtempSync(join(tmpdir(), "gaffer-e2e-"));
@@ -223,6 +231,14 @@ export const createE2e = (
 		// The projection does not run (the engine is slow or down): effects still run and fail, nothing parks them.
 		passesOff: false,
 		execThrows: null as null | { match: string; message: string },
+		// The PR self-check's settings, read on every pass; `watchGit` replaces the git port it asks through.
+		prWatch: {
+			pollSeconds: DEFAULT_POLL_SECONDS,
+			maxErrors: DEFAULT_MAX_ERRORS,
+			batch: DEFAULT_BATCH,
+			...options.prWatch,
+		} as PrWatchConfig,
+		watchGit: null as null | ((taskId: string) => Git),
 	};
 	let store = setup;
 
@@ -354,6 +370,14 @@ export const createE2e = (
 		const observer: Observer = pluginObserver({ notifier, sweep, warn });
 
 		v.engine.observer = observer;
+
+		if (options.prWatch) {
+			v.engine.prWatch = {
+				config: async () => world.prWatch,
+				git: (taskId) => world.watchGit?.(taskId) ?? loggedPorts.git,
+				now: () => world.now,
+			};
+		}
 
 		return createProjection(v.engine);
 	};

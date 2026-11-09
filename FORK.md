@@ -128,6 +128,16 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 | Симуляция | `test/sim/exits.sim.test.ts` (мир `e2e-world.ts`: опции `flow`, `coreFails`, `throwIn`, `execThrows`, `passesOff`) |
 
 Места конфликтов с другими ветками: `flows-proposed/` (новые файлы; `ops.v2` собран из `ops.flow.json`, ветка opsplan меняет тот же поток), `src/board/{attention,board-rows,detail,schema-row,schema-detail}.ts`, `src/effects/shared.ts`, `src/effects/simple.ts`, `src/engine/{projection,index}.ts`, `src/versions/{dispatch,results}.ts`, `src/flow/{types-data,index}.ts`, `test/fakes/{context,core,core-hooks,agent-ports}.ts`, `test/sim/{e2e-world,pr-session,review.sim.test}.ts`.
+### Ветка fix/prwatch: влитый PR замечается движком сам (`REPORT-prwatch.md`)
+
+| Что | Где |
+|---|---|
+| Самопроверка PR на проходе проекции: задачи в стадии с действием `checkPr` (по спеку, не по имени стадии) опрашиваются через порт git проекта не чаще `prPollSeconds`, не больше 5 за проход, самая давняя проверка первой; открытый PR ничего не пишет; merged/closed/пропавший — действие стадии через `callEffect` (ворота, пин, ограда счётчика) | `src/engine/pr-watch*.ts`, `src/engine/projection.ts` |
+| Ошибки `gh`/сети считаются подряд, предупреждение в лог; `prPollMaxErrors` подряд — один раз `needs_human` «не удаётся проверить PR: …» (внутренний эффект `block`); успех обнуляет | `src/engine/pr-watch.ts`, `src/engine/pr-watch-block.ts` |
+| Настройки плагина `prPollSeconds` (60; 0 — выкл.), `prPollMaxErrors` (5) | `src/pr/watch-settings.ts`, `src/server/index.ts`, `src/server/engine-host.ts` |
+| Симуляция | `test/sim/prwatch.sim.test.ts` (+ опция `prWatch` и `world.watchGit` в `e2e-world.ts`, `failViews` в `pr-gh.ts`) |
+
+Места конфликтов: `src/engine/projection.ts`, `src/engine/types.ts`, `src/engine/plugin.ts`, `src/engine/index.ts`, `src/server/index.ts`, `src/server/engine-host.ts`, `src/pr/index.ts`, `test/sim/e2e-world.ts`, `test/sim/pr-gh.ts`.
 
 ## Сборка и перезагрузка
 

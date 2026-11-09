@@ -9,6 +9,7 @@ import {
 } from "../versions/index.js";
 import { engineCoreOf } from "./port.js";
 import { enginePorts } from "./ports.js";
+import { routedGit } from "./pr-watch-git.js";
 import { reconcileAll } from "./reconcile-all.js";
 import { registration } from "./register.js";
 import { engineVersions, setRegistrar } from "./registrar.js";
@@ -52,6 +53,15 @@ export const enginePlugin = (
 			publish: host.publish,
 			onError: (error) => host.warn(`engine: ${String(error)}`),
 			...(host.observer ? { observer: host.observer } : {}),
+			...(host.prWatch
+				? {
+						prWatch: {
+							config: host.prWatch.config,
+							git: routedGit(ports),
+							now: host.prWatch.now ?? Date.now,
+						},
+					}
+				: {}),
 		};
 		await reconcileAll(engine);
 
