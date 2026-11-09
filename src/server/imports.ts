@@ -1,5 +1,5 @@
 import { mkdir } from "node:fs/promises";
-import type { BbPluginApi } from "@get-bb/plugin-sdk";
+import type { BbPluginApi, PluginSettingsHandle } from "@get-bb/plugin-sdk";
 import { createTask } from "../board/create.js";
 import { requireTaskByKey } from "../board/detail.js";
 import { sayBy } from "../board/effect-run.js";
@@ -13,7 +13,7 @@ import {
 	type ProjectHint,
 } from "../import/index.js";
 import { importService } from "../import/service.js";
-import { IMPORT_SETTINGS, parseModelList } from "../import/settings.js";
+import { type IMPORT_SETTINGS, parseModelList } from "../import/settings.js";
 import {
 	CommentKind,
 	LiveStatus,
@@ -29,9 +29,9 @@ export const importWiring = (
 	threads: Threads,
 	board: BoardPorts,
 	analystDir: string,
+	// The plugin settings, defined once by the caller (they also hold `notify`).
+	settings: Pick<PluginSettingsHandle<typeof IMPORT_SETTINGS>, "get">,
 ) => {
-	const settings = bb.settings.define(IMPORT_SETTINGS);
-
 	// Analysts need no repository: they run on this machine in an empty directory of the plugin's data, filed
 	// under the configured project's bb project (else the first linked, configured one).
 	const place = async (): Promise<AnalystPlace> => {

@@ -2,6 +2,7 @@ import { type BbPluginApi, defineCli } from "@get-bb/plugin-sdk";
 import { getRuntime, isReady } from "../core/index.js";
 import { CHANGED_CHANNEL } from "../engine/index.js";
 import { actionCommands } from "./actions.js";
+import { askCommand } from "./ask.js";
 import { commentCommand } from "./comments.js";
 import { bbReadFile } from "./files.js";
 import { flowCommands } from "./flow.js";
@@ -26,6 +27,7 @@ export const cliSpec = (deps: CliDeps) =>
 			...projectCommands(deps),
 			...taskCommands(deps),
 			comment: commentCommand(deps),
+			ask: askCommand(deps),
 			...actionCommands(deps),
 			...presetCommands(deps),
 			...settingsCommands(deps),

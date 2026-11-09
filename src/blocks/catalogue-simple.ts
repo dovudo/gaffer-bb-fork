@@ -1,4 +1,8 @@
 import {
+	answerEffect,
+	answerParams,
+	askEffect,
+	askParams,
 	customEffect,
 	customParams,
 	escalateEffect,
@@ -18,5 +22,7 @@ export const simpleBlocks = {
 	[BlockKind.StopThen]: block(stopThenParams, stopThenEffect),
 	[BlockKind.Notify]: block(notifyParams, notifyEffect),
 	[BlockKind.Escalate]: block(escalateParams, escalateEffect),
+	[BlockKind.Ask]: block(askParams, askEffect),
+	[BlockKind.Answer]: block(answerParams, answerEffect),
 	[BlockKind.Custom]: block(customParams, customEffect),
 };

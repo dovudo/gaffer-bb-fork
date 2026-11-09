@@ -119,3 +119,29 @@ describe("projection pass", () => {
 		expect(engine.store.listTasks()[0]?.stage).toBe("backlog");
 	});
 });
+
+describe("projection observer", () => {
+	it("reports every task and the end of the pass, and survives a failing observer", async () => {
+		const { engine, errors, addTask } = createTestEngine();
+		addTask("One");
+		const seen: string[] = [];
+		engine.observer = {
+			task: (task) => {
+				seen.push(task.key);
+				throw new Error("task boom");
+			},
+			pass: async () => {
+				seen.push("pass");
+				throw new Error("pass boom");
+			},
+		};
+
+		await createProjection(engine)();
+
+		expect(seen).toEqual(["ABC-1", "pass"]);
+		expect(errors.map(String)).toEqual([
+			"Error: task boom",
+			"Error: pass boom",
+		]);
+	});
+});

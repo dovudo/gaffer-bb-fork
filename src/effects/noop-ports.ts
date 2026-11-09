@@ -28,6 +28,7 @@ export const noopPorts: Ports = {
 		pending: async () => 0,
 		catalog: async () => ({ available: false, loadError: null, models: [] }),
 		tokens: async () => null,
+		waiting: async () => null,
 		resolveHostId: async () => undefined,
 	},
 	store: noopStore,

@@ -1,6 +1,6 @@
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { loadModules } from "../core/index.js";
-import { enginePlugin } from "../engine/index.js";
+import { enginePlugin, type Observer } from "../engine/index.js";
 import type { HostCall } from "../remote/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
@@ -12,6 +12,7 @@ export const engineHost = (
 	store: Store,
 	threads: Threads,
 	hostCall?: HostCall,
+	observer?: Observer,
 ) => {
 	const modules = async () => {
 		const source = await bb.sdk.plugins.getSource({ pluginId: bb.pluginId });
@@ -28,6 +29,7 @@ export const engineHost = (
 			sourcePath: sourcePathOf(bb),
 			stopSignal: () => stopSignal,
 			...(hostCall ? { hostCall } : {}),
+			...(observer ? { observer } : {}),
 		},
 		store,
 		async () => (await modules()).core,

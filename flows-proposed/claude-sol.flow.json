@@ -1,0 +1,301 @@
+{
+	"name": "claude-sol",
+	"stages": {
+		"backlog": {
+			"actions": ["plan", "start", "cancel"]
+		},
+		"todo": {
+			"actions": ["start", "backlog", "cancel"]
+		},
+		"claiming": {
+			"onEnter": "claim",
+			"actions": ["stop", "backlog", "cancel"]
+		},
+		"building": {
+			"onEnter": "build",
+			"actions": ["built", "ask", "stop", "backlog", "cancel"]
+		},
+		"verifying": {
+			"onEnter": "verify",
+			"actions": ["stop", "backlog", "cancel"]
+		},
+		"review": {
+			"actions": ["approve", "rework", "rebuild", "stop", "backlog", "cancel"]
+		},
+		"merging": {
+			"onEnter": "merge",
+			"actions": []
+		},
+		"done": {
+			"actions": ["revert", "reopen"]
+		},
+		"needs_human": {
+			"actions": [
+				"answer",
+				"aiRetry",
+				"toReview",
+				"retry",
+				"rebuild",
+				"adopt",
+				"markMerged",
+				"investigate",
+				"cancel"
+			]
+		},
+		"canceled": {
+			"actions": ["reopen"]
+		},
+		"ai_review": {
+			"onEnter": "aiReview",
+			"actions": ["stop", "backlog", "cancel"]
+		}
+	},
+	"effects": {
+		"plan": {
+			"block": "goto",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "В очередь"
+		},
+		"start": {
+			"block": "goto",
+			"params": {
+				"stage": "claiming"
+			},
+			"label": "Запустить",
+			"tone": "primary"
+		},
+		"reopen": {
+			"block": "goto",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Вернуть в работу"
+		},
+		"built": {
+			"block": "goto",
+			"params": {
+				"stage": "verifying"
+			},
+			"label": "Агент закончил → проверка"
+		},
+		"adopt": {
+			"block": "goto",
+			"params": {
+				"stage": "merging"
+			},
+			"label": "Принять ветку как есть"
+		},
+		"stop": {
+			"block": "stopThen",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Остановить"
+		},
+		"backlog": {
+			"block": "stopThen",
+			"params": {
+				"stage": "backlog"
+			},
+			"label": "В бэклог"
+		},
+		"cancel": {
+			"block": "stopThen",
+			"params": {
+				"stage": "canceled"
+			},
+			"label": "Отменить",
+			"tone": "destructive"
+		},
+		"markMerged": {
+			"block": "notify",
+			"params": {
+				"body": "marked merged by hand",
+				"stage": "done"
+			},
+			"label": "Уже влито"
+		},
+		"claim": {
+			"block": "claim",
+			"params": {
+				"next": "building"
+			},
+			"label": "Claim"
+		},
+		"build": {
+			"block": "build",
+			"params": {
+				"finished": "verifying"
+			},
+			"label": "Build"
+		},
+		"verify": {
+			"block": "verify",
+			"params": {
+				"pass": "ai_review",
+				"retry": "building"
+			},
+			"label": "Verify"
+		},
+		"approve": {
+			"block": "approve",
+			"params": {
+				"merge": "merging",
+				"reverify": "verifying"
+			},
+			"label": "Одобрить и влить",
+			"tone": "primary"
+		},
+		"merge": {
+			"block": "merge",
+			"params": {
+				"done": "done",
+				"reverify": "verifying"
+			},
+			"label": "Merge"
+		},
+		"rework": {
+			"block": "rework",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Запросить правки"
+		},
+		"rebuild": {
+			"block": "rebuild",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Пересобрать с контекстом"
+		},
+		"retry": {
+			"block": "retry",
+			"params": {
+				"stage": "claiming"
+			},
+			"label": "Заново с нуля",
+			"tone": "primary"
+		},
+		"investigate": {
+			"block": "investigate",
+			"params": {},
+			"label": "Разобраться"
+		},
+		"revert": {
+			"block": "revert",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Откатить слияние",
+			"tone": "destructive"
+		},
+		"aiReview": {
+			"block": "aiReview",
+			"params": {
+				"pass": "review",
+				"fail": "building",
+				"provider": "codex",
+				"model": "gpt-6.1-sol",
+				"reasoning": "high",
+				"maxRounds": 2,
+				"onUnavailable": "human"
+			},
+			"label": "AI-ревью (Sol)"
+		},
+		"aiRetry": {
+			"block": "goto",
+			"params": {
+				"stage": "ai_review"
+			},
+			"label": "Повторить AI-ревью"
+		},
+		"toReview": {
+			"block": "goto",
+			"params": {
+				"stage": "review"
+			},
+			"label": "На ваше ревью без AI"
+		},
+		"ask": {
+			"block": "ask",
+			"params": {},
+			"label": "Агент спрашивает"
+		},
+		"answer": {
+			"block": "answer",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Ответить и продолжить",
+			"tone": "primary"
+		}
+	},
+	"columns": [
+		{
+			"stage": "backlog",
+			"title": "Бэклог",
+			"icon": "circle-dashed",
+			"drop": true
+		},
+		{
+			"stage": "todo",
+			"title": "К запуску",
+			"icon": "circle",
+			"drop": true
+		},
+		{
+			"stage": "claiming",
+			"title": "Подготовка",
+			"icon": "package",
+			"drag": "stop"
+		},
+		{
+			"stage": "building",
+			"title": "Пишет Claude",
+			"icon": "hammer",
+			"drag": "stop"
+		},
+		{
+			"stage": "verifying",
+			"title": "Проверка",
+			"icon": "flask-conical",
+			"drag": "stop"
+		},
+		{
+			"stage": "ai_review",
+			"title": "AI-ревью (Sol)",
+			"icon": "bot",
+			"drag": "stop"
+		},
+		{
+			"stage": "review",
+			"title": "Ждёт вас: ревью",
+			"icon": "eye",
+			"drag": "stop"
+		},
+		{
+			"stage": "needs_human",
+			"title": "Ждёт вас: сбой",
+			"icon": "alert-triangle"
+		},
+		{
+			"stage": "merging",
+			"title": "Слияние",
+			"icon": "git-merge",
+			"drag": "locked"
+		},
+		{
+			"stage": "done",
+			"title": "Готово",
+			"icon": "check-circle"
+		},
+		{
+			"stage": "canceled",
+			"title": "Отменено",
+			"icon": "x-circle",
+			"drop": true
+		}
+	]
+}

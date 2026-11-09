@@ -78,6 +78,7 @@ export const buildEffect = (
 		const spawned = await spawnAgent(ports, run, read.settings, {
 			extra: previous + rules,
 			...(targets.preset === undefined ? {} : { preset: targets.preset }),
+			builder: true,
 		});
 
 		if ("error" in spawned) {

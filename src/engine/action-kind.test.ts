@@ -4,6 +4,7 @@ import {
 	FACES_SPEC,
 	RETARGET_SPEC,
 } from "../../test/fixtures/version-specs.js";
+import { BlockKind } from "../blocks/index.js";
 import { KANBAN_SPEC } from "../spec/index.js";
 import { actionKind } from "./action-kind.js";
 import { ActionKind } from "./types-action.js";
@@ -30,6 +31,33 @@ describe("actionKind", () => {
 
 	it("is NeedsComment for a rework block that is not built in", () => {
 		expect(actionKind(BOARD_SPEC, "security", "redo")).toBe(
+			ActionKind.NeedsComment,
+		);
+	});
+
+	it("is NeedsComment for an answer block, which takes the person's reply", () => {
+		const spec = {
+			...KANBAN_SPEC,
+			stages: {
+				...KANBAN_SPEC.stages,
+				needs_human: {
+					actions: [
+						...(KANBAN_SPEC.stages.needs_human?.actions ?? []),
+						"answer",
+					],
+				},
+			},
+			effects: {
+				...KANBAN_SPEC.effects,
+				answer: {
+					block: BlockKind.Answer,
+					params: { stage: "building" },
+					label: "Answer",
+				},
+			},
+		};
+
+		expect(actionKind(spec, "needs_human", "answer")).toBe(
 			ActionKind.NeedsComment,
 		);
 	});

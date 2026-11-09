@@ -4,6 +4,7 @@ export { settingFlags } from "./flags.js";
 export { flagIssue, issueText } from "./issue.js";
 export { mergePatch, resolveSettings } from "./resolve.js";
 export {
+	Autonomy,
 	checkedSettingsSchema,
 	settingsPatch,
 	settingsSchema,

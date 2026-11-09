@@ -1,6 +1,7 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AutoApprove, Delivery } from "./delivery.js";
+import { Autonomy } from "./schema.js";
 import type { Settings } from "./types.js";
 
 // No machine or demo values: a project sets its own repo path, preset and checks.
@@ -23,4 +24,6 @@ export const defaultSettings: Settings = {
 	autoApprove: AutoApprove.Off,
 	// Stored settings without it read as no budget, so old rows need no migration.
 	tokenBudget: null,
+	// Stored settings without it read as strict, so old rows need no migration.
+	autonomy: Autonomy.Strict,
 };

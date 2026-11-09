@@ -59,4 +59,5 @@ export const settingsRows = (
 	["Remote", settings.remote],
 	["Auto-approve", autoApproveText(settings)],
 	["Token budget", settings.tokenBudget ?? "- (no limit)"],
+	["Autonomy", settings.autonomy],
 ];

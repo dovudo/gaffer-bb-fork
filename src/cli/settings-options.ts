@@ -75,6 +75,12 @@ export const settingsFields = {
 			"Tokens one task may use across its threads; over it the task goes to needs_human",
 	} satisfies PluginCliIntegerOption,
 	"clear-token-budget": flag("Set no token budget"),
+	autonomy: {
+		type: "enum",
+		values: ["strict", "off"],
+		description:
+			"strict: builder agents decide on their own and escalate only blockers; off: no autonomy rules",
+	} satisfies PluginCliEnumOption,
 };
 
 export const settingsConstraints: PluginCliConstraint[] = [

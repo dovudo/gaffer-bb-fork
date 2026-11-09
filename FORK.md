@@ -66,6 +66,16 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 | `tokenBudget` проекта, остановка `overBudget`, «Продолжить с новым лимитом» (`continueBudget`) | `src/effects/budget.ts`, `src/lifecycle/budget.ts`, `src/engine/budget.ts`, `src/versions/budget.ts` | 0043 |
 
 Симуляция: `test/sim/review.sim.test.ts` (в `vitest.config.ts` добавлен путь `test/sim`).
+### Четвёртая волна: автономия агента и уведомления (ветка `feat/autonomy`, ADR 0042)
+
+| Что | Где |
+|---|---|
+| Настройка проекта `autonomy` (`strict` по умолчанию, `off`); правила автономии в сид-промпте сборщика и в `bb.agents.configure` по метаданным треда (`role=builder`) | `src/settings/*`, `src/prompt/{autonomy,seed,steer}.ts`, `src/effects/{spawn,build}.ts`, `src/autonomy/configure.ts`, `src/server/autonomy.ts` |
+| Канал эскалации: блоки `ask`/`answer`, команда `bb gaffer-bb ask`, ответ человека («Ответить и продолжить» = действие `answer` с текстом) | `src/effects/{ask,answer}.ts`, `src/cli/ask.ts`, `src/autonomy/ask.ts`, `src/engine/action-kind.ts` |
+| Страховка от молчаливого вопроса: `interaction.pending` и редкий обход тредов сборщиков | `src/autonomy/{interaction,interaction-text,sweep}.ts`, `src/lifecycle/index.ts`, `src/server/events.ts` |
+| Push-уведомления (настройка плагина `notify`), отметки в БД плагина, окно 60 с | `src/notify/*`, `src/server/{observer,index}.ts`, `src/engine/{projection,types,plugin}.ts` |
+
+Нужны flow с действиями `ask` (в стадии сборки) и `answer` (в `needs_human`): предложенные файлы лежат в `flows-proposed/` (применяет координатор, `flow apply`). Без них `ask` отказывает причиной шлюза, страховка пишет предупреждение в лог. Симуляция: `test/sim/autonomy.sim.test.ts`. Отчёт: `REPORT-autonomy.md`.
 
 ## Сборка и перезагрузка
 

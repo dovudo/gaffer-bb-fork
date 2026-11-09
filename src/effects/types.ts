@@ -5,8 +5,10 @@ import type { Settings } from "../settings/index.js";
 import type { Store } from "../store/index.js";
 import type {
 	aiReviewParams,
+	answerParams,
 	approvalGateParams,
 	approveParams,
+	askParams,
 	buildParams,
 	checkPrParams,
 	claimParams,
@@ -54,6 +56,8 @@ export type GotoParams = z.infer<typeof gotoParams>;
 export type StopThenParams = z.infer<typeof stopThenParams>;
 export type NotifyParams = z.infer<typeof notifyParams>;
 export type EscalateParams = z.infer<typeof escalateParams>;
+export type AskParams = z.infer<typeof askParams>;
+export type AnswerParams = z.infer<typeof answerParams>;
 export type ClaimParams = z.infer<typeof claimParams>;
 export type BuildParams = z.infer<typeof buildParams>;
 export type VerifyParams = z.infer<typeof verifyParams>;

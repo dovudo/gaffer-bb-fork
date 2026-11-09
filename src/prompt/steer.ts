@@ -1,19 +1,40 @@
+import { ANSWER_PREFIX } from "./autonomy.js";
 import { plainRules, workspaceRules } from "./rules.js";
+
+// What the person answered to the builder's question (the `answer` effect); build steers it as an answer.
+export const answerReason = (answer: string) => `${ANSWER_PREFIX}${answer}`;
+
+const answerOf = (reason: string | null | undefined) =>
+	reason?.startsWith(ANSWER_PREFIX) ? reason.slice(ANSWER_PREFIX.length) : null;
 
 // Sent to the live build thread when the task re-enters building.
 export const steerText = (
 	reason: string | null | undefined,
 	worktreePath: string,
 	branch: string,
-) =>
-	`Verify failed / changes requested: ${reason ?? "continue the task"}. Fix it in ${worktreePath} and commit. ${workspaceRules(worktreePath, branch)}`;
+) => {
+	const answer = answerOf(reason);
+	const lead =
+		answer === null
+			? `Verify failed / changes requested: ${reason ?? "continue the task"}. Fix it in ${worktreePath} and commit.`
+			: `The person answered your question: ${answer}. Continue the task in ${worktreePath} and commit.`;
+
+	return `${lead} ${workspaceRules(worktreePath, branch)}`;
+};
 
 // The steer for a task without git (workdir block).
 export const plainSteerText = (
 	reason: string | null | undefined,
 	directory: string,
-) =>
-	`Changes requested: ${reason ?? "continue the task"}. ${plainRules(directory)}`;
+) => {
+	const answer = answerOf(reason);
+	const lead =
+		answer === null
+			? `Changes requested: ${reason ?? "continue the task"}.`
+			: `The person answered your question: ${answer}. Continue the task.`;
+
+	return `${lead} ${plainRules(directory)}`;
+};
 
 export const reworkReason = (latestUserComment: string | undefined) =>
 	latestUserComment

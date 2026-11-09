@@ -6,6 +6,8 @@ export type SeedInput = {
 	comments: Comment[];
 	presetInstructions: string;
 	extraInstructions: string;
+	// The autonomy rules of a builder thread (ADR 0042); absent for other threads and autonomy off.
+	autonomy?: string;
 };
 
 const RECENT_COMMENTS = 5;
@@ -38,6 +40,10 @@ export const seedPrompt = (input: SeedInput) => {
 			`You are working on task ${task.key}. Comment substantive updates with: bb gaffer-bb comment ${task.key} --body "...". Do not change the task status: Gaffer verifies and merges when you stop. Your thread is already attached to the task.`,
 		),
 	];
+
+	if (input.autonomy) {
+		sections.push(section("Autonomy", input.autonomy));
+	}
 
 	if (input.presetInstructions.trim()) {
 		sections.push(

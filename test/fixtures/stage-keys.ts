@@ -11,6 +11,8 @@ export const base: {
 	[BlockKind.StopThen]: { stage: "x" },
 	[BlockKind.Notify]: { body: "note", stage: "x" },
 	[BlockKind.Escalate]: { reason: "why" },
+	[BlockKind.Ask]: {},
+	[BlockKind.Answer]: { stage: "x" },
 	[BlockKind.Claim]: { next: "x" },
 	[BlockKind.Build]: { finished: "x", preset: "p" },
 	[BlockKind.Verify]: { pass: "x", retry: "x" },

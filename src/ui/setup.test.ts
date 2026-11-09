@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DraftState, type FlowDraft } from "../board/ui.js";
 import { AutoApprove, Delivery } from "../settings/delivery.js";
+import { Autonomy } from "../settings/index.js";
 import {
 	boardControlsShown,
 	canRecheck,
@@ -110,6 +111,7 @@ const loaded: LoadedSettings = {
 	remote: "origin",
 	autoApprove: AutoApprove.Off,
 	tokenBudget: null,
+	autonomy: Autonomy.Strict,
 };
 
 const edit = (fields: Partial<SettingsDraft>, from = loaded) =>

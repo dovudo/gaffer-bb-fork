@@ -11,6 +11,8 @@ export const notifyParams = z.strictObject({
 	stage: stage.optional(),
 });
 export const escalateParams = z.strictObject({ reason: z.string().min(1) });
+export const askParams = z.strictObject({});
+export const answerParams = z.strictObject({ stage });
 export const claimParams = z.strictObject({ next: stage });
 // A preset name for one stage (ADR 0042); whether it exists is checked when the flow is validated.
 const presetName = z.string().min(1);

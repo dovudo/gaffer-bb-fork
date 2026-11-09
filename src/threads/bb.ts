@@ -1,4 +1,5 @@
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
+import { interactionText, isWaiting } from "../autonomy/interaction-text.js";
 import { bbCatalog } from "./catalog.js";
 import { executionOf } from "./execution.js";
 import { resolveHostId } from "./host.js";
@@ -17,6 +18,7 @@ export const bbThreads = (bb: BbPluginApi): Threads => ({
 			...executionOf(input.preset, input.model),
 			title: input.title,
 			prompt: input.prompt,
+			...(input.metadata ? { pluginMetadata: input.metadata } : {}),
 		});
 
 		return thread.id;
@@ -48,5 +50,13 @@ export const bbThreads = (bb: BbPluginApi): Threads => ({
 	},
 	catalog: bbCatalog(bb),
 	tokens: bbThreadTokens(bb),
+	waiting: async (threadId) => {
+		const list: readonly unknown[] = await bb.sdk.threads.interactions.list({
+			threadId,
+		});
+		const first = list.find(isWaiting);
+
+		return first === undefined ? null : { text: interactionText(first) };
+	},
 	resolveHostId: (machineId) => resolveHostId(bb, machineId),
 });

@@ -1,6 +1,8 @@
 export { aiReviewEffect, aiReviewEffectWith } from "./ai-review.js";
+export { answerEffect } from "./answer.js";
 export { approvalGateEffect } from "./approval-gate.js";
 export { approveEffect } from "./approve.js";
+export { askEffect } from "./ask.js";
 export { overBudgetEffect } from "./budget.js";
 export { buildEffect } from "./build.js";
 export { checkPrEffect } from "./check-pr.js";
@@ -14,8 +16,10 @@ export { notifyEffect } from "./notify.js";
 export { openPrEffect } from "./open-pr.js";
 export {
 	aiReviewParams,
+	answerParams,
 	approvalGateParams,
 	approveParams,
+	askParams,
 	buildParams,
 	checkPrParams,
 	claimParams,

@@ -2,6 +2,12 @@ import { isAbsolute } from "node:path";
 import { z } from "zod";
 import { AutoApprove, Delivery } from "./delivery.js";
 
+// How much a builder agent may ask a person (ADR 0042): strict hands it the autonomy rules, off leaves it as before.
+export enum Autonomy {
+	Strict = "strict",
+	Off = "off",
+}
+
 const text = z.string().min(1);
 const absolutePath = text.refine(isAbsolute, "must be an absolute path");
 const attempts = z.number().int().min(1).max(20);
@@ -41,6 +47,7 @@ export const settingsSchema = z.strictObject({
 	autoApprove: z.enum(AutoApprove),
 	// Tokens one task may use across its Gaffer-launched threads (builder, reviewer, investigate); null is off.
 	tokenBudget: z.number().int().min(1).nullable(),
+	autonomy: z.enum(Autonomy),
 });
 
 // Fails the combination that would merge locally with no person in the loop; the path names the

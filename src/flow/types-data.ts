@@ -18,6 +18,8 @@ export type BoardData = {
 	threadId?: string;
 	attempts?: number;
 	reason?: string | null;
+	// A builder agent's question on its way to a person (the `ask` block); consumed by the effect (ADR 0042).
+	question?: string | null;
 	review?: Review | null;
 	mergedSha?: string | null;
 	// The base the merge went to; revert targets it.

@@ -1,19 +1,29 @@
 import path from "node:path";
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
+import { createSweep, escalateWaiting } from "../autonomy/index.js";
 import { boardMark, boardRealtime, registerBoard } from "../board/index.js";
 import type { BoardPorts } from "../board/types.js";
 import { registerCli } from "../cli/index.js";
 import { pluginPlace } from "../core/index.js";
 import { bindGit, realExec } from "../git/index.js";
+import { IMPORT_SETTINGS } from "../import/settings.js";
+import {
+	bbSend,
+	createNotifier,
+	modeOf,
+	NOTIFY_SETTINGS,
+} from "../notify/index.js";
 import { hostContract } from "../remote/contract.js";
 import { type HostCall, remoteMachines } from "../remote/index.js";
 import { registerRpc } from "../rpc/index.js";
 import { createStore, migrations } from "../store/index.js";
 import { bbThreads } from "../threads/index.js";
+import { registerAutonomy } from "./autonomy.js";
 import { engineHost } from "./engine-host.js";
 import { engineRef } from "./engine-ref.js";
 import { registerEvents } from "./events.js";
 import { importWiring } from "./imports.js";
+import { pluginObserver } from "./observer.js";
 import { PASS_INTERVAL_MS, registerService } from "./service.js";
 import { sourcePathOf } from "./source-path.js";
 
@@ -37,10 +47,34 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	};
 	const machines = remoteMachines(hostCall);
 	const localGit = bindGit(realExec);
-	const engine = engineHost(bb, store, threads, hostCall);
+	const warn = (message: string) => bb.log.warn(message);
+	// One handle for all plugin settings: the import models and `notify`.
+	const settings = bb.settings.define({
+		...IMPORT_SETTINGS,
+		...NOTIFY_SETTINGS,
+	});
+	const notifier = createNotifier({
+		db,
+		send: bbSend(bb.sdk.plugins),
+		mode: async () => modeOf((await settings.get()).notify),
+		now: Date.now,
+		warn,
+	});
+	const sweep = createSweep({
+		threads,
+		escalate: (threadId, text) =>
+			escalateWaiting({ store, engine: current, warn }, threadId, text),
+		warn,
+	});
+	const engine = engineHost(
+		bb,
+		store,
+		threads,
+		hostCall,
+		pluginObserver({ notifier, sweep, warn }),
+	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);
-	const warn = (message: string) => bb.log.warn(message);
 	const realtime = boardRealtime({
 		mark: () => boardMark(db),
 		publish,
@@ -78,6 +112,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		threads,
 		boardPorts,
 		path.join(path.dirname(db.name), "import-analyst"),
+		settings,
 	);
 	registerBoard(bb, boardPorts);
 	registerCli(bb, {
@@ -111,6 +146,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		},
 	});
 	registerEvents(bb, store, current);
+	registerAutonomy(bb.agents);
 	registerService(bb, {
 		...engine,
 		place: pluginPlace(db.name),
