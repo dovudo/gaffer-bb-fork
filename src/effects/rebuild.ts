@@ -12,7 +12,12 @@ export const rebuildEffect = (
 		const reason = rebuildReason(task.data.reason);
 
 		return {
-			data: (current) => ({ ...current, reason, attempts: 0 }),
+			data: (current) => ({
+				...current,
+				reason,
+				attempts: 0,
+				aiReviewRound: null,
+			}),
 			goto: stage,
 		};
 	},

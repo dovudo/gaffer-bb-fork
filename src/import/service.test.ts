@@ -64,6 +64,39 @@ describe("import service", () => {
 		expect((await service.last())?.analysis?.phase).toBe(Phase.Done);
 	});
 
+	it("two simultaneous requests start one analysis, not two", async () => {
+		let release: () => void = () => {};
+		const gate = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		let scans = 0;
+		const service = importService(
+			deps({
+				ports: () => ({
+					...quietPorts(),
+					listThreads: async () => {
+						scans += 1;
+						await gate;
+
+						return [];
+					},
+				}),
+			}),
+		);
+
+		const first = service.analyse(14);
+		const second = service.analyse(14);
+
+		await expect(second).rejects.toThrow("разбор уже идёт");
+		release();
+		await first;
+		await new Promise((resolve) => setTimeout(resolve, 0));
+
+		expect(scans).toBe(1);
+		// Once the first run is over, a new one is allowed again.
+		await expect(service.analyse(14)).resolves.toBeDefined();
+	});
+
 	it("a run left over from before a restart reads as stale", async () => {
 		const store = kv();
 

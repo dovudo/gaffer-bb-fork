@@ -14,7 +14,12 @@ import {
 } from "../import/index.js";
 import { importService } from "../import/service.js";
 import { IMPORT_SETTINGS, parseModelList } from "../import/settings.js";
-import { CommentKind, LiveStatus, type Store } from "../store/index.js";
+import {
+	CommentKind,
+	LiveStatus,
+	REFERENCE_PRESET,
+	type Store,
+} from "../store/index.js";
 import type { Threads } from "../threads/index.js";
 
 // "Разобрать незавершённое" over bb (ADR 0041).
@@ -107,7 +112,7 @@ export const importWiring = (
 				store.attachThread({
 					taskId,
 					threadId,
-					presetName: "imported",
+					presetName: REFERENCE_PRESET,
 					title,
 					liveStatus: LiveStatus.Idle,
 				});

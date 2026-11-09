@@ -33,6 +33,7 @@ export const retryEffect = (
 				reason: null,
 				review: null,
 				attempts: 0,
+				aiReviewRound: null,
 			}),
 			goto: stage,
 		};

@@ -51,6 +51,8 @@ const busy = (run: ImportRun | undefined) =>
 
 export const importService = (deps: ImportDeps) => {
 	const live = new Set<string>();
+	// Set before the first await: two calls that arrive before the first run is saved would otherwise both pass the check.
+	let starting = false;
 	const save = (run: ImportRun) => deps.kv.set(LAST, run);
 
 	const last = async (): Promise<ImportRun | null> => {
@@ -68,38 +70,48 @@ export const importService = (deps: ImportDeps) => {
 		last,
 		// Stage A again, then B and C in the background; the person polls `last`.
 		analyse: async (days: number) => {
-			const current = await last();
-
-			if (current && busy(current) && !current.stale) {
+			if (starting || live.size > 0) {
 				throw new Error("Gaffer: разбор уже идёт");
 			}
 
-			const ports = deps.ports();
-			const scan = await scanThreads(ports, days);
-			const run: ImportRun = {
-				runId: `imp_${deps.now().toString(36)}`,
-				startedAt: deps.now(),
-				scan,
-				analysis: null,
-				applied: null,
-				stale: false,
-			};
+			starting = true;
 
-			await save(run);
-			live.add(run.runId);
+			try {
+				const current = await last();
 
-			const models = await deps.models();
+				if (current && busy(current) && !current.stale) {
+					throw new Error("Gaffer: разбор уже идёт");
+				}
 
-			void analyse(ports, scan, models, deps.projects(), async (analysis) => {
-				run.analysis = analysis;
+				const ports = deps.ports();
+				const scan = await scanThreads(ports, days);
+				const run: ImportRun = {
+					runId: `imp_${deps.now().toString(36)}`,
+					startedAt: deps.now(),
+					scan,
+					analysis: null,
+					applied: null,
+					stale: false,
+				};
+
 				await save(run);
-			})
-				.catch((error: unknown) => {
-					deps.warn(`import ${run.runId}: ${String(error)}`);
-				})
-				.finally(() => live.delete(run.runId));
+				live.add(run.runId);
 
-			return { runId: run.runId, candidates: scan.candidates.length };
+				const models = await deps.models();
+
+				void analyse(ports, scan, models, deps.projects(), async (analysis) => {
+					run.analysis = analysis;
+					await save(run);
+				})
+					.catch((error: unknown) => {
+						deps.warn(`import ${run.runId}: ${String(error)}`);
+					})
+					.finally(() => live.delete(run.runId));
+
+				return { runId: run.runId, candidates: scan.candidates.length };
+			} finally {
+				starting = false;
+			}
 		},
 		apply: async (items: readonly ApplyItem[]) => {
 			const applied = await applyProposals(deps.apply, items);

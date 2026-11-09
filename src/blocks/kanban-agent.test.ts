@@ -61,6 +61,7 @@ describe("agent effects, recorded before the blocks refactor", () => {
 
 		expect(await record(EffectName.Rework, setup)).toStrictEqual({
 			data: {
+				aiReviewRound: null,
 				attempts: 2,
 				baseSha: "old-base",
 				branch: "gaffer/t1",
@@ -88,6 +89,7 @@ describe("agent effects, recorded before the blocks refactor", () => {
 	it("rebuild", async () => {
 		expect(await record(EffectName.Rebuild)).toStrictEqual({
 			data: {
+				aiReviewRound: null,
 				attempts: 0,
 				baseSha: "old-base",
 				branch: "gaffer/t1",
@@ -115,6 +117,7 @@ describe("agent effects, recorded before the blocks refactor", () => {
 	it("retry", async () => {
 		expect(await record(EffectName.Retry)).toStrictEqual({
 			data: {
+				aiReviewRound: null,
 				attempts: 0,
 				baseSha: "old-base",
 				branch: "gaffer/t1",

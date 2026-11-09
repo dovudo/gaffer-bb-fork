@@ -32,6 +32,7 @@ describe("claim, verify and approve, recorded before the blocks refactor", () =>
 	it("claim", async () => {
 		expect(await record(EffectName.Claim, RICH_BASE)).toStrictEqual({
 			data: {
+				aiReviewRound: null,
 				attempts: 0,
 				baseSha: "abc1234567",
 				branch: "gaffer/abc-1",

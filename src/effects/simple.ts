@@ -1,6 +1,7 @@
 import type { Effect } from "gaffer";
 import type { BoardData } from "../flow/index.js";
 import type { Ports } from "./ports.js";
+import { removeReviewCopy } from "./retry-worktree.js";
 import { goTo } from "./shared.js";
 import type { GotoParams, StopThenParams } from "./types.js";
 
@@ -19,6 +20,13 @@ export const stopThenEffect = (
 	run: async ({ task, step }) => {
 		await step("stop threads", async () => {
 			await ports.threads.stopTaskThreads(task.data.taskId);
+
+			return true;
+		});
+
+		// A review cut short by the stop leaves its checkout behind.
+		await step("remove ai review copy", async (signal) => {
+			await removeReviewCopy(ports, task.data, signal);
 
 			return true;
 		});

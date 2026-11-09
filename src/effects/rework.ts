@@ -17,7 +17,8 @@ export const reworkEffect = (
 		const reason = reworkReason(latest?.body);
 
 		return {
-			data: (current) => ({ ...current, reason }),
+			// A human asked for changes: the AI review rounds start over for the new cycle.
+			data: (current) => ({ ...current, reason, aiReviewRound: null }),
 			goto: stage,
 		};
 	},

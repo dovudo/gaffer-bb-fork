@@ -48,6 +48,7 @@ describe("claim", () => {
 			branch: "gaffer/abc-1",
 			baseSha: "abc1234567",
 			attempts: 0,
+			aiReviewRound: null,
 			reason: null,
 		});
 		expect(ports.comment).toHaveBeenCalledWith(

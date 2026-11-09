@@ -57,3 +57,7 @@ export type CoreTask = z.infer<typeof coreTaskRow>;
 export type FlowVersion = z.infer<typeof flowVersionRow>;
 export type TaskPin = z.infer<typeof taskPinRow>;
 export type FlowMigration = z.infer<typeof flowMigrationRow>;
+
+// The preset name of a thread that is attached to a task only as a reference (an imported old session).
+// It is never the task's builder: Gaffer must not track its live status or stop it with the task.
+export const REFERENCE_PRESET = "imported";

@@ -28,6 +28,17 @@
 | `2665ffb` | Проект на другой машине (ADR 0040): `settings --machine`, `host.ts` (`bb.host`), удалённые git и скрипты, маршрутизация портов по задаче, `machine check`, машина в форме новой задачи | Проекты на сервере. |
 | `1d6fa09` | Разбор незавершённых тредов (ADR 0041): сканирование, отбор дешёвой моделью, анализ сильной, создание в бэклоге, запуск по подтверждению; блок `workdir` и режим `build` без git | Задачи из накопившихся сессий; поток «операции без git». |
 
+### Третья волна: находки аудита второй волны (2026-11-09)
+
+| Что | Зачем | Где |
+|---|---|---|
+| Справочный (импортированный) тред не получает live-статус и не останавливается вместе с задачей (`REFERENCE_PRESET`) | Тред, который пользователь продолжил руками, считался рабочим; `stop`/`cancel`/`retry` задачи остановили бы его | `src/store/types.ts`, `src/lifecycle/index.ts`, `src/effects/stop-threads.ts` |
+| `aiReviewRound` сбрасывается в `claim`, `retry`, `rework`, `rebuild` | Новый цикл начинал ревью со 2-го круга, и первый же отказ уходил человеку | `src/effects/{claim,retry,rework,rebuild}.ts` |
+| Копия ревьюера `<worktree>.ai-review` убирается при stop/cancel (шаг `remove ai review copy` в `stopThen`) и при retry | Прерванное ревью оставляло каталог навсегда | `src/effects/retry-worktree.ts`, `src/effects/simple.ts` |
+| `importAnalyze`: флаг `starting` до первого `await` и проверка `live` | Два одновременных вызова запускали два разбора | `src/import/service.ts` |
+
+Записанные (characterization) тесты `src/blocks/kanban-*.test.ts` обновлены под намеренные изменения: поле `aiReviewRound: null` в данных и новый шаг в `stop`/`backlog`/`cancel`. При слиянии upstream их ожидания надо сверять заново.
+
 Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, встроенный `aiReview`), `claude-sol.v2.flow.json` (старый, со скриптом), `ops.flow.json`.
 
 Новые места конфликтов с upstream: `src/blocks/block.ts` (маршрутизация `Ports.route`), `src/effects/build.ts` (режим `noGit`), `src/board/reads.ts` (`projects` асинхронный, поле `machine`), `src/server/index.ts`, `src/settings/schema.ts` (`machineId`), `package.json` (`bb.host`).

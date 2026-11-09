@@ -1,4 +1,4 @@
-import { LiveStatus } from "../store/index.js";
+import { LiveStatus, REFERENCE_PRESET } from "../store/index.js";
 import { submitOnIdle } from "./complete.js";
 import type { Lifecycle } from "./types.js";
 
@@ -9,6 +9,11 @@ const setStatus = (
 	threadId: string,
 	status: LiveStatus,
 ) => {
+	// A reference thread belongs to the user: they may continue it by hand, and that must not make it "running" for Gaffer.
+	if (lifecycle.store.getThread(threadId)?.presetName === REFERENCE_PRESET) {
+		return;
+	}
+
 	lifecycle.store.setLiveStatus(threadId, status);
 };
 

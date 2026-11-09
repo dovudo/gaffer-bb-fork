@@ -4,7 +4,7 @@ import { fakeAgentPorts, replayContext } from "../../test/fakes/agent-ports.js";
 import { fakeContext } from "../../test/fakes/context.js";
 import { fakeSettings } from "../../test/fakes/ports.js";
 import { type BoardData, EffectName, StageName } from "../flow/index.js";
-import { CommentKind, LiveStatus } from "../store/index.js";
+import { CommentKind, LiveStatus, REFERENCE_PRESET } from "../store/index.js";
 import { buildEffect } from "./build.js";
 import { investigateEffect } from "./investigate.js";
 import type { Ports } from "./ports.js";
@@ -234,6 +234,7 @@ describe("retry", () => {
 			reason: null,
 			review: null,
 			attempts: 0,
+			aiReviewRound: null,
 		});
 	});
 });
@@ -353,6 +354,38 @@ describe("stopTaskThreads", () => {
 		await stopTaskThreads(setup.ports).stopTaskThreads(setup.task.id);
 
 		expect(setup.stopped).toEqual(["thr-working"]);
+	});
+
+	it("never stops a reference thread, even one marked running", async () => {
+		const setup = fakeAgentPorts();
+		const attach = (threadId: string, presetName: string) =>
+			setup.store.attachThread({
+				taskId: setup.task.id,
+				threadId,
+				presetName,
+				title: "t",
+				liveStatus: LiveStatus.Working,
+			});
+
+		attach("thr-builder", "haiku-demo");
+		attach("thr-user-session", REFERENCE_PRESET);
+
+		await stopTaskThreads(setup.ports).stopTaskThreads(setup.task.id);
+
+		expect(setup.stopped).toEqual(["thr-builder"]);
+	});
+});
+
+describe("AI review rounds start over with a new cycle", () => {
+	it.each([
+		["rework", EffectName.Rework],
+		["rebuild", EffectName.Rebuild],
+		["retry", EffectName.Retry],
+	])("%s clears the round counter", async (_name, effect) => {
+		const setup = fakeAgentPorts();
+		const result = await run(setup, effect, { aiReviewRound: 2 });
+
+		expect(result.data?.aiReviewRound).toBeNull();
 	});
 });
 

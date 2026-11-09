@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createTestEngine } from "../../test/fakes/engine.js";
 import { ensureCoreTask } from "../engine/index.js";
 import { StageName } from "../flow/index.js";
-import { LiveStatus } from "../store/index.js";
+import { LiveStatus, REFERENCE_PRESET } from "../store/index.js";
 import { lifecycleHandlers } from "./index.js";
 
 const setup = async (stage: StageName) => {
@@ -97,5 +97,31 @@ describe("lifecycle", () => {
 
 		handlers.deleted("thr-build");
 		expect(status()).toBe(LiveStatus.Completed);
+	});
+
+	it("leaves a reference thread alone when the user continues it by hand", async () => {
+		const { core, handlers, store, task } = await setup(StageName.Building);
+
+		store.attachThread({
+			taskId: task.id,
+			threadId: "thr-user-session",
+			presetName: REFERENCE_PRESET,
+			title: "old session",
+			liveStatus: LiveStatus.Idle,
+		});
+
+		handlers.active("thr-user-session");
+		expect(store.getThread("thr-user-session")?.liveStatus).toBe(
+			LiveStatus.Idle,
+		);
+
+		handlers.failed("thr-user-session");
+		expect(store.getThread("thr-user-session")?.liveStatus).toBe(
+			LiveStatus.Idle,
+		);
+
+		// It never completes the build either: only the task's own builder thread does.
+		await handlers.idle("thr-user-session");
+		expect(core?.effectName).toBeNull();
 	});
 });

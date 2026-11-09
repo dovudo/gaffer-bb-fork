@@ -1,4 +1,4 @@
-import { LiveStatus } from "../store/index.js";
+import { LiveStatus, REFERENCE_PRESET } from "../store/index.js";
 import type { Ports, TaskThreads } from "./ports.js";
 
 // A thread still running; an idle thread is not LIVE. The deletion guard and migration draining use this set.
@@ -11,7 +11,12 @@ export const stopTaskThreads = (
 	stopTaskThreads: async (taskId) => {
 		const live = ports.store
 			.listTaskThreads(taskId)
-			.filter((thread) => LIVE.includes(thread.liveStatus));
+			// A reference thread is the user's own session; stopping the task never stops it.
+			.filter(
+				(thread) =>
+					LIVE.includes(thread.liveStatus) &&
+					thread.presetName !== REFERENCE_PRESET,
+			);
 
 		await Promise.allSettled(
 			live.map((thread) => ports.agents.stop(thread.threadId)),

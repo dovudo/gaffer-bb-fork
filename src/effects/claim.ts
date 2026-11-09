@@ -26,6 +26,7 @@ export const claimEffect = (
 					...latest,
 					...claimed,
 					attempts: 0,
+					aiReviewRound: null,
 					reason: null,
 				}),
 				goto: next,
