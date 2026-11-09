@@ -24,6 +24,10 @@ export const settingsSchema = z.strictObject({
 	pushAttempts: attempts,
 	worktreeRoot: absolutePath,
 	repoPath: absolutePath.nullable(),
+	// The bb host the project's repository, worktrees, checks and agents live on; null is this machine.
+	machineId: text
+		.regex(/^[A-Za-z0-9_-]+$/, "must be a bb host id such as host_abc123")
+		.nullable(),
 	presetName: text.nullable(),
 	investigateModel: text,
 });

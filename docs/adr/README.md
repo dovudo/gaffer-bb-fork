@@ -43,3 +43,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0037](0037-cli-operates-custom-flows.md) | CLI operates custom flows | Proposed |
 | [0038](0038-all-projects-tracker.md) | Virtual "all projects" tracker | Proposed |
 | [0039](0039-built-in-ai-review.md) | Built-in AI review block | Proposed |
+| [0040](0040-projects-on-another-machine.md) | Projects on another machine | Proposed |

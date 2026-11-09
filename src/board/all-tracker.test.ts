@@ -24,15 +24,16 @@ const twoProjects = () => {
 };
 
 describe("the virtual all-projects tracker", () => {
-	it("is listed first, then the projects in their order", () => {
+	it("is listed first, then the projects in their order", async () => {
 		const { board, other } = twoProjects();
+		const projects = await board.handlers.projects();
 
-		expect(board.handlers.projects().map((item) => item.id)).toEqual([
+		expect(projects.map((item) => item.id)).toEqual([
 			ALL_TRACKER_ID,
 			board.projectId,
 			other.id,
 		]);
-		expect(board.handlers.projects()[0]).toEqual({
+		expect(projects[0]).toEqual({
 			id: "all",
 			prefix: "ALL",
 			projectId: "all",

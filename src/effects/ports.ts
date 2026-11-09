@@ -41,4 +41,6 @@ export type Ports = {
 	scripts: Scripts;
 	// Settings of the task's project, by plugin store task id; throws when not configured or invalid.
 	settings: (taskId: string) => Settings;
+	// The ports of one task, on its project's machine (git, scripts, agents); absent means these ports.
+	route?: (taskId: string) => Ports;
 };

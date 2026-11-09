@@ -11,6 +11,8 @@ export type BoardPorts = {
 	engine: () => Engine | null;
 	threads: Threads;
 	git: Git;
+	// Git on the project's machine (settings.machineId); absent is `git`.
+	gitFor?: (projectId: string) => Git;
 	// Publishes gaffer-changed after a write the engine did not announce.
 	changed: () => void;
 	// Tells the watcher a write was already announced, so it does not publish it again.
@@ -19,6 +21,8 @@ export type BoardPorts = {
 	warn: (message: string) => void;
 	// The linked bb project's default source path, or null (ADR 0027).
 	sourcePath: SetupPorts["sourcePath"];
+	// bb host names by id, for showing a project's machine; absent shows the id.
+	hostNames?: () => Promise<ReadonlyMap<string, string>>;
 };
 
 // A task's readable pin and the stage id it is in (pinnedStage).

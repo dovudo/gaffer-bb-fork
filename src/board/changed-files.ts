@@ -15,7 +15,8 @@ export const changedFiles = async (
 	}
 
 	try {
-		const files = await ports.git.numstat(
+		const git = ports.gitFor ? ports.gitFor(projectId) : ports.git;
+		const files = await git.numstat(
 			cwd,
 			core.data.baseSha ?? ports.store.getSettings(projectId).base,
 			tip,

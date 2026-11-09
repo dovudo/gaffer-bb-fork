@@ -6,6 +6,7 @@ import type {
 	Task,
 } from "gaffer";
 import type { BoardData } from "../flow/index.js";
+import type { HostCall } from "../remote/index.js";
 import type { Threads } from "../threads/index.js";
 import type { Versions } from "../versions/index.js";
 import type { EngineStore } from "./types-store.js";
@@ -52,4 +53,6 @@ export type Host = {
 	threads: Threads;
 	// Aborts when the current service start stops; scripts are fenced by it.
 	stopSignal: () => AbortSignal;
+	// Gaffer's host entry on other machines (bb.host); absent runs every project here.
+	hostCall?: HostCall;
 };

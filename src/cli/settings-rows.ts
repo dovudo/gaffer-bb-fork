@@ -41,6 +41,7 @@ export const settingsRows = (
 	["Max attempts", settings.maxAttempts],
 	["Push attempts", settings.pushAttempts],
 	["Worktree root", settings.worktreeRoot],
+	["Machine", settings.machineId ?? "- (this machine)"],
 	["Repo path", repoText(project, settings.repoPath)],
 	["Preset", presetText(store, settings.presetName)],
 	["Investigate model", settings.investigateModel],

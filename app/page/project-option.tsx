@@ -20,11 +20,12 @@ export const projectOption =
 
 		const tag = tags.find((item) => item.id === tracker.id);
 		const unset = tracker.configured === false ? " · не настроен" : "";
+		const where = tracker.machine?.id ? ` · ${tracker.machine.name}` : "";
 
 		return {
 			value: tracker.id,
 			label: `${tracker.projectName} · ${tracker.prefix}`,
-			hint: `bb: ${tracker.projectId}${unset}`,
+			hint: `bb: ${tracker.projectId}${where}${unset}`,
 			...(tag ? { icon: <Dot color={tag.color} /> } : {}),
 		};
 	};

@@ -31,7 +31,9 @@ export const draftSpawn = async (
 		};
 	}
 
-	const hostId = await ports.threads.resolveHostId(preset.machineId);
+	// A project on another machine drafts there, where its source path is.
+	const hostId =
+		settings.machineId ?? (await ports.threads.resolveHostId(preset.machineId));
 
 	if (!hostId) {
 		return { reason: "no connected host to run the agent on" };

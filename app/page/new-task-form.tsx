@@ -29,6 +29,7 @@ export const NewTaskForm = (props: {
 	const [description, setDescription] = useState("");
 	const [busy, setBusy] = useState<"backlog" | "start" | null>(null);
 	const ready = project !== "" && title.trim() !== "" && busy === null;
+	const machine = props.trackers.find((item) => item.id === project)?.machine;
 
 	const create = (start: boolean) => {
 		if (!ready) {
@@ -67,11 +68,20 @@ export const NewTaskForm = (props: {
 						{realTrackers(props.trackers).map((item) => (
 							<option key={item.id} value={item.id}>
 								{item.prefix} · {item.projectName}
+								{item.machine?.id ? ` · ${item.machine.name}` : ""}
 								{item.configured === false ? " (не настроен)" : ""}
 							</option>
 						))}
 					</select>
 				</label>
+			)}
+			{machine && (
+				<p
+					className="text-muted-foreground"
+					title={machine.id ?? "this machine"}
+				>
+					Машина: {machine.name}
+				</p>
 			)}
 			<input
 				// biome-ignore lint/a11y/noAutofocus: the form opens on a click and should take the typing

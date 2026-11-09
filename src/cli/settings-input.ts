@@ -34,6 +34,7 @@ export const settingsPatchOf = (
 		pushAttempts: options["push-attempts"],
 		worktreeRoot: options["worktree-root"],
 		repoPath: options["clear-repo-path"] ? null : options["repo-path"],
+		machineId: options["clear-machine"] ? null : options.machine,
 		presetName: options["clear-preset"] ? null : options.preset,
 		investigateModel: options["investigate-model"],
 	};

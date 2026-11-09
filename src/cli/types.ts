@@ -11,9 +11,37 @@ export type CliDeps = {
 	// Tells open boards that tasks changed.
 	changed: () => void;
 	engineStatus: () => { ready: boolean; message: string | null };
+	// Gaffer's host entry on other machines; absent when the plugin runs without one.
+	machine?: MachinePort;
 };
 
-export type CliBase = Pick<CliDeps, "store" | "engine" | "threads">;
+export type PingInfo = {
+	platform: string;
+	node: string;
+	execPath: string;
+	home: string;
+};
+
+export type MachineCheck = {
+	ping: PingInfo | null;
+	error: string | null;
+	repoPath: string | null;
+	repoExists: boolean;
+	worktreeRootExists: boolean;
+};
+
+export type MachinePort = {
+	check: (
+		hostId: string,
+		paths: { repoPath: string | null; worktreeRoot: string },
+	) => Promise<MachineCheck>;
+	sourcePath: (
+		bbProjectId: string,
+		signal: AbortSignal,
+	) => Promise<string | null>;
+};
+
+export type CliBase = Pick<CliDeps, "store" | "engine" | "threads" | "machine">;
 
 // What a positional names, for knownName's message (ADR 0037).
 export enum NameKind {

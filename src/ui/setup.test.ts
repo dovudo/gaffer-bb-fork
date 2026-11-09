@@ -102,6 +102,7 @@ const loaded: LoadedSettings = {
 	pushAttempts: 3,
 	worktreeRoot: "/work",
 	repoPath: "/repo",
+	machineId: null,
 	presetName: null,
 	investigateModel: "haiku",
 };

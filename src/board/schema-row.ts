@@ -18,6 +18,8 @@ export const tracker = z.object({
 	projectName: z.string(),
 	// Whether the project's settings were saved; absent on the virtual "all" tracker.
 	configured: z.boolean().optional(),
+	// Where the project runs (settings.machineId): id null is this machine; absent on "all".
+	machine: z.object({ id: z.string().nullable(), name: z.string() }).optional(),
 });
 
 export const taskRow = z.object({

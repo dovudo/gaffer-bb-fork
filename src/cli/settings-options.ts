@@ -41,6 +41,11 @@ export const settingsFields = {
 		"Repository used when the linked bb project has no source path; does not replace the link",
 	),
 	"clear-repo-path": flag("Use only the linked bb project's path"),
+	machine: text(
+		"host-id",
+		"bb host the repository, worktrees, checks and agents run on (bb machine list)",
+	),
+	"clear-machine": flag("Run the project on this machine"),
 	preset: text("name", "Preset of the build agent"),
 	"clear-preset": flag("Unset the preset"),
 	"investigate-model": text("id", "Model of the investigate thread"),
@@ -51,5 +56,6 @@ export const settingsConstraints: PluginCliConstraint[] = [
 	{ kind: "at-most-one", options: ["install", "clear-install"] },
 	{ kind: "at-most-one", options: ["repo-path", "clear-repo-path"] },
 	{ kind: "at-most-one", options: ["preset", "clear-preset"] },
+	{ kind: "at-most-one", options: ["machine", "clear-machine"] },
 	{ kind: "at-least-one", options: ["reset", ...Object.keys(settingsFields)] },
 ];

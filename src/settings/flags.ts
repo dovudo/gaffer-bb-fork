@@ -9,6 +9,7 @@ export const settingFlags: Record<keyof Settings, string> = {
 	pushAttempts: "--push-attempts",
 	worktreeRoot: "--worktree-root",
 	repoPath: "--repo-path",
+	machineId: "--machine",
 	presetName: "--preset",
 	investigateModel: "--investigate-model",
 };

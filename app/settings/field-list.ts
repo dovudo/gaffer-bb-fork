@@ -14,6 +14,10 @@ export const INPUT_FIELDS: readonly { field: InputField; label: string }[] = [
 		field: "repoPath",
 		label: "Repository path (when the bb project has no source path)",
 	},
+	{
+		field: "machineId",
+		label: "Machine: bb host id (empty: this machine)",
+	},
 	{ field: "investigateModel", label: "Investigate model" },
 ];
 

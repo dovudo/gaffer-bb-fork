@@ -62,3 +62,63 @@ Postgres движка жил в `$TMPDIR/gaffer-bb-pg`. macOS чистит в `$
   «**AI-ревью не выполнено.** …». Не «passed».
 - Откат: `flow rollback 2 --base 3 --mode migrate` → версия 4 (= v3); `aiRetry` → снова «passed», задача в `review`.
 - approve/merge не нажимались.
+
+## Фаза 2. Проект на выбранной машине (сервер)
+
+**Сделано:**
+- Настройка проекта `machineId` (id хоста bb; пусто = эта машина) рядом с существующей `repoPath`.
+  CLI: `settings set --machine <id>` / `--clear-machine`, строка «Machine» в `settings show`, поле «Machine» в
+  форме Settings. Миграции данных не требуется: настройки хранятся как переопределения поверх значений по
+  умолчанию, старые записи читаются как «эта машина» (тест в `src/cli/settings.test.ts`).
+- Серверная часть плагина `bb.host` (`host.ts`, контракт `src/remote/contract.ts`): `run` (node-скрипт, shell-команда
+  или программа с аргументами без shell; cwd, env, таймаут, отмена через сигнал вызова; код, сигнал, флаг
+  таймаута, хвосты stdout/stderr), `exists`, `ping`. Файлы не выдаются. Хост переиспользует тот же исполнитель,
+  что и локальные custom-эффекты (`runWith`).
+- `remoteExec` (порт git) и `remoteScripts` (порт скриптов, проверки и custom-эффекты) поверх контракта.
+- Маршрутизация (`src/remote/route.ts`, `Ports.route`): `block()` строит эффект на каждый запуск с портами машины
+  проекта задачи, поэтому claim/worktree, build, verify (install, проверки), aiReview (diff, копия ревьюера),
+  merge, revert, retry, rebuild, investigate и custom работают на машине проекта без правки самих эффектов.
+- Агент и ревьюер запускаются на машине проекта; пресет, привязанный к другой машине, отклоняется с подсказкой
+  (то же для локального проекта и пресета с удалённой машиной) — рабочая копия и агент не могут разъехаться.
+- Также по машине проекта: список изменённых файлов на доске (`gitFor`), тред-черновик flow в Setup.
+- `bb gaffer-bb machine check --project P`: отвечает ли хостовая часть, видны ли репозиторий и корень рабочих копий.
+- Форма новой задачи (и «Все проекты») показывает «Машина: локально / dov-server»; в списке проектов у
+  удалённых проектов дописано имя машины. RPC `projects` отдаёт `machine: { id, name }`.
+- ADR `docs/adr/0040-projects-on-another-machine.md`; `skills/gaffer-bb/SKILL.md` дополнен.
+
+**Как ставится серверная часть.** `bb plugin build .` выпускает `dist/host.js`; при перезагрузке плагина bb сам
+раздаёт артефакт подключённым демонам, воркер поднимается при первом вызове. На `dov-server` ничего вручную не
+ставилось: `machine check` сразу ответил `Host entry answers, linux, node v22.23.1 (/home/dov/.hermes/node/bin/node)`.
+
+**Проверки:** `npx vitest run` → 239 файлов, 1281 тест, зелёные (новые: `src/remote/remote.test.ts` — 13,
+`src/remote/host-entry.test.ts` — 2 через `experimental_createHostEntryHarness`, тесты настроек/проектов);
+`tsc` (оба конфига) и `biome check .` чистые; утечек сегментов памяти нет (кроме живого Postgres движка, CPID 47792).
+
+**Вживую на `dov-server` (`host_trbpquuuwa`):**
+- Создан только `/tmp/gaffer-remote-demo`: git-репозиторий по образцу `demo` (`package.json`, `src/math.js`,
+  `test/math.test.js`, `README.md`, `.gitignore` с `.gaffer-worktrees/`), коммит `ad11e70`, внутри каталог
+  `.gaffer-worktrees` для рабочих копий.
+- bb-проект `proj_8qq8inq9q4` «Gaffer Remote Demo» (`bb project create --root /tmp/gaffer-remote-demo --machine host_trbpquuuwa`).
+- Gaffer-проект `RMT`: `--machine host_trbpquuuwa --worktree-root /tmp/gaffer-remote-demo/.gaffer-worktrees
+  --preset claude-builder --verify tests="npm test"`, flow `claude-sol` v3 (версия 1 проекта).
+- Задача RMT-1 «Add a cube function» → `start` → `review` за ~1,5 минуты:
+  - рабочая копия `/tmp/gaffer-remote-demo/.gaffer-worktrees/RMT-1` на ветке `gaffer/rmt-1` (на сервере, `git worktree list`);
+  - сборщик `thr_x7rg4w3chs` (claude-code) в окружении `env_4y86qa4gge`, `hostId: host_trbpquuuwa`, коммит `7815933`;
+  - проверки `npm test` прошли на сервере («checks passed»; локально этого пути нет);
+  - Sol-ревью: тред `thr_ageqn3fwxd` (codex, gpt-6.1-sol) в `env_suzarchhkf`, `hostId: host_trbpquuuwa`, путь
+    `…/RMT-1.ai-review`; вердикт «round 1/2: passed»; копия ревьюера после ревью удалена.
+  - approve/merge не нажимались. Локально (`/Users/dov/gaffer-worktrees`) ничего не появилось.
+
+**Что осталось локальным (по замыслу):** движок (Postgres, DBOS), SQLite-хранилище плагина, все вызовы bb SDK
+(треды, проекты, хосты), чтение файлов spec для `flow validate/apply` (на машине вызывающего), CLI.
+**Не проверено вживую:** merge/revert на сервере (approve нажимать нельзя), custom-эффект со скриптом на сервере,
+обрыв связи с сервером посреди шага (покрыто тестами: «machine …: …» как неуспешная команда).
+
+**Где что лежит:** на сервере `/tmp/gaffer-remote-demo` (репозиторий + `.gaffer-worktrees/RMT-1`, ветка
+`gaffer/rmt-1`); bb-проект `proj_8qq8inq9q4`; Gaffer-проект `RMT` (задача RMT-1 в `review`). Удалить: `bb gaffer-bb`
+задачу отменить, bb-проект удалить в bb, `rm -rf /tmp/gaffer-remote-demo` на сервере.
+
+**Решения для человека:**
+- Менять машину проекта только когда его задачи стоят: машина читается при каждом запуске эффекта.
+- Корень рабочих копий по умолчанию (`$TMPDIR/gaffer-bb-worktrees`) на macOS чистится системой так же, как
+  сломавшийся Postgres. У `TPOPS` стоит именно он (я не менял). Стоит задать постоянный путь.

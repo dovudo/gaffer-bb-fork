@@ -3,6 +3,8 @@ import { boardMark, boardRealtime, registerBoard } from "../board/index.js";
 import { registerCli } from "../cli/index.js";
 import { pluginPlace } from "../core/index.js";
 import { bindGit, realExec } from "../git/index.js";
+import { hostContract } from "../remote/contract.js";
+import { type HostCall, remoteMachines } from "../remote/index.js";
 import { registerRpc } from "../rpc/index.js";
 import { createStore, migrations } from "../store/index.js";
 import { bbThreads } from "../threads/index.js";
@@ -22,7 +24,17 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	const store = createStore(db);
 	const threads = bbThreads(bb);
 	const { ref, current } = engineRef();
-	const engine = engineHost(bb, store, threads);
+	// Gaffer's host entry (host.ts) on the machine of a project that lives elsewhere.
+	const client = bb.hosts.experimental_client({ contract: hostContract });
+	const hostCall: HostCall = {
+		run: (input, options) => client.call("run", input, options),
+		exists: async (path, hostId) =>
+			(await client.call("exists", { path }, { hostId, timeoutMs: 30_000 }))
+				.exists,
+	};
+	const machines = remoteMachines(hostCall);
+	const localGit = bindGit(realExec);
+	const engine = engineHost(bb, store, threads, hostCall);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);
 	const warn = (message: string) => bb.log.warn(message);
@@ -38,14 +50,54 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		store,
 		engine: current,
 		threads,
-		git: bindGit(realExec),
+		git: localGit,
+		gitFor: (projectId) => {
+			const machine = store.getSettings(projectId).machineId;
+
+			return machine ? machines.git(machine) : localGit;
+		},
 		changed: realtime.changed,
 		settled: realtime.settled,
 		sleep: sleepFor,
 		warn,
 		sourcePath: sourcePathOf(bb),
+		hostNames: async () =>
+			new Map(
+				(await bb.sdk.hosts.list()).map(
+					(item) => [item.id, item.name] as const,
+				),
+			),
 	});
-	registerCli(bb, { store, engine: current, threads });
+	registerCli(bb, {
+		store,
+		engine: current,
+		threads,
+		machine: {
+			sourcePath: sourcePathOf(bb),
+			check: async (hostId, { repoPath, worktreeRoot }) => {
+				try {
+					const ping = await client.call("ping", {}, { hostId });
+					const there = (path: string) => hostCall.exists(path, hostId);
+
+					return {
+						ping,
+						error: null,
+						repoPath,
+						repoExists: repoPath ? await there(repoPath) : false,
+						worktreeRootExists: await there(worktreeRoot),
+					};
+				} catch (error) {
+					return {
+						ping: null,
+						error: error instanceof Error ? error.message : String(error),
+						repoPath,
+						repoExists: false,
+						worktreeRootExists: false,
+					};
+				}
+			},
+		},
+	});
 	registerEvents(bb, store, current);
 	registerService(bb, {
 		...engine,

@@ -129,6 +129,8 @@ describe("settings", () => {
 				"/trees",
 				"--repo-path",
 				"/repo",
+				"--machine",
+				"host_srv",
 				"--preset",
 				"p",
 				"--investigate-model",
@@ -144,9 +146,23 @@ describe("settings", () => {
 			pushAttempts: 5,
 			worktreeRoot: "/trees",
 			repoPath: "/repo",
+			machineId: "host_srv",
 			presetName: "p",
 			investigateModel: "model-x",
 		});
+	});
+
+	it("keeps settings stored before the machine field and reads them as this machine", async () => {
+		const cli = createTestCli();
+		await cli.run(set("--base", "dev"));
+		expect((await cli.json(show)).body.settings.machineId).toBeNull();
+		await cli.run(set("--machine", "host_srv"));
+		expect((await cli.json(show)).body.settings).toMatchObject({
+			base: "dev",
+			machineId: "host_srv",
+		});
+		await cli.run(set("--clear-machine"));
+		expect((await cli.json(show)).body.settings.machineId).toBeNull();
 	});
 
 	it("starts from the defaults with --reset combined with fields", async () => {

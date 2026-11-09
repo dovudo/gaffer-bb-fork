@@ -56,6 +56,8 @@ bb gaffer-bb move ABC-12 todo
 - `list` knows only built-in stages: `--stage` cannot select a custom stage, and a task in a custom stage lists with the last built-in stage it was in. Read its stage with `show <key>`.
 - Presets say how agent threads start: `preset create|list|show|update|delete`.
 - Each project's pipeline settings (base, verify commands, preset, ...) are `settings show|set --project <PREFIX>`; a project's tasks park in `needs_human` until `settings set` has run once.
+- A project can live on another bb machine: `settings set --project <PREFIX> --machine <host-id>` (`bb machine list`; `--clear-machine` returns it here). Git, worktrees, verify/install commands, custom effects and the agents then run on that machine through Gaffer's host entry; `--worktree-root` must be a path there. `machine check --project <PREFIX>` shows whether the host entry answers and sees the repository and worktree root. A preset pinned to a different machine is refused.
+- The built-in `aiReview` block (flow effect `{ "block": "aiReview", "params": { "pass": ..., "fail": ... } }`) runs a cross-model reviewer on the task's diff; when the review cannot run the task goes to `needs_human` with `AI-ревью не выполнено: …` unless `onUnavailable` is `pass`.
 
 ## Change the flow (only when a person asks)
 

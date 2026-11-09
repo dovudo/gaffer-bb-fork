@@ -8,10 +8,13 @@
 	},
 	"include": [
 		"server.ts",
+		"host.ts",
 		"app.tsx",
 		"app",
 		"src/rpc",
 		"src/server",
-		"src/board/index.ts"
+		"src/board/index.ts",
+		"src/remote/contract.ts",
+		"src/remote/host-entry.test.ts"
 	]
 }

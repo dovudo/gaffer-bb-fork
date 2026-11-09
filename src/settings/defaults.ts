@@ -12,6 +12,8 @@ export const defaultSettings: Settings = {
 	worktreeRoot: join(tmpdir(), "gaffer-bb-worktrees"),
 	// Used when the task's project has no linked bb project with a path.
 	repoPath: null,
+	// Stored settings without it read as this machine, so old rows need no migration.
+	machineId: null,
 	presetName: null,
 	investigateModel: "claude-opus-5-5",
 };

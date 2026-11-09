@@ -5,10 +5,10 @@ import { CommentKind, Stage } from "../store/index.js";
 import { writeSettingsRow } from "../store/test-db.js";
 
 describe("reads and stubs", () => {
-	it("lists the projects as trackers", () => {
+	it("lists the projects as trackers", async () => {
 		const board = createTestBoard();
 
-		expect(board.handlers.projects()).toEqual([
+		expect(await board.handlers.projects()).toEqual([
 			{
 				id: "all",
 				prefix: "ALL",
@@ -21,8 +21,20 @@ describe("reads and stubs", () => {
 				projectId: board.projectId,
 				projectName: "Demo",
 				configured: false,
+				machine: { id: null, name: "локально" },
 			},
 		]);
+	});
+
+	it("names a project's machine by its bb host name", async () => {
+		const board = createTestBoard();
+
+		board.store.updateSettings(board.projectId, { machineId: "host_srv" });
+
+		const named = await board.handlers.projects();
+		expect(named[1]).toMatchObject({
+			machine: { id: "host_srv", name: "host_srv" },
+		});
 	});
 
 	it("counts tasks that wait on a person", () => {

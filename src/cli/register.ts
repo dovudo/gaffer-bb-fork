@@ -5,6 +5,7 @@ import { actionCommands } from "./actions.js";
 import { commentCommand } from "./comments.js";
 import { bbReadFile } from "./files.js";
 import { flowCommands } from "./flow.js";
+import { machineCommands } from "./machine.js";
 import { presetCommands } from "./presets.js";
 import { projectCommands } from "./projects.js";
 import { settingsCommands } from "./settings.js";
@@ -30,6 +31,7 @@ export const cliSpec = (deps: CliDeps) =>
 			...settingsCommands(deps),
 			...flowCommands(deps),
 			...threadCommands(deps),
+			...machineCommands(deps),
 		},
 	});
 

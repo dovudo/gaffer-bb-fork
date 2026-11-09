@@ -18,6 +18,7 @@ export interface SettingsDraft {
 	pushAttempts: string;
 	worktreeRoot: string;
 	repoPath: string;
+	machineId: string;
 	presetName: string;
 	investigateModel: string;
 }
