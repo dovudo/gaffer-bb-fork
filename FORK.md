@@ -152,6 +152,20 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 
 Места конфликтов: `src/notify/{stages,notifier}.ts`, `src/server/observer.ts`, `src/autonomy/{interaction,ask}.ts`, `src/effects/{plan-steps,retry-worktree}.ts`, `src/spec/{schema,index}.ts`, `src/engine/{projection,types}.ts`, `src/board/{attention,schema-stage,schema-activity,detail-stage}.ts`, `src/ui/needs-you.ts`, `test/fakes/git.ts`, `test/sim/e2e-world.ts`.
 
+### Пятая волна: итог слияния исправлений аудита (ветки `fix/*` слиты в `main` 2026-11-09, ADR 0048)
+
+Три ветки писались параллельно, слиты в порядке exits → prwatch → opsplan. Решения при слиянии:
+- Проекция один раз читает список задач ядра (`cores`) и отдаёт его и парковке упавших эффектов (exits), и самопроверке PR (prwatch).
+- `attentionOf` берёт роли из spec (opsplan) **и** считает непаркованные упавшие эффекты (exits); `needsYou` — серверная пометка `attention` или ошибка эффекта.
+- `ops.v2` = выходы (exits) + пометки `attention` у `check` и `needs_human` (opsplan).
+- Мир симуляций экспортирует `V6` и `OPS_V2`, принимает `flow`, `prWatch` и опции падений.
+- ADR: ветки отказались занимать номера, решения собраны в ADR 0048.
+
+Применённые flow: `gaffer-stack/flows/claude-sol.flow.json` = **v6** (старые: `claude-sol.v5.flow.json`, `.v3`, `.v2`), `ops.flow.json` = **ops.v2** (старые: `ops.v1.flow.json`, `ops.v1b.flow.json`).
+
+Проверено после выкладки: 300 файлов, 1823 теста (с Postgres), `tsc` обоих конфигов и `biome` чистые. Вживую: задача потока `ops` дошла до `check`, по ней ушло уведомление (отметка `sent`), счётчик «ждёт человека» её учёл (раньше не мог).
+Не проверено вживую: самопроверка влитого PR (нужен настоящий GitHub), парковка по исключению эффекта на настоящем ядре (симуляция на фейковом), красная строка ошибки в браузере, клон планировщика на удалённой машине.
+
 ## Сборка и перезагрузка
 
 ```sh

@@ -51,3 +51,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0045](0045-agent-autonomy-and-attention.md) | Agent autonomy, the ask channel and push notifications | Proposed |
 | [0046](0046-goal-to-plan.md) | Goal to plan to confirmed tasks | Proposed |
 | [0047](0047-task-dependencies.md) | Task dependencies are an engine rule | Proposed |
+| [0048](0048-exits-pr-watch-stage-roles.md) | Exits from every working stage, the PR self-check, stage roles from the spec | Proposed |
