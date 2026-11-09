@@ -9,7 +9,7 @@ const isText = (value: unknown): value is string => typeof value === "string";
 
 // The New task form: on "all projects" a required project (the last used, else the first configured),
 // then the title and description. Enter in the title creates the task in the backlog; only
-// "Создать и запустить" starts it. Escape closes the form.
+// "Create and start" starts it. Escape closes the form.
 export const NewTaskForm = (props: {
 	tracker: Tracker;
 	trackers: readonly Tracker[];
@@ -45,7 +45,7 @@ export const NewTaskForm = (props: {
 
 	return (
 		<form
-			aria-label="Новая задача"
+			aria-label="New task"
 			className="absolute left-0 top-9 z-40 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-md border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg"
 			onSubmit={(event) => {
 				event.preventDefault();
@@ -55,7 +55,7 @@ export const NewTaskForm = (props: {
 		>
 			{all && (
 				<label className="flex flex-col gap-1">
-					Проект
+					Project
 					<select
 						required
 						value={project}
@@ -63,13 +63,13 @@ export const NewTaskForm = (props: {
 						className={CONTROL}
 					>
 						<option value="" disabled>
-							Выберите проект
+							Pick a project
 						</option>
 						{realTrackers(props.trackers).map((item) => (
 							<option key={item.id} value={item.id}>
 								{item.prefix} · {item.projectName}
 								{item.machine?.id ? ` · ${item.machine.name}` : ""}
-								{item.configured === false ? " (не настроен)" : ""}
+								{item.configured === false ? " (not set up)" : ""}
 							</option>
 						))}
 					</select>
@@ -80,21 +80,21 @@ export const NewTaskForm = (props: {
 					className="text-muted-foreground"
 					title={machine.id ?? "this machine"}
 				>
-					Машина: {machine.name}
+					Machine: {machine.name}
 				</p>
 			)}
 			<input
 				// biome-ignore lint/a11y/noAutofocus: the form opens on a click and should take the typing
 				autoFocus
-				aria-label="Заголовок задачи"
-				placeholder="Заголовок"
+				aria-label="Task title"
+				placeholder="Title"
 				value={title}
 				onChange={(event) => setTitle(event.target.value)}
 				className={CONTROL}
 			/>
 			<textarea
-				aria-label="Описание задачи"
-				placeholder="Описание (необязательно)"
+				aria-label="Task description"
+				placeholder="Description (optional)"
 				rows={4}
 				value={description}
 				onChange={(event) => setDescription(event.target.value)}
@@ -102,20 +102,20 @@ export const NewTaskForm = (props: {
 			/>
 			<div className="flex flex-wrap justify-end gap-2">
 				<Button type="button" tone="ghost" onClick={props.close}>
-					Отмена
+					Cancel
 				</Button>
 				<Button type="submit" loading={busy === "backlog"} disabled={!ready}>
-					Создать в бэклоге
+					Create in backlog
 				</Button>
 				<Button
 					type="button"
 					tone="primary"
 					loading={busy === "start"}
 					disabled={!ready}
-					title="Создать и сразу отправить в работу"
+					title="Create and start right away"
 					onClick={() => create(true)}
 				>
-					Создать и запустить
+					Create and start
 				</Button>
 			</div>
 		</form>

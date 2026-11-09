@@ -17,7 +17,7 @@ export const Avatar = (props: { name: string }) => (
 );
 
 // The task's stage id as words: row.stage, which keeps a custom stage the stored status lacks (ADR 0022).
-// A stage with a caption (pr_open: "PR ждёт проверки") shows it instead of its id.
+// A stage with a caption (pr_open: "PR waits for a check") shows it instead of its id.
 export const StatusText = (props: { stage: string }) => (
 	<span title="Status">
 		{stageCaption(props.stage) || props.stage.replaceAll("_", " ")}

@@ -9,7 +9,7 @@ const Dot = (props: { color: string }) => (
 	/>
 );
 
-// A project picker entry: "Все проекты", or the project's colour, name and key prefix; the hint names the
+// A project picker entry: "All projects", or the project's colour, name and key prefix; the hint names the
 // bb project it is linked to.
 export const projectOption =
 	(tags: readonly ProjectTag[]) =>
@@ -19,7 +19,7 @@ export const projectOption =
 		}
 
 		const tag = tags.find((item) => item.id === tracker.id);
-		const unset = tracker.configured === false ? " · не настроен" : "";
+		const unset = tracker.configured === false ? " · not set up" : "";
 		const where = tracker.machine?.id ? ` · ${tracker.machine.name}` : "";
 
 		return {

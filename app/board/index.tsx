@@ -29,7 +29,7 @@ export const BoardView = (
 	const board = useBoardColumns(props.rows, props);
 	const notice = state.refused ?? state.dropNotice;
 	const projects = useProjects();
-	// On the "all projects" board review and needs-human sit side by side in one "Нужно вам" lane.
+	// On the "all projects" board review and needs-human sit side by side in one "Needs you" lane.
 	const { order, lane } = needsYouLane(
 		projects.all ? board.groups.map(({ column }) => column.stage) : [],
 	);

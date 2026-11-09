@@ -30,7 +30,7 @@ export const PlanTaskRow = (props: {
 				<code className="text-[11px] text-muted-foreground">{item.ref}</code>
 				{editable ? (
 					<input
-						aria-label={`Заголовок ${item.ref}`}
+						aria-label={`Title ${item.ref}`}
 						value={title}
 						onChange={(event) => setTitle(event.target.value)}
 						onBlur={() => title.trim() !== item.title && props.onTitle(title)}
@@ -44,7 +44,7 @@ export const PlanTaskRow = (props: {
 			</div>
 			{item.dependsOn.length > 0 && (
 				<p className="mt-1 text-muted-foreground">
-					ждёт: {item.dependsOn.join(", ")}
+					waiting on: {item.dependsOn.join(", ")}
 				</p>
 			)}
 			<ul className="mt-1 list-disc pl-4">
@@ -54,7 +54,7 @@ export const PlanTaskRow = (props: {
 			</ul>
 			<div className="mt-1 flex flex-wrap items-center gap-2">
 				<Button tone="ghost" onClick={() => setOpen(!open)}>
-					{open ? "Скрыть описание" : "Описание"}
+					{open ? "Hide description" : "Description"}
 				</Button>
 				{editable && (
 					<ConfirmButton
@@ -63,11 +63,11 @@ export const PlanTaskRow = (props: {
 						disabled={props.busy}
 						title={
 							props.dependents.length > 0
-								? `От неё зависят: ${props.dependents.join(", ")}. Они получат её зависимости.`
-								: "Убрать задачу из плана"
+								? `Depends on it: ${props.dependents.join(", ")}. They inherit its dependencies.`
+								: "Remove the task from the plan"
 						}
 						label={
-							props.dependents.length > 0 ? "Убрать и переподключить" : "Убрать"
+							props.dependents.length > 0 ? "Remove and reconnect" : "Remove"
 						}
 						onClick={() => props.onRemove(props.dependents.length > 0)}
 					/>
@@ -76,7 +76,7 @@ export const PlanTaskRow = (props: {
 			{open &&
 				(editable ? (
 					<textarea
-						aria-label={`Описание ${item.ref}`}
+						aria-label={`Description ${item.ref}`}
 						rows={5}
 						value={text}
 						onChange={(event) => setText(event.target.value)}

@@ -47,7 +47,7 @@ export const NewGoalForm = (props: {
 
 	return (
 		<form
-			aria-label="Новая цель"
+			aria-label="New goal"
 			className="absolute left-0 top-9 z-40 flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2 rounded-md border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg"
 			onSubmit={(event) => {
 				event.preventDefault();
@@ -57,7 +57,7 @@ export const NewGoalForm = (props: {
 		>
 			{all && (
 				<label className="flex flex-col gap-1">
-					Проект
+					Project
 					<select
 						required
 						value={project}
@@ -65,12 +65,12 @@ export const NewGoalForm = (props: {
 						className={CONTROL}
 					>
 						<option value="" disabled>
-							Выберите проект
+							Pick a project
 						</option>
 						{realTrackers(props.trackers).map((item) => (
 							<option key={item.id} value={item.id}>
 								{item.prefix} · {item.projectName}
-								{item.configured === false ? " (не настроен)" : ""}
+								{item.configured === false ? " (not set up)" : ""}
 							</option>
 						))}
 					</select>
@@ -79,32 +79,32 @@ export const NewGoalForm = (props: {
 			<textarea
 				// biome-ignore lint/a11y/noAutofocus: the form opens on a click and should take the typing
 				autoFocus
-				aria-label="Цель"
-				placeholder="Цель: что должно получиться"
+				aria-label="Goal"
+				placeholder="Goal: what should come out of it"
 				rows={6}
 				value={goal}
 				onChange={(event) => setGoal(event.target.value)}
 				className={`${CONTROL} h-auto py-1`}
 			/>
 			<textarea
-				aria-label="Архитектурные заметки"
-				placeholder="Архитектурные заметки (необязательно)"
+				aria-label="Architecture notes"
+				placeholder="Architecture notes (optional)"
 				rows={3}
 				value={notes}
 				onChange={(event) => setNotes(event.target.value)}
 				className={`${CONTROL} h-auto py-1`}
 			/>
 			<p className="text-muted-foreground">
-				Сильная модель разберёт репозиторий (только чтение) и предложит план.
-				Задачи появятся и запустятся только после вашего утверждения.
+				A strong model reads the repository (read-only) and proposes a plan.
+				Tasks are created and started only after you approve the plan.
 			</p>
 			{error && <p className="text-destructive">{error}</p>}
 			<div className="flex justify-end gap-2">
 				<Button type="button" tone="ghost" onClick={props.close}>
-					Отмена
+					Cancel
 				</Button>
 				<Button type="submit" tone="primary" loading={busy} disabled={!ready}>
-					Спланировать
+					Plan it
 				</Button>
 			</div>
 		</form>

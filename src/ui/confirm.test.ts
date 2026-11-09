@@ -29,6 +29,6 @@ describe("second-press confirmation", () => {
 		expect(
 			flowNeedsConfirm({ effect: "toSecurity", tone: Tone.Secondary }),
 		).toBe(false);
-		expect(confirmLabel("Approve")).toBe("Точно? Approve");
+		expect(confirmLabel("Approve")).toBe("Sure? Approve");
 	});
 });

@@ -1,17 +1,22 @@
-// The task header with its inline editors: the title, the priority and the labels.
+// The task header with its inline editors (title, status, priority, labels), the stage's main actions and
+// a "⋯" menu with the recovery actions (Release, Set status…, Delete).
+import { useState } from "react";
 import {
 	type BoardLayout,
 	DragRule,
 	type TaskDetail,
 } from "../../../src/board/ui.js";
 import { statusMoves } from "../../../src/ui/index.js";
+import { DangerMenu } from "../../actions/index.js";
 import {
+	Button,
 	PriorityChip,
 	ProjectChip,
 	RelativeTime,
 	StatusChip,
 	useProjects,
 } from "../../shared/index.js";
+import { FlowActions } from "../body/flow-actions.js";
 import { useTaskActions } from "../task-actions/index.js";
 import { LabelEditor } from "./labels.js";
 import { PriorityPicker } from "./priority-picker.js";
@@ -25,6 +30,9 @@ export const TaskHeader = (props: {
 	onMove: (key: string, to: string) => void;
 }) => {
 	const actions = useTaskActions();
+	const [more, setMore] = useState(false);
+	// A drop into Canceled asks first, like the Cancel button does.
+	const [confirmCancel, setConfirmCancel] = useState(false);
 	const { task, tracker, stageIcon, stageTitle, stageDrag } = props.detail;
 	// The columns a drag could land in: a person moves the task there from this menu.
 	const moves = statusMoves(props.layout, props.detail.stage, {
@@ -37,49 +45,90 @@ export const TaskHeader = (props: {
 	const color = tags.find((tag) => tag.prefix === tracker?.prefix)?.color;
 
 	return (
-		<header className="space-y-2 px-4 pb-3">
-			<EditableTitle
-				key={task.key}
-				title={task.title}
-				locked={locked}
-				onSave={(title) => actions.update({ title })}
-			/>
-			<div className="flex flex-wrap items-center gap-1.5">
-				{tracker && (
-					<ProjectChip
-						projectId={tracker.prefix}
-						projectName={tracker.projectName}
-						color={color}
-					/>
-				)}
-				{moves.length === 0 ? (
-					<StatusChip icon={stageIcon} title={stageTitle} />
-				) : (
-					<StatusPicker
-						stage={props.detail.stage}
-						title={stageTitle}
-						icon={stageIcon}
-						moves={moves}
-						onPick={(stage) => props.onMove(task.key, stage)}
-					/>
-				)}
-				{locked ? (
-					<PriorityChip priority={task.priority} />
-				) : (
-					<PriorityPicker
-						priority={task.priority}
-						onPick={(priority) => void actions.update({ priority })}
-					/>
-				)}
-				<LabelEditor
-					labels={task.labels}
+		<>
+			<header className="space-y-2 px-4 pb-3">
+				<EditableTitle
+					key={task.key}
+					title={task.title}
 					locked={locked}
-					onChange={(labels) => actions.update({ labels })}
+					onSave={(title) => actions.update({ title })}
 				/>
-				<span className="text-xs text-muted-foreground">
-					updated <RelativeTime at={task.updatedAt} />
-				</span>
-			</div>
-		</header>
+				<div className="flex flex-wrap items-center gap-1.5">
+					{tracker && (
+						<ProjectChip
+							projectId={tracker.prefix}
+							projectName={tracker.projectName}
+							color={color}
+						/>
+					)}
+					{moves.length === 0 ? (
+						<StatusChip icon={stageIcon} title={stageTitle} />
+					) : (
+						<StatusPicker
+							stage={props.detail.stage}
+							title={stageTitle}
+							icon={stageIcon}
+							moves={moves}
+							onPick={(stage) =>
+								stage === "canceled"
+									? setConfirmCancel(true)
+									: props.onMove(task.key, stage)
+							}
+						/>
+					)}
+					{locked ? (
+						<PriorityChip priority={task.priority} />
+					) : (
+						<PriorityPicker
+							priority={task.priority}
+							onPick={(priority) => void actions.update({ priority })}
+						/>
+					)}
+					<LabelEditor
+						labels={task.labels}
+						locked={locked}
+						onChange={(labels) => actions.update({ labels })}
+					/>
+					<span className="text-xs text-muted-foreground">
+						updated <RelativeTime at={task.updatedAt} />
+					</span>
+					<Button
+						tone="ghost"
+						aria-label="More actions"
+						aria-pressed={more}
+						title="More: release, set status, delete"
+						onClick={() => setMore(!more)}
+					>
+						⋯
+					</Button>
+				</div>
+				{confirmCancel && (
+					<div className="flex items-center gap-2 text-xs">
+						<span>Cancel this task? Gaffer stops its run.</span>
+						<Button
+							tone="danger"
+							onClick={() => {
+								setConfirmCancel(false);
+								props.onMove(task.key, "canceled");
+							}}
+						>
+							Cancel task
+						</Button>
+						<Button tone="ghost" onClick={() => setConfirmCancel(false)}>
+							Keep
+						</Button>
+					</div>
+				)}
+				{more && (
+					<DangerMenu
+						key={task.key}
+						status={task.status}
+						hiddenEffects={props.detail.hiddenEffects}
+						{...actions.danger}
+					/>
+				)}
+			</header>
+			<FlowActions key={task.key} detail={props.detail} bare />
+		</>
 	);
 };

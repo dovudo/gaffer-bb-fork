@@ -7,7 +7,7 @@ export const RunSection = (props: { ledger: Ledger }) => {
 	const { ledger } = props;
 
 	return (
-		<Section title="Run">
+		<Section title="Run" collapsed>
 			<dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-1 text-xs">
 				<Fact name="Phase">{ledger.phase}</Fact>
 				<Fact name="Attempt">{ledger.attempt}</Fact>

@@ -3,7 +3,7 @@ import { CONFIRM_WINDOW_MS, confirmLabel } from "../../src/ui/index.js";
 import { Button } from "./button.js";
 
 // A Button that, with `confirm`, runs onClick only on a second press within CONFIRM_WINDOW_MS; the first
-// press turns its label into "Точно? <label>". Leaving the button or waiting disarms it.
+// press turns its label into "Sure? <label>". Leaving the button or waiting disarms it.
 export const ConfirmButton = (
 	props: Omit<ComponentProps<typeof Button>, "children"> & {
 		confirm: boolean;

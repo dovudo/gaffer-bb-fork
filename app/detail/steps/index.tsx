@@ -12,7 +12,7 @@ export const StepsSection = (props: { taskKey: string }) => {
 	const { value: steps, error } = useQuery(stepsStore, props.taskKey);
 
 	return (
-		<Section title="Steps">
+		<Section title="Steps" collapsed>
 			{error !== null ? (
 				<p className="text-xs text-muted-foreground">
 					Steps could not be read: {error}

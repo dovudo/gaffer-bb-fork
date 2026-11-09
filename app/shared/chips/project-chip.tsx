@@ -28,13 +28,12 @@ export const ProjectChip = (props: {
 	projectName: string;
 	color?: string | undefined;
 }) => (
-	<Chip title="Project">
+	<Chip title={`${props.projectName} (${props.projectId})`}>
 		<span
 			aria-hidden
 			className={`size-2.5 shrink-0 rounded-[3px] ${props.color ? "" : projectDot(props.projectId)}`}
 			style={props.color ? { backgroundColor: props.color } : undefined}
 		/>
 		{props.projectName}
-		<span className="font-mono text-muted-foreground">{props.projectId}</span>
 	</Chip>
 );

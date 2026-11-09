@@ -4,7 +4,7 @@ import { Button } from "../shared/index.js";
 import { NewGoalForm } from "./new-goal-form.js";
 import type { GoalDraft } from "./types-header.js";
 
-// "Новая цель" opens NewGoalForm under the button.
+// "New goal" opens NewGoalForm under the button.
 export const NewGoal = (props: {
 	tracker: Tracker;
 	trackers: readonly Tracker[];
@@ -15,7 +15,7 @@ export const NewGoal = (props: {
 	return (
 		<div className="relative">
 			<Button aria-expanded={open} onClick={() => setOpen(!open)}>
-				Новая цель
+				New goal
 			</Button>
 			{open && <NewGoalForm {...props} close={() => setOpen(false)} />}
 		</div>

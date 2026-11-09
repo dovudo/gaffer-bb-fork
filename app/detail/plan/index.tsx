@@ -12,11 +12,11 @@ const planStore = createQueryStore<Rpc, PlanView | null>({
 });
 
 const STATUS: Record<string, string> = {
-	planning: "планировщик работает",
-	review: "ждёт вашей проверки",
-	approved: "утверждён",
-	finished: "выполнен",
-	failed: "план не получен",
+	planning: "planner is working",
+	review: "waits for your review",
+	approved: "approved",
+	finished: "finished",
+	failed: "no plan produced",
 };
 
 export const PlanSection = (props: { taskKey: string }) => {
@@ -31,7 +31,7 @@ export const PlanSection = (props: { taskKey: string }) => {
 
 	if (error !== null) {
 		return (
-			<Section title="План">
+			<Section title="Plan">
 				<p className="text-xs text-destructive">{error}</p>
 			</Section>
 		);
@@ -42,16 +42,16 @@ export const PlanSection = (props: { taskKey: string }) => {
 	}
 
 	return (
-		<Section title="План">
+		<Section title="Plan">
 			<div className="space-y-2 text-xs">
 				<p className="text-muted-foreground">
-					{STATUS[shown.status] ?? shown.status} · круг {shown.round}
+					{STATUS[shown.status] ?? shown.status} · round {shown.round}
 					{shown.model ? ` · ${shown.model}` : ""}
 				</p>
 				{shown.error && <p className="text-destructive">{shown.error}</p>}
 				{shown.feedback && (
 					<p>
-						Возвращено с комментарием:{" "}
+						Sent back with a comment:{" "}
 						<span className="text-muted-foreground">{shown.feedback}</span>
 					</p>
 				)}

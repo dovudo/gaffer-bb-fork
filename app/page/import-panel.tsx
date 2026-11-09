@@ -41,17 +41,17 @@ type Run = {
 
 const POLL_MS = 3000;
 const PHASE: Record<string, string> = {
-	models: "выбор моделей",
-	triage: "отбор (дешёвая модель)",
-	proposals: "анализ (сильная модель)",
-	done: "готово",
-	failed: "остановлено",
+	models: "choosing models",
+	triage: "triage (cheap model)",
+	proposals: "analysis (strong model)",
+	done: "done",
+	failed: "stopped",
 };
 
 const message = (cause: unknown) =>
 	cause instanceof Error ? cause.message : String(cause);
 
-// "Разобрать незавершённое": scan (no model), analyse on an explicit press, create in backlog, start on confirm.
+// "Triage unfinished": scan (no model), analyse on an explicit press, create in backlog, start on confirm.
 export const ImportPanel = (props: {
 	trackers: readonly Tracker[];
 	close: () => void;
@@ -125,26 +125,26 @@ export const ImportPanel = (props: {
 
 	return (
 		<section
-			aria-label="Разобрать незавершённое"
+			aria-label="Triage unfinished"
 			className="fixed right-4 top-24 z-50 flex max-h-[calc(100vh-7rem)] w-[44rem] max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto rounded-md border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg"
 			onKeyDown={(event) => event.key === "Escape" && props.close()}
 		>
 			<header className="flex items-center justify-between gap-2">
-				<h2 className="text-sm font-semibold">Разобрать незавершённое</h2>
+				<h2 className="text-sm font-semibold">Triage unfinished</h2>
 				<Button tone="ghost" onClick={props.close}>
-					Закрыть
+					Close
 				</Button>
 			</header>
 			{error && <p className="text-destructive">{error}</p>}
 			<div className="flex flex-col gap-1">
 				<p>
 					{scan
-						? `Кандидатов за ${scan.days} дн.: ${scan.candidates.length}. Работает сейчас, не трогаем: ${scan.running.length}.`
-						: "Сканирую треды…"}
+						? `Candidates in ${scan.days} d: ${scan.candidates.length}. Running now, left alone: ${scan.running.length}.`
+						: "Scanning threads…"}
 				</p>
 				{scan && scan.candidates.length > 0 && (
 					<details>
-						<summary className="cursor-pointer">Кандидаты</summary>
+						<summary className="cursor-pointer">Candidates</summary>
 						<ul className="mt-1 flex flex-col gap-0.5">
 							{scan.candidates.map((item) => (
 								<li key={item.id} className="truncate">
@@ -160,7 +160,7 @@ export const ImportPanel = (props: {
 				{scan && scan.running.length > 0 && (
 					<details>
 						<summary className="cursor-pointer">
-							Работает сейчас (не трогаем)
+							Running now (left alone)
 						</summary>
 						<ul className="mt-1 flex flex-col gap-0.5">
 							{scan.running.map((item) => (
@@ -177,10 +177,10 @@ export const ImportPanel = (props: {
 				<ConfirmButton
 					confirm
 					tone="primary"
-					label={`Разобрать моделью (${scan?.candidates.length ?? 0})`}
+					label={`Analyse with a model (${scan?.candidates.length ?? 0})`}
 					loading={busy === "analyse" || working}
 					disabled={!scan || scan.candidates.length === 0}
-					title="Запускает два треда-аналитика: дешёвый отбор и сильный анализ"
+					title="Starts two analyst threads: cheap triage and strong analysis"
 					onClick={() =>
 						guard("analyse", async () => {
 							setRows([]);
@@ -192,21 +192,21 @@ export const ImportPanel = (props: {
 				/>
 				{run?.analysis && (
 					<span>
-						{run.stale ? "прервано перезапуском" : PHASE[run.analysis.phase]}
+						{run.stale ? "interrupted by a restart" : PHASE[run.analysis.phase]}
 					</span>
 				)}
 			</div>
 			{run?.analysis && (
 				<dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5">
-					<dt>Отбор</dt>
+					<dt>Triage</dt>
 					<dd>{stageLine(run.analysis.cheap)}</dd>
-					<dt>Анализ</dt>
+					<dt>Analysis</dt>
 					<dd>{stageLine(run.analysis.strong)}</dd>
-					<dt>Отсеяно на отборе</dt>
+					<dt>Dropped in triage</dt>
 					<dd>{run.analysis.dropped}</dd>
 					{run.analysis.error && (
 						<>
-							<dt>Ошибка</dt>
+							<dt>Error</dt>
 							<dd className="text-destructive">{run.analysis.error}</dd>
 						</>
 					)}
@@ -222,14 +222,14 @@ export const ImportPanel = (props: {
 							<div className="flex items-center gap-2">
 								<input
 									type="checkbox"
-									aria-label={`Взять «${row.title}»`}
+									aria-label={`Take "${row.title}"`}
 									checked={row.checked}
 									onChange={(event) =>
 										edit(row.threadId, { checked: event.target.checked })
 									}
 								/>
 								<input
-									aria-label="Заголовок"
+									aria-label="Title"
 									value={row.title}
 									onChange={(event) =>
 										edit(row.threadId, { title: event.target.value })
@@ -237,14 +237,14 @@ export const ImportPanel = (props: {
 									className={`${CONTROL} flex-1`}
 								/>
 								<select
-									aria-label="Проект"
+									aria-label="Project"
 									value={row.tracker}
 									onChange={(event) =>
 										edit(row.threadId, { tracker: event.target.value })
 									}
 									className={CONTROL}
 								>
-									<option value="">Проект…</option>
+									<option value="">Project…</option>
 									{trackers.map((item) => (
 										<option key={item.id} value={item.id}>
 											{item.prefix}
@@ -253,13 +253,13 @@ export const ImportPanel = (props: {
 								</select>
 							</div>
 							<p className="text-muted-foreground">
-								{row.decision} · поток: {row.flow} ·{" "}
-								<ThreadLink threadId={row.threadId}>исходный тред</ThreadLink>
+								{row.decision} · flow: {row.flow} ·{" "}
+								<ThreadLink threadId={row.threadId}>source thread</ThreadLink>
 							</p>
 							<details>
-								<summary className="cursor-pointer">Описание</summary>
+								<summary className="cursor-pointer">Description</summary>
 								<textarea
-									aria-label="Описание"
+									aria-label="Description"
 									rows={5}
 									value={row.description}
 									onChange={(event) =>
@@ -280,7 +280,7 @@ export const ImportPanel = (props: {
 					<Button
 						loading={busy === "apply"}
 						disabled={"error" in chosen}
-						title="Создаёт задачи в бэклоге; ничего не запускает"
+						title="Creates tasks in the backlog; starts nothing"
 						onClick={() =>
 							items &&
 							guard("apply", async () => {
@@ -303,13 +303,13 @@ export const ImportPanel = (props: {
 							})
 						}
 					>
-						Создать в бэклоге
+						Create in backlog
 					</Button>
 				</div>
 			)}
 			{created.length > 0 && (
 				<div className="flex flex-wrap items-center justify-end gap-2">
-					<span>Создано: {created.join(", ")}</span>
+					<span>Created: {created.join(", ")}</span>
 					<ConfirmButton
 						confirm
 						tone="primary"
@@ -344,7 +344,7 @@ export const ImportButton = (props: { trackers: readonly Tracker[] }) => {
 	return (
 		<div className="relative">
 			<Button aria-expanded={open} onClick={() => setOpen(!open)}>
-				Разобрать незавершённое
+				Triage unfinished
 			</Button>
 			{open && (
 				<ImportPanel trackers={props.trackers} close={() => setOpen(false)} />

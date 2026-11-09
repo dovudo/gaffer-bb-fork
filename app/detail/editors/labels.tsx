@@ -37,14 +37,14 @@ export const LabelEditor = (props: {
 				<input
 					value={text}
 					aria-label="Add label"
-					placeholder="+ label"
+					placeholder="+ Add label"
 					onChange={(event) => setText(event.target.value)}
 					onKeyDown={(event) => {
 						if (event.key === "Enter") {
 							add();
 						}
 					}}
-					className="h-6 w-20 rounded-full border border-dashed border-border bg-transparent px-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					className="h-6 w-24 rounded-full border border-dashed border-border bg-transparent px-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				/>
 			)}
 			{error && (

@@ -32,7 +32,7 @@ const attemptText = (attempt: number | null | undefined) =>
 
 // What a task that has not started waits for (ADR 0046).
 export const waitingText = (blockedBy: readonly string[]) =>
-	`ждёт: ${blockedBy.join(", ")}`;
+	`waiting on: ${blockedBy.join(", ")}`;
 
 export const nowHint = ({
 	column,

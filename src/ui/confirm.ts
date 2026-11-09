@@ -18,4 +18,4 @@ export const flowNeedsConfirm = (action: { effect: string; tone: Tone }) =>
 // How long an armed control waits for the second press.
 export const CONFIRM_WINDOW_MS = 5000;
 
-export const confirmLabel = (label: string) => `Точно? ${label}`;
+export const confirmLabel = (label: string) => `Sure? ${label}`;

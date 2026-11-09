@@ -3,7 +3,7 @@ import { Stage } from "../board/ui.js";
 // The stage of a task whose pull request is open and waits for a check.
 export const PR_OPEN = "pr_open";
 
-// The stages the "all projects" board shows in one "Нужно вам" lane.
+// The stages the "all projects" board shows in one "Needs you" lane.
 export const NEEDS_YOU_STAGES: readonly string[] = [
 	Stage.Review,
 	PR_OPEN,

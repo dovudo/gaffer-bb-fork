@@ -2,20 +2,20 @@
 export const prStateText = (state: string | null) => {
 	switch (state) {
 		case "OPEN":
-			return "открыт";
+			return "open";
 		case "MERGED":
-			return "влит";
+			return "merged";
 		case "CLOSED":
-			return "закрыт без слияния";
+			return "closed unmerged";
 		default:
-			return "статус не проверен";
+			return "status not checked";
 	}
 };
 
-// The card's chip text: `PR #12 · открыт`.
+// The card's chip text: `PR #12 · open`.
 export const prChipText = (pr: { number: number; state: string | null }) =>
 	`PR #${pr.number} · ${prStateText(pr.state)}`;
 
 // What a person is asked to do for a stage; empty when the stage has no special caption.
 export const stageCaption = (stage: string) =>
-	stage === "pr_open" ? "PR ждёт проверки" : "";
+	stage === "pr_open" ? "PR waits for a check" : "";

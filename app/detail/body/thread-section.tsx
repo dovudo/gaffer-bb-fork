@@ -8,7 +8,7 @@ export const ThreadSection = (props: { thread: Thread }) => {
 	const { thread } = props;
 
 	return (
-		<Section title="Agent thread">
+		<Section title="Agent thread" collapsed>
 			<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
 				<span className="min-w-0 truncate font-medium">
 					{thread.title ?? "Task thread"}

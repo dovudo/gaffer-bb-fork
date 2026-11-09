@@ -24,7 +24,7 @@ export const ScreenButtons = (props: ScreenButtonsProps): ReactNode => {
 			key={button.screen}
 			tone="ghost"
 			disabled={all}
-			title={all ? "Выберите проект" : undefined}
+			title={all ? "Pick a project" : undefined}
 			aria-pressed={screen.screen === button.screen}
 			className={
 				screen.screen === button.screen ? "bg-accent text-foreground" : ""

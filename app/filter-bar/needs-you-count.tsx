@@ -1,6 +1,6 @@
 import { type Filters, toggleFilter } from "../../src/ui/index.js";
 
-// "Нужно вам: N" — how many cards wait on a person; a press shows only them, a second press shows all.
+// "Needs you: N" — how many cards wait on a person; a press shows only them, a second press shows all.
 export const NeedsYouCount = (props: {
 	count: number;
 	filters: Filters;
@@ -13,9 +13,7 @@ export const NeedsYouCount = (props: {
 			type="button"
 			aria-pressed={filters.attention}
 			title={
-				filters.attention
-					? "Показать все карточки"
-					: "Только требующие внимания"
+				filters.attention ? "Show all cards" : "Only cards that need attention"
 			}
 			onClick={() => props.setFilters(toggleFilter(filters, "attention"))}
 			className={`inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
@@ -24,7 +22,7 @@ export const NeedsYouCount = (props: {
 					: "border-border text-muted-foreground"
 			} ${filters.attention ? "bg-amber-400/20" : ""}`}
 		>
-			Нужно вам: {props.count}
+			Needs you: {props.count}
 		</button>
 	);
 };

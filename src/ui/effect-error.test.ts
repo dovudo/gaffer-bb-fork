@@ -6,7 +6,7 @@ describe("effectErrorLine", () => {
 	it("says which effect failed and why, on one line", () => {
 		expect(
 			effectErrorLine({ effect: "openPr", message: "gh failed\n  exit 1" }),
-		).toBe("Эффект openPr упал: gh failed exit 1");
+		).toBe("Effect openPr failed: gh failed exit 1");
 	});
 
 	it("cuts a long message", () => {

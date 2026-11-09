@@ -15,7 +15,7 @@ export const ProjectToggles = (props: {
 	}
 
 	return (
-		<fieldset aria-label="Проекты" className="flex flex-wrap gap-1">
+		<fieldset aria-label="Projects" className="flex flex-wrap gap-1">
 			{projects.tags.map((tag) => {
 				const active = filters.projects.includes(tag.id);
 
@@ -24,7 +24,7 @@ export const ProjectToggles = (props: {
 						key={tag.id}
 						type="button"
 						aria-pressed={active}
-						title={`Показать только ${tag.name} (${tag.bbProjectId}); ещё раз — снять`}
+						title={`Show only ${tag.name} (${tag.bbProjectId}); press again to clear`}
 						onClick={() => setFilters(toggleFilter(filters, "project", tag.id))}
 						className="inline-flex h-6 items-center gap-1.5 rounded-full border px-2 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 						style={{

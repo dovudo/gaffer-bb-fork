@@ -33,8 +33,8 @@ export const PrSection = (props: { detail: TaskDetail }) => {
 			</p>
 			{stage === "pr_open" && (
 				<p className="mt-1 text-xs text-muted-foreground">
-					PR ждёт проверки. «Проверить PR» читает статус на GitHub; чтобы
-					доработать, напишите комментарий и нажмите «Доработать».
+					The PR waits for a check. "Check PR" reads its status on GitHub; to
+					rework it, write a comment and press "Rework".
 				</p>
 			)}
 		</Section>

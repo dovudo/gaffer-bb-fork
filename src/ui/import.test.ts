@@ -48,10 +48,10 @@ describe("import rows", () => {
 		}
 
 		expect(applyItems([row])).toEqual({
-			error: "Отметьте хотя бы одно предложение",
+			error: "Tick at least one proposal",
 		});
 		expect(applyItems([{ ...row, checked: true }])).toEqual({
-			error: "Выберите проект для «T thr_a»",
+			error: 'Pick a project for "T thr_a"',
 		});
 		expect(applyItems([{ ...row, checked: true, tracker: "p1" }])).toEqual({
 			items: [
@@ -69,8 +69,8 @@ describe("import rows", () => {
 	it("names the model, the count and the tokens when known", () => {
 		expect(
 			stageLine({ provider: "codex", model: "m", tokens: null, given: 3 }),
-		).toBe("codex/m · дано 3 · токены: нет данных");
+		).toBe("codex/m · given 3 · tokens: no data");
 		expect(stageLine(null)).toBe("—");
-		expect(startLabel(2)).toBe("Запустить выбранные (запустится агентов: 2)");
+		expect(startLabel(2)).toBe("Start selected (2 agents will start)");
 	});
 });

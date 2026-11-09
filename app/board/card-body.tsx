@@ -64,7 +64,7 @@ export const CardBody = (
 			)}
 			{row.blockedOn && (
 				<span className="font-mono text-[11px] text-muted-foreground">
-					ждёт: {row.blockedOn.join(", ")}
+					waiting on: {row.blockedOn.join(", ")}
 				</span>
 			)}
 		</button>

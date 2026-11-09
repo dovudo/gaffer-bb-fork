@@ -1,6 +1,6 @@
 import { Decision, FlowKind } from "../import/types.js";
 
-// The proposal as the UI edits it before "Создать в бэклоге".
+// The proposal as the UI edits it before "Create in backlog".
 export type ImportRow = {
 	threadId: string;
 	checked: boolean;
@@ -50,13 +50,13 @@ export const applyItems = (rows: readonly ImportRow[]) => {
 	const chosen = rows.filter((row) => row.checked);
 
 	if (chosen.length === 0) {
-		return { error: "Отметьте хотя бы одно предложение" } as const;
+		return { error: "Tick at least one proposal" } as const;
 	}
 
 	const noProject = chosen.find((row) => row.tracker === "");
 
 	if (noProject) {
-		return { error: `Выберите проект для «${noProject.title}»` } as const;
+		return { error: `Pick a project for "${noProject.title}"` } as const;
 	}
 
 	return {
@@ -77,17 +77,17 @@ type StageInfo = {
 	given: number;
 } | null;
 
-// "claude-code/claude-haiku-5-5 · дано 12 · токенов 8 400", or the counters alone when bb gives no usage.
+// "claude-code/claude-haiku-5-5 · given 12 · tokens 8,400", or the counters alone when bb gives no usage.
 export const stageLine = (stage: StageInfo) =>
 	stage === null
 		? "—"
 		: [
 				`${stage.provider}/${stage.model}`,
-				`дано ${stage.given}`,
+				`given ${stage.given}`,
 				stage.tokens === null
-					? "токены: нет данных"
-					: `токенов ${stage.tokens.toLocaleString("ru-RU")}`,
+					? "tokens: no data"
+					: `tokens ${stage.tokens.toLocaleString("en-US")}`,
 			].join(" · ");
 
 export const startLabel = (count: number) =>
-	`Запустить выбранные (запустится агентов: ${count})`;
+	`Start selected (${count} agents will start)`;
