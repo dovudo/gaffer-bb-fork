@@ -17,7 +17,7 @@ export const effectName = z
 	.regex(/^[a-z][A-Za-z0-9]*$/, { message: EFFECT_NAME_RULE });
 
 // `attention` says a person is expected to act in the stage; without it the stage's actions decide
-// (src/spec/roles.ts, ADR 0048).
+// (src/spec/roles.ts).
 export const specStage = z.strictObject({
 	onEnter: effectName.optional(),
 	actions: z.array(effectName),

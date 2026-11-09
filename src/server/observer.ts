@@ -10,7 +10,7 @@ type Deps = {
 
 // What the plugin does around the projection pass (ADR 0045): announce tasks that wait for a person and
 // look for builder threads that wait for an answer. Both follow the roles of the stage under the task's own
-// pin (ADR 0048), so a flow with other stage names (ops: working, check) gets the same care. Each part fails on its own, never the pass.
+// pin, so a flow with other stage names (ops: working, check) gets the same care. Each part fails on its own, never the pass.
 export const pluginObserver = ({ notifier, sweep, warn }: Deps): Observer => ({
 	task: (task, core, roles) => {
 		notifier.task({

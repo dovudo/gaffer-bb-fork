@@ -3,13 +3,13 @@ import { PLANNER_PRESET } from "../plan/index.js";
 import type { Settings } from "../settings/index.js";
 import { LiveStatus, type Preset } from "../store/index.js";
 import { baseRefOf, fetchBase } from "./base-ref.js";
+import { cloneForPlanner, verifyClone } from "./planner-clone.js";
+import { plannerDirOf, quoted, removePlannerDir } from "./planner-dir.js";
 import type { Ports } from "./ports.js";
 import { messageOf, type Run } from "./say.js";
 
 export type Failed = { error: string };
-export type Workspace = { directory: string; repoPath: string | null };
-
-const quoted = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
+export type Workspace = { directory: string; root: string };
 
 // Errors become `{ error }` unless the step was aborted, so a stop still stops the launch.
 const guarded = <Value>(
@@ -29,12 +29,15 @@ const guarded = <Value>(
 		}
 	});
 
-// The planner's own checkout: a detached copy of the base next to the worktrees, so a planner that ignores
-// "read only" cannot touch the repository's working tree. A project without a repository gets an empty directory.
+// The planner's own checkout, apart from the project's repository: a clone of the base with no
+// remote, no hooks and nothing shared, verified before the planner starts. It gets only this directory, so a
+// planner that ignores "read only", or obeys hostile text in the repository, cannot reach the repository's
+// refs, hooks or config. A project without a repository gets an empty directory.
 export const prepareWorkspace = (ports: Ports, run: Run, settings: Settings) =>
 	guarded(run, "planner: workspace", async (signal): Promise<Workspace> => {
 		const located = await ports.projects.locate(run.task.data.taskId, signal);
-		const directory = `${settings.worktreeRoot.replace(/\/+$/, "")}/${located.key}.plan`;
+		const root = settings.worktreeRoot.replace(/\/+$/, "");
+		const directory = plannerDirOf(root, located.key);
 		const repoPath = located.repoPath ?? settings.repoPath;
 
 		if (!repoPath) {
@@ -48,29 +51,23 @@ export const prepareWorkspace = (ports: Ports, run: Run, settings: Settings) =>
 				throw new Error(made.output.trim() || "mkdir failed");
 			}
 
-			return { directory, repoPath: null };
+			return { directory, root };
 		}
 
 		await fetchBase(ports, repoPath, settings, signal);
 
 		const sha = await ports.git.revParse(baseRefOf(settings), repoPath, signal);
+		const input = { repoPath, root, directory, sha };
 
-		await ports.git.addDetachedWorktree(repoPath, directory, sha, signal);
+		await cloneForPlanner(ports, input, signal);
+		await verifyClone(ports, input, signal);
 
-		return { directory, repoPath };
+		return { directory, root };
 	});
 
 export const removeWorkspace = (ports: Ports, run: Run, workspace: Workspace) =>
 	guarded(run, "planner: cleanup", async (signal) => {
-		if (workspace.repoPath) {
-			await ports.git.removeWorktree(
-				workspace.repoPath,
-				workspace.directory,
-				signal,
-			);
-		} else {
-			await ports.git.run(`rm -rf ${quoted(workspace.directory)}`, "/", signal);
-		}
+		await removePlannerDir(ports, workspace.root, workspace.directory, signal);
 
 		return { ok: true as const };
 	});

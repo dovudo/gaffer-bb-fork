@@ -12,7 +12,7 @@ export type Notice = {
 	reasoned: boolean;
 };
 
-// Which stages call for a person is the pinned spec's business (`attention`, src/spec/roles.ts, ADR 0048).
+// Which stages call for a person is the pinned spec's business (`attention`, src/spec/roles.ts).
 // This table only words the stages the built-in flows name; `done` is the one stage that merely reports.
 const WORDS: Readonly<Record<string, Pick<Notice, "label" | "reasoned">>> = {
 	[StageName.Review]: { label: "ревью", reasoned: false },

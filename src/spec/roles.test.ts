@@ -26,7 +26,7 @@ const flow = (name: string): FlowSpec => {
 const stagesWith = (spec: FlowSpec, role: "builder" | "attention"): string[] =>
 	Object.keys(spec.stages).filter((stageId) => rolesOf(spec, stageId)[role]);
 
-describe("stage roles of the built-in flows (ADR 0048)", () => {
+describe("stage roles of the built-in flows", () => {
 	it("kanban: building builds, review and needs_human call for a person", () => {
 		expect(stagesWith(KANBAN_SPEC, "builder")).toEqual(["building"]);
 		expect(stagesWith(KANBAN_SPEC, "attention")).toEqual([

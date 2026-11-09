@@ -16,7 +16,7 @@ const NAMED: readonly string[] = [
 ];
 
 // What waits for a person. needsHuman, prOpen and planReview are stages by name; `review` is the review
-// stage plus every other stage a task's own pin marks as calling for a person (ops `check`, ADR 0048).
+// stage plus every other stage a task's own pin marks as calling for a person (ops `check`).
 export const attentionOf = async (ports: BoardPorts) => {
 	const tasks = ports.store.listTasks();
 	const cores = [...(await engineTasks(ports)).values()];

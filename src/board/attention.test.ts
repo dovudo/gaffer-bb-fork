@@ -28,7 +28,7 @@ const setup = (name: string) => {
 	};
 };
 
-describe("attention under the task's own pin (ADR 0048)", () => {
+describe("attention under the task's own pin", () => {
 	it("counts an ops task waiting in check with the reviews, and a working one not at all", async () => {
 		const { test, handlers } = setup("ops.v2.flow.json");
 

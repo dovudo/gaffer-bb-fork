@@ -37,7 +37,7 @@ export type EngineCore = {
 };
 
 // What the projection pass tells the plugin around it (ADR 0045): every projected task with the roles of its
-// stage under the task's own pin (ADR 0048), then the end of the pass. Errors in either are reported and
+// stage under the task's own pin, then the end of the pass. Errors in either are reported and
 // never stop the pass.
 export type Observer = {
 	task: (task: StoreTask, core: Task<BoardData>, roles: StageRoles) => void;

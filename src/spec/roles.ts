@@ -4,7 +4,7 @@ import { hasEffect, hasStage } from "./has.js";
 import { KANBAN_SPEC } from "./kanban.js";
 import type { FlowSpec } from "./types.js";
 
-// What a stage is for, read from the spec the task is pinned to and never from the stage's name (ADR 0048).
+// What a stage is for, read from the spec the task is pinned to and never from the stage's name.
 export type StageRoles = {
 	// A builder agent works here: the stage's onEnter effect is a `build` block.
 	builder: boolean;

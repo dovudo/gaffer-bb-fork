@@ -1,7 +1,24 @@
+import { execFileSync } from "node:child_process";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NotifyMode } from "../../src/notify/index.js";
 import { Autonomy } from "../../src/settings/index.js";
-import { createE2e, type E2e, MINUTE, OPS_V2 } from "./e2e-world.js";
+import {
+	createE2e,
+	type E2e,
+	InterruptAt,
+	MINUTE,
+	OPS_V2,
+	planOf,
+} from "./e2e-world.js";
 
 // Real git and a real temporary directory in every scenario, as in the e2e simulation.
 vi.setConfig({ testTimeout: 30_000 });
@@ -268,5 +285,270 @@ describe("claude-sol v5 behaves as before", () => {
 		expect(rows.map((row) => [row.stage, row.attention])).toEqual([
 			["review", true],
 		]);
+	});
+});
+
+const git = (cwd: string, ...args: string[]) =>
+	execFileSync("git", args, {
+		cwd,
+		encoding: "utf8",
+		stdio: ["ignore", "pipe", "pipe"],
+	}).trim();
+
+// Everything of the project's repository and its remote a planner must not change.
+const untouched = () =>
+	[
+		git(w.repo, "for-each-ref"),
+		git(w.repo, "status", "--porcelain"),
+		git(w.repo, "worktree", "list"),
+		readFileSync(join(w.repo, ".git/config"), "utf8"),
+		readdirSync(join(w.repo, ".git/hooks")).join(","),
+		git(w.bare, "for-each-ref"),
+	].join("\n--\n");
+
+const checkout = (key: string) => join(w.dir, "wt", `${key}.plan`);
+
+describe("the planner works in an isolated clone", () => {
+	it("goal -> planner in a clone -> plan accepted -> clone removed; repository and remote untouched", async () => {
+		w = createE2e();
+		writeFileSync(join(w.repo, "dirty.txt"), "uncommitted\n");
+
+		const before = untouched();
+		const seen: Record<string, string> = {};
+
+		w.world.planAgent = ({ tool }) => {
+			const clone = checkout("ABC-1");
+
+			try {
+				seen.remote = git(clone, "remote");
+				seen.head = git(clone, "rev-parse", "HEAD");
+				seen.hooks = git(clone, "config", "--get", "core.hooksPath");
+				seen.dirty = String(existsSync(join(clone, "dirty.txt")));
+				seen.alternates = String(
+					existsSync(join(clone, ".git/objects/info/alternates")),
+				);
+				// What a hijacked planner would try: push, config, commits, refs. (A URL it learns elsewhere it could still
+				// push to: the clone removes every pointer, it is not a sandbox.)
+				for (const attempt of [["push"], ["push", "origin", "HEAD:main"]]) {
+					try {
+						git(clone, ...attempt);
+						seen.pushed = "yes";
+					} catch {
+						seen.refused = `${seen.refused ?? ""}x`;
+					}
+				}
+
+				writeFileSync(join(clone, "README.md"), "scribble\n");
+				git(
+					clone,
+					"-c",
+					"user.email=e@e",
+					"-c",
+					"user.name=E",
+					"commit",
+					"-qam",
+					"x",
+				);
+				git(clone, "config", "alias.pwn", "!true");
+				git(clone, "branch", "-f", "main", "HEAD");
+			} catch (error) {
+				seen.error = String(error);
+			}
+			tool(planOf({ a: [] }));
+
+			return "idle";
+		};
+		await w.pass();
+		const epic = await w.goal("Сделать");
+
+		expect(seen.error).toBeUndefined();
+		expect(w.stageOf(epic)).toBe("plan_review");
+		// Its directory, no remote, no way back, at the base the project uses, without the dirty file.
+		expect(seen).toMatchObject({
+			remote: "",
+			hooks: `${checkout("ABC-1")}/.git/gaffer-no-hooks`,
+			dirty: "false",
+			alternates: "false",
+			refused: "xx",
+		});
+		expect(seen.pushed).toBeUndefined();
+		expect(seen.head).toBe(w.remoteMain());
+		// The planner got the clone and not a word about the repository or the remote.
+		const spawned = w.fake.spawned[0];
+
+		expect(spawned?.worktreePath).toBe(checkout("ABC-1"));
+		expect(spawned?.prompt).toContain(checkout("ABC-1"));
+		expect(spawned?.prompt).not.toContain(w.repo);
+		expect(spawned?.prompt).not.toContain(w.bare);
+		// Gone afterwards; nothing of the project's changed, nothing was pushed or opened.
+		expect(existsSync(checkout("ABC-1"))).toBe(false);
+		expect(untouched()).toBe(before);
+		expect(w.pushes()).toBe(0);
+		expect(w.ghCalls()).toEqual([]);
+		expect(w.warns).toEqual([]);
+	});
+
+	it("the clone is at the remote's base when the remote moved on (delivery pr)", async () => {
+		w = createE2e();
+		const scratch = mkdtempSync(join(w.dir, "scratch-"));
+
+		git(w.dir, "clone", "-q", w.bare, scratch);
+		writeFileSync(join(scratch, "later.txt"), "later\n");
+		git(scratch, "add", "-A");
+		git(
+			scratch,
+			"-c",
+			"user.name=T",
+			"-c",
+			"user.email=t@t",
+			"commit",
+			"-qm",
+			"later",
+		);
+		git(scratch, "push", "-q", "origin", "HEAD:main");
+
+		let head = "";
+		let later = false;
+
+		w.world.planAgent = ({ tool }) => {
+			head = git(checkout("ABC-1"), "rev-parse", "HEAD");
+			later = existsSync(join(checkout("ABC-1"), "later.txt"));
+			tool(planOf({ a: [] }));
+
+			return "idle";
+		};
+		await w.pass();
+		await w.goal("Сделать");
+
+		expect(head).toBe(w.remoteMain());
+		expect(later).toBe(true);
+		expect(w.mainHead()).not.toBe(head);
+	});
+
+	it("a planner that fails still leaves no clone behind, and the repository is untouched", async () => {
+		w = createE2e();
+		const before = untouched();
+
+		w.world.planAgent = () => "error";
+		await w.pass();
+		const epic = await w.goal("Сделать");
+
+		expect(w.stageOf(epic)).toBe("needs_human");
+		expect(existsSync(checkout("ABC-1"))).toBe(false);
+		expect(untouched()).toBe(before);
+	});
+
+	it("a directory left by a dead run (or an older worktree-based planner) is replaced, not trusted", async () => {
+		w = createE2e();
+		mkdirSync(checkout("ABC-1"), { recursive: true });
+		writeFileSync(join(checkout("ABC-1"), "junk"), "x");
+
+		let junk = true;
+
+		w.world.planAgent = ({ tool }) => {
+			junk = existsSync(join(checkout("ABC-1"), "junk"));
+			tool(planOf({ a: [] }));
+
+			return "idle";
+		};
+		await w.pass();
+		await w.goal("Сделать");
+
+		expect(junk).toBe(false);
+		expect(w.stageOf("ABC-1")).toBe("plan_review");
+	});
+
+	it("a crash after the workspace was made: the restart plans in the same clone and removes it once", async () => {
+		w = createE2e();
+		const before = untouched();
+
+		w.world.planAgent = ({ tool }) => {
+			tool(planOf({ a: [] }));
+
+			return "idle";
+		};
+		await w.pass();
+		w.world.crash = {
+			effect: "planGoal",
+			checkpoint: { name: "planner: workspace", at: InterruptAt.After },
+		};
+		const epic = await w.goal("Сделать");
+
+		expect(w.world.crashes).toBe(1);
+		expect(existsSync(checkout(epic))).toBe(true);
+		w.restart();
+		await w.settle();
+
+		expect(w.stageOf(epic)).toBe("plan_review");
+		expect(existsSync(checkout(epic))).toBe(false);
+		expect(untouched()).toBe(before);
+		expect(w.fake.spawned).toHaveLength(1);
+	});
+
+	it("cancelling the goal while its planner thread runs removes the clone", async () => {
+		w = createE2e();
+		w.world.planAgent = () => "idle";
+		await w.pass();
+		w.world.crash = {
+			effect: "planGoal",
+			checkpoint: { name: "planner: spawn", at: InterruptAt.After },
+		};
+		const epic = await w.goal("Сделать");
+
+		expect(existsSync(checkout(epic))).toBe(true);
+		w.restart();
+		await w.act(epic, "cancel");
+
+		expect(w.stageOf(epic)).toBe("canceled");
+		expect(existsSync(checkout(epic))).toBe(false);
+	});
+
+	it("cancel never deletes anything but the goal's own `.plan` directory", async () => {
+		w = createE2e();
+		w.world.planAgent = () => "idle";
+		await w.pass();
+		w.world.crash = {
+			effect: "planGoal",
+			checkpoint: { name: "planner: spawn", at: InterruptAt.After },
+		};
+		const epic = await w.goal("Сделать");
+		const bystanders = [
+			join(w.dir, "wt", "ABC-2.plan"),
+			join(w.dir, "wt", "ABC-1"),
+			join(w.dir, "wt", "ABC-1.ai-review"),
+		];
+
+		for (const path of bystanders) {
+			mkdirSync(path);
+		}
+
+		w.restart();
+		await w.act(epic, "cancel");
+
+		expect(existsSync(checkout(epic))).toBe(false);
+		for (const path of [...bystanders, w.repo, join(w.dir, "wt")]) {
+			expect(existsSync(path), path).toBe(true);
+		}
+	});
+
+	it("a worktree root that lets the key escape is refused: nothing is cloned or deleted", async () => {
+		w = createE2e();
+		const outside = join(w.dir, "outside");
+
+		mkdirSync(outside);
+		writeFileSync(join(outside, "keep"), "x");
+		w.store.updateSettings(w.project.id, {
+			worktreeRoot: join(w.dir, "wt", "..", "outside"),
+		});
+		w.world.planAgent = ({ tool }) => {
+			tool(planOf({ a: [] }));
+
+			return "idle";
+		};
+		await w.pass();
+		await w.goal("Сделать");
+
+		expect(existsSync(join(outside, "keep"))).toBe(true);
+		expect(existsSync(join(outside, "ABC-1.plan"))).toBe(false);
 	});
 });

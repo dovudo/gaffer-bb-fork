@@ -11,7 +11,7 @@ export const NEEDS_YOU_STAGES: readonly string[] = [
 ];
 
 // Whether a card waits on a person: the server marks the row from the stage of the task's own pinned spec
-// (`attention`, src/spec/roles.ts, ADR 0048), so every flow's stage names count, ops `check` included.
+// (`attention`, src/spec/roles.ts), so every flow's stage names count, ops `check` included.
 export const needsYou = (row: { attention: boolean }) => row.attention;
 
 // The stages in board order with the needs-you stages moved next to the first of them, and which ones

@@ -13,7 +13,7 @@ export type Seen = {
 	key: string;
 	title: string;
 	stage: string;
-	// Whether the stage calls for a person under the task's pinned spec (StageRoles.attention, ADR 0048).
+	// Whether the stage calls for a person under the task's pinned spec (StageRoles.attention).
 	attention: boolean;
 	reason: string | null;
 };
