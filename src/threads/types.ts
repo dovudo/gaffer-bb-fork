@@ -21,6 +21,7 @@ export type ProviderModels = {
 	models: string[];
 };
 
+// `deleted`: the thread is deleted or archived in bb; either way it takes no more messages.
 export type ThreadInfo = { status: string; deleted: boolean };
 
 // The bb thread statuses the flow-draft mapping reads (ADR 0027); src/effects/build.ts keeps its literals.

@@ -36,7 +36,12 @@ export const bbThreads = (bb: BbPluginApi): Threads => ({
 	get: async (threadId) => {
 		const thread = await bb.sdk.threads.get({ threadId });
 
-		return { status: thread.status, deleted: thread.deletedAt != null };
+		// An archived thread accepts no messages (HTTP 409), so for Gaffer it is gone like a deleted one:
+		// a rework or a restart then starts a new thread instead of failing on the old one.
+		return {
+			status: thread.status,
+			deleted: thread.deletedAt != null || thread.archivedAt != null,
+		};
 	},
 	output: async (threadId) =>
 		(await bb.sdk.threads.output({ threadId })).output,
