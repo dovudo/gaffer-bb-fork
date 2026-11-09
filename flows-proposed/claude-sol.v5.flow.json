@@ -2,65 +2,32 @@
 	"name": "claude-sol",
 	"stages": {
 		"backlog": {
-			"actions": [
-				"plan",
-				"start",
-				"cancel",
-				"decompose"
-			]
+			"actions": ["plan", "start", "cancel", "decompose"]
 		},
 		"todo": {
-			"actions": [
-				"start",
-				"backlog",
-				"cancel"
-			]
+			"actions": ["start", "backlog", "cancel"]
 		},
 		"claiming": {
 			"onEnter": "claim",
-			"actions": [
-				"stop",
-				"backlog",
-				"cancel"
-			]
+			"actions": ["stop", "backlog", "cancel"]
 		},
 		"building": {
 			"onEnter": "build",
-			"actions": [
-				"built",
-				"ask",
-				"stop",
-				"backlog",
-				"cancel"
-			]
+			"actions": ["built", "ask", "stop", "backlog", "cancel"]
 		},
 		"verifying": {
 			"onEnter": "verify",
-			"actions": [
-				"stop",
-				"backlog",
-				"cancel"
-			]
+			"actions": ["stop", "backlog", "cancel"]
 		},
 		"review": {
-			"actions": [
-				"approve",
-				"rework",
-				"rebuild",
-				"stop",
-				"backlog",
-				"cancel"
-			]
+			"actions": ["approve", "rework", "rebuild", "stop", "backlog", "cancel"]
 		},
 		"merging": {
 			"onEnter": "merge",
 			"actions": []
 		},
 		"done": {
-			"actions": [
-				"revert",
-				"reopen"
-			]
+			"actions": ["revert", "reopen"]
 		},
 		"needs_human": {
 			"actions": [
@@ -78,17 +45,11 @@
 			]
 		},
 		"canceled": {
-			"actions": [
-				"reopen"
-			]
+			"actions": ["reopen"]
 		},
 		"ai_review": {
 			"onEnter": "aiReview",
-			"actions": [
-				"stop",
-				"backlog",
-				"cancel"
-			]
+			"actions": ["stop", "backlog", "cancel"]
 		},
 		"approval": {
 			"onEnter": "gate",
@@ -99,32 +60,17 @@
 			"actions": []
 		},
 		"pr_open": {
-			"actions": [
-				"checkPr",
-				"reworkPr",
-				"markMerged",
-				"cancel"
-			]
+			"actions": ["checkPr", "reworkPr", "markMerged", "cancel"]
 		},
 		"planning": {
 			"onEnter": "planGoal",
-			"actions": [
-				"cancel"
-			]
+			"actions": ["cancel"]
 		},
 		"plan_review": {
-			"actions": [
-				"approvePlanStart",
-				"approvePlan",
-				"rewritePlan",
-				"cancel"
-			]
+			"actions": ["approvePlanStart", "approvePlan", "rewritePlan", "cancel"]
 		},
 		"epic": {
-			"actions": [
-				"epicDone",
-				"cancel"
-			]
+			"actions": ["epicDone", "cancel"]
 		}
 	},
 	"effects": {
