@@ -1,13 +1,17 @@
+import { useBbNavigate } from "@get-bb/plugin-sdk/app";
 import { Button } from "../../shared/index.js";
 import type { PanelSize } from "./types.js";
 
 export const Toolbar = (props: {
 	taskKey: string;
+	/** The agent thread of the task, when it has one. */
+	threadId: string | null;
 	size: PanelSize;
 	onSize: (size: PanelSize) => void;
 	onClose: () => void;
 }) => {
 	const { size } = props;
+	const navigate = useBbNavigate();
 
 	return (
 		<div className="flex items-center gap-1 px-4 py-2">
@@ -24,11 +28,19 @@ export const Toolbar = (props: {
 			</Button>
 			<Button
 				tone="ghost"
-				title={size === "full" ? "Show the board again" : "Fill the page"}
-				aria-pressed={size === "full"}
-				onClick={() => props.onSize(size === "full" ? "normal" : "full")}
+				disabled={props.threadId === null}
+				title={
+					props.threadId === null
+						? "No agent thread yet: it appears when the task starts"
+						: "Open the agent thread page"
+				}
+				onClick={() => {
+					if (props.threadId !== null) {
+						navigate.toThread(props.threadId);
+					}
+				}}
 			>
-				Full
+				Thread ↗
 			</Button>
 			<Button
 				tone="ghost"

@@ -39,6 +39,8 @@ export const DetailSide = (props: DetailSideProps) => {
 							act={props.store.act}
 							markHuman={props.store.markHuman}
 							approval={props.approval}
+							layout={props.layout}
+							move={props.store.move}
 							approve={props.store.approve}
 							size={props.size}
 							onSize={props.onSize}

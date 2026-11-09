@@ -1,4 +1,4 @@
-import type { SetupState, Tracker } from "../../src/board/ui.js";
+import type { BoardLayout, SetupState, Tracker } from "../../src/board/ui.js";
 import type { Route, Screen, View } from "../../src/ui/index.js";
 import type { PanelSize } from "../detail/index.js";
 import type {
@@ -34,6 +34,8 @@ export interface DetailSideProps {
 	thread: string | null;
 	store: BoardStore;
 	approval: Approval | undefined;
+	/** The shown board layout, or null while it loads. */
+	layout: BoardLayout | null;
 	size: PanelSize;
 	width: number;
 	onSize: (size: PanelSize) => void;

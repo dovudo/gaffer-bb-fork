@@ -1,4 +1,5 @@
 import { ButtonId } from "../../../src/board/ui.js";
+import { runActionCall } from "../../../src/ui/index.js";
 import type { Rpc } from "../../shared/index.js";
 import { buildDanger } from "./build-danger.js";
 import { buildWrites } from "./build-writes.js";
@@ -47,7 +48,10 @@ export const buildTaskActions = (
 		runAction: (effect, comment) =>
 			write(
 				(taskKey, version) =>
-					rpc.call("runAction", { key: taskKey, version, effect, comment }),
+					rpc.call(
+						"runAction",
+						runActionCall(taskKey, version, effect, comment),
+					),
 				INLINE,
 			),
 		danger: buildDanger(rpc, helpers),

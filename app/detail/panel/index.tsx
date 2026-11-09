@@ -28,6 +28,7 @@ export const TaskDetailPanel = (props: PanelProps) => {
 		<div className="flex h-full min-h-0 flex-col overflow-y-auto text-[13px]">
 			<Toolbar
 				taskKey={props.taskKey}
+				threadId={detail?.thread?.id ?? null}
 				size={props.size}
 				onSize={props.onSize}
 				onClose={props.onClose}
@@ -45,6 +46,8 @@ export const TaskDetailPanel = (props: PanelProps) => {
 							detail={detail}
 							taskPrefixes={taskPrefixes}
 							approval={props.approval}
+							layout={props.layout}
+							onMove={props.move}
 						/>
 					</TaskActionsProvider>
 				</div>

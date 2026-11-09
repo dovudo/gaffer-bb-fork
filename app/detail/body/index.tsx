@@ -1,7 +1,11 @@
 // The loaded task in the detail panel: header, description, the needs-human banner,
 // the review buttons, the run facts, the agent thread, the review packet,
 // and one activity feed of comments and events.
-import { DragRule, type TaskDetail } from "../../../src/board/ui.js";
+import {
+	type BoardLayout,
+	DragRule,
+	type TaskDetail,
+} from "../../../src/board/ui.js";
 import { buildFeed } from "../../../src/ui/index.js";
 import { type Approval, TaskPrefixesContext } from "../../shared/index.js";
 import { ActivityFeed, CommentForm } from "../comments/index.js";
@@ -23,6 +27,9 @@ export const DetailBody = (props: {
 	taskPrefixes: readonly string[];
 	/** The board's optimistic Approve state for this task, if any. */
 	approval: Approval | undefined;
+	/** The shown board layout (null while loading) and the move the status menu runs. */
+	layout: BoardLayout | null;
+	onMove: (key: string, to: string) => void;
 }) => {
 	const { detail } = props;
 	const { task, ledger, history, reviewPacket, comments } = detail;
@@ -31,7 +38,7 @@ export const DetailBody = (props: {
 
 	return (
 		<TaskPrefixesContext.Provider value={props.taskPrefixes}>
-			<TaskHeader detail={detail} />
+			<TaskHeader detail={detail} layout={props.layout} onMove={props.onMove} />
 			<Description
 				key={task.key}
 				description={task.description}

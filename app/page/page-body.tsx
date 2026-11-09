@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { ActivityEvent, BoardRow } from "../../src/board/ui.js";
-import { mainHidden, type View } from "../../src/ui/index.js";
+import { mainHidden, pageLayout, type View } from "../../src/ui/index.js";
 import type { Approval, BoardStore, SelectionProps } from "../shared/index.js";
 import { DetailSide } from "./detail-side.js";
 import type { MainViewProps } from "./main-props.js";
@@ -28,6 +28,12 @@ export const PageBody = (props: {
 	const { panel } = props;
 	// Feed rows are not tasks: a task has many events, so the feed keeps its own row selection.
 	const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
+	// The same layout the board shows (LayoutProvider), for the panel's status menu.
+	const { layout, error } = props.layout;
+	const shownLayout = useMemo(
+		() => pageLayout(layout, error, props.rows ?? []),
+		[layout, error, props.rows],
+	);
 
 	return (
 		<div className="flex min-h-0 flex-1">
@@ -46,6 +52,7 @@ export const PageBody = (props: {
 					thread={panel.thread}
 					store={props.store}
 					approval={props.approval}
+					layout={shownLayout}
 					size={panel.size}
 					width={panel.width}
 					onSize={panel.setSize}
