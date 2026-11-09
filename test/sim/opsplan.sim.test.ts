@@ -552,3 +552,51 @@ describe("the planner works in an isolated clone", () => {
 		expect(existsSync(join(outside, "ABC-1.plan"))).toBe(false);
 	});
 });
+
+describe("a runaway question is cut", () => {
+	const LONG = "Почему? ".repeat(1000);
+
+	it("`ask` from the CLI: the reason and the comment are cut with a note, the push title stays short", async () => {
+		const key = await ops();
+		const asked = await w.agentAsks(key, LONG);
+
+		expect(asked.exitCode).toBe(0);
+		expect(w.stageOf(key)).toBe("needs_human");
+
+		const reason = w.dataOf(key).reason ?? "";
+
+		expect(reason.length).toBeLessThan(2100);
+		expect(reason).toContain("[обрезано: ");
+		expect(reason.startsWith(LONG.slice(0, 2000))).toBe(true);
+
+		const comment = w.commentsOf(key).find((c) => c.kind === "agent");
+
+		expect(comment?.body.length).toBeLessThan(2200);
+		expect(comment?.body).toContain("[обрезано: ");
+		await w.time(MINUTE);
+		expect(titles()).toHaveLength(1);
+		expect(titles()[0]?.length).toBeLessThan(200);
+	});
+
+	it("a pending interaction with a long text is cut the same way", async () => {
+		const key = await ops();
+		const { threadId } = w.builder(key);
+
+		w.fake.waitings.set(threadId, LONG);
+		await w.lifecycle.waiting(threadId, LONG);
+		await w.settle();
+
+		expect(w.stageOf(key)).toBe("needs_human");
+		expect(w.dataOf(key).reason?.length).toBeLessThan(2200);
+		expect(w.dataOf(key).reason).toContain("[обрезано: ");
+	});
+
+	it("a question at the limit goes through whole", async () => {
+		const key = await ops();
+		const exact = "я".repeat(2000);
+
+		await w.agentAsks(key, exact);
+
+		expect(w.dataOf(key).reason).toBe(exact);
+	});
+});

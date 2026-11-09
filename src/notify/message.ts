@@ -9,6 +9,8 @@ export const taskLink = (key: string) =>
 const clip = (text: string, limit: number) =>
 	text.length <= limit ? text : `${text.slice(0, limit - 1)}…`;
 
+const TITLE_LIMIT = 120;
+
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
 // What the task waits for: its own reason when it has one (needs_human), else the stage's label.
@@ -19,8 +21,8 @@ export const waitingFor = (entry: Pending) =>
 // A stage that only reports (done, under notify=all) drops the "waits" wording.
 const single = (entry: Pending): Message => ({
 	title: entry.waits
-		? `${entry.key} ждёт вас: ${waitingFor(entry)}`
-		: `${entry.key}: ${waitingFor(entry)}`,
+		? `${entry.key} ждёт вас: ${clip(waitingFor(entry), TITLE_LIMIT)}`
+		: `${entry.key}: ${clip(waitingFor(entry), TITLE_LIMIT)}`,
 	body: clip(`${oneLine(entry.title)} · ${taskLink(entry.key)}`, BODY_LIMIT),
 });
 
