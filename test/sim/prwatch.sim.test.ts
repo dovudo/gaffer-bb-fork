@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { routedGit } from "../../src/engine/index.js";
+import { prWatchState, routedGit, watchPrs } from "../../src/engine/index.js";
 import { enginePorts } from "../../src/engine/ports.js";
 import { bindGit, realExec } from "../../src/git/index.js";
 import type { PrWatchConfig } from "../../src/pr/index.js";
@@ -449,6 +449,19 @@ describe("7. a restart", () => {
 			w.systemOf("ABC-2").filter((b) => b.includes("PR #7 влит")),
 		).toHaveLength(1);
 		expect(w.stageOf("ABC-3")).toBe("building");
+	});
+});
+
+describe("7b. memory of the self-check", () => {
+	it("forgets a task that no longer waits for a PR", async () => {
+		await open({ a: [] });
+		const state = prWatchState();
+
+		state.checkedAt.set("gone", 1);
+		state.errors.set("gone", 4);
+		await watchPrs(w.v.engine, state, []);
+
+		expect([...state.checkedAt.keys(), ...state.errors.keys()]).toEqual([]);
 	});
 });
 
