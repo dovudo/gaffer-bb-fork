@@ -55,7 +55,7 @@ New task → окно интервью (сильная модель спраши
 3. Критерии готовности предлагает модель, утверждает владелец. Без утверждённого контракта задача из интервью в backlog не попадает.
 4. После интервью задача только создаётся в backlog. Запуск отдельной кнопкой.
 5. Человек обязателен только для необратимого: выкладка в прод, массовая отправка сообщений людям, траты денег, удаление данных. Остальное идёт само и проверяется после.
-6. Пределы по умолчанию: 6 кругов «агент → оценщик», ожидание не дольше 7 суток, бюджет токенов из настроек проекта.
+6. Пределы по умолчанию: 6 кругов «агент → оценщик»; одно ожидание не дольше 1 суток (24 часа); не больше 5 ожиданий на задачу; бюджет токенов из настроек проекта, из него на один круг не больше трети; два круга подряд без прогресса останавливают задачу (см. «Защита от ухода в сторону» в фазе 3).
 7. Для уже существующих проектов поведение не меняется, пока проект не переведён на новую версию потока.
 
 ## 4. Фазы
@@ -124,7 +124,7 @@ contract = {
 - Тред: роль `gafferRole = "intake"`, модель из новой настройки `intakeModels` (список `provider/model`, берётся первая доступная, образец `src/plan/settings.ts`). Инструмент `gaffer_intake_propose` (образец `PROPOSE_TOOL` в `src/plan/propose.ts`): принимает `{ title, description, size: "task" | "goal", flow, contract, questionsAsked }`, проверяет схему, при ошибке возвращает список проблем, чтобы модель исправила в том же треде. Только тред своей сессии может отвечать.
 - Рабочая папка треда: для проекта с репозиторием изолированная копия по образцу планировщика (`src/effects/planner-clone.ts`), для проекта без git его рабочая папка. Тред запускается на машине проекта.
 - В `src/server/agent-config.ts` роль `intake` получает инструмент и навык `gaffer-intake`.
-- Навык `skills/gaffer-intake/SKILL.md` (входит в плагин). Содержание:
+- Навык `skills/gaffer-intake/SKILL.md` (входит в плагин, уже написан, см. выше). Кратко, что в нём:
   - сначала прочитай репозиторий и запись «как проверить» проекта, не спрашивай то, что можно узнать самому;
   - задавай по одному вопросу, с вариантами, рекомендуемый первым; не больше 8 вопросов; остановись раньше, если всё ясно;
   - обязательные темы: какой результат и для кого; границы и что не входит; архитектурные ограничения; стиль и дизайн, если есть интерфейс; данные и совместимость; что необратимо и требует владельца; как проверить на настоящей системе; зависит ли готовность от времени или внешнего события;
@@ -136,7 +136,16 @@ contract = {
 - Интерфейс: `app/intake/`. Слева компонент `ThreadChat` из SDK (как в `app/page/thread-panel.tsx`). Справа карточка брифа из `intakeState`, обновление по событию `gaffer-changed`. Кнопки `New goal` и старая форма `New task` убираются; их код создания переиспользуется в `Skip interview`.
 - Внешний вид: одно спокойное окно, без лишних рамок. Заголовок, две колонки 60/40, на узком экране колонки одна под другой. Все состояния: загрузка, ошибка запуска модели (с кнопкой повтора и `Skip interview`), пустой бриф, готовый бриф.
 
-Сначала проверь за час (и запиши в отчёт): отправляет ли `ThreadChat` сообщения владельца в тред без дополнительного кода; можно ли дать инструмент треду, не привязанному к задаче. Если `ThreadChat` не подходит, сделай простой список сообщений и поле ввода через RPC.
+Проверено автором плана по типам SDK и коду, повторять не нужно:
+- `ThreadChat` из SDK (`variant: "compact"` или `"full"`) уже содержит поле ввода: сообщения владельца уходят в тред без дополнительного кода. Он уже используется в `app/page/thread-panel.tsx`. Вариант `"timeline"` без поля ввода.
+- Инструмент можно дать треду вне задачи. Инструменты регистрируются на плагин (`bb.agents.registerTool`), выдаются потоку единственным `bb.agents.configure` по метаданным `gafferRole`, а обработчик получает `context.threadId`. Планировщик ищет по нему задачу; интервью ищет по нему строку `intake_sessions`. Потоки без задач уже создаёт `src/import/run.ts`.
+- Родной вопрос провайдера (`supportsNativeUserQuestion`) в встроенном `ThreadChat` не проверен, поэтому на него не опирайся. Вопросы с вариантами делай своим инструментом `gaffer_intake_ask` (ниже): окно рисует варианты кнопками, клик отправляет ответ в тред как обычное сообщение.
+
+Два инструмента интервью (оба принимают вызовы только от потока своей сессии):
+- `gaffer_intake_ask({ question, options: [{ label, consequence }] (2–4, рекомендуемый первым), allowFreeText: true })`. Сохраняет вопрос в сессии, ответ инструмента: «Question shown to the person. End your turn; the answer arrives as the next message». Окно показывает вопрос карточкой с кнопками над полем ввода.
+- `gaffer_intake_propose({...})`: как описано выше.
+
+Правила разговора лежат в готовом навыке `skills/gaffer-intake/SKILL.md` (написан и принят заказчиком; подключи его в плагин, роль `intake` получает его вместо `gaffer-bb`). Не сокращай и не переписывай его; если нашёл в нём ошибку, опиши в отчёте.
 
 Готово, когда: тесты сервиса (чужой тред не может ответить, невалидный бриф отклоняется со списком, `approve` ничего не запускает, `goal` уходит в планировщик); симуляция полного пути; снимки окна на 390, 1024 и 1440 пикселей приложены к отчёту.
 
@@ -163,6 +172,8 @@ contract = {
      waitFor: string | null,     // для wait: что проверить после ожидания
      question: string | null,    // для owner: одно конкретное действие или вопрос
      gate: boolean,              // для done: есть действие из gates, нужен владелец
+    drift: "none" | "minor" | "major",
+    driftNote: string | null,   // что именно вне контракта (файлы, действия)
    }
    ```
    Проверки: `done` допустим, только если все критерии `passed` (критерии `owner` считаются отдельно, см. ниже). Иначе отказ с объяснением.
@@ -172,7 +183,39 @@ contract = {
 Сборщик:
 - `PROGRESS.md` в рабочей папке, обязательные разделы: `Done`, `Evidence`, `Not done`, `Next`, `Waiting for` (время или событие), `Needs owner`. Правило добавить в `src/prompt/autonomy.ts`. Сборщик не объявляет задачу готовой: он описывает состояние, решает оценщик.
 - Каждый круг это новый тред (свежий контекст). В `build` добавь параметр `fresh: true`: не продолжать живой тред, а запускать новый со стартовой подсказкой, в которой контракт, указания оценщика (`next`) и требование первым делом прочитать `PROGRESS.md` и `DECISIONS.md`.
-- Данные задачи (`src/flow/types-data.ts`): `evalRound`, `evalNext`. Сбрасываются при выходе в `done` и при ручном возврате в backlog.
+- Данные задачи (`src/flow/types-data.ts`): `evalRound`, `evalNext`, `evalProgress` (число passed по кругам), `evalStalled` (кругов подряд без прогресса), `evalMajorDrift` (подряд). Сбрасываются при выходе в `done` и при ручном возврате в backlog.
+
+Защита от ухода в сторону (обязательна, это главное требование владельца: агенты не должны уходить в дебри и расползаться).
+
+Принцип: цель закреплена в контракте и возвращается в каждый круг; каждый круг узкий; прогресс измеряется; расползание ловится и откатывается.
+
+1. **Якорь.** Подсказка сборщика каждого круга начинается с блока, который нельзя изменить: `Goal` (из `contract.goal`), `Out of scope` (из `contract.outOfScope`), `Criteria` со статусами, `Gates`. Блок собирается кодом из контракта, а не пересказывается моделью.
+2. **Узкий круг.** Подсказка круга содержит только список ещё не пройденных критериев (по id) и указания оценщика `next`, где каждое указание обязано ссылаться на id критериев (схема `gaffer_verdict` отклоняет `next` без ссылки на критерий). Правило сборщику (дословно в `src/prompt/autonomy.ts` и в стартовой подсказке): «Work only on the listed criteria. Do not start work that no criterion needs, however useful it looks. Ideas, cleanups and improvements you notice go to the `Ideas (not done)` section of PROGRESS.md, never into the code or the system. If you believe the goal or a criterion is wrong, do not redefine it: write it under `Needs owner` and keep working on the rest.»
+3. **Заявка круга.** Первая строка нового раздела PROGRESS.md: `Round N: working on c2, c5`. Оценщик сверяет заявку с фактически изменённым.
+4. **Проверка расползания оценщиком.** В вердикте поле `drift: "none" | "minor" | "major"` и `driftNote`. Правило оценщику: «Compare what changed (the diff for repositories; the actions listed in PROGRESS.md and DECISIONS.md and the system state for tasks without git) with the goal, the criteria and the out-of-scope list. Anything not needed by a criterion is drift. Name each drifting file or action». Для задач с git оценщик получает список изменённых файлов относительно базы. `minor`: в `next` первым пунктом «revert these unrelated changes: …». `major` (нарушена `outOfScope`, тронуты ворота, изменено то, что контракт велел не трогать): круг считается проваленным без роста счётчика прогресса, а задача уходит в `needs_human` с перечислением, если это второе `major` подряд.
+5. **Измерение прогресса.** Хранится `progress = число критериев passed` после каждого круга. Если два круга подряд не увеличили `progress` и не сменили набор проваленных критериев, задача уходит в `needs_human` с причиной «stalled» и последними указаниями оценщика. Перед этим, если ещё не пробовали, оценщик обязан один раз потребовать смену подхода: `next` начинается с «Different approach required: the previous approach did not move c3. Try: …».
+6. **Бюджет круга.** Предел токенов одного круга сборщика: треть бюджета задачи (`tokenBudget / 3`, если бюджета нет, то настройка `roundTokenLimit`, по умолчанию 3 000 000). Превышение останавливает круг; оценщик всё равно оценивает достигнутое. Для ожидаемо долгих операций круг закрывается стадией ожидания, а не бесконечным опросом внутри круга: правило сборщику «never poll in a loop; write `Waiting for: <time or event>` in PROGRESS.md and end your turn».
+7. **Конец задачи объявляет только оценщик.** Сборщик, написавший в чат «готово», ничего не меняет: за готовность отвечает вердикт `done` при всех критериях `passed`.
+
+Подсказка оценщика (реализуй в `src/prompt/evaluator.ts`, текст на английском, можно улучшать формулировки, но не ослаблять пункты):
+
+```
+You are the evaluator of task <KEY>. You did not write this work and you do not trust the report of the agent that did.
+Goal (fixed): <contract.goal>
+Out of scope (fixed): <list>
+Gates (never performed by the pipeline): <list>
+Criteria: <id, text, check, previous status>
+Project runbook: <runbook or none>
+Builder's PROGRESS.md: <file>
+
+Do this, in order:
+1. For every criterion, perform its check yourself on the real system: run the command, read the log, open the page. A claim in PROGRESS.md, a green test of a double, or "it should work" is not evidence. Put the evidence (command output, path and line, the record you saw) into `evidence`.
+2. Mark `passed` only with evidence. Doubt means `failed`. A check you cannot perform is `pending` with the reason, never `passed`.
+3. Look for drift: everything that changed and is not needed by a criterion, anything touching the out-of-scope list or a gate. Name each item. Set `drift`.
+4. Decide the verdict: `done` only if every criterion is passed and drift is none or minor-and-reverted; `continue` with `next` naming the criteria ids still to do and exactly what to change; `wait` when a criterion can only be checked later (give waitUntil within 24 hours and waitFor); `owner` when only the person can proceed (one concrete action, say whether it blocks).
+5. If the last two rounds did not move any criterion, require a different approach in `next`.
+Do not fix anything yourself, do not change files or the system, do not perform gated actions, do not run anything that sends, spends or deletes. Report only through the gaffer_verdict tool.
+```
 
 Пределы: `params.maxRounds` (по умолчанию 6), бюджет токенов через существующий `stopIfOver`. Оценщик и сборщик оба входят в учёт токенов.
 
@@ -189,7 +232,7 @@ contract = {
 - Данные задачи: `waitUntil` (ISO), `waitFor` (текст). Хранятся в данных задачи, переживают перезапуск.
 - Наблюдатель в движке по образцу `src/engine/pr-watch.ts`: на проходах движка находит задачи, у которых стадия имеет действие `wake` и время пришло, вызывает `wake`. Расписаний bb не использовать.
 - `wake` запускает новый круг сборщика с указанием «the wait is over: check `<waitFor>`, update PROGRESS.md». Дальше обычный путь через оценщика.
-- Ограничения: ждать не дольше `maxWaitHours` (настройка, по умолчанию 168); время в прошлом или дальше предела заменяется пределом с комментарием. Не больше 5 ожиданий на задачу, потом `needs_human`.
+- Ограничения: ждать не дольше `maxWaitHours` (настройка проекта, по умолчанию 24); время в прошлом заменяется «сейчас + 1 минута», время дальше предела заменяется пределом, оба случая с комментарием. Не больше 5 ожиданий на задачу, потом `needs_human`. Если событие в контракте дальше суток, оценщик ставит несколько ожиданий подряд, каждое не дольше суток; пятое исчерпывает предел.
 - Действия стадии: `wakeNow`, `backlog`, `cancel`, `toHuman`. На карточке и в панели: «Waiting until <время> · <waitFor>». Стадия не считается требующей внимания.
 
 Готово, когда симуляция с подменёнными часами покрывает: ожидание и пробуждение; перезапуск во время ожидания; `wakeNow`; предел времени; предел числа ожиданий; отмена во время ожидания.
@@ -235,4 +278,5 @@ contract = {
 
 - Оценщик склонен соглашаться. Требование доказательства на каждый критерий и правило «сомневаешься, значит failed» обязательны, не ослабляй их ради зелёных симуляций.
 - Полный цикл дороже одного захода в разы. Пределы кругов и бюджет токенов включены по умолчанию.
+- Расползание: агенты по умолчанию делают «полезное заодно». Пункты 1–7 защиты от ухода в сторону обязательны и тестируются (симуляция: сборщик правит файл вне контракта, оценщик ставит `drift: major`, круг проваливается; два круга без прогресса дают `stalled`).
 - Автономия на серверах с настоящими рассылками опасна. Ворота `send`, `deploy`, `spend`, `delete` не обходятся никаким режимом.
