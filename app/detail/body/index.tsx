@@ -14,6 +14,7 @@ import { PacketSections } from "./packet-sections.js";
 import { RunSection } from "./run-section.js";
 import { StatusSections } from "./status-sections.js";
 import { ThreadSection } from "./thread-section.js";
+import { TokensSection } from "./tokens-section.js";
 
 export const DetailBody = (props: {
 	detail: TaskDetail;
@@ -40,6 +41,7 @@ export const DetailBody = (props: {
 			<ActionSections detail={detail} />
 			{ledger && <RunSection ledger={ledger} />}
 			{detail.thread && <ThreadSection thread={detail.thread} />}
+			{detail.tokenUsage && <TokensSection usage={detail.tokenUsage} />}
 			<StepsSection taskKey={task.key} />
 			{reviewPacket && <PacketSections packet={reviewPacket} />}
 			<Section title="Activity">

@@ -24,4 +24,5 @@ export interface SettingsDraft {
 	delivery: string;
 	remote: string;
 	autoApprove: string;
+	tokenBudget: string;
 }

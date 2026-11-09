@@ -2,6 +2,7 @@ import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import type { Engine } from "../engine/index.js";
 import { lifecycleHandlers } from "../lifecycle/index.js";
 import type { Store } from "../store/index.js";
+import { bbThreadTokens } from "../threads/tokens.js";
 
 // bb's thread events drive the live status and the submit on idle.
 export const registerEvents = (
@@ -11,6 +12,7 @@ export const registerEvents = (
 ) => {
 	const lifecycle = lifecycleHandlers({
 		store,
+		agents: { tokens: bbThreadTokens(bb) },
 		engine,
 		warn: (message) => bb.log.warn(message),
 	});

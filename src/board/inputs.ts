@@ -114,6 +114,9 @@ export const configResetInput = z
 	.object({ projectId: identifier, path: z.array(z.string().min(1)).min(1) })
 	.strict();
 export const edgeInput = edge.strict();
+export const continueBudgetInput = z
+	.object({ key: identifier, limit: z.number().int().min(1) })
+	.strict();
 export const usageInput = z
 	.object({ key: identifier, cached: z.boolean().optional() })
 	.strict();

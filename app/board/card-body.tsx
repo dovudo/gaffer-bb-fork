@@ -1,4 +1,5 @@
 import type { BoardRow } from "../../src/board/ui.js";
+import { formatTokens } from "../../src/ui/index.js";
 import {
 	activateOnKey,
 	PriorityIcon,
@@ -37,6 +38,19 @@ export const CardBody = (
 					<span>#{row.ledger.attempt}</span>
 				)}
 				<StatusText stage={row.stage} />
+				{row.tokens != null && (
+					<span
+						className={
+							row.tokenLimit != null && row.tokens > row.tokenLimit
+								? "text-amber-400"
+								: undefined
+						}
+						title="Tokens used by the task's threads"
+					>
+						{formatTokens(row.tokens)}
+						{row.tokenLimit != null && ` / ${formatTokens(row.tokenLimit)}`}
+					</span>
+				)}
 				{row.stopping && <span className="text-amber-400">Stopping…</span>}
 				<span className="ml-auto flex items-center">
 					<PriorityIcon priority={row.priority} />

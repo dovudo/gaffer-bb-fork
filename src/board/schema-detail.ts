@@ -25,6 +25,21 @@ const ledgerRow = ledgerSummary.extend({
 	updatedAt: z.number(),
 });
 
+const tokenUsage = z.object({
+	total: z.number(),
+	limit: z.number().nullable(),
+	// The budget stopped the task: a person can continue with a higher limit.
+	stoppedByBudget: z.boolean(),
+	threads: z.array(
+		z.object({
+			threadId: z.string(),
+			title: z.string(),
+			preset: z.string(),
+			tokens: z.number().nullable(),
+		}),
+	),
+});
+
 const childEdges = z.object({
 	nodes: z.array(
 		z.object({
@@ -98,6 +113,8 @@ export const taskDetail = z.object({
 		})
 		.nullable(),
 	stopping: z.boolean(),
+	// Token use by thread (ADR 0043); absent from an older server.
+	tokenUsage: tokenUsage.optional(),
 	children: z.array(
 		z.object({ key: z.string(), title: z.string(), status: z.string() }),
 	),

@@ -45,7 +45,9 @@ export const boardRow = taskRow.extend({
 	ledger: ledgerSummary.nullable(),
 	pr: prView.optional(),
 	stopping: z.boolean(),
+	// Tokens the task's Gaffer-launched threads used, and the limit that applies; null before any report.
 	tokens: z.number().nullable().optional(),
+	tokenLimit: z.number().nullable().optional(),
 	epic: z.string().optional(),
 	progress: z.object({ done: z.number(), total: z.number() }).optional(),
 	blockedOn: z.array(z.string()).optional(),

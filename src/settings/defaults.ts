@@ -21,4 +21,6 @@ export const defaultSettings: Settings = {
 	delivery: Delivery.Merge,
 	remote: "origin",
 	autoApprove: AutoApprove.Off,
+	// Stored settings without it read as no budget, so old rows need no migration.
+	tokenBudget: null,
 };

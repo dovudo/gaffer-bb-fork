@@ -232,6 +232,7 @@ Each project has its own settings in the plugin database ([ADR 0013](docs/adr/00
 | `repoPath` | `--repo-path`, `--clear-repo-path` | Repository used when the linked bb project has no source path. | none |
 | `presetName` | `--preset`, `--clear-preset` | Preset of the build agent. | none |
 | `investigateModel` | `--investigate-model` | Model of the investigate thread. | `claude-opus-5-5` |
+| `tokenBudget` | `--token-budget`, `--clear-token-budget` | Tokens one task may use across its Gaffer-launched threads; over it the task goes to needs_human until a person continues with a higher limit ([ADR 0043](docs/adr/0043-token-accounting-and-budget.md)). | none |
 
 - A project must be configured before its effects run. Until `settings set` has run once for it, claim, build, verify and merge park its tasks in `needs_human` with the command to run; `--reset` alone accepts the defaults.
 - An empty verify list means verify and the re-check before the merge run no commands.

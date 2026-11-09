@@ -40,4 +40,6 @@ export const settingsDraft = (settings: LoadedSettings): SettingsDraft => ({
 	delivery: settings.delivery,
 	remote: settings.remote,
 	autoApprove: settings.autoApprove,
+	tokenBudget:
+		settings.tokenBudget === null ? "" : String(settings.tokenBudget),
 });

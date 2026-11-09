@@ -109,6 +109,7 @@ const loaded: LoadedSettings = {
 	delivery: Delivery.Merge,
 	remote: "origin",
 	autoApprove: AutoApprove.Off,
+	tokenBudget: null,
 };
 
 const edit = (fields: Partial<SettingsDraft>, from = loaded) =>
@@ -130,6 +131,24 @@ describe("settings form", () => {
 		expect(edit({ maxAttempts: "x" })).toEqual({
 			issues: [{ field: "maxAttempts", message: "must be a whole number" }],
 		});
+	});
+
+	it("reads the token budget: a number sets it, empty clears it, junk is an issue", () => {
+		expect(edit({ tokenBudget: "250000" })).toEqual({
+			patch: { tokenBudget: 250000 },
+		});
+		expect(edit({ tokenBudget: "" }, { ...loaded, tokenBudget: 5 })).toEqual({
+			patch: { tokenBudget: null },
+		});
+		expect(edit({ tokenBudget: "0" })).toEqual({
+			issues: [
+				{
+					field: "tokenBudget",
+					message: "must be a whole number of tokens, or empty for no limit",
+				},
+			],
+		});
+		expect(edit({ tokenBudget: "1e6" })).toHaveProperty("issues");
 	});
 
 	it("gives an issue for an emptied non-nullable field", () => {

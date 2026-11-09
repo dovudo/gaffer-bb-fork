@@ -3,6 +3,7 @@ import { fakeAgentPorts, replayContext } from "../../test/fakes/agent-ports.js";
 import { fakeContext } from "../../test/fakes/context.js";
 import { type BoardData, StageName } from "../flow/index.js";
 import { aiReviewEffectWith } from "./ai-review.js";
+import { reviewerName, reviewersOf } from "./ai-review-reviewers.js";
 import type { Clock } from "./ai-review-wait.js";
 import { aiReviewParams } from "./params.js";
 
@@ -214,7 +215,17 @@ describe("aiReview", () => {
 
 	it("a reviewer that cannot start parks the task with a visible reason", async () => {
 		const world = setup({ spawnFails: "unknown model gpt-nope" });
-		const result = await runOnce(world, { model: "gpt-nope" });
+
+		world.catalogs.set("codex", {
+			available: true,
+			loadError: null,
+			models: ["gpt-nope"],
+		});
+
+		const result = await runOnce(world, {
+			model: "gpt-nope",
+			fallback: false,
+		});
 
 		expect(result.goto).toBe(StageName.NeedsHuman);
 		expect(result.data?.reason).toBe(
@@ -255,7 +266,7 @@ describe("aiReview", () => {
 
 	it("a reviewer thread that errors is stopped and the task parked", async () => {
 		const world = setup({ becomes: "error" });
-		const result = await runOnce(world);
+		const result = await runOnce(world, { fallback: false });
 
 		expect(result.goto).toBe(StageName.NeedsHuman);
 		expect(result.data?.reason).toBe(
@@ -348,13 +359,29 @@ describe("aiReview", () => {
 describe("aiReview params", () => {
 	it("defaults to the Sol reviewer, two rounds and a person on failure", () => {
 		expect(aiReviewParams.parse({ pass: "a", fail: "b" })).toMatchObject({
-			provider: "codex",
-			model: "gpt-6.1-sol",
+			fallback: true,
 			reasoning: "high",
 			maxRounds: 2,
 			onUnavailable: "human",
 			skipDocsOnly: true,
 		});
+	});
+
+	it("lists codex then claude by default, and only the first without the fallback", () => {
+		const names = (input: Record<string, unknown>) =>
+			reviewersOf(aiReviewParams.parse({ pass: "a", fail: "b", ...input })).map(
+				reviewerName,
+			);
+
+		expect(names({})).toEqual([
+			"codex/gpt-6.1-sol",
+			"claude-code/claude-opus-5-5",
+		]);
+		expect(names({ fallback: false })).toEqual(["codex/gpt-6.1-sol"]);
+		expect(names({ provider: "codex", model: "gpt-x" })).toEqual([
+			"codex/gpt-x",
+			"claude-code/claude-opus-5-5",
+		]);
 	});
 
 	it("rejects a docs pattern that is not a regular expression", () => {

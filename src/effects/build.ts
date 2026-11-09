@@ -6,6 +6,7 @@ import {
 	steerText,
 	workspaceRules,
 } from "../prompt/index.js";
+import { stopIfOver } from "./budget.js";
 import type { Ports } from "./ports.js";
 import { readSettings } from "./settings.js";
 import { needsHuman } from "./shared.js";
@@ -76,6 +77,7 @@ export const buildEffect = (
 		const previous = data.reason ? `Previous attempt: ${data.reason}. ` : "";
 		const spawned = await spawnAgent(ports, run, read.settings, {
 			extra: previous + rules,
+			...(targets.preset === undefined ? {} : { preset: targets.preset }),
 		});
 
 		if ("error" in spawned) {
@@ -87,12 +89,31 @@ export const buildEffect = (
 			hasFinished(ports, spawned.threadId),
 		);
 
+		const attached = (latest: BoardData): BoardData => ({
+			...latest,
+			threadId: spawned.threadId,
+			reason: null,
+		});
+
+		if (finished) {
+			// The idle event of a fast agent was dropped, so its turn is counted here.
+			const over = await stopIfOver(
+				ports,
+				run,
+				read.settings,
+				spawned.threadId,
+			);
+
+			if (over) {
+				return {
+					...over,
+					data: (latest) => over.data?.(attached(latest)) ?? attached(latest),
+				};
+			}
+		}
+
 		return {
-			data: (latest) => ({
-				...latest,
-				threadId: spawned.threadId,
-				reason: null,
-			}),
+			data: attached,
 			...(finished ? { goto: targets.finished } : {}),
 		};
 	},

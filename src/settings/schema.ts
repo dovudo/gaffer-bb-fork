@@ -39,6 +39,8 @@ export const settingsSchema = z.strictObject({
 		.regex(/^[A-Za-z0-9._-]+$/, "must be a git remote name such as origin"),
 	// `when-green` sends a task whose checks and AI review passed straight to delivery; only with delivery pr.
 	autoApprove: z.enum(AutoApprove),
+	// Tokens one task may use across its Gaffer-launched threads (builder, reviewer, investigate); null is off.
+	tokenBudget: z.number().int().min(1).nullable(),
 });
 
 // Fails the combination that would merge locally with no person in the loop; the path names the

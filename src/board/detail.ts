@@ -10,6 +10,7 @@ import { prOf } from "./pr.js";
 import { reviewOf } from "./review.js";
 import { taskRowOf } from "./rows.js";
 import type { TaskDetail } from "./schema-detail.js";
+import { tokenUsageOf } from "./token-fields.js";
 import type { BoardPorts } from "./types.js";
 
 export const requireTaskByKey = (ports: BoardPorts, key: string) => {
@@ -49,6 +50,7 @@ export const detailOf = async (
 		attachments: [],
 		thread: threadOf(store, task, core),
 		stopping: false,
+		tokenUsage: tokenUsageOf(ports, task, core),
 		children: store
 			.listTasks({ projectId: task.projectId })
 			.filter((child) => child.parentTaskId === task.id)

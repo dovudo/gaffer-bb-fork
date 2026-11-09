@@ -21,7 +21,7 @@ const agentRoutes = (
 	[EffectName.Rework]: reworkEffect(ports, { stage: StageName.Building }),
 	[EffectName.Rebuild]: rebuildEffect(ports, { stage: StageName.Building }),
 	[EffectName.Retry]: retryEffect(ports, { stage: StageName.Claiming }),
-	[EffectName.Investigate]: investigateEffect(ports),
+	[EffectName.Investigate]: investigateEffect(ports, {}),
 });
 
 const dataOf = (taskId: string, extra: Partial<BoardData> = {}): BoardData => ({

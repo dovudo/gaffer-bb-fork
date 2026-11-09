@@ -12,6 +12,7 @@ const noopStore: PortStore = {
 	listTaskThreads: () => [],
 	getThread: () => undefined,
 	setLiveStatus: () => false,
+	recordThreadTokens: () => false,
 };
 
 export const noopPorts: Ports = {
@@ -25,6 +26,8 @@ export const noopPorts: Ports = {
 		get: async () => ({ status: "idle", deleted: true }),
 		output: async () => null,
 		pending: async () => 0,
+		catalog: async () => ({ available: false, loadError: null, models: [] }),
+		tokens: async () => null,
 		resolveHostId: async () => undefined,
 	},
 	store: noopStore,

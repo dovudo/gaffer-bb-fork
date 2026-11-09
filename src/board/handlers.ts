@@ -1,6 +1,7 @@
 import { setupHandlers } from "../setup/index.js";
 import { buildActions } from "./actions.js";
 import { specActionHandlers } from "./actions-flow.js";
+import { budgetActions } from "./budget-actions.js";
 import { closeActions } from "./close-actions.js";
 import { importHandlers } from "./import-handlers.js";
 import { readHandlers } from "./reads.js";
@@ -21,6 +22,7 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...writes,
 		create: realProject(writes.create),
 		...buildActions(ports),
+		...budgetActions(ports),
 		...specActionHandlers(ports),
 		...closeActions(ports),
 		...stubs,

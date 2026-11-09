@@ -10,6 +10,15 @@ export type SpawnInput = {
 	hostId: string;
 };
 
+// What bb says a provider can run right now (bb provider models <provider>).
+export type ProviderModels = {
+	// The provider is listed and available.
+	available: boolean;
+	// bb could not load the models (auth_required, missing_executable, ...).
+	loadError: string | null;
+	models: string[];
+};
+
 export type ThreadInfo = { status: string; deleted: boolean };
 
 // The bb thread statuses the flow-draft mapping reads (ADR 0027); src/effects/build.ts keeps its literals.
@@ -28,5 +37,9 @@ export type Threads = {
 	// How many interactions (approvals, questions) wait for an answer.
 	pending: (threadId: string) => Promise<number>;
 	// The preset's machine, else bb's primary host, else the first connected one.
+	// The provider's models as bb offers them now; throws when bb cannot say.
+	catalog: (provider: string) => Promise<ProviderModels>;
+	// The thread's running token total as bb reports it, or null when it reports none (yet).
+	tokens: (threadId: string) => Promise<number | null>;
 	resolveHostId: (machineId: string | null) => Promise<string | undefined>;
 };

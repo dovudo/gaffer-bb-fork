@@ -41,6 +41,8 @@ export interface TaskActions {
 	adopt(): Promise<string | null>;
 	comment(body: string): Promise<string | null>;
 	retry(): Promise<string | null>;
+	/** Sends a task the token budget stopped back to its stage under a new, higher limit. */
+	continueBudget(limit: number): Promise<string | null>;
 	resolveConflicts(): Promise<string | null>;
 	rebuild(): Promise<string | null>;
 	cancel(): Promise<string | null>;

@@ -13,6 +13,7 @@ import type {
 	customParams,
 	escalateParams,
 	gotoParams,
+	investigateParams,
 	mergeParams,
 	notifyParams,
 	openPrParams,
@@ -59,6 +60,7 @@ export type VerifyParams = z.infer<typeof verifyParams>;
 export type ApproveParams = z.infer<typeof approveParams>;
 export type MergeParams = z.infer<typeof mergeParams>;
 export type ReworkParams = z.infer<typeof reworkParams>;
+export type InvestigateParams = z.infer<typeof investigateParams>;
 export type RebuildParams = z.infer<typeof rebuildParams>;
 export type RetryParams = z.infer<typeof retryParams>;
 export type RevertParams = z.infer<typeof revertParams>;

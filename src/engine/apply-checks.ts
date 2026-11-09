@@ -1,5 +1,5 @@
 import { type FlowSpec, parseFlowSpec } from "../spec/index.js";
-import { applyIssues, buildIssues } from "../versions/index.js";
+import { applyIssues, buildIssues, presetIssues } from "../versions/index.js";
 import type { Engine } from "./types.js";
 import type { ExpectedLatest } from "./types-state.js";
 
@@ -35,6 +35,9 @@ export const applyChecks = (
 	const issues = [
 		...applyIssues(registered, parsed.spec),
 		...buildIssues(parsed.spec),
+		...presetIssues(parsed.spec, (name) =>
+			Boolean(engine.store.getPreset(name)),
+		),
 	];
 
 	return issues.length > 0 ? { issues } : parsed;

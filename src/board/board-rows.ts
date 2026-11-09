@@ -7,6 +7,7 @@ import { ledgerOf } from "./ledger.js";
 import { prOf } from "./pr.js";
 import { taskRowOf } from "./rows.js";
 import type { BoardRow } from "./schema-row.js";
+import { tokenFields } from "./token-fields.js";
 import type { BoardPorts } from "./types.js";
 
 export const boardRows = async (
@@ -34,7 +35,7 @@ export const boardRows = async (
 			ledger: ledgerOf(core),
 			pr: prOf(core),
 			stopping: false,
-			tokens: null,
+			...tokenFields(ports, task, core),
 			...(parentKey ? { epic: parentKey } : {}),
 			...(children.length > 0
 				? {

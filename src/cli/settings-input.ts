@@ -40,6 +40,7 @@ export const settingsPatchOf = (
 		delivery: options.delivery,
 		remote: options.remote,
 		autoApprove: options["auto-approve"],
+		tokenBudget: options["clear-token-budget"] ? null : options["token-budget"],
 	};
 
 	return Object.fromEntries(

@@ -33,6 +33,7 @@ export const rpcContract = defineRpcContract({
 	stop: { input: input.stopInput, output: writeResult },
 	cancel: { input: input.versionInput, output: writeResult },
 	retry: { input: input.versionInput, output: writeResult },
+	continueBudget: { input: input.continueBudgetInput, output: writeResult },
 	runAction: { input: runActionInput, output: writeResult },
 	approve: { input: input.keyInput, output: detailPaused },
 	requestChanges: { input: input.requestChangesInput, output: taskDetail },

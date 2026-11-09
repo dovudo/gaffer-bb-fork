@@ -12,15 +12,17 @@ export type SpawnTarget = {
 };
 
 // What an agent needs to be spawned for a task, or the reason it cannot be.
+// `stagePreset` (a block's `preset` param) wins over the project's preset.
 export const spawnTarget = (
 	ports: Ports,
 	data: BoardData,
 	settings: Settings,
+	stagePreset?: string,
 ): SpawnTarget | { error: string } => {
 	const { store } = ports;
 	const task = store.getTaskById(data.taskId);
 	const project = task && store.getProject(task.projectId);
-	const { presetName } = settings;
+	const presetName = stagePreset ?? settings.presetName;
 
 	if (!task || !project || !data.worktreePath) {
 		return { error: "the task has no project or worktree" };

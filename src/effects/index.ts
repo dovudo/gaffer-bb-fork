@@ -1,6 +1,7 @@
 export { aiReviewEffect, aiReviewEffectWith } from "./ai-review.js";
 export { approvalGateEffect } from "./approval-gate.js";
 export { approveEffect } from "./approve.js";
+export { overBudgetEffect } from "./budget.js";
 export { buildEffect } from "./build.js";
 export { checkPrEffect } from "./check-pr.js";
 export { claimEffect } from "./claim.js";

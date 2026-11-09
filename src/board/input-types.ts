@@ -16,4 +16,5 @@ export type SetStatusInput = z.infer<typeof input.setStatusInput>;
 export type DeleteInput = z.infer<typeof input.deleteInput>;
 export type RequestChangesInput = z.infer<typeof input.requestChangesInput>;
 export type RevertInput = z.infer<typeof input.revertInput>;
+export type ContinueBudgetInput = z.infer<typeof input.continueBudgetInput>;
 export type RunActionInput = z.infer<typeof runActionInput>;

@@ -27,6 +27,7 @@ export type PortStore = Pick<
 	| "listTaskThreads"
 	| "getThread"
 	| "setLiveStatus"
+	| "recordThreadTokens"
 >;
 
 export type Ports = {

@@ -15,4 +15,5 @@ export const settingFlags: Record<keyof Settings, string> = {
 	delivery: "--delivery",
 	remote: "--remote",
 	autoApprove: "--auto-approve",
+	tokenBudget: "--token-budget",
 };

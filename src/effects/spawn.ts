@@ -7,7 +7,13 @@ import { spawnTarget } from "./target.js";
 
 export type Spawned = { threadId: string } | { error: string };
 
-type Options = { extra: string; model?: string; title?: string };
+type Options = {
+	extra: string;
+	model?: string;
+	title?: string;
+	// The stage's preset (a block param); without it the project's preset.
+	preset?: string;
+};
 
 // Spawns an agent in the task's worktree, then attaches the thread to the task.
 export const spawnAgent = async (
@@ -17,7 +23,7 @@ export const spawnAgent = async (
 	options: Options,
 ): Promise<Spawned> => {
 	const { store } = ports;
-	const target = spawnTarget(ports, run.task.data, settings);
+	const target = spawnTarget(ports, run.task.data, settings, options.preset);
 
 	if ("error" in target) {
 		return { error: target.error };

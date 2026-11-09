@@ -67,6 +67,21 @@ export const settingsPatchOf = (
 		issues.push({ field: "autoApprove", message: "must be off or when-green" });
 	}
 
+	if (changed("tokenBudget")) {
+		const value = draft.tokenBudget.trim();
+
+		if (value === "") {
+			patch.tokenBudget = null;
+		} else if (WHOLE_NUMBER.test(value) && Number(value) >= 1) {
+			patch.tokenBudget = Number(value);
+		} else {
+			issues.push({
+				field: "tokenBudget",
+				message: "must be a whole number of tokens, or empty for no limit",
+			});
+		}
+	}
+
 	const verify = verifyEdit(loaded.verify, draft.verify);
 
 	if (verify !== null && "issue" in verify) {

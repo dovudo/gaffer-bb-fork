@@ -1,28 +1,26 @@
 import type { Effect, Result } from "gaffer";
 import type { BoardData } from "../flow/index.js";
 import { compactFindings, isDocsOnly } from "../review/index.js";
+import { reviewersOf } from "./ai-review-reviewers.js";
+import {
+	reviewWithFallback,
+	substituteLine,
+	type Verdicted,
+} from "./ai-review-run.js";
 import {
 	prepareWorkspace,
 	readDiff,
 	removeWorkspace,
 	reviewComment,
-	spawnReviewer,
 } from "./ai-review-steps.js";
-import {
-	type Clock,
-	type ReviewReply,
-	readReply,
-	realClock,
-	waitForReviewer,
-} from "./ai-review-wait.js";
+import { type Clock, realClock } from "./ai-review-wait.js";
+import { stopIfOver } from "./budget.js";
 import type { Ports } from "./ports.js";
 import type { Run } from "./say.js";
 import { readSettings } from "./settings.js";
 import { needsHuman } from "./shared.js";
 import { spawnTarget } from "./target.js";
 import type { AiReviewParams } from "./types.js";
-
-type Reviewed = Extract<ReviewReply, { verdict: string }>;
 
 // The review could not run. By default a person decides; `onUnavailable: "pass"` goes on unchecked.
 const unavailable = async (
@@ -75,17 +73,22 @@ const decide = async (
 	params: AiReviewParams,
 	round: number,
 	key: string,
-	reply: Reviewed,
+	reply: Verdicted,
 	sha: string,
 ): Promise<Result<BoardData>> => {
-	const label = `AI review (${params.model}), round ${round}/${params.maxRounds}`;
+	const label = `AI review (${reply.reviewer.model}), round ${round}/${params.maxRounds}`;
 	const lead = reply.summary ? `Summary: ${reply.summary}\n\n` : "";
+	// A review by a fallback says so, with why the earlier reviewers did not run (ADR 0042).
+	const substitute =
+		reply.replaced.length > 0
+			? `${substituteLine(reply.reviewer, reply.replaced)}\n\n`
+			: "";
 	const say = (verdict: string) =>
 		reviewComment(
 			ports,
 			run,
 			params.author,
-			`**${label}: ${verdict}.**\n\n${lead}${reply.findings}`,
+			`${substitute}**${label}: ${verdict}.**\n\n${lead}${reply.findings}`,
 		);
 
 	if (reply.verdict === "PASS") {
@@ -211,57 +214,43 @@ export const aiReviewEffectWith =
 				);
 			}
 
-			const reply = await review(ports, run, params, clock, {
-				target,
-				machineId: target.preset.machineId,
-				base: settings.base,
-				diff,
-				round,
-			});
+			const reply = await reviewWithFallback(
+				ports,
+				run,
+				params,
+				reviewersOf(params),
+				clock,
+				{
+					target,
+					machineId: target.preset.machineId,
+					base: settings.base,
+					diff,
+					round,
+				},
+			);
 
 			await removeWorkspace(ports, run, worktreePath);
 
-			return "error" in reply
-				? unavailable(ports, run, params, reply.error)
-				: decide(ports, run, params, round, task.key, reply, diff.sha);
+			if ("error" in reply) {
+				return unavailable(ports, run, params, reply.error);
+			}
+
+			// The reviewer's turn may have used up the task's budget: its verdict is kept as a comment, not applied.
+			const over = await stopIfOver(ports, run, settings, reply.threadId);
+
+			if (over) {
+				await reviewComment(
+					ports,
+					run,
+					params.author,
+					`**AI review (${reply.reviewer.model}): ${reply.verdict}, not applied: the task's token budget is used up.**\n\n${reply.findings}`,
+				);
+
+				return over;
+			}
+
+			return decide(ports, run, params, round, task.key, reply, diff.sha);
 		},
 	});
-
-const review = async (
-	ports: Ports,
-	run: Run,
-	params: AiReviewParams,
-	clock: Clock,
-	input: Omit<Parameters<typeof spawnReviewer>[2], "params">,
-): Promise<ReviewReply> => {
-	const spawned = await spawnReviewer(ports, run, { ...input, params });
-
-	if ("error" in spawned) {
-		return { error: `could not start the reviewer: ${spawned.error}` };
-	}
-
-	const { threadId } = spawned;
-	const waited = await run.step("ai review: wait", (signal) =>
-		waitForReviewer(ports.agents, threadId, params, clock, signal),
-	);
-
-	if (waited.outcome !== "idle") {
-		await run.step("ai review: stop", async () => {
-			await ports.agents.stop(threadId).catch(() => {});
-
-			return true;
-		});
-
-		const detail = waited.detail ? ` (${waited.detail})` : "";
-
-		return {
-			error: `the reviewer thread ${threadId} ended as ${waited.outcome}${detail}`,
-		};
-	}
-
-	return run.step("ai review: verdict", (signal) =>
-		readReply(ports.agents, threadId, clock, signal),
-	);
-};
 
 export const aiReviewEffect = aiReviewEffectWith(realClock);
