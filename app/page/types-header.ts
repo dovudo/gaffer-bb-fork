@@ -16,6 +16,7 @@ export interface BoardControlsProps {
 	search: RefObject<HTMLInputElement | null>;
 	onView: (view: View) => void;
 	onCreate: (draft: NewTaskDraft) => Promise<void>;
+	onGoal: (draft: GoalDraft) => Promise<void>;
 	// Cards that wait on a person, over every row of the board.
 	needsYou: number;
 	trackers: readonly Tracker[] | null;
@@ -28,6 +29,13 @@ export interface NewTaskDraft {
 	title: string;
 	description: string;
 	start: boolean;
+}
+
+// What the New goal form sends: the project, the goal and optional architecture notes.
+export interface GoalDraft {
+	tracker: string;
+	goal: string;
+	notes: string;
 }
 
 // Setup and Settings buttons for a non-null tracker: screen.open(next), or screen.close() on the open one.

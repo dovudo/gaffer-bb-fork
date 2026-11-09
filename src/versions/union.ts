@@ -41,6 +41,7 @@ export const unionStages = (specs: FlowSpec[]): Stages => {
 				InternalEffect.Repin,
 				InternalEffect.OverBudget,
 				InternalEffect.BudgetResume,
+				InternalEffect.Block,
 			]),
 		};
 	}

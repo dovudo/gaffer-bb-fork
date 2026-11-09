@@ -1,5 +1,6 @@
 import { agentMigrations } from "./sql-migrations-agents.js";
 import { boardMigrations } from "./sql-migrations-board.js";
+import { plannerMigrations } from "./sql-migrations-planner.js";
 import { usageMigrations } from "./sql-migrations-usage.js";
 import { versionMigrations } from "./sql-migrations-versions.js";
 
@@ -9,6 +10,7 @@ export const migrations: string[] = [
 	...agentMigrations,
 	...versionMigrations,
 	...usageMigrations,
+	...plannerMigrations,
 ];
 
 export const projectColumns = `id, prefix, name, next_task_number AS nextTaskNumber,

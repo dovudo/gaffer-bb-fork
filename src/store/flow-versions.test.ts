@@ -67,7 +67,8 @@ describe("flow versions", () => {
 
 		const store = createStore(db);
 
-		expect(migrations).toHaveLength(13);
+		// 12 base migrations, 1 for token accounting (id 12), 4 for the planner (ids 13-16).
+		expect(migrations).toHaveLength(17);
 		expect(store.getTaskById("t1")?.title).toBe("kept");
 		expect(store.taskFlowVersion("t1")).toBeNull();
 		expect(store.flowMigrationOf("t1")).toBeUndefined();

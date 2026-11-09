@@ -37,7 +37,7 @@ export const threadFunctions = (db: Database.Database) => {
 			.run(status, threadId).changes > 0;
 
 	// Keeps the largest total seen: bb reports a running total, so a repeated, replayed or late
-	// report never lowers or doubles the thread's count (ADR 0043).
+	// report never lowers or doubles the thread's count (ADR 0044).
 	const recordThreadTokens = (threadId: string, total: number): boolean =>
 		db
 			.prepare(

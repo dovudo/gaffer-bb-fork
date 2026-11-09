@@ -4,10 +4,11 @@ import { refOf, stageOf } from "../versions/index.js";
 import { builtIn } from "./move-guard.js";
 import { ActionKind } from "./types-action.js";
 
-// The blocks a person feeds with a comment: a change request, or the answer to the builder's question.
+// The blocks a person feeds with a comment: a change request, the answer to the builder's question, or a plan rewrite.
 const NEEDS_COMMENT: (BlockKind | undefined)[] = [
 	BlockKind.Rework,
 	BlockKind.Answer,
+	BlockKind.RewritePlan,
 ];
 
 // Missing when the stage does not list the effect, BuiltIn when builtIn holds, NeedsComment for a

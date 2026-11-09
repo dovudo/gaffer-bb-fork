@@ -1,6 +1,6 @@
 # REPORT review: запасной ревьюер, модели по стадиям, токены и бюджет
 
-Ветка `feat/review`, коммит `feat(review): fallback reviewer, ...`. ADR 0042 и 0043 (Proposed), `FORK.md` (четвёртая волна), `README.md` (настройка `tokenBudget`).
+Ветка `feat/review`, коммит `feat(review): fallback reviewer, ...`. ADR 0043 и 0044 (Proposed), `FORK.md` (четвёртая волна), `README.md` (настройка `tokenBudget`).
 
 ## Что сделано
 
@@ -18,7 +18,7 @@
 - Агент в середине хода не прерывается: остановка после хода, пересёкшего лимит.
 
 ## Файлы
-Новые: `src/effects/{ai-review-reviewers,ai-review-run,budget}.ts`, `src/usage/index.ts`, `src/lifecycle/budget.ts`, `src/engine/budget.ts`, `src/versions/{budget,checks-preset}.ts`, `src/store/sql-migrations-usage.ts`, `src/threads/{catalog,tokens}.ts`, `src/board/{budget-actions,token-fields}.ts`, `src/ui/tokens.ts`, `app/detail/body/tokens-section.tsx`, `test/sim/*`, ADR 0042/0043.
+Новые: `src/effects/{ai-review-reviewers,ai-review-run,budget}.ts`, `src/usage/index.ts`, `src/lifecycle/budget.ts`, `src/engine/budget.ts`, `src/versions/{budget,checks-preset}.ts`, `src/store/sql-migrations-usage.ts`, `src/threads/{catalog,tokens}.ts`, `src/board/{budget-actions,token-fields}.ts`, `src/ui/tokens.ts`, `app/detail/body/tokens-section.tsx`, `test/sim/*`, ADR 0043/0044.
 Изменённые (где есть риск конфликтов при слиянии): `src/effects/{params,ai-review,ai-review-steps,build,investigate,spawn,target,ports,noop-ports,types,index}.ts`, `src/threads/{types,bb,fake}.ts` (в `Threads` два новых метода: `catalog`, `tokens`; любой другой фейк `Threads` в других ветках надо дополнить), `src/store/{sql,schemas,threads}.ts` (**миграция 12 в `migrations`, id = индекс: порядок при слиянии с ветками, добавляющими миграции**; `TaskThread` получил поле `tokens`, фикстуры на `toEqual` затронуты), `src/settings/{schema,defaults,flags}.ts`, `src/cli/settings-*.ts`, `src/ui/{settings-fields,settings-form,types-setup,index}.ts`, `app/settings/field-list.ts`, `src/versions/{types,union,dispatch,shown,index}.ts` (`InternalEffect`: два новых имени, тесты со списками внутренних эффектов), `src/engine/{index,apply-checks,types-store}.ts`, `src/lifecycle/{index,types}.ts` (`finish`: вызов `afterAgentTurn` до `submitOnIdle`; `autonomy` может трогать то же место), `src/server/events.ts`, `src/board/{contract,handlers,inputs,input-types,schema-row,schema-detail,board-rows,detail}.ts`, `src/flow/types-data.ts` (`tokenLimit`, `budgetStage`), `src/import/{bb,models}.ts` (каталог и чтение токенов вынесены в `src/threads`), `vitest.config.ts` (добавлен `test/sim/**/*.sim.test.ts`; у всех веток строка одинаковая), `app/board/card-body.tsx`, `app/detail/{body,task-actions}/*`, `FORK.md`, `README.md`, `docs/adr/README.md`.
 
 ## Тесты

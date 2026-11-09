@@ -8,7 +8,7 @@ import { JSON_OPTION, KEY_HELP } from "./options.js";
 import { resolveTask } from "./resolve.js";
 import type { CliDeps } from "./types.js";
 
-// The agent's way to escalate a blocker (ADR 0042). Only the task's builder thread may call it, for its own
+// The agent's way to escalate a blocker (ADR 0045). Only the task's builder thread may call it, for its own
 // task: the invoking thread must be the core task's threadId and attached to the task.
 export const askCommand = (deps: CliDeps) =>
 	cliCommand({

@@ -35,7 +35,7 @@ const entryOf = (seen: Seen, mark: Mark): Pending => ({
 });
 
 // Announces a task's entry into a stage that needs a person: once per entry (the mark outlives a restart),
-// batched over a window into one summary, and a failed send is logged and never reaches the task (ADR 0042).
+// batched over a window into one summary, and a failed send is logged and never reaches the task (ADR 0045).
 export const createNotifier = (deps: NotifierDeps) => {
 	const marks = openMarks(deps.db);
 	const windowMs = deps.windowMs ?? WINDOW_MS;

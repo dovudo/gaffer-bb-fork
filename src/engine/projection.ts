@@ -2,6 +2,7 @@ import { FLOW_NAME, StageName } from "../flow/index.js";
 import { backfill } from "./backfill.js";
 import { CHANGED_CHANNEL } from "./call.js";
 import { followStage } from "./follow.js";
+import { scheduleDependencies } from "./schedule.js";
 import type { Engine } from "./types.js";
 
 const STATUS_CHANNEL = "gaffer-task-status";
@@ -24,6 +25,7 @@ const observe = (engine: Engine, work: () => void) => {
 export const createProjection = (engine: Engine) => {
 	const prints = new Map<string, string>();
 	const stages = new Map<string, string>();
+	const warned = new Set<string>();
 
 	return async () => {
 		await backfill(engine);
@@ -70,6 +72,8 @@ export const createProjection = (engine: Engine) => {
 			}
 		}
 
+		// Dependencies first: a task they start shows up for the observer on the next pass.
+		await scheduleDependencies(engine, warned).catch(engine.onError);
 		await engine.observer?.pass().catch(engine.onError);
 	};
 };

@@ -1,4 +1,4 @@
-// The plugin setting `notify` (ADR 0042): which stage entries push a notification.
+// The plugin setting `notify` (ADR 0045): which stage entries push a notification.
 export enum NotifyMode {
 	Attention = "attention",
 	All = "all",

@@ -5,7 +5,7 @@
 2. Ask channel. Blocks `ask`/`answer`, `bb gaffer-bb ask <KEY> --question` (builder thread of that task only), answer = action `answer` ("Ответить и продолжить", needsComment like rework; board Flow actions or `action KEY answer --comment`). Same live thread is steered; new thread only if old is dead. Files: `src/effects/{ask,answer}.ts`, `src/cli/ask.ts`, `src/autonomy/ask.ts`, `src/engine/action-kind.ts`.
 3. Safety net: `interaction.pending` event plus sweep (first pass and every 20th) -> `ask` with reason "Агент ждёт ответа в треде: <text>". `src/autonomy/{interaction,interaction-text,sweep}.ts`.
 4. Push: `src/notify/*`, observer hook in projection (`Engine.observer`), marks table in plugin DB (`CREATE IF NOT EXISTS`, no shared migration), 60 s window, summary, retry x3, plugin setting `notify`. API: `bb.sdk.plugins.callRpc(push-notifications, notifications.send)`. Stage list: `NOTIFY_STAGES` (includes `pr_open`, `plan_review`).
-ADR: `docs/adr/0042-agent-autonomy-and-attention.md` (index row in docs/adr/README.md NOT added: coordinator owns it; number may clash with sibling branches).
+ADR: `docs/adr/0045-agent-autonomy-and-attention.md` (index row in docs/adr/README.md NOT added: coordinator owns it; number may clash with sibling branches).
 Flows: `flows-proposed/{claude-sol,ops}.flow.json` add `ask` (build stage) and `answer` (needs_human). Without them `ask` is refused and the safety net only logs. KANBAN_SPEC unchanged on purpose (no board button).
 
 ## Tests

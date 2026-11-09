@@ -113,7 +113,7 @@ export const taskDetail = z.object({
 		})
 		.nullable(),
 	stopping: z.boolean(),
-	// Token use by thread (ADR 0043); absent from an older server.
+	// Token use by thread (ADR 0044); absent from an older server.
 	tokenUsage: tokenUsage.optional(),
 	children: z.array(
 		z.object({ key: z.string(), title: z.string(), status: z.string() }),

@@ -32,7 +32,7 @@ describe("task threads", () => {
 		]);
 	});
 
-	it("keeps the largest token total a thread reported (ADR 0043)", () => {
+	it("keeps the largest token total a thread reported (ADR 0044)", () => {
 		const { store, task } = setup();
 
 		store.attachThread(thread(task.id, "thr_1"));

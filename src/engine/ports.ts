@@ -32,6 +32,7 @@ export const enginePorts = (host: Host, store: Store): Ports => {
 		git: bindGit(realExec),
 		scripts: fence(realScripts),
 		settings,
+		plans: host.plans ?? noopPorts.plans,
 		agents: host.threads,
 		store,
 		threads: stopTaskThreads({ agents: host.threads, store }),

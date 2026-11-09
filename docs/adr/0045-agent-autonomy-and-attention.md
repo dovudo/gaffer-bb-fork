@@ -1,4 +1,4 @@
-# ADR 0042: Agent autonomy, the ask channel and push notifications
+# ADR 0045: Agent autonomy, the ask channel and push notifications
 
 ## Status
 

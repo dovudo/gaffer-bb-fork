@@ -68,3 +68,7 @@ export const settingsRow = z.object({ data: z.string() });
 
 export const labelRow = z.object({ name: z.string() });
 export const countRow = z.object({ count: z.number().int() });
+export const strandedRow = z.object({
+	taskId: z.string(),
+	blockerKey: z.string(),
+});

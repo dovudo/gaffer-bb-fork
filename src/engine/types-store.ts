@@ -26,4 +26,11 @@ export type EngineStore = Pick<
 	| "projectFlowMigrations"
 	| "allFlowMigrations"
 	| "removeFlowMigration"
+	| "blockersOf"
+	| "getPlanData"
+	| "savePlanData"
+	| "planEpicIds"
+	| "autostartTasks"
+	| "setAutostart"
+	| "strandedBlocks"
 >;

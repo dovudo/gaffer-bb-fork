@@ -6,7 +6,7 @@ export const QUEUED = "is already on its way to a person";
 
 type Asker = { comment: string; authorName: string; threadId: string };
 
-// Parks the task for a person through the flow's `ask` action (ADR 0042). Under the project key and after
+// Parks the task for a person through the flow's `ask` action (ADR 0045). Under the project key and after
 // the gate, `prepare` stores the question in the core task's data (the effect consumes it as the reason) and
 // writes the agent's comment; a refusal after that clears the question again. Returns the refusal reason.
 export const askPerson = async (

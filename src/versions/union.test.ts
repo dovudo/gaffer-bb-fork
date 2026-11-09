@@ -9,7 +9,7 @@ import { KANBAN_SPEC, stagesOf } from "../spec/index.js";
 import { minimalSpec } from "../spec/test-spec.js";
 import { effectNames, unionStages } from "./union.js";
 
-const INTERNAL = ["displace", "repin", "overBudget", "budgetResume"];
+const INTERNAL = ["displace", "repin", "overBudget", "budgetResume", "block"];
 
 const kanbanUnion = Object.fromEntries(
 	Object.entries(stagesOf(KANBAN_SPEC)).map(([stageId, stage]) => [

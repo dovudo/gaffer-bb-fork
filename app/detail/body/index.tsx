@@ -7,6 +7,7 @@ import { type Approval, TaskPrefixesContext } from "../../shared/index.js";
 import { ActivityFeed, CommentForm } from "../comments/index.js";
 import { Description } from "../description/index.js";
 import { TaskHeader } from "../editors/index.js";
+import { PlanSection } from "../plan/index.js";
 import { Section } from "../section/index.js";
 import { StepsSection } from "../steps/index.js";
 import { ActionSections } from "./action-sections.js";
@@ -38,6 +39,7 @@ export const DetailBody = (props: {
 				attachments={detail.attachments}
 			/>
 			<StatusSections detail={detail} approval={props.approval} />
+			<PlanSection taskKey={task.key} />
 			<ActionSections detail={detail} />
 			{ledger && <RunSection ledger={ledger} />}
 			{detail.thread && <ThreadSection thread={detail.thread} />}

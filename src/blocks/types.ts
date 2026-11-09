@@ -11,7 +11,7 @@ export enum BlockKind {
 	StopThen = "stopThen",
 	Notify = "notify",
 	Escalate = "escalate",
-	// A builder agent's question parks the task for a person; the person's answer resumes it (ADR 0042).
+	// A builder agent's question parks the task for a person; the person's answer resumes it (ADR 0045).
 	Ask = "ask",
 	Answer = "answer",
 	Claim = "claim",
@@ -36,6 +36,10 @@ export enum BlockKind {
 	CheckPr = "checkPr",
 	// After the AI review: auto-approve a green task (only with delivery pr) or leave it to a person.
 	ApprovalGate = "approvalGate",
+	// Goal planning (ADR 0046): the planner thread, the person-approved creation of tasks, the send-back.
+	Plan = "plan",
+	ApprovePlan = "approvePlan",
+	RewritePlan = "rewritePlan",
 }
 
 // `schema` types BlockParams (and the flow spec's upfront check); `create` validates, then builds.

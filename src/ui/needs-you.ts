@@ -16,10 +16,14 @@ export const NEEDS_YOU_STAGES: readonly string[] = [
 	Stage.NeedsHuman,
 ];
 
-// A pull request waits for a person's check (ADR 0042). It is a custom stage, so the stored column
-// does not follow it: the stage id counts on its own.
+// A pull request waits for a person's check (ADR 0042), and so does a goal's plan (ADR 0046): both are custom
+// stages, so the stored column does not follow them and the stage id counts on its own.
+export const PLAN_REVIEW_STAGE = "plan_review";
+
 export const needsYou = (row: { column: Column; stage?: string }) =>
-	row.stage === PR_OPEN || NEEDS_YOU.has(row.column);
+	row.stage === PR_OPEN ||
+	row.stage === PLAN_REVIEW_STAGE ||
+	NEEDS_YOU.has(row.column);
 
 // The stages in board order with the needs-you stages moved next to the first of them, and which ones
 // form the lane; no lane when fewer than two of them are shown.

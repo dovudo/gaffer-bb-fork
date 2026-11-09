@@ -7,7 +7,7 @@ import type { Engine } from "./types.js";
 
 export type BudgetResumed = { ok: true } | { ok: false; reason: string };
 
-// The person's "continue with a new limit" (ADR 0043). Under the project key, for a task the budget stopped
+// The person's "continue with a new limit" (ADR 0044). Under the project key, for a task the budget stopped
 // (needs_human with data.budgetStage): the new limit must be a whole number above what the task has used,
 // else the next agent turn would stop it again at once. It is written to data.tokenLimit, then the internal
 // `budgetResume` effect sends the task back to its stage, fenced on the counter it was decided from.

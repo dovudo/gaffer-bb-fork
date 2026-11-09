@@ -1,4 +1,4 @@
-# ADR 0042: Fallback reviewer and stage presets
+# ADR 0043: Fallback reviewer and stage presets
 
 ## Status
 

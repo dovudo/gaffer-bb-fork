@@ -163,7 +163,7 @@ describe("reads and stubs", () => {
 		});
 	});
 
-	it("answers config and usage benignly and refuses relations", async () => {
+	it("answers config and usage benignly", async () => {
 		const board = createTestBoard();
 
 		expect(board.handlers.usage().totals.input).toBeNull();
@@ -175,9 +175,6 @@ describe("reads and stubs", () => {
 			"not supported",
 		);
 		expect(board.handlers.trackerList()[0]?.prefix).toBe("ABC");
-		await expect(Promise.resolve().then(board.handlers.relate)).rejects.toThrow(
-			"Relations is not supported",
-		);
 	});
 
 	it("keeps stage names and store stages in step", () => {

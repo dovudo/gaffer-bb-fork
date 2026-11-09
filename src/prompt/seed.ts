@@ -6,7 +6,7 @@ export type SeedInput = {
 	comments: Comment[];
 	presetInstructions: string;
 	extraInstructions: string;
-	// The autonomy rules of a builder thread (ADR 0042); absent for other threads and autonomy off.
+	// The autonomy rules of a builder thread (ADR 0045); absent for other threads and autonomy off.
 	autonomy?: string;
 };
 

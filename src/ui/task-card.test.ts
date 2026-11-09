@@ -27,9 +27,16 @@ it("nowHint gives a custom stage (no kanban column) no hint", () => {
 
 it("nowHint names the blockers of a blocked todo task", () => {
 	expect(nowHint({ column: Column.Todo, blockedBy: ["BBP-1", "BBP-2"] })).toBe(
-		"Blocked by BBP-1, BBP-2",
+		"ждёт: BBP-1, BBP-2",
 	);
 	expect(nowHint({ column: Column.Todo, blockedBy: [] })).toBe("Queued");
+});
+
+it("nowHint names what a backlog task waits for, and nothing when it waits for nothing", () => {
+	expect(nowHint({ column: Column.Backlog, blockedBy: ["BBP-3"] })).toBe(
+		"ждёт: BBP-3",
+	);
+	expect(nowHint({ column: Column.Backlog, blockedBy: [] })).toBe("");
 });
 
 it("nowHint follows the phase in the merging column", () => {

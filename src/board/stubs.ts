@@ -1,4 +1,3 @@
-import type { detailByKey } from "./detail.js";
 import type { ConfigResult, PoolState, TaskUsage } from "./schema-stubs.js";
 import type { BoardPorts } from "./types.js";
 import { RUNNING } from "./working.js";
@@ -26,10 +25,6 @@ const REFUSED: ConfigResult = {
 	issues: [{ path: [], message: NOT_SUPPORTED }],
 };
 
-const refuse = (what: string): never => {
-	throw new Error(`${what} is ${NOT_SUPPORTED}`);
-};
-
 // There are no slots: the pool reports the running tasks against themselves.
 const poolOf = (ports: BoardPorts): PoolState => {
 	const running = ports.store
@@ -53,8 +48,6 @@ export const stubHandlers = (ports: BoardPorts) => ({
 	}),
 	configSet: () => REFUSED,
 	configReset: () => REFUSED,
-	relate: (): ReturnType<typeof detailByKey> => refuse("Relations"),
-	unrelate: (): ReturnType<typeof detailByKey> => refuse("Relations"),
 	trackerList: () =>
 		ports.store.listProjects().map((project) => ({
 			prefix: project.prefix,

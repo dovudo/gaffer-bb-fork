@@ -7,6 +7,7 @@ import { commentCommand } from "./comments.js";
 import { bbReadFile } from "./files.js";
 import { flowCommands } from "./flow.js";
 import { machineCommands } from "./machine.js";
+import { planCreate, planShow } from "./plan.js";
 import { presetCommands } from "./presets.js";
 import { projectCommands } from "./projects.js";
 import { settingsCommands } from "./settings.js";
@@ -29,6 +30,8 @@ export const cliSpec = (deps: CliDeps) =>
 			comment: commentCommand(deps),
 			ask: askCommand(deps),
 			...actionCommands(deps),
+			plan: planCreate(deps),
+			"plan-show": planShow(deps),
 			...presetCommands(deps),
 			...settingsCommands(deps),
 			...flowCommands(deps),

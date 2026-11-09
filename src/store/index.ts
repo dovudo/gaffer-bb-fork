@@ -1,9 +1,11 @@
 import type Database from "better-sqlite3";
 import { commentFunctions } from "./comments.js";
 import { coreTaskFunctions } from "./core-tasks.js";
+import { edgeFunctions } from "./edges.js";
 import { flowMigrationFunctions } from "./flow-migrations.js";
 import { flowVersionFunctions } from "./flow-versions.js";
 import { labelFunctions } from "./labels.js";
+import { planFunctions } from "./plans.js";
 import { presetFunctions } from "./presets.js";
 import { projectFunctions } from "./projects.js";
 import { settingFunctions } from "./settings.js";
@@ -33,10 +35,13 @@ export {
 // The database must already be migrated (see `migrations`).
 export const createStore = (db: Database.Database) => {
 	db.pragma("foreign_keys = ON");
+	const tasks = taskFunctions(db);
 
 	return {
 		...projectFunctions(db),
-		...taskFunctions(db),
+		...tasks,
+		...edgeFunctions(db),
+		...planFunctions(db, tasks.createTask),
 		...labelFunctions(db),
 		...commentFunctions(db),
 		...presetFunctions(db),

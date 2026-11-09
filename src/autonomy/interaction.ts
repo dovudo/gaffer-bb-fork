@@ -22,7 +22,7 @@ const autonomyOff = (store: Escalation["store"], projectId: string) => {
 export const waitingReason = (text: string | null) =>
 	text ? `Агент ждёт ответа в треде: ${text}` : "Агент ждёт ответа в треде";
 
-// The safety net for a "silent" question (ADR 0042): a builder thread of a task in building waits for an
+// The safety net for a "silent" question (ADR 0045): a builder thread of a task in building waits for an
 // answer in a pending interaction. The task goes to needs_human through the flow's `ask` action with the
 // question as the reason, so it shows up under "Нужно вам". Nothing is answered for the person. Reference
 // threads, helpers (reviewer, investigator), other stages and projects with autonomy off are left alone.

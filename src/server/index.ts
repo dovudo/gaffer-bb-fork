@@ -24,6 +24,7 @@ import { engineRef } from "./engine-ref.js";
 import { registerEvents } from "./events.js";
 import { importWiring } from "./imports.js";
 import { pluginObserver } from "./observer.js";
+import { plannerWiring } from "./planner.js";
 import { PASS_INTERVAL_MS, registerService } from "./service.js";
 import { sourcePathOf } from "./source-path.js";
 
@@ -66,12 +67,14 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			escalateWaiting({ store, engine: current, warn }, threadId, text),
 		warn,
 	});
+	const plans = plannerWiring(bb, store);
 	const engine = engineHost(
 		bb,
 		store,
 		threads,
 		hostCall,
 		pluginObserver({ notifier, sweep, warn }),
+		plans,
 	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);

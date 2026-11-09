@@ -8,9 +8,11 @@ export enum InternalEffect {
 	Enter = "enter",
 	Displace = "displace",
 	Repin = "repin",
-	// Stops a task that spent more tokens than its budget (ADR 0043); resumes it after a new limit.
+	// Stops a task that spent more tokens than its budget (ADR 0044); resumes it after a new limit.
 	OverBudget = "overBudget",
 	BudgetResume = "budgetResume",
+	// Parks a task that waits for a dependency that can no longer finish; its reason is set just before the call.
+	Block = "block",
 }
 
 // The serializer key every registry change takes before any project key.

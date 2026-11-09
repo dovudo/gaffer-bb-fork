@@ -1,4 +1,4 @@
-# ADR 0043: Token accounting and task budget
+# ADR 0044: Token accounting and task budget
 
 ## Status
 

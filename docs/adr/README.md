@@ -45,5 +45,9 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0039](0039-built-in-ai-review.md) | Built-in AI review block | Proposed |
 | [0040](0040-projects-on-another-machine.md) | Projects on another machine | Proposed |
 | [0041](0041-import-unfinished-threads.md) | Import unfinished threads | Proposed |
-| [0042](0042-fallback-reviewer-and-stage-presets.md) | Fallback reviewer and stage presets | Proposed |
-| [0043](0043-token-accounting-and-budget.md) | Token accounting and task budget | Proposed |
+| [0042](0042-pull-request-delivery-and-auto-approve.md) | Pull request delivery and auto-approve | Proposed |
+| [0043](0043-fallback-reviewer-and-stage-presets.md) | Fallback reviewer and stage presets | Proposed |
+| [0044](0044-token-accounting-and-budget.md) | Token accounting and task budget | Proposed |
+| [0045](0045-agent-autonomy-and-attention.md) | Agent autonomy, the ask channel and push notifications | Proposed |
+| [0046](0046-goal-to-plan.md) | Goal to plan to confirmed tasks | Proposed |
+| [0047](0047-task-dependencies.md) | Task dependencies are an engine rule | Proposed |

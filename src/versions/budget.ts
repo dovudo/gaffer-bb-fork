@@ -5,7 +5,7 @@ import { pinnedOf } from "./internal.js";
 import type { PinnedSpecs } from "./types.js";
 
 // The engine's internal `budgetResume` effect: sends a task the budget stopped back to the stage it was in
-// (ADR 0043). The new limit is already in data.tokenLimit. A stage the pinned flow no longer has leaves the
+// (ADR 0044). The new limit is already in data.tokenLimit. A stage the pinned flow no longer has leaves the
 // task in needs_human with the reason.
 export const budgetResumeEffect = (pinned: PinnedSpecs): Effect<BoardData> => ({
 	run: async ({ task }) => {

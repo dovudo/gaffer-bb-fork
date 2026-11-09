@@ -33,6 +33,9 @@ export const base: {
 	[BlockKind.OpenPr]: { open: "x", reviewAuthor: "Sol · AI review" },
 	[BlockKind.CheckPr]: { done: "x" },
 	[BlockKind.ApprovalGate]: { manual: "x", auto: "x" },
+	[BlockKind.Plan]: { review: "x" },
+	[BlockKind.ApprovePlan]: { next: "x", start: false },
+	[BlockKind.RewritePlan]: { stage: "x" },
 	[BlockKind.AiReview]: {
 		pass: "x",
 		fail: "x",
@@ -58,6 +61,7 @@ export const otherKeys: Partial<Record<BlockKind, string[]>> = {
 	[BlockKind.Escalate]: ["reason"],
 	[BlockKind.Build]: ["preset"],
 	[BlockKind.Investigate]: ["preset"],
+	[BlockKind.ApprovePlan]: ["start"],
 	[BlockKind.Custom]: ["script", "timeoutSeconds"],
 	[BlockKind.OpenPr]: ["reviewAuthor"],
 	[BlockKind.AiReview]: [

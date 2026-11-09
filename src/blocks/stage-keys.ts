@@ -26,4 +26,7 @@ export const stageKeys = {
 	[BlockKind.OpenPr]: ["open"],
 	[BlockKind.CheckPr]: ["done"],
 	[BlockKind.ApprovalGate]: ["manual", "auto"],
+	[BlockKind.Plan]: ["review"],
+	[BlockKind.ApprovePlan]: ["next"],
+	[BlockKind.RewritePlan]: ["stage"],
 } satisfies StageKeys;

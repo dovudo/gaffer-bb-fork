@@ -8,6 +8,7 @@ import type {
 	answerParams,
 	approvalGateParams,
 	approveParams,
+	approvePlanParams,
 	askParams,
 	buildParams,
 	checkPrParams,
@@ -19,10 +20,12 @@ import type {
 	mergeParams,
 	notifyParams,
 	openPrParams,
+	planParams,
 	rebuildParams,
 	retryParams,
 	revertParams,
 	reworkParams,
+	rewritePlanParams,
 	stopThenParams,
 	verifyParams,
 	workdirParams,
@@ -74,3 +77,6 @@ export type WorkdirParams = z.infer<typeof workdirParams>;
 export type OpenPrParams = z.infer<typeof openPrParams>;
 export type CheckPrParams = z.infer<typeof checkPrParams>;
 export type ApprovalGateParams = z.infer<typeof approvalGateParams>;
+export type PlanParams = z.infer<typeof planParams>;
+export type ApprovePlanParams = z.infer<typeof approvePlanParams>;
+export type RewritePlanParams = z.infer<typeof rewritePlanParams>;

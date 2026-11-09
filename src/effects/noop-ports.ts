@@ -13,6 +13,14 @@ const noopStore: PortStore = {
 	getThread: () => undefined,
 	setLiveStatus: () => false,
 	recordThreadTokens: () => false,
+	getPlanData: () => undefined,
+	savePlanData: () => {},
+	planChildId: () => undefined,
+	createPlanChild: () => {
+		throw new Error("no store");
+	},
+	addEdge: () => false,
+	setAutostart: () => {},
 };
 
 export const noopPorts: Ports = {
@@ -52,5 +60,10 @@ export const noopPorts: Ports = {
 	},
 	settings: () => {
 		throw new Error("no settings port");
+	},
+	plans: {
+		models: async () => [],
+		catalog: async () => ({ available: false, loadError: null, models: [] }),
+		maxTasks: async () => 15,
 	},
 };

@@ -1,4 +1,4 @@
-// The autonomy rules of a builder thread (ADR 0042). Shared by the seed prompt and bb.agents.configure.
+// The autonomy rules of a builder thread (ADR 0045). Shared by the seed prompt and bb.agents.configure.
 export const BUILDER_ROLE = "builder";
 export const DECISIONS_FILE = "DECISIONS.md";
 

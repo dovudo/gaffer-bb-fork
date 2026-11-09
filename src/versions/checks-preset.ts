@@ -1,7 +1,7 @@
 import { BlockKind } from "../blocks/index.js";
 import type { FlowSpec } from "../spec/index.js";
 
-// The blocks that start an agent and so may name the preset it runs with (ADR 0042).
+// The blocks that start an agent and so may name the preset it runs with (ADR 0043).
 const PRESET_BLOCKS: string[] = [BlockKind.Build, BlockKind.Investigate];
 
 // One line per effect whose `preset` param names a preset that does not exist; the spec's own schema

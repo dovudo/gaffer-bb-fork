@@ -14,7 +14,7 @@ export const escalateParams = z.strictObject({ reason: z.string().min(1) });
 export const askParams = z.strictObject({});
 export const answerParams = z.strictObject({ stage });
 export const claimParams = z.strictObject({ next: stage });
-// A preset name for one stage (ADR 0042); whether it exists is checked when the flow is validated.
+// A preset name for one stage (ADR 0043); whether it exists is checked when the flow is validated.
 const presetName = z.string().min(1);
 
 export const buildParams = z.strictObject({
@@ -91,7 +91,7 @@ const reviewer = z.strictObject({
 	permission: permissionMode.optional(),
 });
 
-// The ordered reviewers (ADR 0042): the first one that is available runs the review, so a project without
+// The ordered reviewers (ADR 0043): the first one that is available runs the review, so a project without
 // Codex falls back to Claude in a fresh thread. Without `reviewers`, `provider`/`model` name the primary
 // (the old params) and the default fallback follows; `fallback: false` keeps only the first reviewer.
 export const aiReviewParams = z.strictObject({
@@ -136,3 +136,15 @@ export const approvalGateParams = z.strictObject({
 	manual: stage,
 	auto: stage,
 });
+// The planner: a read-only thread decomposes the goal; `review` is the stage where a person checks the plan.
+export const planParams = z.strictObject({ review: stage });
+
+// Creates the plan's tasks under the epic. `start` also marks them to start by themselves once their
+// dependencies are done.
+export const approvePlanParams = z.strictObject({
+	next: stage,
+	start: z.boolean().default(false),
+});
+
+// Sends the plan back to the planner with the person's comment.
+export const rewritePlanParams = z.strictObject({ stage });

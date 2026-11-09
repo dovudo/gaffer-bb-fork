@@ -60,13 +60,13 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 
 | Что | Где | ADR |
 |---|---|---|
-| `aiReview`: список `reviewers` (codex, затем claude-code), первый доступный; пометка в комментарии; `fallback: false` отключает; модель сборщика пропускается | `src/effects/ai-review*.ts`, `params.ts` | 0042 |
-| `preset` у `build` и `investigate`; несуществующий отклоняется в `applyChecks` | `src/effects/{params,target,spawn}.ts`, `src/versions/checks-preset.ts` | 0042 |
-| Токены по тредам (`task_threads.tokens`, максимум из отчётов bb), сумма на карточке и в деталях | `src/usage/`, `src/store/threads.ts`, `src/board/token-fields.ts` | 0043 |
-| `tokenBudget` проекта, остановка `overBudget`, «Продолжить с новым лимитом» (`continueBudget`) | `src/effects/budget.ts`, `src/lifecycle/budget.ts`, `src/engine/budget.ts`, `src/versions/budget.ts` | 0043 |
+| `aiReview`: список `reviewers` (codex, затем claude-code), первый доступный; пометка в комментарии; `fallback: false` отключает; модель сборщика пропускается | `src/effects/ai-review*.ts`, `params.ts` | 0043 |
+| `preset` у `build` и `investigate`; несуществующий отклоняется в `applyChecks` | `src/effects/{params,target,spawn}.ts`, `src/versions/checks-preset.ts` | 0043 |
+| Токены по тредам (`task_threads.tokens`, максимум из отчётов bb), сумма на карточке и в деталях | `src/usage/`, `src/store/threads.ts`, `src/board/token-fields.ts` | 0044 |
+| `tokenBudget` проекта, остановка `overBudget`, «Продолжить с новым лимитом» (`continueBudget`) | `src/effects/budget.ts`, `src/lifecycle/budget.ts`, `src/engine/budget.ts`, `src/versions/budget.ts` | 0044 |
 
 Симуляция: `test/sim/review.sim.test.ts` (в `vitest.config.ts` добавлен путь `test/sim`).
-### Четвёртая волна: автономия агента и уведомления (ветка `feat/autonomy`, ADR 0042)
+### Четвёртая волна: автономия агента и уведомления (ветка `feat/autonomy`, ADR 0045)
 
 | Что | Где |
 |---|---|
@@ -76,6 +76,18 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 | Push-уведомления (настройка плагина `notify`), отметки в БД плагина, окно 60 с | `src/notify/*`, `src/server/{observer,index}.ts`, `src/engine/{projection,types,plugin}.ts` |
 
 Нужны flow с действиями `ask` (в стадии сборки) и `answer` (в `needs_human`): предложенные файлы лежат в `flows-proposed/` (применяет координатор, `flow apply`). Без них `ask` отказывает причиной шлюза, страховка пишет предупреждение в лог. Симуляция: `test/sim/autonomy.sim.test.ts`. Отчёт: `REPORT-autonomy.md`.
+### Ветка feat/planner: цель → план → подтверждение → запуск по зависимостям (ADR 0046, 0047)
+
+| Что | Где |
+|---|---|
+| Цель = эпик с записью плана; блоки `plan`, `approvePlan`, `rewritePlan`; stage-ы `planning`, `plan_review`, `epic` | `src/plan/`, `src/effects/plan*.ts`, предлагаемый flow `flows-proposed/planner.flow.json` (применяет координатор: `bb gaffer-bb flow apply`) |
+| Инструмент `gaffer_propose_plan` только для треда-планировщика (`agents.registerTool` + `agents.configure` по `pluginMetadata`) | `src/server/planner.ts`, `src/threads/*` (метаданные при spawn) |
+| Настройки `plannerModels` (порядок моделей), `plannerMaxTasks` (15) | `src/plan/settings.ts` |
+| Вход: кнопка «Новая цель», RPC `planCreate/planGet/planEdit/planRemove`, CLI `plan`, `plan-show` | `app/page/new-goal*.tsx`, `app/detail/plan/`, `src/board/plan-handlers.ts`, `src/cli/plan.ts` |
+| Зависимости: таблица `task_edges`, `tasks.autostart`, `relate/unrelate`, `blockedBy`, отказ старта, автозапуск, отмена зависимости → `needs_human` | `src/store/edges.ts`, `src/deps/`, `src/engine/schedule.ts`, `src/board/relations.ts` |
+| Новые миграции 12-15, внутренний эффект `block` | `src/store/sql-migrations-planner.ts`, `src/versions/*` |
+
+Новые места конфликтов: `src/store/sql.ts` (миграции добавляются в конец), `src/versions/union.ts` и тесты (`block` в списке внутренних эффектов), `src/engine/call-snapshot.ts`, `src/engine/projection.ts`, `src/effects/ports.ts` (порт `plans`), `src/board/handlers.ts`, `src/board/contract.ts`, `src/server/index.ts`, `vitest.config.ts` (include симуляций).
 
 ## Сборка и перезагрузка
 

@@ -9,12 +9,14 @@ export type Shown = {
 	engine: EngineState | null;
 	comments: Comment[];
 	threads: TaskThread[];
+	// Keys of the dependencies that are not done yet.
+	waiting?: string[];
 };
 
 // `pinned`: the stored stage's actions under the task's pin. Stage and actions come from the engine
 // when it has a stage (it may be a custom one the stored Stage enum lacks), else from the store.
 export const showText = (
-	{ task, labels, engine, comments, threads }: Shown,
+	{ task, labels, engine, comments, threads, waiting = [] }: Shown,
 	pinned: readonly EngineAction[],
 ) => {
 	const stage = engine?.stage ? engine.stage : task.stage;
@@ -28,6 +30,9 @@ export const showText = (
 		["Worktree", engine?.worktreePath ?? "-"],
 		["Attempts", engine?.attempts ?? 0],
 		["Reason", engine?.reason ?? "-"],
+		...(waiting.length > 0
+			? [["Waits for", waiting.join(", ")] as [string, string]]
+			: []),
 		["Actions", actions.map((action) => action.effect).join(", ") || "-"],
 		["Created", task.createdAt],
 	]);

@@ -78,7 +78,7 @@ const decide = async (
 ): Promise<Result<BoardData>> => {
 	const label = `AI review (${reply.reviewer.model}), round ${round}/${params.maxRounds}`;
 	const lead = reply.summary ? `Summary: ${reply.summary}\n\n` : "";
-	// A review by a fallback says so, with why the earlier reviewers did not run (ADR 0042).
+	// A review by a fallback says so, with why the earlier reviewers did not run (ADR 0043).
 	const substitute =
 		reply.replaced.length > 0
 			? `${substituteLine(reply.reviewer, reply.replaced)}\n\n`

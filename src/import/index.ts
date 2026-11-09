@@ -6,6 +6,7 @@ export {
 	contextComment,
 	IMPORT_AUTHOR,
 } from "./apply.js";
+export { bbCatalog } from "./bb.js";
 export { EXCERPT_CHARS, selectThreads } from "./candidates.js";
 export { type Catalog, type ProviderModels, pickModel } from "./models.js";
 export type { ProjectHint } from "./prompts.js";

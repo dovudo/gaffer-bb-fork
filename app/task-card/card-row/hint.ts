@@ -8,7 +8,8 @@ export const hintOf = (detail: TaskDetail) =>
 		attempt: detail.ledger?.attempt,
 		stopping: detail.stopping,
 		blockedBy:
-			kanbanColumnOf(detail) === Column.Todo
+			kanbanColumnOf(detail) === Column.Todo ||
+			kanbanColumnOf(detail) === Column.Backlog
 				? detail.deps
 						.filter((dep) => dep.column !== Column.Done)
 						.map((dep) => dep.key)

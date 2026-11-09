@@ -5,7 +5,7 @@ import {
 } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
 
-// Token use of a task (ADR 0043): the threads Gaffer launched for it (builder, reviewer, investigate).
+// Token use of a task (ADR 0044): the threads Gaffer launched for it (builder, reviewer, investigate).
 // A reference thread is the user's own imported session and is never counted.
 export const countedThreads = (threads: readonly TaskThread[]) =>
 	threads.filter((thread) => thread.presetName !== REFERENCE_PRESET);

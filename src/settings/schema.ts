@@ -2,7 +2,7 @@ import { isAbsolute } from "node:path";
 import { z } from "zod";
 import { AutoApprove, Delivery } from "./delivery.js";
 
-// How much a builder agent may ask a person (ADR 0042): strict hands it the autonomy rules, off leaves it as before.
+// How much a builder agent may ask a person (ADR 0045): strict hands it the autonomy rules, off leaves it as before.
 export enum Autonomy {
 	Strict = "strict",
 	Off = "off",

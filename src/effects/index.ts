@@ -19,6 +19,7 @@ export {
 	answerParams,
 	approvalGateParams,
 	approveParams,
+	approvePlanParams,
 	askParams,
 	buildParams,
 	checkPrParams,
@@ -30,15 +31,20 @@ export {
 	mergeParams,
 	notifyParams,
 	openPrParams,
+	planParams,
 	rebuildParams,
 	retryParams,
 	revertParams,
 	reworkParams,
+	rewritePlanParams,
 	stopThenParams,
 	verifyParams,
 	workdirParams,
 } from "./params.js";
-export type { Ports, Projects, TaskThreads } from "./ports.js";
+export { planEffect, planEffectWith } from "./plan.js";
+export { approvePlanEffect } from "./plan-approve.js";
+export { rewritePlanEffect } from "./plan-rewrite.js";
+export type { Plans, Ports, Projects, TaskThreads } from "./ports.js";
 export { storeProjects } from "./projects.js";
 export { rebuildEffect } from "./rebuild.js";
 export { retryEffect } from "./retry.js";

@@ -8,8 +8,8 @@ export type SpawnInput = {
 	prompt: string;
 	worktreePath: string;
 	hostId: string;
-	// Plugin metadata of the thread (bb.agents.configure reads it); absent for none.
-	metadata?: Record<string, string>;
+	// Plugin metadata seeded on the thread; bb.agents.configure reads it to pick the thread's rules and tools.
+	metadata?: Record<string, string | number | boolean>;
 };
 
 // What bb says a provider can run right now (bb provider models <provider>).

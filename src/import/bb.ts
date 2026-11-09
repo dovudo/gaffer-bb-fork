@@ -31,6 +31,9 @@ const attachedThreads = (store: Store) =>
 			.map((link) => link.threadId),
 	);
 
+// The catalog lives in threads/catalog.ts (shared with the AI review and the planner).
+export { bbCatalog };
+
 // bb's side of the import, read only except for the analyst threads it spawns.
 export const bbImportPorts = (
 	bb: BbPluginApi,

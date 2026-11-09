@@ -9,7 +9,7 @@ type Deps = {
 	warn: (message: string) => void;
 };
 
-// What the plugin does around the projection pass (ADR 0042): announce tasks that wait for a person and
+// What the plugin does around the projection pass (ADR 0045): announce tasks that wait for a person and
 // look for builder threads that wait for an answer. Each part fails on its own, never the pass.
 export const pluginObserver = ({ notifier, sweep, warn }: Deps): Observer => ({
 	task: (task, core) => {

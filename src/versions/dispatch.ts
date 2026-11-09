@@ -4,6 +4,7 @@ import type { BoardData } from "../flow/index.js";
 import type { FlowSpec } from "../spec/index.js";
 import { budgetResumeEffect } from "./budget.js";
 import {
+	blockEffect,
 	displaceEffect,
 	enterEffect,
 	pinnedOf,
@@ -60,5 +61,6 @@ export const dispatchers = (
 		[InternalEffect.Repin]: repinEffect(),
 		[InternalEffect.OverBudget]: overBudgetEffect(ports),
 		[InternalEffect.BudgetResume]: budgetResumeEffect(pinned),
+		[InternalEffect.Block]: blockEffect(),
 	};
 };

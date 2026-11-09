@@ -2,7 +2,7 @@ import type Database from "better-sqlite3";
 import { z } from "zod";
 
 // One row per task: the stage it was last seen in and whether that entry was announced. Kept in the
-// plugin's own database, created here (no shared migration), so it survives an engine restart (ADR 0042).
+// plugin's own database, created here (no shared migration), so it survives an engine restart (ADR 0045).
 export enum MarkState {
 	// Not in a stage that notifies.
 	Idle = "idle",

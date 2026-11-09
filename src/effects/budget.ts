@@ -34,7 +34,7 @@ export const budgetOf = (
 
 export const isOver = ({ used, limit }: BudgetState) => overBudget(used, limit);
 
-// Parks the task for a person and remembers the stage to come back to (ADR 0043).
+// Parks the task for a person and remembers the stage to come back to (ADR 0044).
 export const budgetStopResult = (
 	stage: string,
 	used: number,

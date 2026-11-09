@@ -6,7 +6,7 @@ import type { ContinueBudgetInput } from "./input-types.js";
 import type { WriteResult } from "./schema-detail.js";
 import type { BoardPorts } from "./types.js";
 
-// "Continue with a new limit" (ADR 0043): for a task the token budget stopped, sets its own limit and sends
+// "Continue with a new limit" (ADR 0044): for a task the token budget stopped, sets its own limit and sends
 // it back to the stage it was stopped in. A refusal (not stopped by the budget, limit not above the use) throws.
 export const budgetActions = (ports: BoardPorts) => ({
 	continueBudget: async (input: ContinueBudgetInput): Promise<WriteResult> => {
