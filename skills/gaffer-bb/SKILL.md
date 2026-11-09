@@ -64,6 +64,7 @@ bb gaffer-bb move ABC-12 todo
 
 - `plan --project ABC --goal-file ./goal.md [--notes-file ./architecture.md]` states a goal: a planner on a strong model reads the repository (read only) and proposes tasks with dependencies; the goal waits in `plan_review` for a person. `plan-show <key>` prints the plan. Approve with `action <key> approvePlan` (tasks go to the backlog) or `approvePlanStart` (they also start by themselves in dependency order), send back with `action <key> rewritePlan --comment "<text>"`. Run these only when a person asks.
 - A task with open dependencies cannot start: the refusal names them. Dependencies are `blockedBy` on `list`/board rows; the board's `relate`/`unrelate` manage them. A canceled dependency parks its not-yet-started dependents in `needs_human` (`зависимость KEY отменена`).
+- A task can carry a contract, the stored definition of done (goal, criteria with a way to check, gates, out of scope). `contract show <key> [--draft]` prints it; `contract set <key> --file <json>` is the owner's command (an agent thread of the task is refused, and a file with `status` or `evidence` is refused: only the evaluator sets those). Tasks made from a plan get a contract from their acceptance lines. Run `contract set` only when a person asks.
 
 ## Change the flow (only when a person asks)
 

@@ -1,5 +1,6 @@
 import type Database from "better-sqlite3";
 import { commentFunctions } from "./comments.js";
+import { contractFunctions } from "./contracts.js";
 import { coreTaskFunctions } from "./core-tasks.js";
 import { edgeFunctions } from "./edges.js";
 import { flowMigrationFunctions } from "./flow-migrations.js";
@@ -43,6 +44,7 @@ export const createStore = (db: Database.Database) => {
 		...tasks,
 		...edgeFunctions(db),
 		...planFunctions(db, tasks.createTask),
+		...contractFunctions(db),
 		...labelFunctions(db),
 		...commentFunctions(db),
 		...presetFunctions(db),

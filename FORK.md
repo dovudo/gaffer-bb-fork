@@ -166,6 +166,16 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 Проверено после выкладки: 300 файлов, 1823 теста (с Postgres), `tsc` обоих конфигов и `biome` чистые. Вживую: задача потока `ops` дошла до `check`, по ней ушло уведомление (отметка `sent`), счётчик «ждёт человека» её учёл (раньше не мог).
 Не проверено вживую: самопроверка влитого PR (нужен настоящий GitHub), парковка по исключению эффекта на настоящем ядре (симуляция на фейковом), красная строка ошибки в браузере, клон планировщика на удалённой машине.
 
+### Ветка feat/p1: контракт задачи (ADR 0050, фаза 1 `docs/plans/autonomy-loop.md`, `REPORT-p1.md`)
+
+Task contract: a structured, stored "what counts as done" (`src/contract/`, table `task_contracts`, migration id 18).
+Goal, criteria (each with a way to check), gates, assumptions, out of scope, runbook. The owner edits it with RPC
+`contractSave` or `bb gaffer-bb contract set <KEY> --file <json>` (`contract show <KEY> [--draft]` reads it); a
+builder thread of the task is refused, and no input can carry `status` or `evidence`: only the evaluator code
+(`recordEvaluation`, phase 3) sets them. The builder's seed prompt gets a `Definition of done` section built by
+`anchorBlock` when the task has a contract; `approvePlan` turns each `acceptance` line into an `inspect` criterion.
+The task detail has a read-only `Contract` section. A task without a contract behaves exactly as before.
+
 ## Сборка и перезагрузка
 
 ```sh

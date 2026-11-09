@@ -1,3 +1,4 @@
+import { readContract } from "../contract/index.js";
 import { autonomyRules, BUILDER_ROLE, seedPrompt } from "../prompt/index.js";
 import { Autonomy, type Settings } from "../settings/index.js";
 import { LiveStatus } from "../store/index.js";
@@ -34,6 +35,7 @@ export const spawnAgent = async (
 	const { task, project, preset } = target;
 	const title = options.title ?? `${task.key} · ${task.title}`;
 	const autonomous = options.builder && settings.autonomy === Autonomy.Strict;
+	const contract = options.builder ? readContract(store, task.id) : undefined;
 
 	const spawned = await run.step("spawn", async (): Promise<Spawned> => {
 		try {
@@ -55,6 +57,7 @@ export const spawnAgent = async (
 					presetInstructions: preset.instructions,
 					extraInstructions: options.extra,
 					...(autonomous ? { autonomy: autonomyRules(task.key) } : {}),
+					...(contract ? { contract } : {}),
 				}),
 				worktreePath: target.worktreePath,
 				hostId,

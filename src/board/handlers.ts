@@ -9,6 +9,7 @@ import { readHandlers } from "./reads.js";
 import { realProject } from "./real-project.js";
 import { relationHandlers } from "./relations.js";
 import { stubHandlers } from "./stubs.js";
+import { taskContractHandlers } from "./task-contract-handlers.js";
 import type { BoardPorts } from "./types.js";
 import { writeHandlers } from "./writes.js";
 
@@ -32,6 +33,7 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...importHandlers(ports),
 		...relationHandlers(ports),
 		...plans,
+		...taskContractHandlers(ports),
 		planCreate: realProject(plans.planCreate),
 		configGet: realProject(stubs.configGet),
 		configSet: realProject(stubs.configSet),

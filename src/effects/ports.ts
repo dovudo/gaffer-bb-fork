@@ -35,6 +35,8 @@ export type PortStore = Pick<
 	| "createPlanChild"
 	| "addEdge"
 	| "setAutostart"
+	| "getContractData"
+	| "addContractData"
 >;
 
 // What the planner needs from the plugin: its models in order of preference, what bb offers, the task limit.

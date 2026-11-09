@@ -1,3 +1,4 @@
+import { anchorBlock, type Contract } from "../contract/index.js";
 import type { Comment, Project, Task } from "../store/index.js";
 
 export type SeedInput = {
@@ -8,6 +9,8 @@ export type SeedInput = {
 	extraInstructions: string;
 	// The autonomy rules of a builder thread (ADR 0045); absent for other threads and autonomy off.
 	autonomy?: string;
+	// The task's contract (ADR 0050): its anchor opens the prompt as the Definition of done. Absent: no section.
+	contract?: Contract;
 };
 
 const RECENT_COMMENTS = 5;
@@ -29,6 +32,9 @@ export const seedPrompt = (input: SeedInput) => {
 	const { task } = input;
 	const sections = [
 		`# ${task.key} · ${task.title}`,
+		...(input.contract
+			? [section("Definition of done", anchorBlock(input.contract))]
+			: []),
 		section(
 			"Description",
 			task.description.trim() || "No description provided.",

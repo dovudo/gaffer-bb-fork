@@ -1,4 +1,5 @@
 import type { Effect } from "gaffer";
+import { addContract, draftFromPlanTask } from "../contract/index.js";
 import type { BoardData } from "../flow/index.js";
 import {
 	AUTHOR,
@@ -41,6 +42,9 @@ const createChildren = (
 			});
 
 			created[task.ref] = id;
+
+			// Also on a replay: a task made before a crash gets its contract, one that has it is left alone.
+			addContract(ports.store, id, draftFromPlanTask(task));
 
 			if (!existed) {
 				const keys = task.dependsOn.map((dep) => {

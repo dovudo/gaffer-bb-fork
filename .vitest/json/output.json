@@ -1,0 +1,706 @@
+{
+	"numTotalTestSuites": 28,
+	"numPassedTestSuites": 28,
+	"numFailedTestSuites": 0,
+	"numPendingTestSuites": 0,
+	"numTotalTests": 52,
+	"numPassedTests": 52,
+	"numFailedTests": 0,
+	"numPendingTests": 0,
+	"numTodoTests": 0,
+	"snapshot": {
+		"added": 0,
+		"failure": false,
+		"filesAdded": 0,
+		"filesRemoved": 0,
+		"filesRemovedList": [],
+		"filesUnmatched": 0,
+		"filesUpdated": 0,
+		"matched": 0,
+		"total": 0,
+		"unchecked": 0,
+		"uncheckedKeysByFile": [],
+		"unmatched": 0,
+		"updated": 0,
+		"didUpdate": false
+	},
+	"startTime": 1794264827985,
+	"success": true,
+	"testResults": [
+		{
+			"assertionResults": [
+				{
+					"ancestorTitles": ["anchorBlock"],
+					"fullName": "anchorBlock renders goal, out of scope, criteria with statuses and gates, in that order",
+					"status": "passed",
+					"title": "renders goal, out of scope, criteria with statuses and gates, in that order",
+					"duration": 2.061791999999997,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["anchorBlock"],
+					"fullName": "anchorBlock says so when nothing is out of scope and there are no gates, and leaves evidence out",
+					"status": "passed",
+					"title": "says so when nothing is out of scope and there are no gates, and leaves evidence out",
+					"duration": 0.433125000000004,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["anchorBlock"],
+					"fullName": "anchorBlock is the same text for the same contract, whatever else changed",
+					"status": "passed",
+					"title": "is the same text for the same contract, whatever else changed",
+					"duration": 0.4356250000000017,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["progressLine"],
+					"fullName": "progressLine counts passed and failed criteria",
+					"status": "passed",
+					"title": "counts passed and failed criteria",
+					"duration": 0.21737499999998988,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				}
+			],
+			"startTime": 1794264828515,
+			"endTime": 1794264828518.2173,
+			"status": "passed",
+			"message": "",
+			"name": "/Users/dov/.bb/plugins/environment-personal-workspace/host-data/workspaces/thr_k5nuwvj3sj/gaffer-stack/wt/p1/src/contract/anchor.test.ts"
+		},
+		{
+			"assertionResults": [
+				{
+					"ancestorTitles": ["who can change a criterion's status or evidence"],
+					"fullName": "who can change a criterion's status or evidence is not reachable from what a builder or an owner can call",
+					"status": "passed",
+					"title": "is not reachable from what a builder or an owner can call",
+					"duration": 27.872916000000004,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["who can change a criterion's status or evidence"],
+					"fullName": "who can change a criterion's status or evidence finds a writer where it is expected, so the scan above is not blind",
+					"status": "passed",
+					"title": "finds a writer where it is expected, so the scan above is not blind",
+					"duration": 3.909125000000003,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				}
+			],
+			"startTime": 1794264828366,
+			"endTime": 1794264828397.9092,
+			"status": "passed",
+			"message": "",
+			"name": "/Users/dov/.bb/plugins/environment-personal-workspace/host-data/workspaces/thr_k5nuwvj3sj/gaffer-stack/wt/p1/src/contract/boundary.test.ts"
+		},
+		{
+			"assertionResults": [
+				{
+					"ancestorTitles": ["applyEvaluation"],
+					"fullName": "applyEvaluation sets status and evidence of the judged criteria and leaves the rest",
+					"status": "passed",
+					"title": "sets status and evidence of the judged criteria and leaves the rest",
+					"duration": 3.81170800000001,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["applyEvaluation"],
+					"fullName": "applyEvaluation lists every problem and applies nothing: unknown id, repeat, passed or failed without evidence",
+					"status": "passed",
+					"title": "lists every problem and applies nothing: unknown id, repeat, passed or failed without evidence",
+					"duration": 0.3293329999999628,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["applyEvaluation"],
+					"fullName": "applyEvaluation refuses results that are not the right shape",
+					"status": "passed",
+					"title": "refuses results that are not the right shape",
+					"duration": 0.5097499999999968,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["recordEvaluation"],
+					"fullName": "recordEvaluation stores the verdict of the evaluator on the task's contract",
+					"status": "passed",
+					"title": "stores the verdict of the evaluator on the task's contract",
+					"duration": 14.669125000000008,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["recordEvaluation"],
+					"fullName": "recordEvaluation has nothing to record on a task without a contract, and stores nothing on a bad verdict",
+					"status": "passed",
+					"title": "has nothing to record on a task without a contract, and stores nothing on a bad verdict",
+					"duration": 2.1229999999999905,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				}
+			],
+			"startTime": 1794264828384,
+			"endTime": 1794264828405.123,
+			"status": "passed",
+			"message": "",
+			"name": "/Users/dov/.bb/plugins/environment-personal-workspace/host-data/workspaces/thr_k5nuwvj3sj/gaffer-stack/wt/p1/src/contract/evaluate.test.ts"
+		},
+		{
+			"assertionResults": [
+				{
+					"ancestorTitles": ["draftFromPlanTask"],
+					"fullName": "draftFromPlanTask makes each acceptance line an inspect criterion with the line as the way to check",
+					"status": "passed",
+					"title": "makes each acceptance line an inspect criterion with the line as the way to check",
+					"duration": 3.905333000000013,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["draftFromPlanTask"],
+					"fullName": "draftFromPlanTask stays valid for the largest task a plan allows",
+					"status": "passed",
+					"title": "stays valid for the largest task a plan allows",
+					"duration": 1.1212079999999958,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				}
+			],
+			"startTime": 1794264828544,
+			"endTime": 1794264828549.121,
+			"status": "passed",
+			"message": "",
+			"name": "/Users/dov/.bb/plugins/environment-personal-workspace/host-data/workspaces/thr_k5nuwvj3sj/gaffer-stack/wt/p1/src/contract/from-plan.test.ts"
+		},
+		{
+			"assertionResults": [
+				{
+					"ancestorTitles": ["saveDraft"],
+					"fullName": "saveDraft round trips: what is saved is what is read, all pending, approved",
+					"status": "passed",
+					"title": "round trips: what is saved is what is read, all pending, approved",
+					"duration": 19.307209,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["saveDraft"],
+					"fullName": "saveDraft stores nothing when the draft has problems and lists them all",
+					"status": "passed",
+					"title": "stores nothing when the draft has problems and lists them all",
+					"duration": 1.919791000000032,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["saveDraft"],
+					"fullName": "saveDraft keeps status and evidence of criteria that did not change and resets edited ones",
+					"status": "passed",
+					"title": "keeps status and evidence of criteria that did not change and resets edited ones",
+					"duration": 2.6608329999999683,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["saveDraft"],
+					"fullName": "saveDraft resets a criterion whose check changed, and a new one starts pending",
+					"status": "passed",
+					"title": "resets a criterion whose check changed, and a new one starts pending",
+					"duration": 3.354499999999973,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["saveDraft"],
+					"fullName": "saveDraft refuses status and evidence in what an owner saves, and leaves the stored ones alone",
+					"status": "passed",
+					"title": "refuses status and evidence in what an owner saves, and leaves the stored ones alone",
+					"duration": 2.1596660000000156,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				}
+			],
+			"startTime": 1794264828383,
+			"endTime": 1794264828412.1597,
+			"status": "passed",
+			"message": "",
+			"name": "/Users/dov/.bb/plugins/environment-personal-workspace/host-data/workspaces/thr_k5nuwvj3sj/gaffer-stack/wt/p1/src/contract/save.test.ts"
+		},
+		{
+			"assertionResults": [
+				{
+					"ancestorTitles": ["validateDraft"],
+					"fullName": "validateDraft accepts a complete draft and fills the defaults of a minimal one",
+					"status": "passed",
+					"title": "accepts a complete draft and fills the defaults of a minimal one",
+					"duration": 6.263915999999995,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["validateDraft"],
+					"fullName": "validateDraft numbers criteria without an id around the ids that are taken",
+					"status": "passed",
+					"title": "numbers criteria without an id around the ids that are taken",
+					"duration": 0.41945899999998915,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["validateDraft"],
+					"fullName": "validateDraft refuses an empty goal and a criterion with no way to check",
+					"status": "passed",
+					"title": "refuses an empty goal and a criterion with no way to check",
+					"duration": 0.7805830000000071,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["validateDraft"],
+					"fullName": "validateDraft refuses no criteria and more than 20",
+					"status": "passed",
+					"title": "refuses no criteria and more than 20",
+					"duration": 0.554916999999989,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["validateDraft"],
+					"fullName": "validateDraft refuses a repeated id, even next to other problems",
+					"status": "passed",
+					"title": "refuses a repeated id, even next to other problems",
+					"duration": 0.24866599999998584,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["validateDraft"],
+					"fullName": "validateDraft refuses an unknown kind and says that status and evidence are the evaluator's",
+					"status": "passed",
+					"title": "refuses an unknown kind and says that status and evidence are the evaluator's",
+					"duration": 0.9971670000000188,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["validateDraft"],
+					"fullName": "validateDraft refuses things that are not a contract at all",
+					"status": "passed",
+					"title": "refuses things that are not a contract at all",
+					"duration": 0.19200000000000728,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["validateContract"],
+					"fullName": "validateContract checks a stored contract, including unique ids",
+					"status": "passed",
+					"title": "checks a stored contract, including unique ids",
+					"duration": 1.0429579999999987,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				}
+			],
+			"startTime": 1794264828247,
+			"endTime": 1794264828257.043,
+			"status": "passed",
+			"message": "",
+			"name": "/Users/dov/.bb/plugins/environment-personal-workspace/host-data/workspaces/thr_k5nuwvj3sj/gaffer-stack/wt/p1/src/contract/validate.test.ts"
+		},
+		{
+			"assertionResults": [
+				{
+					"ancestorTitles": ["contract set and show"],
+					"fullName": "contract set and show sets a contract from a file and shows it as text, JSON and an editable draft",
+					"status": "passed",
+					"title": "sets a contract from a file and shows it as text, JSON and an editable draft",
+					"duration": 18.788832999999954,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract set and show"],
+					"fullName": "contract set and show the draft that show prints is what set takes back",
+					"status": "passed",
+					"title": "the draft that show prints is what set takes back",
+					"duration": 5.2531249999999545,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract set and show"],
+					"fullName": "contract set and show lists every problem of an invalid file and stores nothing",
+					"status": "passed",
+					"title": "lists every problem of an invalid file and stores nothing",
+					"duration": 2.2976670000000468,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract set and show"],
+					"fullName": "contract set and show says when the file is not JSON or cannot be read",
+					"status": "passed",
+					"title": "says when the file is not JSON or cannot be read",
+					"duration": 1.8182920000000422,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract set and show"],
+					"fullName": "contract set and show refuses a file that carries status or evidence",
+					"status": "passed",
+					"title": "refuses a file that carries status or evidence",
+					"duration": 2.125,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract set and show"],
+					"fullName": "contract set and show an agent thread of the task cannot change its contract; the owner and other threads can",
+					"status": "passed",
+					"title": "an agent thread of the task cannot change its contract; the owner and other threads can",
+					"duration": 3.6987080000000105,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract set and show"],
+					"fullName": "contract set and show keeps what the evaluator wrote for criteria the file did not change",
+					"status": "passed",
+					"title": "keeps what the evaluator wrote for criteria the file did not change",
+					"duration": 2.655332999999928,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				}
+			],
+			"startTime": 1794264828862,
+			"endTime": 1794264828898.6553,
+			"status": "passed",
+			"message": "",
+			"name": "/Users/dov/.bb/plugins/environment-personal-workspace/host-data/workspaces/thr_k5nuwvj3sj/gaffer-stack/wt/p1/src/cli/contract.test.ts"
+		},
+		{
+			"assertionResults": [
+				{
+					"ancestorTitles": ["contractGet and contractSave"],
+					"fullName": "contractGet and contractSave round trips a contract, reads null without one, and the view matches the schema",
+					"status": "passed",
+					"title": "round trips a contract, reads null without one, and the view matches the schema",
+					"duration": 18.613249999999994,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contractGet and contractSave"],
+					"fullName": "contractGet and contractSave refuses an invalid contract with every problem and stores nothing",
+					"status": "passed",
+					"title": "refuses an invalid contract with every problem and stores nothing",
+					"duration": 2.8617080000000215,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contractGet and contractSave"],
+					"fullName": "contractGet and contractSave does not accept a status or evidence in its input at all",
+					"status": "passed",
+					"title": "does not accept a status or evidence in its input at all",
+					"duration": 0.5327499999999645,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contractGet and contractSave"],
+					"fullName": "contractGet and contractSave saving again keeps what the evaluator wrote on criteria that did not change",
+					"status": "passed",
+					"title": "saving again keeps what the evaluator wrote on criteria that did not change",
+					"duration": 2.9147500000000264,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				}
+			],
+			"startTime": 1794264828865,
+			"endTime": 1794264828889.9148,
+			"status": "passed",
+			"message": "",
+			"name": "/Users/dov/.bb/plugins/environment-personal-workspace/host-data/workspaces/thr_k5nuwvj3sj/gaffer-stack/wt/p1/src/board/task-contract.test.ts"
+		},
+		{
+			"assertionResults": [
+				{
+					"ancestorTitles": ["seedPrompt"],
+					"fullName": "seedPrompt has a Definition of done section from the anchor when the task has a contract",
+					"status": "passed",
+					"title": "has a Definition of done section from the anchor when the task has a contract",
+					"duration": 1.3300839999999994,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["seedPrompt"],
+					"fullName": "seedPrompt is exactly the old prompt for a task without a contract",
+					"status": "passed",
+					"title": "is exactly the old prompt for a task without a contract",
+					"duration": 0.21025000000000205,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				}
+			],
+			"startTime": 1794264828259,
+			"endTime": 1794264828260.33,
+			"status": "passed",
+			"message": "",
+			"name": "/Users/dov/.bb/plugins/environment-personal-workspace/host-data/workspaces/thr_k5nuwvj3sj/gaffer-stack/wt/p1/src/prompt/seed.test.ts"
+		},
+		{
+			"assertionResults": [
+				{
+					"ancestorTitles": ["task contracts in the store"],
+					"fullName": "task contracts in the store keeps a body per task and stamps approval only when asked",
+					"status": "passed",
+					"title": "keeps a body per task and stamps approval only when asked",
+					"duration": 10.553416999999996,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["task contracts in the store"],
+					"fullName": "task contracts in the store adds a first contract once and never overwrites one",
+					"status": "passed",
+					"title": "adds a first contract once and never overwrites one",
+					"duration": 1.8180830000000014,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["task contracts in the store"],
+					"fullName": "task contracts in the store goes away with its task",
+					"status": "passed",
+					"title": "goes away with its task",
+					"duration": 1.9829170000000147,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				}
+			],
+			"startTime": 1794264828444,
+			"endTime": 1794264828457.983,
+			"status": "passed",
+			"message": "",
+			"name": "/Users/dov/.bb/plugins/environment-personal-workspace/host-data/workspaces/thr_k5nuwvj3sj/gaffer-stack/wt/p1/src/store/contracts.test.ts"
+		},
+		{
+			"assertionResults": [
+				{
+					"ancestorTitles": ["contract: owner's storage and RPC"],
+					"fullName": "contract: owner's storage and RPC saves and reads a contract back through the board RPCs",
+					"status": "passed",
+					"title": "saves and reads a contract back through the board RPCs",
+					"duration": 21.217292000000043,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract: owner's storage and RPC"],
+					"fullName": "contract: owner's storage and RPC an invalid contract is refused with every problem and nothing is stored",
+					"status": "passed",
+					"title": "an invalid contract is refused with every problem and nothing is stored",
+					"duration": 4.872042000000079,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract: owner's storage and RPC"],
+					"fullName": "contract: owner's storage and RPC an owner's edit resets only the criteria it edited",
+					"status": "passed",
+					"title": "an owner's edit resets only the criteria it edited",
+					"duration": 4.096292000000062,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": [
+						"contract: the builder cannot set status or evidence"
+					],
+					"fullName": "contract: the builder cannot set status or evidence neither the RPC nor the CLI accepts them, and a builder thread cannot use the CLI at all",
+					"status": "passed",
+					"title": "neither the RPC nor the CLI accepts them, and a builder thread cannot use the CLI at all",
+					"duration": 7.22099999999989,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": [
+						"contract: the builder cannot set status or evidence"
+					],
+					"fullName": "contract: the builder cannot set status or evidence a clean file from the builder's thread does not touch an evaluated contract either",
+					"status": "passed",
+					"title": "a clean file from the builder's thread does not touch an evaluated contract either",
+					"duration": 6.454334000000017,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract: plan approval"],
+					"fullName": "contract: plan approval makes a contract of each plan task's acceptance lines and keeps them in the description",
+					"status": "passed",
+					"title": "makes a contract of each plan task's acceptance lines and keeps them in the description",
+					"duration": 10.451000000000022,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract: plan approval"],
+					"fullName": "contract: plan approval a crash in the middle of approval and the replay leave one contract per task, owner edits kept",
+					"status": "passed",
+					"title": "a crash in the middle of approval and the replay leave one contract per task, owner edits kept",
+					"duration": 5.658416999999986,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract: the builder's prompt"],
+					"fullName": "contract: the builder's prompt carries the anchor as Definition of done when the task has a contract",
+					"status": "passed",
+					"title": "carries the anchor as Definition of done when the task has a contract",
+					"duration": 5.0027919999999995,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract: the builder's prompt"],
+					"fullName": "contract: the builder's prompt shows the criteria with the statuses the evaluator set",
+					"status": "passed",
+					"title": "shows the criteria with the statuses the evaluator set",
+					"duration": 2.899334000000067,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				},
+				{
+					"ancestorTitles": ["contract: the builder's prompt"],
+					"fullName": "contract: the builder's prompt a task without a contract gets no section and no mention of one",
+					"status": "passed",
+					"title": "a task without a contract gets no section and no mention of one",
+					"duration": 2.683750000000032,
+					"failureMessages": [],
+					"meta": {},
+					"tags": [],
+					"benchmarks": []
+				}
+			],
+			"startTime": 1794264828891,
+			"endTime": 1794264828961.6838,
+			"status": "passed",
+			"message": "",
+			"name": "/Users/dov/.bb/plugins/environment-personal-workspace/host-data/workspaces/thr_k5nuwvj3sj/gaffer-stack/wt/p1/test/sim/contract.sim.test.ts"
+		}
+	]
+}

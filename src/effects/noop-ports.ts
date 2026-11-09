@@ -21,6 +21,8 @@ const noopStore: PortStore = {
 	},
 	addEdge: () => false,
 	setAutostart: () => {},
+	getContractData: () => undefined,
+	addContractData: () => false,
 };
 
 export const noopPorts: Ports = {

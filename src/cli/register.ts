@@ -4,6 +4,7 @@ import { CHANGED_CHANNEL } from "../engine/index.js";
 import { actionCommands } from "./actions.js";
 import { askCommand } from "./ask.js";
 import { commentCommand } from "./comments.js";
+import { contractCommands } from "./contract.js";
 import { bbReadFile } from "./files.js";
 import { flowCommands } from "./flow.js";
 import { machineCommands } from "./machine.js";
@@ -28,6 +29,7 @@ export const cliSpec = (deps: CliDeps) =>
 			...projectCommands(deps),
 			...taskCommands(deps),
 			comment: commentCommand(deps),
+			...contractCommands(deps),
 			ask: askCommand(deps),
 			...actionCommands(deps),
 			plan: planCreate(deps),
