@@ -25,6 +25,8 @@ export enum BlockKind {
 	Custom = "custom",
 	// The built-in cross-model review of the task's diff by a reviewer thread.
 	AiReview = "aiReview",
+	// A plain per-task directory, no git (operations flows).
+	Workdir = "workdir",
 }
 
 // `schema` types BlockParams (and the flow spec's upfront check); `create` validates, then builds.

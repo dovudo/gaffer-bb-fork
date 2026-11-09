@@ -44,3 +44,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0038](0038-all-projects-tracker.md) | Virtual "all projects" tracker | Proposed |
 | [0039](0039-built-in-ai-review.md) | Built-in AI review block | Proposed |
 | [0040](0040-projects-on-another-machine.md) | Projects on another machine | Proposed |
+| [0041](0041-import-unfinished-threads.md) | Import unfinished threads | Proposed |

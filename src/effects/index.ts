@@ -25,6 +25,7 @@ export {
 	reworkParams,
 	stopThenParams,
 	verifyParams,
+	workdirParams,
 } from "./params.js";
 export type { Ports, Projects, TaskThreads } from "./ports.js";
 export { storeProjects } from "./projects.js";
@@ -36,3 +37,4 @@ export { taskSettings } from "./settings.js";
 export { gotoEffect, stopThenEffect } from "./simple.js";
 export { LIVE, stopTaskThreads } from "./stop-threads.js";
 export { verifyEffect } from "./verify.js";
+export { workdirEffect } from "./workdir.js";

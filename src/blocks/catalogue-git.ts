@@ -9,6 +9,8 @@ import {
 	revertParams,
 	verifyEffect,
 	verifyParams,
+	workdirEffect,
+	workdirParams,
 } from "../effects/index.js";
 import { block } from "./block.js";
 import { BlockKind } from "./types.js";
@@ -19,4 +21,5 @@ export const gitBlocks = {
 	[BlockKind.Approve]: block(approveParams, approveEffect),
 	[BlockKind.Merge]: block(mergeParams, mergeEffect),
 	[BlockKind.Revert]: block(revertParams, revertEffect),
+	[BlockKind.Workdir]: block(workdirParams, workdirEffect),
 };

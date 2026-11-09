@@ -25,4 +25,6 @@ export type BoardData = {
 	flowVersionId?: number | null;
 	// The AI review round of the current cycle; null after a pass or a hand-off to a person.
 	aiReviewRound?: number | null;
+	// The task works in a plain directory (workdir block): no branch, no commits, no merge.
+	noGit?: boolean;
 };

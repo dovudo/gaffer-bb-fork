@@ -1,6 +1,11 @@
 import type { Effect } from "gaffer";
 import type { BoardData } from "../flow/index.js";
-import { steerText, workspaceRules } from "../prompt/index.js";
+import {
+	plainRules,
+	plainSteerText,
+	steerText,
+	workspaceRules,
+} from "../prompt/index.js";
 import type { Ports } from "./ports.js";
 import { readSettings } from "./settings.js";
 import { needsHuman } from "./shared.js";
@@ -35,11 +40,18 @@ export const buildEffect = (
 	run: async (run) => {
 		const { step } = run;
 		const { data } = run.task;
-		const { threadId, worktreePath, branch } = data;
+		const { threadId, worktreePath, branch, noGit } = data;
 
-		if (!worktreePath || !branch) {
+		if (!worktreePath || (!branch && !noGit)) {
 			return needsHuman("build: the task has no worktree");
 		}
+
+		const rules = branch
+			? workspaceRules(worktreePath, branch)
+			: plainRules(worktreePath);
+		const steer = branch
+			? steerText(data.reason, worktreePath, branch)
+			: plainSteerText(data.reason, worktreePath);
 
 		// Before the thread check, so an unconfigured project reaches no agent.
 		const read = await readSettings(ports, run);
@@ -53,10 +65,7 @@ export const buildEffect = (
 			(await step("check thread", () => isAlive(ports, threadId)))
 		) {
 			await step("steer thread", async () => {
-				await ports.agents.send(
-					threadId,
-					steerText(data.reason, worktreePath, branch),
-				);
+				await ports.agents.send(threadId, steer);
 
 				return true;
 			});
@@ -66,7 +75,7 @@ export const buildEffect = (
 
 		const previous = data.reason ? `Previous attempt: ${data.reason}. ` : "";
 		const spawned = await spawnAgent(ports, run, read.settings, {
-			extra: previous + workspaceRules(worktreePath, branch),
+			extra: previous + rules,
 		});
 
 		if ("error" in spawned) {

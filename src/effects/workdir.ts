@@ -1,0 +1,63 @@
+import path from "node:path";
+import type { Effect } from "gaffer";
+import type { BoardData } from "../flow/index.js";
+import type { Ports } from "./ports.js";
+import { messageOf, say } from "./say.js";
+import { readSettings } from "./settings.js";
+import { needsHuman } from "./shared.js";
+import type { WorkdirParams } from "./types.js";
+
+const quoted = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
+
+// A task's own directory without git: <worktreeRoot>/<key>, made on the project's machine. The task needs
+// no repository; build then runs the agent there with plain rules (no branch, no commits).
+export const workdirEffect = (
+	ports: Ports,
+	{ next }: WorkdirParams,
+): Effect<BoardData> => ({
+	run: async (run) => {
+		const { taskId } = run.task.data;
+
+		try {
+			const read = await readSettings(ports, run);
+
+			if ("error" in read) {
+				throw new Error(read.error);
+			}
+
+			const task = ports.store.getTaskById(taskId);
+
+			if (!task) {
+				throw new Error(`task ${taskId} not found`);
+			}
+
+			const directory = path.posix.join(read.settings.worktreeRoot, task.key);
+			const made = await run.step("make directory", (signal) =>
+				ports.git.run(`mkdir -p ${quoted(directory)}`, "/", signal),
+			);
+
+			if (!made.ok) {
+				throw new Error(made.output.trim() || "mkdir failed");
+			}
+
+			await say(ports, run, `working directory ${directory} (no git)`);
+
+			return {
+				data: ({ threadId: _previous, ...latest }) => ({
+					...latest,
+					worktreePath: directory,
+					noGit: true,
+					attempts: 0,
+					reason: null,
+				}),
+				goto: next,
+			};
+		} catch (error) {
+			const reason = `workdir failed: ${messageOf(error)}`;
+
+			await say(ports, run, reason);
+
+			return needsHuman(reason);
+		}
+	},
+});

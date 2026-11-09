@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { FilterBar } from "../filter-bar/index.js";
+import { ImportButton } from "./import-panel.js";
 import { NewTask } from "./new-task.js";
 import type { BoardControlsProps } from "./types-header.js";
 import { ViewToggle } from "./view-toggle.js";
@@ -26,5 +27,6 @@ export const BoardControls = (props: BoardControlsProps): ReactNode => (
 				onCreate={props.onCreate}
 			/>
 		)}
+		<ImportButton trackers={props.trackers ?? []} />
 	</>
 );

@@ -1,5 +1,6 @@
 import type { Engine } from "../engine/index.js";
 import type { Git } from "../git/index.js";
+import type { ImportService } from "../import/service.js";
 import type { SetupPorts } from "../setup/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
@@ -23,6 +24,8 @@ export type BoardPorts = {
 	sourcePath: SetupPorts["sourcePath"];
 	// bb host names by id, for showing a project's machine; absent shows the id.
 	hostNames?: () => Promise<ReadonlyMap<string, string>>;
+	// "Разобрать незавершённое" (ADR 0041); absent refuses the import RPCs.
+	imports?: ImportService;
 };
 
 // A task's readable pin and the stage id it is in (pinnedStage).

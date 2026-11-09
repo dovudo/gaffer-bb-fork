@@ -89,3 +89,6 @@ export const aiReviewParams = z.strictObject({
 	onUnavailable: z.enum(["human", "pass"]).default("human"),
 	author: z.string().min(1).max(80).default("Sol · AI review"),
 });
+
+// A plain per-task directory instead of a git worktree (operations without a repository).
+export const workdirParams = z.strictObject({ next: stage });

@@ -27,6 +27,7 @@ export const base: {
 		pass: "x",
 		fail: "x",
 	},
+	[BlockKind.Workdir]: { next: "x" },
 	[BlockKind.AiReview]: {
 		pass: "x",
 		fail: "x",

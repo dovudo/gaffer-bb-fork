@@ -19,6 +19,7 @@ import type {
 	reworkParams,
 	stopThenParams,
 	verifyParams,
+	workdirParams,
 } from "./params.js";
 
 // The JSON-serializable result of the durable `settings` step.
@@ -60,3 +61,4 @@ export type RetryParams = z.infer<typeof retryParams>;
 export type RevertParams = z.infer<typeof revertParams>;
 export type CustomParams = z.infer<typeof customParams>;
 export type AiReviewParams = z.infer<typeof aiReviewParams>;
+export type WorkdirParams = z.infer<typeof workdirParams>;

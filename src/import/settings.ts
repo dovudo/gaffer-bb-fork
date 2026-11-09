@@ -1,0 +1,67 @@
+import { DEFAULT_DAYS, DEFAULT_MODELS, type ModelChoice } from "./types.js";
+
+// One `provider/model` per line (or comma separated), in order of preference.
+export const modelListText = (choices: readonly ModelChoice[]) =>
+	choices.map((choice) => `${choice.provider}/${choice.model}`).join("\n");
+
+export const parseModelList = (
+	text: string | null | undefined,
+	fallback: readonly ModelChoice[],
+): ModelChoice[] => {
+	const entries = (text ?? "")
+		.split(/[\n,]/)
+		.map((entry) => entry.trim())
+		.filter(Boolean);
+	const parsed = entries.flatMap((entry) => {
+		const slash = entry.indexOf("/");
+
+		if (slash <= 0 || slash === entry.length - 1) {
+			return [];
+		}
+
+		return [
+			{
+				provider: entry.slice(0, slash).trim(),
+				model: entry.slice(slash + 1).trim(),
+			},
+		];
+	});
+
+	return parsed.length > 0 ? parsed : [...fallback];
+};
+
+export const parseDays = (value: number | null | undefined) =>
+	value !== null &&
+	value !== undefined &&
+	Number.isInteger(value) &&
+	value >= 1 &&
+	value <= 365
+		? value
+		: DEFAULT_DAYS;
+
+// The plugin settings (Settings → Installed plugins → Gaffer, or bb plugin config gaffer-bb set …).
+export const IMPORT_SETTINGS = {
+	importCheapModels: {
+		type: "string",
+		label: "Разбор незавершённого: дешёвые модели (отбор)",
+		description:
+			"provider/model по одной в строке, по порядку предпочтения; берётся первая доступная.",
+		experimental_multiline: true,
+		default: modelListText(DEFAULT_MODELS.cheap),
+	},
+	importStrongModels: {
+		type: "string",
+		label: "Разбор незавершённого: сильные модели (анализ)",
+		description:
+			"provider/model по одной в строке, по порядку предпочтения; берётся первая доступная.",
+		experimental_multiline: true,
+		default: modelListText(DEFAULT_MODELS.strong),
+	},
+	importAnalystProject: {
+		type: "string",
+		label: "Разбор незавершённого: проект для тредов-аналитиков",
+		description:
+			"Префикс Gaffer-проекта, к bb-проекту которого относятся треды-аналитики (они работают на этой машине в пустом каталоге данных плагина); пусто — первый настроенный проект.",
+		default: "",
+	},
+} as const;

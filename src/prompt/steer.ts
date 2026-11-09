@@ -1,4 +1,4 @@
-import { workspaceRules } from "./rules.js";
+import { plainRules, workspaceRules } from "./rules.js";
 
 // Sent to the live build thread when the task re-enters building.
 export const steerText = (
@@ -7,6 +7,13 @@ export const steerText = (
 	branch: string,
 ) =>
 	`Verify failed / changes requested: ${reason ?? "continue the task"}. Fix it in ${worktreePath} and commit. ${workspaceRules(worktreePath, branch)}`;
+
+// The steer for a task without git (workdir block).
+export const plainSteerText = (
+	reason: string | null | undefined,
+	directory: string,
+) =>
+	`Changes requested: ${reason ?? "continue the task"}. ${plainRules(directory)}`;
 
 export const reworkReason = (latestUserComment: string | undefined) =>
 	latestUserComment

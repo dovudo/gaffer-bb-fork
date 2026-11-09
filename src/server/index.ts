@@ -1,5 +1,7 @@
+import path from "node:path";
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { boardMark, boardRealtime, registerBoard } from "../board/index.js";
+import type { BoardPorts } from "../board/types.js";
 import { registerCli } from "../cli/index.js";
 import { pluginPlace } from "../core/index.js";
 import { bindGit, realExec } from "../git/index.js";
@@ -11,6 +13,7 @@ import { bbThreads } from "../threads/index.js";
 import { engineHost } from "./engine-host.js";
 import { engineRef } from "./engine-ref.js";
 import { registerEvents } from "./events.js";
+import { importWiring } from "./imports.js";
 import { PASS_INTERVAL_MS, registerService } from "./service.js";
 import { sourcePathOf } from "./source-path.js";
 
@@ -46,7 +49,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	});
 
 	registerRpc(bb, current);
-	registerBoard(bb, {
+	const boardPorts: BoardPorts = {
 		store,
 		engine: current,
 		threads,
@@ -67,7 +70,16 @@ export const setupPlugin = (bb: BbPluginApi) => {
 					(item) => [item.id, item.name] as const,
 				),
 			),
-	});
+	};
+
+	boardPorts.imports = importWiring(
+		bb,
+		store,
+		threads,
+		boardPorts,
+		path.join(path.dirname(db.name), "import-analyst"),
+	);
+	registerBoard(bb, boardPorts);
 	registerCli(bb, {
 		store,
 		engine: current,

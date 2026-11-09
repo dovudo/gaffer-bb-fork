@@ -19,12 +19,26 @@
 
 Подробности решения — `docs/adr/0038-all-projects-tracker.md`.
 
+### Вторая волна: сервер, встроенное ревью, разбор тредов (2026-11-09, `RUN-REPORT-remote-import.md`)
+
+| Коммит | Что | Зачем |
+|---|---|---|
+| `3586950` | Postgres движка — в `<данные плагина>/postgres` вместо `$TMPDIR`; каталог без `PG_VERSION` откладывается в `*.broken-<ms>` | macOS вычищал файлы из `$TMPDIR`, движок не стартовал. |
+| `9c26033`, `91ae81b` | Блок `aiReview` (ADR 0039): Sol-ревью в движке, diff через порт git, сбой ревью → `needs_human` | Ревью без скрипта в репозитории; непроверенное не проходит как проверенное. |
+| `2665ffb` | Проект на другой машине (ADR 0040): `settings --machine`, `host.ts` (`bb.host`), удалённые git и скрипты, маршрутизация портов по задаче, `machine check`, машина в форме новой задачи | Проекты на сервере. |
+| (этот коммит) | Разбор незавершённых тредов (ADR 0041): сканирование, отбор дешёвой моделью, анализ сильной, создание в бэклоге, запуск по подтверждению; блок `workdir` и режим `build` без git | Задачи из накопившихся сессий; поток «операции без git». |
+
+Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, встроенный `aiReview`), `claude-sol.v2.flow.json` (старый, со скриптом), `ops.flow.json`.
+
+Новые места конфликтов с upstream: `src/blocks/block.ts` (маршрутизация `Ports.route`), `src/effects/build.ts` (режим `noGit`), `src/board/reads.ts` (`projects` асинхронный, поле `machine`), `src/server/index.ts`, `src/settings/schema.ts` (`machineId`), `package.json` (`bb.host`).
+
 ## Сборка и перезагрузка
 
 ```sh
 cd gaffer-stack/gaffer-bb
 npx biome check . && npx --no-install tsc --noEmit && npx --no-install tsc --noEmit -p tsconfig.plugin.json
 npx vitest run            # интеграционные тесты с Postgres/сокетами падают внутри песочницы агента — см. отчёт
+                          # после упавшего прогона: ipcs -m -a, ipcrm -m только для NATTCH 0 с мёртвым CPID
 bb plugin build .
 bb plugin reload gaffer-bb
 bb gaffer-bb status       # ждать "Engine ready" (10–60 с)

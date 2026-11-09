@@ -106,3 +106,5 @@ A custom action runs from the board, a stage's `onEnter`, or `bb gaffer-bb actio
 - With `--json` a failure prints `{"ok":false,"error":{"code","message","hint"}}` on stdout.
 - One comment per milestone: what changed or was learned, what was validated, remaining risk. No progress pings.
 - Link a task in answers with its key, for example `ABC-12`.
+- "Разобрать незавершённое" (board button; RPCs importScan, importAnalyze, importRun, importApply, importStart): scans bb root threads that are not running, archived, Gaffer's own or attached; on an explicit press a cheap model sorts them and a strong model proposes tasks for the unfinished ones. Create puts chosen proposals in the backlog without starting them; start is a separate confirmed action. Models: plugin settings importCheapModels / importStrongModels (`bb plugin config gaffer-bb`).
+- Flows without git: block `workdir` (`{ "block": "workdir", "params": { "next": "working" } }`) gives the task a plain directory under the worktree root; `build` then works there without a branch (see gaffer-stack/flows/ops.flow.json).

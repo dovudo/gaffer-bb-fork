@@ -1,3 +1,8 @@
-export { workspaceRules } from "./rules.js";
+export { plainRules, workspaceRules } from "./rules.js";
 export { type SeedInput, seedPrompt } from "./seed.js";
-export { rebuildReason, reworkReason, steerText } from "./steer.js";
+export {
+	plainSteerText,
+	rebuildReason,
+	reworkReason,
+	steerText,
+} from "./steer.js";

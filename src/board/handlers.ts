@@ -2,6 +2,7 @@ import { setupHandlers } from "../setup/index.js";
 import { buildActions } from "./actions.js";
 import { specActionHandlers } from "./actions-flow.js";
 import { closeActions } from "./close-actions.js";
+import { importHandlers } from "./import-handlers.js";
 import { readHandlers } from "./reads.js";
 import { realProject } from "./real-project.js";
 import { stubHandlers } from "./stubs.js";
@@ -23,6 +24,7 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...specActionHandlers(ports),
 		...closeActions(ports),
 		...stubs,
+		...importHandlers(ports),
 		configGet: realProject(stubs.configGet),
 		configSet: realProject(stubs.configSet),
 		configReset: realProject(stubs.configReset),

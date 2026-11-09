@@ -19,4 +19,5 @@ export const stageKeys = {
 	// Optional fail: without it a failure goes to needs_human.
 	[BlockKind.Custom]: ["pass", "fail"],
 	[BlockKind.AiReview]: ["pass", "fail"],
+	[BlockKind.Workdir]: ["next"],
 } satisfies StageKeys;
