@@ -5,7 +5,7 @@ import { InternalEffect, type Pinned, stageOf } from "../versions/index.js";
 const SHOWN = 500;
 
 export const effectFailedReason = ({ effect, message }: EffectError) =>
-	`Эффект ${effect} упал: ${message}`;
+	`Effect ${effect} crashed: ${message}`;
 
 // The core keeps the last exception of an effect in `lastError` and never clears it for another effect's
 // success (ADR 0013), so an old one lingers after the task moved on. This is the failure that is still the

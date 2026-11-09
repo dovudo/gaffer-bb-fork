@@ -40,10 +40,10 @@ describe("findPr", () => {
 
 		expect(await findPr(none, "/wt", "x", signal)).toBeNull();
 		expect(await findPr(down, "/wt", "x", signal)).toEqual({
-			error: "gh pr view не удался: dial tcp: timeout",
+			error: "gh pr view failed: dial tcp: timeout",
 		});
 		expect(await findPr(junk, "/wt", "x", signal)).toMatchObject({
-			error: expect.stringContaining("непонятный ответ"),
+			error: expect.stringContaining("unintelligible answer"),
 		});
 	});
 });
@@ -95,7 +95,7 @@ describe("createPr", () => {
 		const git = fakeGit({ exec: async () => failed("boom") });
 
 		expect(await createPr(git, "/wt", input, signal)).toEqual({
-			error: "gh pr create не удался: boom",
+			error: "gh pr create failed: boom",
 		});
 	});
 });
@@ -112,7 +112,7 @@ describe("preflight and push", () => {
 		});
 
 		expect(await preflight(git, "/wt", "origin", "b", signal)).toMatchObject({
-			error: expect.stringContaining("нет remote «origin»"),
+			error: expect.stringContaining('has no remote "origin"'),
 		});
 		expect(seen).toEqual(["gh --version", "git remote"]);
 	});

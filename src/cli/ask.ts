@@ -63,7 +63,7 @@ export const askCommand = (deps: CliDeps) =>
 				}
 
 				const asked = await askPerson(engine, task, question, {
-					comment: `Вопрос агента: ${question}`,
+					comment: `Agent question: ${question}`,
 					authorName: threadId,
 					threadId,
 				});

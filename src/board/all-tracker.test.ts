@@ -37,7 +37,7 @@ describe("the virtual all-projects tracker", () => {
 			id: "all",
 			prefix: "ALL",
 			projectId: "all",
-			projectName: "Все проекты",
+			projectName: "All projects",
 		});
 	});
 

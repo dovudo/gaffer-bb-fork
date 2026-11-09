@@ -24,7 +24,7 @@ export type BoardPorts = {
 	sourcePath: SetupPorts["sourcePath"];
 	// bb host names by id, for showing a project's machine; absent shows the id.
 	hostNames?: () => Promise<ReadonlyMap<string, string>>;
-	// "Разобрать незавершённое" (ADR 0041); absent refuses the import RPCs.
+	// "Triage unfinished threads" (ADR 0041); absent refuses the import RPCs.
 	imports?: ImportService;
 };
 

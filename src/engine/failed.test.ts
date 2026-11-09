@@ -147,7 +147,7 @@ describe("what is parked and what is shown", () => {
 
 	it("words the reason for the person", () => {
 		expect(effectFailedReason({ effect: "gate", message: "boom" })).toBe(
-			"Эффект gate упал: boom",
+			"Effect gate crashed: boom",
 		);
 	});
 });

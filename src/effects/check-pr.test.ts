@@ -103,7 +103,7 @@ describe("checkPr", () => {
 		expect(result.goto).toBe("done");
 		expect(ports.comment).toHaveBeenCalledWith(
 			"t1",
-			expect.stringContaining("рабочая копия не убрана: git refused"),
+			expect.stringContaining("working copy not removed: git refused"),
 		);
 	});
 
@@ -112,7 +112,7 @@ describe("checkPr", () => {
 		const result = await characterize(effect, data);
 
 		expect(result.goto).toBe("needs_human");
-		expect(result.data?.reason).toContain("PR #4 закрыт без слияния");
+		expect(result.data?.reason).toContain("PR #4 was closed without merging");
 	});
 
 	it("a gh failure parks the task with gh's words", async () => {
@@ -138,6 +138,6 @@ describe("checkPr", () => {
 		const result = await characterize(effect, data);
 
 		expect(result.goto).toBe("needs_human");
-		expect(result.data?.reason).toContain("не найден");
+		expect(result.data?.reason).toContain("not found");
 	});
 });

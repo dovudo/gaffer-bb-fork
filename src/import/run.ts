@@ -233,11 +233,11 @@ export const analyse = async (
 	const strong = await pickModel(models.strong, ports.catalog);
 
 	if (!cheap.ok) {
-		return fail(`дешёвая модель: ${cheap.error}`);
+		return fail(`cheap model: ${cheap.error}`);
 	}
 
 	if (!strong.ok) {
-		return fail(`сильная модель: ${strong.error}`);
+		return fail(`strong model: ${strong.error}`);
 	}
 
 	const { candidates } = scan;
@@ -257,19 +257,19 @@ export const analyse = async (
 	const triaged = await ask(
 		ports,
 		state.cheap,
-		`Gaffer · разбор незавершённого: отбор (${candidates.length})`,
+		`Gaffer · unfinished-thread triage: screening (${candidates.length})`,
 		triagePrompt(candidates),
 		() => save(state),
 	);
 
 	if ("error" in triaged) {
-		return fail(`отбор: ${triaged.error}`);
+		return fail(`screening: ${triaged.error}`);
 	}
 
 	const triage = parseTriage(triaged.text, ids);
 
 	if (!triage.ok) {
-		return fail(`отбор: ${triage.error}`);
+		return fail(`screening: ${triage.error}`);
 	}
 
 	state.triage = triage.value.items;
@@ -304,13 +304,13 @@ export const analyse = async (
 	const answered = await ask(
 		ports,
 		state.strong,
-		`Gaffer · разбор незавершённого: предложения (${kept.length})`,
+		`Gaffer · unfinished-thread triage: proposals (${kept.length})`,
 		proposalPrompt(context, projects),
 		() => save(state),
 	);
 
 	if ("error" in answered) {
-		return fail(`предложения: ${answered.error}`);
+		return fail(`proposals: ${answered.error}`);
 	}
 
 	const proposals = parseProposals(
@@ -319,7 +319,7 @@ export const analyse = async (
 	);
 
 	if (!proposals.ok) {
-		return fail(`предложения: ${proposals.error}`);
+		return fail(`proposals: ${proposals.error}`);
 	}
 
 	state.proposals = proposals.value.proposals;

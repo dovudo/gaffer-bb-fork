@@ -175,7 +175,7 @@ describe("aiReview", () => {
 
 		expect(result.goto).toBe(StageName.NeedsHuman);
 		expect(result.data?.reason).toMatch(
-			/^AI-ревью: после 2 из 2 кругов остались блокирующие замечания: src\/a\.js:3/,
+			/^AI review: blocking findings remain after 2 of 2 rounds: src\/a\.js:3/,
 		);
 		expect(result.data?.aiReviewRound).toBeNull();
 		expect(world.authored[0]?.body).toMatch(/round 2\/2: still has blocking/);
@@ -229,9 +229,9 @@ describe("aiReview", () => {
 
 		expect(result.goto).toBe(StageName.NeedsHuman);
 		expect(result.data?.reason).toBe(
-			"AI-ревью не выполнено: could not start the reviewer: unknown model gpt-nope",
+			"AI review did not run: could not start the reviewer: unknown model gpt-nope",
 		);
-		expect(world.authored[0]?.body).toMatch(/^\*\*AI-ревью не выполнено\.\*\*/);
+		expect(world.authored[0]?.body).toMatch(/^\*\*AI review did not run\.\*\*/);
 		expect(world.git.removeWorktree).toHaveBeenCalled();
 	});
 
@@ -251,7 +251,7 @@ describe("aiReview", () => {
 
 		expect(result.goto).toBe(StageName.NeedsHuman);
 		expect(result.data?.reason).toBe(
-			"AI-ревью не выполнено: the reviewer gave no VERDICT line",
+			"AI review did not run: the reviewer gave no VERDICT line",
 		);
 	});
 
@@ -260,7 +260,7 @@ describe("aiReview", () => {
 		const result = await runOnce(world);
 
 		expect(result.data?.reason).toBe(
-			"AI-ревью не выполнено: the reviewer gave no answer",
+			"AI review did not run: the reviewer gave no answer",
 		);
 	});
 
@@ -270,7 +270,7 @@ describe("aiReview", () => {
 
 		expect(result.goto).toBe(StageName.NeedsHuman);
 		expect(result.data?.reason).toBe(
-			"AI-ревью не выполнено: the reviewer thread thread-1 ended as error",
+			"AI review did not run: the reviewer thread thread-1 ended as error",
 		);
 		expect(world.stopped).toEqual(["thread-1"]);
 	});
@@ -280,7 +280,7 @@ describe("aiReview", () => {
 		const result = await runOnce(world);
 
 		expect(result.data?.reason).toBe(
-			"AI-ревью не выполнено: the reviewer thread thread-1 ended as blocked",
+			"AI review did not run: the reviewer thread thread-1 ended as blocked",
 		);
 		expect(world.stopped).toEqual(["thread-1"]);
 	});
@@ -290,7 +290,7 @@ describe("aiReview", () => {
 		const result = await runOnce(world, { waitSeconds: 60 });
 
 		expect(result.data?.reason).toBe(
-			"AI-ревью не выполнено: the reviewer thread thread-1 ended as timeout",
+			"AI review did not run: the reviewer thread thread-1 ended as timeout",
 		);
 	});
 
@@ -304,7 +304,7 @@ describe("aiReview", () => {
 		const result = await runOnce(world);
 
 		expect(result.data?.reason).toBe(
-			"AI-ревью не выполнено: could not read the diff: not a git repository",
+			"AI review did not run: could not read the diff: not a git repository",
 		);
 		expect(world.spawned).toHaveLength(0);
 	});
@@ -319,7 +319,7 @@ describe("aiReview", () => {
 		const result = await runOnce(world);
 
 		expect(result.data?.reason).toBe(
-			"AI-ревью не выполнено: settings of project ABC are not set",
+			"AI review did not run: settings of project ABC are not set",
 		);
 	});
 

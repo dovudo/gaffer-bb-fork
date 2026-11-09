@@ -16,7 +16,7 @@ const RULES = [
 	"No speculative tasks ('just in case', 'cleanup later', 'refactor X' that the goal does not need). If the goal does not need it, leave it out.",
 	"Each task is sized for one agent in one session: a reviewable change, not a project. Split anything larger.",
 	'Use `flow: "код"` for tasks that change a repository; `flow: "операции без git"` for tasks that only run commands or produce a report and change no repository.',
-	"Write titles, descriptions and criteria in the language of the goal.",
+	"Write titles, descriptions and criteria in English, unless the goal is written in another language.",
 ];
 
 const planText = (plan: Plan) => JSON.stringify(plan, null, 2);

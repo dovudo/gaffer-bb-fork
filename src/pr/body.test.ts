@@ -17,12 +17,12 @@ describe("prBody", () => {
 	it("holds the description, the checks, the AI summary and the task key", () => {
 		const body = prBody(input);
 
-		expect(body).toContain("## Задача ABC-1\n\nAdds sum().");
-		expect(body).toContain("- tests: пройдена");
-		expect(body).toContain("- lint: не пройдена");
+		expect(body).toContain("## Task ABC-1\n\nAdds sum().");
+		expect(body).toContain("- tests: passed");
+		expect(body).toContain("- lint: failed");
 		expect(body).toContain("Summary: fine.");
 		expect(body).toContain("- abc1234 Add sum");
-		expect(body.endsWith("Задача Gaffer: ABC-1")).toBe(true);
+		expect(body.endsWith("Gaffer task: ABC-1")).toBe(true);
 	});
 
 	it("says so when there is no AI review, no checks or no description", () => {
@@ -35,9 +35,9 @@ describe("prBody", () => {
 		});
 
 		expect(body).toContain("Add sum");
-		expect(body).toContain("Проверки не настроены.");
-		expect(body).toContain("AI-ревью не выполнялось");
-		expect(body).not.toContain("## Коммиты");
+		expect(body).toContain("No checks configured.");
+		expect(body).toContain("The AI review did not run");
+		expect(body).not.toContain("## Commits");
 	});
 
 	it("cuts a very long description and review", () => {

@@ -19,41 +19,38 @@ const read = (name: string): FlowSpec =>
 const fileOf = (spec: unknown) => ({ "/work/flow.json": JSON.stringify(spec) });
 const LEAVES: string[] = [StageName.NeedsHuman, StageName.Review];
 
-describe.each(["claude-sol.v6.flow.json", "ops.v2.flow.json"])(
-	"flows-proposed/%s",
-	(name) => {
-		const spec = read(name);
-		const guarded = Object.entries(spec.stages).filter(
-			([, stage]) => stage.onEnter,
-		);
+describe.each([
+	"claude-sol.v6.flow.json",
+	"claude-sol.v7.flow.json",
+	"ops.v2.flow.json",
+	"ops.v3.flow.json",
+])("flows-proposed/%s", (name) => {
+	const spec = read(name);
+	const guarded = Object.entries(spec.stages).filter(
+		([, stage]) => stage.onEnter,
+	);
 
-		it("is accepted by flow validate", async () => {
-			const cli = fresh(fileOf(spec));
-			const json = await cli.json(validate, ctx);
+	it("is accepted by flow validate", async () => {
+		const cli = fresh(fileOf(spec));
+		const json = await cli.json(validate, ctx);
 
-			expect(json.body).toMatchObject({ valid: true });
-		});
+		expect(json.body).toMatchObject({ valid: true });
+	});
 
-		it("has stages that start an effect", () => {
-			expect(guarded.length).toBeGreaterThan(1);
-		});
+	it("has stages that start an effect", () => {
+		expect(guarded.length).toBeGreaterThan(1);
+	});
 
-		it.each(guarded)(
-			"%s: a person can cancel and hand it over",
-			(id, stage) => {
-				const targets = stage.actions.map((action) =>
-					actionTarget(spec, action),
-				);
+	it.each(guarded)("%s: a person can cancel and hand it over", (id, stage) => {
+		const targets = stage.actions.map((action) => actionTarget(spec, action));
 
-				expect(targets, `${id} cancels`).toContain(StageName.Canceled);
-				expect(
-					targets.some((target) => target && LEAVES.includes(target)),
-					`${id} hands over`,
-				).toBe(true);
-			},
-		);
-	},
-);
+		expect(targets, `${id} cancels`).toContain(StageName.Canceled);
+		expect(
+			targets.some((target) => target && LEAVES.includes(target)),
+			`${id} hands over`,
+		).toBe(true);
+	});
+});
 
 describe("flows-proposed/claude-sol.v6.flow.json", () => {
 	const { stages, effects } = read("claude-sol.v6.flow.json");

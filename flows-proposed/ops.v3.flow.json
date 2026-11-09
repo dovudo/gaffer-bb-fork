@@ -1,0 +1,191 @@
+{
+	"name": "ops",
+	"stages": {
+		"backlog": {
+			"actions": ["plan", "start", "cancel"]
+		},
+		"todo": {
+			"actions": ["start", "backlog", "cancel"]
+		},
+		"preparing": {
+			"onEnter": "prepare",
+			"actions": ["stop", "backlog", "toHuman", "cancel"]
+		},
+		"working": {
+			"onEnter": "work",
+			"actions": ["worked", "ask", "stop", "backlog", "toHuman", "cancel"]
+		},
+		"check": {
+			"actions": ["accept", "rework", "stop", "backlog", "cancel"],
+			"attention": true
+		},
+		"done": {
+			"actions": ["reopen"]
+		},
+		"needs_human": {
+			"actions": ["answer", "restart", "cancel"],
+			"attention": true
+		},
+		"canceled": {
+			"actions": ["reopen"]
+		}
+	},
+	"effects": {
+		"plan": {
+			"block": "goto",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Queue"
+		},
+		"start": {
+			"block": "goto",
+			"params": {
+				"stage": "preparing"
+			},
+			"label": "Start",
+			"tone": "primary"
+		},
+		"reopen": {
+			"block": "goto",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Back to work"
+		},
+		"worked": {
+			"block": "goto",
+			"params": {
+				"stage": "check"
+			},
+			"label": "Agent finished → check"
+		},
+		"stop": {
+			"block": "stopThen",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Stop"
+		},
+		"backlog": {
+			"block": "stopThen",
+			"params": {
+				"stage": "backlog"
+			},
+			"label": "To backlog"
+		},
+		"cancel": {
+			"block": "stopThen",
+			"params": {
+				"stage": "canceled"
+			},
+			"label": "Cancel",
+			"tone": "destructive"
+		},
+		"prepare": {
+			"block": "workdir",
+			"params": {
+				"next": "working"
+			},
+			"label": "Working directory"
+		},
+		"work": {
+			"block": "build",
+			"params": {
+				"finished": "check"
+			},
+			"label": "Agent work"
+		},
+		"accept": {
+			"block": "goto",
+			"params": {
+				"stage": "done"
+			},
+			"label": "Accept",
+			"tone": "primary"
+		},
+		"rework": {
+			"block": "rework",
+			"params": {
+				"stage": "working"
+			},
+			"label": "Request changes"
+		},
+		"restart": {
+			"block": "goto",
+			"params": {
+				"stage": "preparing"
+			},
+			"label": "Start again",
+			"tone": "primary"
+		},
+		"ask": {
+			"block": "ask",
+			"params": {},
+			"label": "Agent asks"
+		},
+		"answer": {
+			"block": "answer",
+			"params": {
+				"stage": "working"
+			},
+			"label": "Answer and continue",
+			"tone": "primary"
+		},
+		"toHuman": {
+			"block": "stopThen",
+			"params": {
+				"stage": "needs_human"
+			},
+			"label": "Hand to me"
+		}
+	},
+	"columns": [
+		{
+			"stage": "backlog",
+			"title": "Backlog",
+			"icon": "circle-dashed",
+			"drop": true
+		},
+		{
+			"stage": "todo",
+			"title": "Ready to start",
+			"icon": "circle",
+			"drop": true
+		},
+		{
+			"stage": "preparing",
+			"title": "Preparing",
+			"icon": "package",
+			"drag": "stop"
+		},
+		{
+			"stage": "working",
+			"title": "Agent working",
+			"icon": "hammer",
+			"drag": "stop"
+		},
+		{
+			"stage": "check",
+			"title": "Waiting for you: check",
+			"icon": "eye",
+			"drag": "stop"
+		},
+		{
+			"stage": "needs_human",
+			"title": "Waiting for you: failure",
+			"icon": "alert-triangle"
+		},
+		{
+			"stage": "done",
+			"title": "Done",
+			"icon": "check-circle"
+		},
+		{
+			"stage": "canceled",
+			"title": "Cancelled",
+			"icon": "x-circle",
+			"drop": true
+		}
+	]
+}

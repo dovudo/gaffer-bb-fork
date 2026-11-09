@@ -8,9 +8,9 @@ const SEND_TIMEOUT_MS = 15_000;
 export const NOTIFY_SETTINGS = {
 	notify: {
 		type: "select",
-		label: "Gaffer: push-уведомления",
+		label: "Gaffer: push notifications",
 		description:
-			"attention: задача вошла в стадию, где нужны вы (ревью, нужно решение, PR, план); all: ещё и завершение; off: не уведомлять.",
+			"attention: a task entered a stage that needs you (review, needs a decision, PR, plan); all: also on completion; off: no notifications.",
 		options: Object.values(NotifyMode),
 		default: NotifyMode.Attention,
 	},

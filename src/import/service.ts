@@ -71,7 +71,7 @@ export const importService = (deps: ImportDeps) => {
 		// Stage A again, then B and C in the background; the person polls `last`.
 		analyse: async (days: number) => {
 			if (starting || live.size > 0) {
-				throw new Error("Gaffer: разбор уже идёт");
+				throw new Error("Gaffer: a triage is already running");
 			}
 
 			starting = true;
@@ -80,7 +80,7 @@ export const importService = (deps: ImportDeps) => {
 				const current = await last();
 
 				if (current && busy(current) && !current.stale) {
-					throw new Error("Gaffer: разбор уже идёт");
+					throw new Error("Gaffer: a triage is already running");
 				}
 
 				const ports = deps.ports();
@@ -134,7 +134,7 @@ export const importService = (deps: ImportDeps) => {
 		// The separate, confirmed bulk start: the ordinary `start` action of each task.
 		start: async (keys: readonly string[]) => {
 			if (keys.length > MAX_START) {
-				throw new Error(`Gaffer: не больше ${MAX_START} задач за раз`);
+				throw new Error(`Gaffer: at most ${MAX_START} tasks at a time`);
 			}
 
 			const started: string[] = [];

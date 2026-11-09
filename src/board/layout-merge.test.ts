@@ -64,14 +64,16 @@ describe("mergeLayouts", () => {
 			fallback: [],
 		};
 		const second: BoardLayout = {
-			columns: [column("review", "Ждёт вас")],
+			columns: [column("review", "Waiting for you")],
 			fallback: [],
 		};
 
 		expect(mergeLayouts([first, second]).columns[0]?.title).toBe(
 			"Human review",
 		);
-		expect(mergeLayouts([second, first]).columns[0]?.title).toBe("Ждёт вас");
+		expect(mergeLayouts([second, first]).columns[0]?.title).toBe(
+			"Waiting for you",
+		);
 	});
 
 	it("puts a stage with no known stage before it first", () => {

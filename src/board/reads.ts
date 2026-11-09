@@ -7,7 +7,7 @@ import type { KeyInput, TrackerInput } from "./input-types.js";
 import { stepsOf } from "./steps.js";
 import type { BoardPorts } from "./types.js";
 
-const LOCAL = "локально";
+const LOCAL = "local";
 
 const machineNames = (ports: BoardPorts) =>
 	ports.hostNames

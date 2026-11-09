@@ -25,7 +25,7 @@ const built = async (key = KEY, tokens = 1000) => {
 	await w.agentIdle(key, tokens);
 };
 const parkComments = () =>
-	w.systemOf(KEY).filter((body) => body.includes("упал:"));
+	w.systemOf(KEY).filter((body) => body.includes("crashed:"));
 const lastError = () => w.coreOf(KEY).lastError;
 const rowOf = async () => {
 	const rows = (await w.board.board({
@@ -52,7 +52,7 @@ describe("an exception in gate (approval)", () => {
 		};
 		await built();
 
-		const reason = "Эффект gate упал: fatal: unable to read the repository";
+		const reason = "Effect gate crashed: fatal: unable to read the repository";
 
 		expect(w.stageOf(KEY)).toBe("needs_human");
 		expect(w.dataOf(KEY)).toMatchObject({
@@ -68,14 +68,14 @@ describe("an exception in gate (approval)", () => {
 			effectName: "gate",
 		});
 		expect(parkComments()).toEqual([
-			`Gaffer: ${reason}; задача ждёт вашего решения`,
+			`Gaffer: ${reason}; the task is waiting for your decision`,
 		]);
 		expect(w.ghCreates()).toBe(0);
 		expect(w.pushes()).toBe(0);
 
 		await w.time(MINUTE);
 		expect(w.pushed.map((message) => message.title)).toEqual([
-			`${KEY} ждёт вас: ${reason}`,
+			`${KEY} is waiting for you: ${reason}`,
 		]);
 		expect((await rowOf())?.effectError).toEqual({
 			effect: "gate",
@@ -110,14 +110,14 @@ describe("an exception in gate (approval)", () => {
 });
 
 describe("an exception in openPr", () => {
-	it("parks; 'Открыть PR заново' opens the PR, the stale error is neither shown nor parked for again", async () => {
+	it("parks; 'Reopen PR' opens the PR, the stale error is neither shown nor parked for again", async () => {
 		await single();
 		w.world.throwIn.set("openPr", ["gh is not installed"]);
 		await built();
 
 		expect(w.stageOf(KEY)).toBe("needs_human");
 		expect(w.dataOf(KEY).reason).toBe(
-			"Эффект openPr упал: gh is not installed",
+			"Effect openPr crashed: gh is not installed",
 		);
 		expect(w.ghCreates()).toBe(0);
 
@@ -136,17 +136,17 @@ describe("an exception in openPr", () => {
 		w.world.throwIn.set("openPr", ["first", "second"]);
 		await built();
 
-		expect(w.dataOf(KEY).reason).toBe("Эффект openPr упал: first");
+		expect(w.dataOf(KEY).reason).toBe("Effect openPr crashed: first");
 		await w.act(KEY, "prRetry");
 		expect(w.stageOf(KEY)).toBe("needs_human");
-		expect(w.dataOf(KEY).reason).toBe("Эффект openPr упал: second");
+		expect(w.dataOf(KEY).reason).toBe("Effect openPr crashed: second");
 		expect(w.dataOf(KEY).effectError).toEqual({
 			effect: "openPr",
 			message: "second",
 		});
 		expect(parkComments()).toEqual([
-			"Gaffer: Эффект openPr упал: first; задача ждёт вашего решения",
-			"Gaffer: Эффект openPr упал: second; задача ждёт вашего решения",
+			"Gaffer: Effect openPr crashed: first; the task is waiting for your decision",
+			"Gaffer: Effect openPr crashed: second; the task is waiting for your decision",
 		]);
 
 		await w.act(KEY, "prRetry");
@@ -185,7 +185,7 @@ describe("an exception in openPr", () => {
 		expect(parkComments()).toEqual([]);
 	});
 
-	it("the exit 'В ревью' hands the task to the review, 'Отменить' cancels it", async () => {
+	it("the exit 'To review' hands the task to the review, 'Cancel' cancels it", async () => {
 		await single();
 		w.world.throwIn.set("openPr", ["down"]);
 		w.world.passesOff = true;
@@ -229,7 +229,7 @@ describe("an exception in merge (delivery merge)", () => {
 		await w.act(KEY, "approve");
 
 		expect(w.stageOf(KEY)).toBe("needs_human");
-		expect(w.dataOf(KEY).reason).toBe("Эффект merge упал: cannot lock ref");
+		expect(w.dataOf(KEY).reason).toBe("Effect merge crashed: cannot lock ref");
 		expect(w.mainHead()).not.toBe(w.dataOf(KEY).review?.reviewedSha);
 
 		expect((await w.act(KEY, "toReview")).ok).toBe(true);
@@ -240,7 +240,7 @@ describe("an exception in merge (delivery merge)", () => {
 		expect(parkComments()).toHaveLength(1);
 	});
 
-	it("'Слить заново' retries from the merging stage while it is not parked", async () => {
+	it("'Merge again' retries from the merging stage while it is not parked", async () => {
 		await single({ settings: merging });
 		await built();
 		w.world.throwIn.set("merge", ["cannot lock ref"]);
@@ -267,7 +267,7 @@ describe("an exception in merge (delivery merge)", () => {
 
 		await w.act(KEY, "approve");
 		expect(w.stageOf(KEY)).toBe("needs_human");
-		expect(w.dataOf(KEY).reason).toBe("Эффект approve упал: head moved");
+		expect(w.dataOf(KEY).reason).toBe("Effect approve crashed: head moved");
 
 		await w.act(KEY, "toReview");
 		await w.time(MINUTE);
@@ -283,7 +283,7 @@ describe("an exception in merge (delivery merge)", () => {
 });
 
 describe("an exception in aiReview", () => {
-	it("is visible, the card waits for a person, 'Повторить AI-ревью' passes", async () => {
+	it("is visible, the card waits for a person, 'Repeat AI review' passes", async () => {
 		await single();
 		w.world.throwIn.set("aiReview", ["step name used twice"]);
 		w.world.passesOff = true;
@@ -317,7 +317,7 @@ describe("an exception in aiReview", () => {
 		await built();
 
 		expect(w.stageOf(KEY)).toBe("needs_human");
-		expect(w.dataOf(KEY).reason).toBe("Эффект aiReview упал: boom");
+		expect(w.dataOf(KEY).reason).toBe("Effect aiReview crashed: boom");
 		expect((await w.act(KEY, "aiRetry")).ok).toBe(true);
 		expect(w.stageOf(KEY)).toBe("pr_open");
 		expect(parkComments()).toHaveLength(1);
@@ -388,7 +388,7 @@ describe("a task that is not to be touched", () => {
 });
 
 describe("a way out for each stage that starts an effect", () => {
-	it("building: 'Передать мне' parks the task for a person with a reason and stops the agents", async () => {
+	it("building: 'Hand to me' parks the task for a person with a reason and stops the agents", async () => {
 		await single();
 		expect(w.stageOf(KEY)).toBe("building");
 
@@ -396,7 +396,7 @@ describe("a way out for each stage that starts an effect", () => {
 
 		expect(w.stageOf(KEY)).toBe("needs_human");
 		expect(w.dataOf(KEY).reason).toBe(
-			"Передано человеку вручную: агенты остановлены",
+			"Handed to a person manually: agents stopped",
 		);
 		expect(w.calls.some((call) => call.startsWith("stop"))).toBe(true);
 	});
@@ -424,7 +424,7 @@ describe("the budget stop does not outlive the stop", () => {
 		await built(KEY, 1000);
 	};
 
-	it("budget stop -> 'На ваше ревью' -> PR merged: not stopped by the budget, continue refused", async () => {
+	it("budget stop -> 'To your review' -> PR merged: not stopped by the budget, continue refused", async () => {
 		await reviewerOverBudget();
 		expect(w.stageOf(KEY)).toBe("needs_human");
 		expect(w.dataOf(KEY).budgetStage).toBe("ai_review");

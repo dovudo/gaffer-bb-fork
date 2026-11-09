@@ -78,7 +78,7 @@ describe("delivery pr: approve to merged", () => {
 		expect(arg("--base")).toBe("main");
 		expect(arg("--head")).toBe("gaffer/ABC-1");
 		expect(arg("--title")).toBe("ABC-1: Add sum");
-		expect(arg("--body")).toContain("tests: пройдена");
+		expect(arg("--body")).toContain("tests: passed");
 		expect(arg("--body")).toContain("Summary: Small, correct change.");
 		expect(arg("--body")).toContain("ABC-1");
 		expect(session.state.data).toMatchObject({
@@ -88,7 +88,7 @@ describe("delivery pr: approve to merged", () => {
 			reason: null,
 		});
 		expect(bodies()).toContain(
-			"Gaffer: PR #7 открыт: https://github.com/acme/demo/pull/7",
+			"Gaffer: PR #7 opened: https://github.com/acme/demo/pull/7",
 		);
 
 		// Still open: nothing is written, nothing is created.
@@ -116,9 +116,9 @@ describe("delivery pr: approve to merged", () => {
 			reason: null,
 		});
 		expect(existsSync(world.worktree)).toBe(false);
-		expect(bodies().some((body) => body.includes("PR #7 влит (fffffff)"))).toBe(
-			true,
-		);
+		expect(
+			bodies().some((body) => body.includes("PR #7 merged (fffffff)")),
+		).toBe(true);
 	});
 });
 
@@ -134,7 +134,7 @@ describe("openPr failures are visible", () => {
 		session.put("review");
 		await session.act("approve");
 
-		parked("push в origin отклонён");
+		parked("push to origin rejected");
 		expect(session.state.data.reason).toContain("protected by test");
 		expect(creates()).toHaveLength(0);
 		expect(session.state.data.prUrl).toBeUndefined();
@@ -145,7 +145,7 @@ describe("openPr failures are visible", () => {
 		session.put("review");
 		await session.act("approve");
 
-		parked("gh не найден на машине проекта");
+		parked("gh is not installed on the project machine");
 		expect(world.pushes()).toBe(0);
 		expect(world.remoteHasBranch()).toBe(false);
 	});
@@ -157,7 +157,7 @@ describe("openPr failures are visible", () => {
 		session.put("review");
 		await session.act("approve");
 
-		parked("gh не авторизован");
+		parked("gh is not authorized");
 		expect(world.pushes()).toBe(0);
 		expect(creates()).toHaveLength(0);
 	});
@@ -167,7 +167,7 @@ describe("openPr failures are visible", () => {
 		session.put("review");
 		await session.act("approve");
 
-		parked("нет remote «origin»");
+		parked('has no remote "origin"');
 		expect(session.state.data.reason).toContain("git remote add origin");
 		expect(world.pushes()).toBe(0);
 	});
@@ -177,7 +177,7 @@ describe("openPr failures are visible", () => {
 		session.put("review");
 		await session.act("approve");
 
-		parked("нет remote «fork»");
+		parked('has no remote "fork"');
 	});
 
 	it("GitHub API error on create: needs_human with gh's words", async () => {
@@ -187,7 +187,7 @@ describe("openPr failures are visible", () => {
 		session.put("review");
 		await session.act("approve");
 
-		parked("gh pr create не удался");
+		parked("gh pr create failed");
 		expect(session.state.data.reason).toContain(
 			"error connecting to api.github.com",
 		);
@@ -212,7 +212,9 @@ describe("PR closed, rework and retry", () => {
 		await session.act("checkPr");
 
 		expect(session.state.stage).toBe("needs_human");
-		expect(session.state.data.reason).toContain("PR #7 закрыт без слияния");
+		expect(session.state.data.reason).toContain(
+			"PR #7 was closed without merging",
+		);
 		expect(session.state.data.prState).toBe("CLOSED");
 		expect(existsSync(world.worktree)).toBe(true);
 
@@ -224,9 +226,7 @@ describe("PR closed, rework and retry", () => {
 			prState: "OPEN",
 			reason: null,
 		});
-		expect(bodies().some((body) => body.includes("PR #8 открыт заново"))).toBe(
-			true,
-		);
+		expect(bodies().some((body) => body.includes("PR #8 reopened"))).toBe(true);
 	});
 
 	it("rework after a PR pushes the new commit to the same branch and keeps the one PR", async () => {
@@ -269,7 +269,7 @@ describe("PR closed, rework and retry", () => {
 		expect(session.state.data).toMatchObject({ prNumber: 7, prState: "OPEN" });
 		expect(
 			bodies().some((body) =>
-				body.includes("PR #7 уже открыт, ветка обновлена"),
+				body.includes("PR #7 is already open, the branch is updated"),
 			),
 		).toBe(true);
 		expect(world.gh.read().prs).toHaveLength(1);
@@ -315,7 +315,9 @@ describe("PR closed, rework and retry", () => {
 		await session.act("approve");
 
 		expect(session.state.stage).toBe("needs_human");
-		expect(session.state.data.reason).toContain("PR #3 этой ветки уже влит");
+		expect(session.state.data.reason).toContain(
+			"PR #3 of this branch is already merged",
+		);
 		expect(creates()).toHaveLength(0);
 	});
 });
@@ -338,7 +340,7 @@ describe("replay and double clicks", () => {
 		expect(world.gh.read().prs).toHaveLength(1);
 		expect(session.state.data.prNumber).toBe(7);
 		expect(
-			bodies().filter((body) => body.includes("PR #7 уже открыт")).length,
+			bodies().filter((body) => body.includes("PR #7 is already open")).length,
 		).toBe(1);
 	});
 
@@ -383,7 +385,7 @@ describe("replay and double clicks", () => {
 				pr.mergeSha = "e".repeat(40);
 			}
 		});
-		const merges = bodies().filter((body) => body.includes("влит")).length;
+		const merges = bodies().filter((body) => body.includes("merged")).length;
 		const results = await Promise.all([
 			session.act("checkPr"),
 			session.act("checkPr"),
@@ -392,7 +394,7 @@ describe("replay and double clicks", () => {
 		expect(results[0]).toEqual({ ok: true });
 		expect(results[1]).toEqual({ ok: false, reason: "not allowed in done" });
 		expect(session.state.stage).toBe("done");
-		expect(bodies().filter((body) => body.includes("влит")).length).toBe(
+		expect(bodies().filter((body) => body.includes("merged")).length).toBe(
 			merges + 1,
 		);
 	});
@@ -432,7 +434,7 @@ describe("autoApprove", () => {
 		]);
 		expect(session.state.trail).not.toContain("review");
 		expect(bodies()).toContain(
-			"Gaffer: Автоодобрено: проверки зелёные, AI-ревью пройдено; финальная проверка — в PR",
+			"Gaffer: Auto-approved: checks are green, AI review passed; the final check is in the PR",
 		);
 		expect(creates()).toHaveLength(1);
 		expect(world.pushes()).toBe(1);
@@ -444,7 +446,7 @@ describe("autoApprove", () => {
 
 		expect(session.state.stage).toBe("pr_open");
 		expect(bodies()).toContain(
-			"Gaffer: Автоодобрено: проверки зелёные, AI-ревью пропущено (только документация); финальная проверка — в PR",
+			"Gaffer: Auto-approved: checks are green, AI review skipped (documentation only); the final check is in the PR",
 		);
 	});
 
@@ -458,7 +460,7 @@ describe("autoApprove", () => {
 		expect(creates()).toHaveLength(0);
 		expect(
 			bodies().some((body) =>
-				body.includes("Автоодобрение пропущено: AI-ревью не подтверждено"),
+				body.includes("Auto-approval skipped: AI review is not confirmed"),
 			),
 		).toBe(true);
 	});
@@ -496,7 +498,7 @@ describe("autoApprove", () => {
 		await session.enter("approval");
 
 		expect(session.state.stage).toBe("review");
-		expect(bodies().some((body) => body.includes("проверки не зелёные"))).toBe(
+		expect(bodies().some((body) => body.includes("checks are not green"))).toBe(
 			true,
 		);
 	});
@@ -506,7 +508,7 @@ describe("autoApprove", () => {
 		await session.enter("approval");
 
 		expect(session.state.stage).toBe("review");
-		expect(bodies().some((body) => body.includes("Автоодобр"))).toBe(false);
+		expect(bodies().some((body) => body.includes("Auto-approv"))).toBe(false);
 	});
 
 	it("the branch moving after the checks sends it to the person", async () => {
@@ -517,7 +519,9 @@ describe("autoApprove", () => {
 
 		expect(session.state.stage).toBe("review");
 		expect(
-			bodies().some((body) => body.includes("ветка изменилась после проверок")),
+			bodies().some((body) =>
+				body.includes("the branch changed after the checks"),
+			),
 		).toBe(true);
 	});
 
@@ -566,7 +570,7 @@ describe("delivery merge is unchanged", () => {
 		await session.enter("pr_opening");
 
 		expect(session.state.stage).toBe("needs_human");
-		expect(session.state.data.reason).toContain("доставка настроена как merge");
+		expect(session.state.data.reason).toContain("delivery is set to merge");
 		expect(world.pushes()).toBe(0);
 	});
 });
@@ -597,7 +601,7 @@ describe("project on another machine", () => {
 		const body = create?.args[create.args.indexOf("--body") + 1] ?? "";
 
 		expect(body).toContain('Summary: it\'s "fine" & safe `x`.');
-		expect(body).toContain("## Итог проверок");
+		expect(body).toContain("## Check results");
 		expect(create?.cwd).toContain("wt");
 	});
 
@@ -608,7 +612,7 @@ describe("project on another machine", () => {
 
 		expect(session.state.stage).toBe("needs_human");
 		expect(session.state.data.reason).toContain(
-			"gh не найден на машине проекта",
+			"gh is not installed on the project machine",
 		);
 	});
 });

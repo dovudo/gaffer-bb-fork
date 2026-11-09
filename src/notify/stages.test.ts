@@ -5,8 +5,8 @@ import { NotifyMode } from "./types.js";
 
 describe("notify stages", () => {
 	it("announces a stage the pinned spec marks as calling for a person, whatever its name", () => {
-		expect(noticeOf("review", true)?.label).toBe("ревью");
-		expect(noticeOf("plan_review", true)?.label).toBe("план на подтверждение");
+		expect(noticeOf("review", true)?.label).toBe("review");
+		expect(noticeOf("plan_review", true)?.label).toBe("plan awaiting approval");
 		expect(noticeOf("check", true)).toMatchObject({
 			level: NotifyMode.Attention,
 			waits: true,
@@ -55,17 +55,17 @@ describe("notification text", () => {
 
 	it("names the task, what it waits for and links the board", () => {
 		expect(messageOf([entry("pr_open")])).toEqual({
-			title: "ABC-1 ждёт вас: PR открыт",
+			title: "ABC-1 is waiting for you: PR open",
 			body: "Add sum · /plugins/gaffer-bb/task/ABC-1",
 		});
 		expect(messageOf([entry("plan_review")]).title).toBe(
-			"ABC-1 ждёт вас: план на подтверждение",
+			"ABC-1 is waiting for you: plan awaiting approval",
 		);
 		expect(messageOf([entry("needs_human", "tests\nfail")]).title).toBe(
-			"ABC-1 ждёт вас: tests fail",
+			"ABC-1 is waiting for you: tests fail",
 		);
 		expect(messageOf([entry("check")]).title).toBe(
-			"ABC-1 ждёт вас: нужно ваше действие",
+			"ABC-1 is waiting for you: needs your action",
 		);
 	});
 
@@ -75,7 +75,7 @@ describe("notification text", () => {
 		expect(
 			messageOf([{ ...entry("done"), label: done?.label ?? "", waits: false }])
 				.title,
-		).toBe("ABC-1: готово");
+		).toBe("ABC-1: done");
 	});
 
 	it("keeps the body inside bb's limit", () => {
@@ -85,6 +85,6 @@ describe("notification text", () => {
 		}));
 
 		expect(messageOf(many).body.length).toBeLessThanOrEqual(180);
-		expect(messageOf(many).title).toBe("30 задач(и) ждут вас");
+		expect(messageOf(many).title).toBe("30 task(s) waiting for you");
 	});
 });

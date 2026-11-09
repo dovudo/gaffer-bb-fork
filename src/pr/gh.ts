@@ -32,7 +32,7 @@ export const preflight = async (
 
 	if (!url.ok) {
 		return {
-			error: `в репозитории проекта нет remote «${remote}»: добавьте его (git remote add ${remote} <url>) или задайте другой через settings set --remote`,
+			error: `the project repository has no remote "${remote}": add it (git remote add ${remote} <url>) or set another one with settings set --remote`,
 		};
 	}
 
@@ -90,7 +90,7 @@ export const findPr = async (
 		};
 	} catch {
 		return {
-			error: `gh pr view вернул непонятный ответ: ${tailOf(result.stdout)}`,
+			error: `gh pr view returned an unintelligible answer: ${tailOf(result.stdout)}`,
 		};
 	}
 };
@@ -128,6 +128,9 @@ export const createPr = async (
 	const found = await findPr(git, cwd, input.head, signal);
 
 	return (
-		found ?? { error: "gh pr create отчитался, но PR для ветки не найден" }
+		found ?? {
+			error:
+				"gh pr create reported success, but no PR was found for the branch",
+		}
 	);
 };

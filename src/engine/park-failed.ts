@@ -8,7 +8,7 @@ import type { Engine } from "./types.js";
 
 // An effect that threw leaves the task in its stage with `lastError` and the core never starts it again
 // (ADR 0013): a stage without a way out would hold the card silently. The projection parks such a task for
-// a person through the internal `block` effect, with the reason "Эффект <name> упал: <message>".
+// a person through the internal `block` effect, with the reason "Effect <name> crashed: <message>".
 // Once per failure: the call is fenced on the counter the failure was seen at, and a parked task is
 // in needs_human, which this skips; `lastError` stays and is not parked for again. Returns the task as it
 // is now (parked, or as given).
@@ -57,7 +57,7 @@ export const parkFailed = async (
 			taskId: task.id,
 			kind: CommentKind.System,
 			authorName: "Gaffer",
-			body: `Gaffer: ${reason}; задача ждёт вашего решения`,
+			body: `Gaffer: ${reason}; the task is waiting for your decision`,
 		});
 		engine.publish(CHANGED_CHANNEL, {});
 

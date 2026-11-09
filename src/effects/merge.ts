@@ -31,7 +31,7 @@ export const mergeEffect = (
 
 		if (settings.delivery === Delivery.Pr && !pr) {
 			return needsHuman(
-				"delivery pr: локальное слияние отключено, а в flow нет стадии pull request (merge.pr)",
+				"delivery pr: local merge is disabled and the flow has no pull request stage (merge.pr)",
 			);
 		}
 

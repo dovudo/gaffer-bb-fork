@@ -158,12 +158,12 @@ describe("model choice by availability", () => {
 });
 
 const triageJson = (items: unknown[]) =>
-	`Вот ответ:\n\`\`\`json\n${JSON.stringify({ items })}\n\`\`\``;
+	`Here is my answer:\n\`\`\`json\n${JSON.stringify({ items })}\n\`\`\``;
 
 const item = (id: string, unfinished: string) => ({
 	id,
 	незавершено: unfinished,
-	состояние: "сделано X, осталось Y",
+	состояние: "X is done, Y is left",
 	тип: "код",
 	проектная_подсказка: "",
 	уверенность: 0.7,
@@ -193,7 +193,7 @@ describe("stage B answer", () => {
 				"thr_a",
 			]).ok,
 		).toBe(false);
-		expect(parseTriage("всё готово", ["thr_a"])).toEqual({
+		expect(parseTriage("all done", ["thr_a"])).toEqual({
 			ok: false,
 			error: "the answer holds no JSON object",
 		});
@@ -268,8 +268,8 @@ const proposal = (id: string) => ({
 	id,
 	решение: "продолжить",
 	проект: "GDM2",
-	заголовок: `Доделать ${id}`,
-	описание: `Осталось Y. Исходный тред: @thread:${id}`,
+	заголовок: `Finish ${id}`,
+	описание: `Y is left. Source thread: @thread:${id}`,
 	поток: "код",
 });
 
@@ -328,7 +328,7 @@ describe("analysis", () => {
 
 		expect(analysis.phase).toBe(Phase.Failed);
 		expect(analysis.error).toMatch(
-			/^отбор: the answer does not cover the candidates: missing ids thr_b, thr_c/,
+			/^screening: the answer does not cover the candidates: missing ids thr_b, thr_c/,
 		);
 		expect(world.spawned).toHaveLength(1);
 		expect(analysis.proposals).toEqual([]);
@@ -340,7 +340,7 @@ describe("analysis", () => {
 
 		expect(analysis.phase).toBe(Phase.Failed);
 		expect(analysis.error).toMatch(
-			/^дешёвая модель: none of the models is available/,
+			/^cheap model: none of the models is available/,
 		);
 		expect(world.spawned).toEqual([]);
 	});
@@ -351,7 +351,7 @@ describe("analysis", () => {
 		});
 		const { analysis } = await run(world);
 
-		expect(analysis.error).toMatch(/^сильная модель:/);
+		expect(analysis.error).toMatch(/^strong model:/);
 		expect(world.spawned).toEqual([]);
 	});
 
@@ -363,7 +363,7 @@ describe("analysis", () => {
 
 		expect(analysis.phase).toBe(Phase.Failed);
 		expect(analysis.error).toMatch(
-			/^предложения: the answer does not match the schema/,
+			/^proposals: the answer does not match the schema/,
 		);
 		expect(analysis.proposals).toEqual([]);
 	});
@@ -415,14 +415,14 @@ describe("apply", () => {
 			{
 				threadId: "thr_a",
 				tracker: "project-1",
-				title: "Доделать A",
-				description: "Осталось Y",
+				title: "Finish A",
+				description: "Y is left",
 				flow: FlowKind.Code,
 			},
 			{
 				threadId: "thr_done",
 				tracker: "project-1",
-				title: "Уже есть",
+				title: "Already there",
 				description: "",
 				flow: FlowKind.Code,
 			},
@@ -434,7 +434,7 @@ describe("apply", () => {
 		});
 		expect(world.attached).toEqual([{ taskId: "task-1", threadId: "thr_a" }]);
 		expect(world.comments[0]).toMatch(/@thread:thr_a/);
-		expect(world.comments[0]).toMatch(/Осталось Y/);
+		expect(world.comments[0]).toMatch(/Y is left/);
 		// ApplyPorts has no way to start a task: starting is the separate, confirmed importStart.
 		expect(Object.keys(world.apply).sort()).toEqual([
 			"attach",

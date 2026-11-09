@@ -20,11 +20,13 @@ const autonomyOff = (store: Escalation["store"], projectId: string) => {
 };
 
 export const waitingReason = (text: string | null) =>
-	text ? `Агент ждёт ответа в треде: ${text}` : "Агент ждёт ответа в треде";
+	text
+		? `The agent is waiting for an answer in the thread: ${text}`
+		: "The agent is waiting for an answer in the thread";
 
 // The safety net for a "silent" question (ADR 0045): a builder thread of a task in a builder stage waits for an
 // answer in a pending interaction. The task goes to needs_human through the flow's `ask` action with the
-// question as the reason, so it shows up under "Нужно вам". Nothing is answered for the person. Reference
+// question as the reason, so it shows up under "Needs you". Nothing is answered for the person. Reference
 // threads, helpers (reviewer, investigator), other stages and projects with autonomy off are left alone.
 // Returns whether the task was moved.
 export const escalateWaiting = async (
@@ -57,7 +59,7 @@ export const escalateWaiting = async (
 
 	const reason = waitingReason(text);
 	const asked = await askPerson(engine, task, reason, {
-		comment: `Вопрос агента (ждёт ответа в треде ${threadId}): ${text ?? "см. тред"}`,
+		comment: `Agent question (waiting for an answer in thread ${threadId}): ${text ?? "see the thread"}`,
 		authorName: threadId,
 		threadId,
 	});

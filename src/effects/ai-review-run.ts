@@ -26,7 +26,7 @@ export type Verdicted = Reviewed & {
 };
 
 export const substituteLine = (reviewer: Reviewer, replaced: string[]) =>
-	`Ревью выполнил запасной ревьюер ${reviewer.model}: основной недоступен — ${replaced.join("; ")}`;
+	`Reviewed by the fallback reviewer ${reviewer.model}: the primary is unavailable - ${replaced.join("; ")}`;
 
 type Input = Omit<
 	Parameters<typeof spawnReviewer>[2],
@@ -74,7 +74,7 @@ export const reviewWithFallback = async (
 		});
 
 		if ("error" in spawned) {
-			passedOver.push(`${name}: не запустился (${spawned.error})`);
+			passedOver.push(`${name}: failed to start (${spawned.error})`);
 			fails.push(`could not start the reviewer: ${spawned.error}`);
 			continue;
 		}
@@ -97,7 +97,7 @@ export const reviewWithFallback = async (
 			const ended = `the reviewer thread ${threadId} ended as ${waited.outcome}${detail}`;
 
 			if (waited.outcome === "error" || waited.outcome === "gone") {
-				passedOver.push(`${name}: тред завершился как ${waited.outcome}`);
+				passedOver.push(`${name}: the thread ended as ${waited.outcome}`);
 				fails.push(ended);
 				continue;
 			}
@@ -119,6 +119,6 @@ export const reviewWithFallback = async (
 		error:
 			reviewers.length === 1
 				? (fails[0] ?? "no reviewer")
-				: `ни один ревьюер не доступен: ${passedOver.join("; ")}`,
+				: `no reviewer is available: ${passedOver.join("; ")}`,
 	};
 };

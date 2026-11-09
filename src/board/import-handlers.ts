@@ -5,7 +5,7 @@ import type { BoardPorts } from "./types.js";
 
 const need = (ports: BoardPorts): ImportService => {
 	if (!ports.imports) {
-		throw new Error("Gaffer: разбор незавершённого недоступен");
+		throw new Error("Gaffer: triage of unfinished threads is unavailable");
 	}
 
 	return ports.imports;
@@ -16,7 +16,7 @@ const checked = (ports: BoardPorts, items: readonly ApplyItem[]) => {
 	for (const item of items) {
 		if (isAllTracker(item.tracker) || !ports.store.getProject(item.tracker)) {
 			throw new Error(
-				`Gaffer: выберите проект для ${item.threadId} (не «Все проекты»)`,
+				`Gaffer: pick a project for ${item.threadId} (not "All projects")`,
 			);
 		}
 	}

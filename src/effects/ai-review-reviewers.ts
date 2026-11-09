@@ -71,7 +71,7 @@ export const checkReviewer = async (
 		builder.providerId === reviewer.provider &&
 		builder.modelId === reviewer.model
 	) {
-		return { skip: `${name}: совпадает с моделью сборщика, пропущен` };
+		return { skip: `${name}: same as the builder model, skipped` };
 	}
 
 	const picked = await pickModel([reviewer], ports.agents.catalog);

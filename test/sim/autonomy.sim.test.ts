@@ -29,7 +29,7 @@ describe("push notifications", () => {
 		await w.after(1_000);
 		expect(w.pushed).toEqual([
 			{
-				title: "ABC-1 ждёт вас: ревью",
+				title: "ABC-1 is waiting for you: review",
 				body: "task · /plugins/gaffer-bb/task/ABC-1",
 			},
 		]);
@@ -81,7 +81,7 @@ describe("push notifications", () => {
 		await w.after(MINUTE);
 
 		expect(w.pushed.map((message) => message.title)).toEqual([
-			"ABC-1 ждёт вас: verify failed twice",
+			"ABC-1 is waiting for you: verify failed twice",
 		]);
 	});
 
@@ -98,8 +98,10 @@ describe("push notifications", () => {
 		await w.after(MINUTE);
 
 		expect(w.pushed).toHaveLength(1);
-		expect(w.pushed[0]?.title).toBe("3 задач(и) ждут вас");
-		expect(w.pushed[0]?.body).toContain("ABC-1 (ревью), ABC-2 (ревью), ABC-3");
+		expect(w.pushed[0]?.title).toBe("3 task(s) waiting for you");
+		expect(w.pushed[0]?.body).toContain(
+			"ABC-1 (review), ABC-2 (review), ABC-3",
+		);
 	});
 
 	it("sends nothing with notify=off, and nothing late when it is switched on", async () => {
@@ -130,7 +132,7 @@ describe("push notifications", () => {
 		w.enter(second.coreTaskId, "done");
 		await w.after(0);
 		await w.after(MINUTE);
-		expect(w.pushed.map((message) => message.title)).toEqual(["ABC-2: готово"]);
+		expect(w.pushed.map((message) => message.title)).toEqual(["ABC-2: done"]);
 	});
 
 	it("announces a new entry each time the task comes back", async () => {
@@ -204,7 +206,7 @@ describe("push notifications", () => {
 	});
 });
 
-const QUESTION = "Нужен ключ API платёжного сервиса: где он лежит?";
+const QUESTION = "Where is the payment service API key kept?";
 
 const userComments = (w: World, taskId: string) =>
 	w.store
@@ -230,7 +232,7 @@ describe("the agent asks, the person answers", () => {
 		expect(core.data).toMatchObject({ reason: QUESTION, question: null });
 		expect(w.store.listComments(task.id).at(-1)).toMatchObject({
 			kind: CommentKind.Agent,
-			body: `Вопрос агента: ${QUESTION}`,
+			body: `Agent question: ${QUESTION}`,
 			threadId,
 		});
 
@@ -242,7 +244,7 @@ describe("the agent asks, the person answers", () => {
 		await w.pass();
 		await w.after(MINUTE);
 		expect(w.pushed.map((message) => message.title)).toEqual([
-			`ABC-1 ждёт вас: ${QUESTION}`,
+			`ABC-1 is waiting for you: ${QUESTION}`,
 		]);
 
 		const answered = await w.cmd([
@@ -250,16 +252,16 @@ describe("the agent asks, the person answers", () => {
 			"ABC-1",
 			"answer",
 			"--comment",
-			"Ключ в 1Password, хранилище Payments",
+			"The key is in 1Password, the Payments vault",
 		]);
 		expect(answered.exitCode).toBe(0);
 		await w.run(coreTaskId);
 		expect(core.stageName).toBe("building");
 		expect(core.data.reason).toBe(
-			"answer to your question: Ключ в 1Password, хранилище Payments",
+			"answer to your question: The key is in 1Password, the Payments vault",
 		);
 		expect(userComments(w, task.id).map((comment) => comment.body)).toEqual([
-			"Ключ в 1Password, хранилище Payments",
+			"The key is in 1Password, the Payments vault",
 		]);
 
 		// build is the onEnter of building: it steers the live thread, no second thread appears.
@@ -268,7 +270,7 @@ describe("the agent asks, the person answers", () => {
 		expect(w.sent).toHaveLength(1);
 		expect(w.sent[0]?.threadId).toBe(threadId);
 		expect(w.sent[0]?.text).toContain(
-			"The person answered your question: Ключ в 1Password, хранилище Payments.",
+			"The person answered your question: The key is in 1Password, the Payments vault.",
 		);
 		expect(core.data).toMatchObject({ threadId, reason: null });
 	});
@@ -280,7 +282,7 @@ describe("the agent asks, the person answers", () => {
 		await w.run(coreTaskId);
 
 		const click = () =>
-			w.json(["action", "ABC-1", "answer", "--comment", "Ответ"]);
+			w.json(["action", "ABC-1", "answer", "--comment", "Answer"]);
 		expect((await click()).exitCode).toBe(0);
 		await w.run(coreTaskId);
 		await w.run(coreTaskId);
@@ -314,14 +316,14 @@ describe("the agent asks, the person answers", () => {
 		await w.run(coreTaskId);
 		w.infos.set(threadId, { status: "error", deleted: false });
 
-		await w.cmd(["action", "ABC-1", "answer", "--comment", "Ответ"]);
+		await w.cmd(["action", "ABC-1", "answer", "--comment", "Answer"]);
 		await w.run(coreTaskId);
 		await w.run(coreTaskId);
 
 		expect(w.spawned).toHaveLength(2);
 		expect(w.sent).toEqual([]);
 		expect(w.spawned[1]?.prompt).toContain(
-			"Previous attempt: answer to your question: Ответ",
+			"Previous attempt: answer to your question: Answer",
 		);
 	});
 
@@ -400,22 +402,22 @@ describe("a silent question in the thread", () => {
 		const { task, coreTaskId, core, threadId } = await w.building();
 		await w.pass();
 
-		await w.handlers.waiting(threadId, "Какую базу данных взять?");
+		await w.handlers.waiting(threadId, "Which database should I use?");
 		expect(core.effectName).toBe("ask");
 		await w.run(coreTaskId);
 
 		expect(core.stageName).toBe("needs_human");
 		expect(core.data.reason).toBe(
-			"Агент ждёт ответа в треде: Какую базу данных взять?",
+			"The agent is waiting for an answer in the thread: Which database should I use?",
 		);
 		expect(w.store.listComments(task.id).at(-1)?.body).toContain(
-			"Какую базу данных взять?",
+			"Which database should I use?",
 		);
 
 		await w.pass();
 		await w.after(MINUTE);
 		expect(w.pushed.map((message) => message.title)).toEqual([
-			"ABC-1 ждёт вас: Агент ждёт ответа в треде: Какую базу данных взять?",
+			"ABC-1 is waiting for you: The agent is waiting for an answer in the thread: Which database should I use?",
 		]);
 		// Nothing was answered on the person's behalf.
 		expect(w.sent).toEqual([]);
@@ -425,9 +427,9 @@ describe("a silent question in the thread", () => {
 		const w = await start();
 		const { task, coreTaskId, threadId } = await w.building();
 
-		await w.handlers.waiting(threadId, "Вопрос?");
+		await w.handlers.waiting(threadId, "Question?");
 		await w.run(coreTaskId);
-		await w.handlers.waiting(threadId, "Вопрос?");
+		await w.handlers.waiting(threadId, "Question?");
 
 		const asks = w.store
 			.listComments(task.id)
@@ -454,11 +456,11 @@ describe("a silent question in the thread", () => {
 		});
 
 		for (const threadId of ["thr-old", "thr-helper", "thr-unknown"]) {
-			await w.handlers.waiting(threadId, "Можно?");
+			await w.handlers.waiting(threadId, "May I?");
 		}
 
 		// The other task's builder asking does not touch this task either.
-		await w.handlers.waiting(other.threadId, "Можно?");
+		await w.handlers.waiting(other.threadId, "May I?");
 		expect(core.effectName).toBeNull();
 		expect(core.stageName).toBe("building");
 		expect(other.core.effectName).toBe("ask");
@@ -469,7 +471,7 @@ describe("a silent question in the thread", () => {
 		const { coreTaskId, core, threadId } = await w.building();
 		w.enter(coreTaskId, "review");
 
-		await w.handlers.waiting(threadId, "Можно?");
+		await w.handlers.waiting(threadId, "May I?");
 
 		expect(core.effectName).toBeNull();
 		expect(core.stageName).toBe("review");
@@ -480,7 +482,7 @@ describe("a silent question in the thread", () => {
 		const { task, core, threadId } = await w.building();
 		w.store.updateSettings(w.project.id, { autonomy: Autonomy.Off });
 
-		await w.handlers.waiting(threadId, "Можно?");
+		await w.handlers.waiting(threadId, "May I?");
 
 		expect(core.effectName).toBeNull();
 		expect(
@@ -491,7 +493,7 @@ describe("a silent question in the thread", () => {
 	it("the sweep finds a wait the event missed, once", async () => {
 		const w = await start();
 		const { coreTaskId, core, threadId } = await w.building();
-		w.waitings.set(threadId, "Куда класть файл?");
+		w.waitings.set(threadId, "Where do I put the file?");
 
 		await w.pass();
 		expect(core.effectName).toBe("ask");
@@ -500,7 +502,7 @@ describe("a silent question in the thread", () => {
 		await w.pass();
 
 		expect(core.data.reason).toBe(
-			"Агент ждёт ответа в треде: Куда класть файл?",
+			"The agent is waiting for an answer in the thread: Where do I put the file?",
 		);
 		expect(w.stageOf(coreTaskId)).toBe("needs_human");
 		expect(w.warns).toEqual([]);
@@ -577,7 +579,7 @@ describe("races and a flow without the actions", () => {
 		const { task, coreTaskId, core, threadId } = await w.building();
 
 		await w.json(["ask", "ABC-1", "--question", QUESTION], { threadId });
-		await w.handlers.waiting(threadId, "Вопрос в треде?");
+		await w.handlers.waiting(threadId, "Question in the thread?");
 		await w.run(coreTaskId);
 
 		expect(core.data.reason).toBe(QUESTION);
@@ -597,7 +599,7 @@ describe("races and a flow without the actions", () => {
 		const result = await w.json(["ask", "ABC-1", "--question", QUESTION], {
 			threadId,
 		});
-		await w.handlers.waiting(threadId, "Вопрос?");
+		await w.handlers.waiting(threadId, "Question?");
 
 		expect(result.exitCode).not.toBe(0);
 		expect(result.body.error.message).toBe("Gaffer: ask is not allowed here");

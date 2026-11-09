@@ -57,7 +57,7 @@ const reviewComments = (w: World) =>
 	w.comments.filter((comment) => comment.author === "Sol · AI review");
 
 const SUBSTITUTE =
-	/^Ревью выполнил запасной ревьюер claude-opus-5-5: основной недоступен — /;
+	/^Reviewed by the fallback reviewer claude-opus-5-5: the primary is unavailable - /;
 
 describe("fallback reviewer", () => {
 	it("Codex available: it reviews, no substitution is announced", async () => {
@@ -130,7 +130,7 @@ describe("fallback reviewer", () => {
 
 		expect(result.goto).toBe("review");
 		expect(reviewComments(w)[0]?.body).toContain(
-			"codex/gpt-6.1-sol: не запустился (auth_required)",
+			"codex/gpt-6.1-sol: failed to start (auth_required)",
 		);
 		expect(reviewComments(w)[0]?.body).toMatch(SUBSTITUTE);
 	});
@@ -145,7 +145,7 @@ describe("fallback reviewer", () => {
 
 		expect(result.goto).toBe("review");
 		expect(w.stopped).toContain("thread-2");
-		expect(reviewComments(w)[0]?.body).toContain("тред завершился как error");
+		expect(reviewComments(w)[0]?.body).toContain("the thread ended as error");
 	});
 
 	it("both unavailable: needs_human with the reasons", async () => {
@@ -160,7 +160,7 @@ describe("fallback reviewer", () => {
 		const { result, data } = await review(w);
 
 		expect(result.goto).toBe(StageName.NeedsHuman);
-		expect(data?.reason).toContain("ни один ревьюер не доступен");
+		expect(data?.reason).toContain("no reviewer is available");
 		expect(data?.reason).toContain("codex/gpt-6.1-sol: provider not available");
 		expect(data?.reason).toContain(
 			"claude-code/claude-opus-5-5: auth_required",
@@ -176,7 +176,7 @@ describe("fallback reviewer", () => {
 
 		expect(result.goto).toBe(StageName.NeedsHuman);
 		expect(data?.reason).toBe(
-			"AI-ревью не выполнено: codex/gpt-6.1-sol: provider not available",
+			"AI review did not run: codex/gpt-6.1-sol: provider not available",
 		);
 		// Only the builder thread was ever started.
 		expect(w.spawned).toHaveLength(1);
@@ -190,7 +190,7 @@ describe("fallback reviewer", () => {
 
 		expect(result.goto).toBe(StageName.NeedsHuman);
 		expect(data?.reason).toContain(
-			"claude-code/claude-opus-5-5: совпадает с моделью сборщика, пропущен",
+			"claude-code/claude-opus-5-5: same as the builder model, skipped",
 		);
 		expect(w.spawned).toHaveLength(1);
 	});
@@ -380,11 +380,11 @@ describe("token budget", () => {
 
 		expect(ran?.goto).toBe(StageName.NeedsHuman);
 		expect(w.sync().stage).toBe(StageName.NeedsHuman);
-		expect(w.core.data.reason).toBe("Превышен бюджет токенов: 1200 из 1000");
+		expect(w.core.data.reason).toBe("Token budget exceeded: 1200 of 1000");
 		expect(w.core.data.budgetStage).toBe("building");
 		expect(w.stopped).toContain("thread-2");
 		expect(
-			w.comments.filter((c) => c.body.includes("Превышен бюджет")),
+			w.comments.filter((c) => c.body.includes("Token budget exceeded")),
 		).toHaveLength(1);
 	});
 
@@ -402,7 +402,7 @@ describe("token budget", () => {
 		expect(w.core.counter).toBe(counter);
 		expect(w.sync()).toEqual({ stage: StageName.NeedsHuman, effect: null });
 		expect(
-			w.comments.filter((c) => c.body.includes("Превышен бюджет")),
+			w.comments.filter((c) => c.body.includes("Token budget exceeded")),
 		).toHaveLength(1);
 	});
 
@@ -476,7 +476,7 @@ describe("token budget", () => {
 
 		expect(w.sync().effect).toBe("built");
 		expect(w.core.data.budgetStage).toBeUndefined();
-		expect(w.comments.some((c) => c.body.includes("бюджет"))).toBe(false);
+		expect(w.comments.some((c) => c.body.includes("budget"))).toBe(false);
 	});
 
 	it("an idle event while an effect runs is dropped and does not trip the budget", async () => {
@@ -516,7 +516,7 @@ describe("token budget", () => {
 		expect(ran?.goto).toBe(StageName.NeedsHuman);
 		expect(w.core.data.budgetStage).toBe("building");
 		expect(w.core.data.threadId).toBe("thread-1");
-		expect(w.core.data.reason).toBe("Превышен бюджет токенов: 1500 из 1000");
+		expect(w.core.data.reason).toBe("Token budget exceeded: 1500 of 1000");
 	});
 
 	it("the reviewer's turn can use up the budget: its verdict is kept as a comment, the task is parked", async () => {
@@ -529,7 +529,7 @@ describe("token budget", () => {
 		const { result, data } = await review(w);
 
 		expect(result.goto).toBe(StageName.NeedsHuman);
-		expect(data?.reason).toBe("Превышен бюджет токенов: 1400 из 1000");
+		expect(data?.reason).toBe("Token budget exceeded: 1400 of 1000");
 		expect(data?.budgetStage).toBe("ai_review");
 		expect(reviewComments(w).at(-1)?.body).toContain("not applied");
 	});

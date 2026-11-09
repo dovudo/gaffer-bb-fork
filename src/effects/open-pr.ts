@@ -19,12 +19,12 @@ const failed = async (ports: Ports, run: Run, reason: string) => {
 
 const wording = ({ pr, created, reopened }: Published) => {
 	if (!created) {
-		return `PR #${pr.number} уже открыт, ветка обновлена`;
+		return `PR #${pr.number} is already open, the branch is updated`;
 	}
 
 	return reopened
-		? `PR #${pr.number} открыт заново (предыдущий был закрыт)`
-		: `PR #${pr.number} открыт`;
+		? `PR #${pr.number} reopened (the previous one was closed)`
+		: `PR #${pr.number} opened`;
 };
 
 // Pushes the task's branch and opens its pull request (ADR 0042). Steps: settings, pr: preflight,
@@ -38,7 +38,9 @@ export const openPrEffect = (
 		const { repoPath, worktreePath, branch } = run.task.data;
 
 		if (!repoPath || !branch) {
-			return needsHuman("у задачи нет репозитория или ветки для pull request");
+			return needsHuman(
+				"the task has no repository or branch for a pull request",
+			);
 		}
 
 		const read = await readSettings(ports, run);
@@ -53,14 +55,14 @@ export const openPrEffect = (
 			return failed(
 				ports,
 				run,
-				"доставка настроена как merge: включите pull request (settings set --delivery pr)",
+				"delivery is set to merge: enable pull request (settings set --delivery pr)",
 			);
 		}
 
 		const text = describePr(ports, run.task.data, reviewAuthor);
 
 		if (!text) {
-			return failed(ports, run, "pull request: задача не найдена в хранилище");
+			return failed(ports, run, "pull request: task not found in the store");
 		}
 
 		const cwd = worktreePath ?? repoPath;

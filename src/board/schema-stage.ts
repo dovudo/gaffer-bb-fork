@@ -9,7 +9,7 @@ export const rowStageFields = z.object({
 	actions: z.array(layoutAction),
 	hiddenEffects: z.array(z.string()),
 	missingStages: z.array(z.string()),
-	// A person is expected to act in the stage, by the task's pin: "Нужно вам".
+	// A person is expected to act in the stage, by the task's pin: "Needs you".
 	attention: z.boolean(),
 });
 
