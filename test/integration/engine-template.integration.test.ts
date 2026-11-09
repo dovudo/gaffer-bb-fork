@@ -46,7 +46,16 @@ describe("enginePlugin with another template", () => {
 
 		expect(parseFlowSpec(KANBAN_SPEC)).toStrictEqual({ spec: KANBAN_SPEC });
 		expect(engine.flow.stages.backlog).toStrictEqual({
-			effects: ["cancel", "start", "plan", "displace", "repin"],
+			effects: [
+				"cancel",
+				"start",
+				"plan",
+				"displace",
+				"repin",
+				"overBudget",
+				"budgetResume",
+				"block",
+			],
 		});
 		expect(await plan?.run(fakeContext({ taskId: "t" }))).toEqual({
 			goto: "claiming",

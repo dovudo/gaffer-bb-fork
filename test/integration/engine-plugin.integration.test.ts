@@ -16,7 +16,13 @@ describe("enginePlugin", () => {
 		await plugin.load();
 		const engine = await plugin.build();
 
-		const internal = ["displace", "repin"];
+		const internal = [
+			"displace",
+			"repin",
+			"overBudget",
+			"budgetResume",
+			"block",
+		];
 		const withInternal = Object.fromEntries(
 			Object.entries(FROZEN_STAGES).map(([stageId, stage]) => [
 				stageId,
