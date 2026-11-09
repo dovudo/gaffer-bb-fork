@@ -51,6 +51,7 @@ bb plugin install <path-to-this-repo>
 | `show <key>` | Task with engine state, allowed actions, threads and comments. |
 | `update <key>` | `--title`, `--description[-file]`, `--priority`, `--add-label`, `--remove-label`. |
 | `comment <key> --body\|--body-file` | Comment; kind `agent` from a thread, `user` otherwise (`action --comment` is always `user`). `--notify` sends it to the task's newest live agent thread; with none, it is only recorded. |
+| `ask <key> --question "…"` | For a builder agent, from its own thread: records the question, moves the task to `needs_human` and waits; the answer arrives in the thread ([ADR 0042](docs/adr/0042-agent-autonomy-and-attention.md)). Refused for any other thread or task, and when the task's flow lacks the `ask` action. |
 | `action <key> <effect> [--comment]` | Run any action the task's stage lists, custom ones included. A change request (a `rework` block) needs `--comment`, stored as a user comment; any other action takes none. A refusal exits 1 with its reason. |
 | `move <key> <stage>` | Move to any stage of the task's flow through the move rules (see [Board](#board)). |
 | `preset create\|list\|show\|update\|delete` | How agent threads are started. |
@@ -232,6 +233,7 @@ Each project has its own settings in the plugin database ([ADR 0013](docs/adr/00
 | `repoPath` | `--repo-path`, `--clear-repo-path` | Repository used when the linked bb project has no source path. | none |
 | `presetName` | `--preset`, `--clear-preset` | Preset of the build agent. | none |
 | `investigateModel` | `--investigate-model` | Model of the investigate thread. | `claude-opus-5-5` |
+| `autonomy` | `--autonomy strict\|off` | `strict`: builder threads ask no questions, record decisions in `DECISIONS.md` and escalate only blockers with `ask`; `off`: as before ([ADR 0042](docs/adr/0042-agent-autonomy-and-attention.md)). | `strict` |
 
 - A project must be configured before its effects run. Until `settings set` has run once for it, claim, build, verify and merge park its tasks in `needs_human` with the command to run; `--reset` alone accepts the defaults.
 - An empty verify list means verify and the re-check before the merge run no commands.
@@ -259,3 +261,10 @@ Settings replace the built-in demo values, and the effects take a new first step
 [smoke/README.md](smoke/README.md): end-to-end run on a demo repo with a real agent. Run only with approval.
 
 Rules for contributors and agents: [AGENTS.md](AGENTS.md). Decisions: [docs/adr](docs/adr/README.md).
+
+## Autonomy and attention
+
+Builder threads follow the project's `autonomy` setting (see [Settings](#settings)); the person is told about tasks that need them by push notification ([ADR 0042](docs/adr/0042-agent-autonomy-and-attention.md)).
+
+- Plugin setting `notify` (Settings → Installed plugins → Gaffer, or `bb plugin config gaffer-bb set notify attention|all|off`): `attention` (default) announces a task entering review, `needs_human`, `pr_open` or `plan_review`; `all` also announces done; `off` is silent. One notification per entry into the stage; entries within 60 seconds go out as one summary. The stage list is `NOTIFY_STAGES` in `src/notify/stages.ts`. Delivery uses bb's `push-notifications` plugin; a failure is logged and never touches the task.
+- The `ask` and `answer` actions must be listed by the flow: `ask` in the build stage, `answer` ("Ответить и продолжить") in `needs_human`. `flows-proposed/` holds `claude-sol` and `ops` with them. A pending interaction in a builder thread (a question asked the interactive way) sends the task to `needs_human` through `ask` as well, with the reason `Агент ждёт ответа в треде: …`.
