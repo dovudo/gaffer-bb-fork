@@ -80,6 +80,26 @@ describe("the agent's answer to a person's comment", () => {
 		expect(world.agentComments()).toEqual([]);
 	});
 
+	it("tells the person in the comments when the agent never got the comment", async () => {
+		const world = setup(async () => "x");
+
+		world.send.mockRejectedValueOnce(
+			new Error("BbHttpError: HTTP 409: Thread is archived"),
+		);
+		await addUserComment(world.ports, world.task, "status?", true);
+		await mirrorReply(world.lifecycle, "thr_1");
+
+		const system = world.store
+			.listComments(world.task.id)
+			.filter((comment) => comment.kind === CommentKind.System);
+
+		expect(system).toHaveLength(1);
+		expect(system[0]?.body).toContain(
+			"did not reach the agent (Thread is archived)",
+		);
+		expect(world.agentComments()).toEqual([]);
+	});
+
 	it("cuts a long answer and points to the thread", async () => {
 		const world = setup(async () => "a".repeat(REPLY_LIMIT + 50));
 
