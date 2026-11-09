@@ -33,7 +33,8 @@ export type Ports = {
 	threads: TaskThreads;
 	agents: Threads;
 	store: PortStore;
-	comment: (taskId: string, body: string) => void;
+	// `author` defaults to Gaffer; the AI review signs its own comments.
+	comment: (taskId: string, body: string, author?: string) => void;
 	projects: Projects;
 	git: Git;
 	// Runs custom effects in a child process (ADR 0034).

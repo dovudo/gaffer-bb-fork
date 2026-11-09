@@ -7,6 +7,7 @@ export const fakeThreads = () => {
 	const stopped: string[] = [];
 	const infos = new Map<string, ThreadInfo>();
 	const outputs = new Map<string, string>();
+	const pendings = new Map<string, number>();
 
 	const threads: Threads = {
 		spawn: async (input) => {
@@ -34,8 +35,9 @@ export const fakeThreads = () => {
 			return info;
 		},
 		output: async (threadId) => outputs.get(threadId) ?? null,
+		pending: async (threadId) => pendings.get(threadId) ?? 0,
 		resolveHostId: async (machineId) => machineId ?? "host-1",
 	};
 
-	return { threads, spawned, sent, stopped, infos, outputs };
+	return { threads, spawned, sent, stopped, infos, outputs, pendings };
 };

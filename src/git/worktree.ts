@@ -36,6 +36,24 @@ export const ensureWorktree = async (
 	return { reused: false };
 };
 
+// A detached checkout of `sha` at `path`, replacing whatever was there; for read-only reviewers.
+export const addDetachedWorktree = async (
+	exec: Exec,
+	repoPath: string,
+	path: string,
+	sha: string,
+	signal?: AbortSignal,
+) => {
+	await git(exec, ["worktree", "remove", "--force", path], repoPath, signal);
+	await gitOut(exec, ["worktree", "prune"], repoPath, signal);
+	await gitOut(
+		exec,
+		["worktree", "add", "--detach", path, sha],
+		repoPath,
+		signal,
+	);
+};
+
 export const removeWorktree = async (
 	exec: Exec,
 	repoPath: string,

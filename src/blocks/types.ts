@@ -23,6 +23,8 @@ export enum BlockKind {
 	Revert = "revert",
 	// A project script or shell command in a child process (ADR 0033).
 	Custom = "custom",
+	// The built-in cross-model review of the task's diff by a reviewer thread.
+	AiReview = "aiReview",
 }
 
 // `schema` types BlockParams (and the flow spec's upfront check); `create` validates, then builds.

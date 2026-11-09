@@ -24,6 +24,7 @@ export const noopPorts: Ports = {
 		stop: async () => {},
 		get: async () => ({ status: "idle", deleted: true }),
 		output: async () => null,
+		pending: async () => 0,
 		resolveHostId: async () => undefined,
 	},
 	store: noopStore,

@@ -27,6 +27,21 @@ export const base: {
 		pass: "x",
 		fail: "x",
 	},
+	[BlockKind.AiReview]: {
+		pass: "x",
+		fail: "x",
+		provider: "codex",
+		model: "gpt-6.1-sol",
+		reasoning: "high",
+		permission: "auto",
+		maxRounds: 2,
+		waitSeconds: 1500,
+		approvalGraceSeconds: 180,
+		skipDocsOnly: true,
+		docsOnlyPatterns: ["^docs/"],
+		onUnavailable: "human",
+		author: "Sol · AI review",
+	},
 };
 
 // The only params that are not stages; any other param must be in stageKeys.
@@ -34,4 +49,17 @@ export const otherKeys: Partial<Record<BlockKind, string[]>> = {
 	[BlockKind.Notify]: ["body"],
 	[BlockKind.Escalate]: ["reason"],
 	[BlockKind.Custom]: ["script", "timeoutSeconds"],
+	[BlockKind.AiReview]: [
+		"provider",
+		"model",
+		"reasoning",
+		"permission",
+		"maxRounds",
+		"waitSeconds",
+		"approvalGraceSeconds",
+		"skipDocsOnly",
+		"docsOnlyPatterns",
+		"onUnavailable",
+		"author",
+	],
 };

@@ -1,4 +1,6 @@
 import {
+	aiReviewEffect,
+	aiReviewParams,
 	buildEffect,
 	buildParams,
 	investigateEffect,
@@ -19,4 +21,5 @@ export const agentBlocks = {
 	[BlockKind.Rebuild]: block(rebuildParams, rebuildEffect),
 	[BlockKind.Retry]: block(retryParams, retryEffect),
 	[BlockKind.Investigate]: block(investigateParams, investigateEffect),
+	[BlockKind.AiReview]: block(aiReviewParams, aiReviewEffect),
 };

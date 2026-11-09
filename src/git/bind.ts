@@ -11,7 +11,11 @@ import { numstat } from "./numstat.js";
 import { headOf, revParse } from "./refs.js";
 import { shell } from "./run.js";
 import type { Exec } from "./types.js";
-import { ensureWorktree, removeWorktree } from "./worktree.js";
+import {
+	addDetachedWorktree,
+	ensureWorktree,
+	removeWorktree,
+} from "./worktree.js";
 
 const bind =
 	<Args extends unknown[], Out>(
@@ -27,6 +31,7 @@ export const bindGit = (exec: Exec) => ({
 		shell(exec, command, cwd, signal),
 	ensureWorktree: bind(ensureWorktree, exec),
 	removeWorktree: bind(removeWorktree, exec),
+	addDetachedWorktree: bind(addDetachedWorktree, exec),
 	revParse: bind(revParse, exec),
 	headOf: bind(headOf, exec),
 	isDirty: bind(isDirty, exec),

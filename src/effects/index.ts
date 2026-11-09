@@ -1,3 +1,4 @@
+export { aiReviewEffect, aiReviewEffectWith } from "./ai-review.js";
 export { approveEffect } from "./approve.js";
 export { buildEffect } from "./build.js";
 export { claimEffect } from "./claim.js";
@@ -8,6 +9,7 @@ export { mergeEffect } from "./merge.js";
 export { noopPorts } from "./noop-ports.js";
 export { notifyEffect } from "./notify.js";
 export {
+	aiReviewParams,
 	approveParams,
 	buildParams,
 	claimParams,

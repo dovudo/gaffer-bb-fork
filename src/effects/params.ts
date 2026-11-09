@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DOCS_ONLY_PATTERNS, validPattern } from "../review/index.js";
 
 // A stage name; whether it exists is checked by the flow spec.
 const stage = z.string().min(1);
@@ -52,3 +53,39 @@ export const customParams = z
 			(params.script === undefined) !== (params.command === undefined),
 		"set exactly one of script or command",
 	);
+
+// The built-in cross-model review (aiReview): a reviewer thread judges the task's diff.
+// `onUnavailable: "human"` parks the task when the review could not run; "pass" goes on with a comment.
+export const aiReviewParams = z.strictObject({
+	pass: stage,
+	fail: stage,
+	provider: z.string().min(1).default("codex"),
+	model: z.string().min(1).default("gpt-6.1-sol"),
+	reasoning: z
+		.enum([
+			"none",
+			"low",
+			"medium",
+			"high",
+			"xhigh",
+			"ultracode",
+			"max",
+			"ultra",
+		])
+		.default("high"),
+	permission: z.enum(["accept-edits", "auto", "full"]).default("auto"),
+	maxRounds: z.number().int().min(1).max(10).default(2),
+	waitSeconds: z.number().int().min(10).max(3600).default(1500),
+	approvalGraceSeconds: z.number().int().min(0).max(3600).default(180),
+	skipDocsOnly: z.boolean().default(true),
+	docsOnlyPatterns: z
+		.array(
+			z
+				.string()
+				.min(1)
+				.refine(validPattern, "must be a valid regular expression"),
+		)
+		.default([...DOCS_ONLY_PATTERNS]),
+	onUnavailable: z.enum(["human", "pass"]).default("human"),
+	author: z.string().min(1).max(80).default("Sol · AI review"),
+});

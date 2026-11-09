@@ -4,6 +4,7 @@ import type { BoardData } from "../flow/index.js";
 import type { Settings } from "../settings/index.js";
 import type { Store } from "../store/index.js";
 import type {
+	aiReviewParams,
 	approveParams,
 	buildParams,
 	claimParams,
@@ -58,3 +59,4 @@ export type RebuildParams = z.infer<typeof rebuildParams>;
 export type RetryParams = z.infer<typeof retryParams>;
 export type RevertParams = z.infer<typeof revertParams>;
 export type CustomParams = z.infer<typeof customParams>;
+export type AiReviewParams = z.infer<typeof aiReviewParams>;

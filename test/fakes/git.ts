@@ -6,6 +6,7 @@ export const fakeGit = (overrides: Partial<Git> = {}): Git => ({
 	run: vi.fn(async () => ({ ok: true, code: 0, stdout: "", output: "" })),
 	ensureWorktree: vi.fn(async () => ({ reused: false })),
 	removeWorktree: vi.fn(async () => true),
+	addDetachedWorktree: vi.fn(async () => {}),
 	revParse: vi.fn(async () => "abc1234567"),
 	headOf: vi.fn(async () => "abc1234567"),
 	isDirty: vi.fn(async () => false),

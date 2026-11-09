@@ -23,4 +23,6 @@ export type BoardData = {
 	baseSha?: string | null;
 	// The pin (ADR 0016): a flow_versions id; null or missing is KANBAN_SPEC.
 	flowVersionId?: number | null;
+	// The AI review round of the current cycle; null after a pass or a hand-off to a person.
+	aiReviewRound?: number | null;
 };

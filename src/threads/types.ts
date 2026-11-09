@@ -25,6 +25,8 @@ export type Threads = {
 	stop: (threadId: string) => Promise<void>;
 	get: (threadId: string) => Promise<ThreadInfo>;
 	output: (threadId: string) => Promise<string | null>;
+	// How many interactions (approvals, questions) wait for an answer.
+	pending: (threadId: string) => Promise<number>;
 	// The preset's machine, else bb's primary host, else the first connected one.
 	resolveHostId: (machineId: string | null) => Promise<string | undefined>;
 };

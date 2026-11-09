@@ -36,5 +36,13 @@ export const bbThreads = (bb: BbPluginApi): Threads => ({
 	},
 	output: async (threadId) =>
 		(await bb.sdk.threads.output({ threadId })).output,
+	pending: async (threadId) => {
+		const list: readonly { status?: string }[] =
+			await bb.sdk.threads.interactions.list({ threadId });
+
+		return list.filter(
+			(entry) => entry.status === undefined || entry.status === "pending",
+		).length;
+	},
 	resolveHostId: (machineId) => resolveHostId(bb, machineId),
 });
