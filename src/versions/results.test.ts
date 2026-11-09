@@ -4,7 +4,7 @@ import { leaveMarks } from "./results.js";
 
 const stopped: BoardData = {
 	taskId: "t1",
-	reason: "Превышен бюджет токенов: 6000 из 5000",
+	reason: "Token budget exceeded: 6000 of 5000",
 	budgetStage: "building",
 	effectError: { effect: "gate", message: "boom" },
 };
@@ -16,7 +16,7 @@ describe("leaveMarks", () => {
 		expect(result.goto).toBe("review");
 		expect(result.data?.(stopped)).toEqual({
 			taskId: "t1",
-			reason: "Превышен бюджет токенов: 6000 из 5000",
+			reason: "Token budget exceeded: 6000 of 5000",
 		});
 	});
 

@@ -54,4 +54,4 @@ export const overBudget = (used: number, limit: number | null): boolean =>
 	limit !== null && used > limit;
 
 export const budgetReason = (used: number, limit: number) =>
-	`Превышен бюджет токенов: ${used} из ${limit}`;
+	`Token budget exceeded: ${used} of ${limit}`;

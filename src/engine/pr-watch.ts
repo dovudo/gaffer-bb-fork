@@ -66,7 +66,7 @@ const fail = async (
 			engine,
 			item.taskId,
 			item.core,
-			`не удаётся проверить PR: ${error}`,
+			`cannot check the PR: ${error}`,
 		))
 	) {
 		state.errors.delete(item.taskId);

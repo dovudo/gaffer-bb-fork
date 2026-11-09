@@ -8,7 +8,7 @@ import type { FlowSpec } from "./types.js";
 export type StageRoles = {
 	// A builder agent works here: the stage's onEnter effect is a `build` block.
 	builder: boolean;
-	// A person is expected to act here (shown under "Нужно вам", pushed, counted in the sidebar).
+	// A person is expected to act here (shown under "Needs you", pushed, counted in the sidebar).
 	attention: boolean;
 };
 

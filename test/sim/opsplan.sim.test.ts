@@ -58,7 +58,7 @@ const ops = async (options: Parameters<typeof createE2e>[0] = {}) => {
 	// The notifier only records where tasks stand on its first pass; start from an empty board.
 	await w.pass();
 
-	const key = w.task("Разобрать почту").key;
+	const key = w.task("Sort the mail").key;
 
 	await click(key, "start");
 
@@ -81,22 +81,24 @@ describe("ops: the agent works in `working` and a person checks in `check`", () 
 		const key = await ops();
 		const { threadId } = w.builder(key);
 
-		w.fake.waitings.set(threadId, "Какой ящик разбирать?");
-		await w.lifecycle.waiting(threadId, "Какой ящик разбирать?");
+		w.fake.waitings.set(threadId, "Which mailbox should I sort?");
+		await w.lifecycle.waiting(threadId, "Which mailbox should I sort?");
 		await w.settle();
 
 		expect(w.stageOf(key)).toBe("needs_human");
 		expect(w.dataOf(key).reason).toBe(
-			"Агент ждёт ответа в треде: Какой ящик разбирать?",
+			"The agent is waiting for an answer in the thread: Which mailbox should I sort?",
 		);
 		expect(
-			w.commentsOf(key).some((c) => c.body.includes("Какой ящик разбирать?")),
+			w
+				.commentsOf(key)
+				.some((c) => c.body.includes("Which mailbox should I sort?")),
 		).toBe(true);
 		expect(w.pushed).toEqual([]);
 
 		await w.time(MINUTE);
 		expect(titles()).toEqual([
-			"ABC-1 ждёт вас: Агент ждёт ответа в треде: Какой ящик разбирать?",
+			"ABC-1 is waiting for you: The agent is waiting for an answer in the thread: Which mailbox should I sort?",
 		]);
 	});
 
@@ -104,9 +106,9 @@ describe("ops: the agent works in `working` and a person checks in `check`", () 
 		const key = await ops();
 		const { threadId } = w.builder(key);
 
-		w.fake.waitings.set(threadId, "Можно?");
-		await w.lifecycle.waiting(threadId, "Можно?");
-		await w.lifecycle.waiting(threadId, "Можно?");
+		w.fake.waitings.set(threadId, "May I?");
+		await w.lifecycle.waiting(threadId, "May I?");
+		await w.lifecycle.waiting(threadId, "May I?");
 		await w.settle();
 		await w.settle();
 		await w.time(MINUTE);
@@ -120,7 +122,7 @@ describe("ops: the agent works in `working` and a person checks in `check`", () 
 		const key = await ops();
 		const { threadId } = w.builder(key);
 
-		w.fake.waitings.set(threadId, "Куда положить?");
+		w.fake.waitings.set(threadId, "Where do I put it?");
 		await w.settle();
 
 		expect(w.stageOf(key)).toBe("needs_human");
@@ -135,7 +137,7 @@ describe("ops: the agent works in `working` and a person checks in `check`", () 
 		expect(w.pushed).toEqual([]);
 
 		await w.time(MINUTE);
-		expect(titles()).toEqual(["ABC-1 ждёт вас: нужно ваше действие"]);
+		expect(titles()).toEqual(["ABC-1 is waiting for you: needs your action"]);
 
 		// More passes and a restart of the plugin: the mark in the database says it was announced.
 		await w.time(MINUTE);
@@ -167,7 +169,7 @@ describe("ops: the agent works in `working` and a person checks in `check`", () 
 		await w.time(MINUTE);
 		expect(titles()).toHaveLength(1);
 
-		expect((await click(key, "rework", "Ещё раз")).ok).toBe(true);
+		expect((await click(key, "rework", "Once more")).ok).toBe(true);
 		expect(w.stageOf(key)).toBe("working");
 		await w.agentIdle(key, 2000);
 		await w.time(MINUTE);
@@ -178,14 +180,14 @@ describe("ops: the agent works in `working` and a person checks in `check`", () 
 		const key = await ops();
 		const { threadId } = w.builder(key);
 
-		w.fake.waitings.set(threadId, "Какой?");
-		await w.lifecycle.waiting(threadId, "Какой?");
+		w.fake.waitings.set(threadId, "Which one?");
+		await w.lifecycle.waiting(threadId, "Which one?");
 		await w.settle();
 		await w.time(MINUTE);
 		expect(titles()).toHaveLength(1);
 
 		w.fake.waitings.delete(threadId);
-		expect((await click(key, "answer", "Рабочий")).ok).toBe(true);
+		expect((await click(key, "answer", "Work")).ok).toBe(true);
 		expect(w.stageOf(key)).toBe("working");
 		await w.time(MINUTE);
 		expect(titles()).toHaveLength(1);
@@ -195,8 +197,8 @@ describe("ops: the agent works in `working` and a person checks in `check`", () 
 		const key = await ops({ notify: NotifyMode.Off });
 		const { threadId } = w.builder(key);
 
-		w.fake.waitings.set(threadId, "Можно?");
-		await w.lifecycle.waiting(threadId, "Можно?");
+		w.fake.waitings.set(threadId, "May I?");
+		await w.lifecycle.waiting(threadId, "May I?");
 		await w.settle();
 		expect(w.stageOf(key)).toBe("needs_human");
 
@@ -209,8 +211,8 @@ describe("ops: the agent works in `working` and a person checks in `check`", () 
 		const { threadId } = w.builder(key);
 
 		w.store.updateSettings(w.project.id, { autonomy: Autonomy.Off });
-		w.fake.waitings.set(threadId, "Можно?");
-		await w.lifecycle.waiting(threadId, "Можно?");
+		w.fake.waitings.set(threadId, "May I?");
+		await w.lifecycle.waiting(threadId, "May I?");
 		await w.settle();
 
 		expect(w.stageOf(key)).toBe("working");
@@ -221,8 +223,8 @@ describe("ops: the agent works in `working` and a person checks in `check`", () 
 		const { threadId } = w.builder(key);
 
 		await w.agentIdle(key, 1);
-		w.fake.waitings.set(threadId, "Можно?");
-		await w.lifecycle.waiting(threadId, "Можно?");
+		w.fake.waitings.set(threadId, "May I?");
+		await w.lifecycle.waiting(threadId, "May I?");
 		await w.settle();
 
 		expect(w.stageOf(key)).toBe("check");
@@ -253,8 +255,8 @@ describe("claude-sol v5 behaves as before", () => {
 
 		const { threadId } = w.builder("ABC-1");
 
-		w.fake.waitings.set(threadId, "Какой формат?");
-		await w.lifecycle.waiting(threadId, "Какой формат?");
+		w.fake.waitings.set(threadId, "Which format?");
+		await w.lifecycle.waiting(threadId, "Which format?");
 		await w.settle();
 		expect(w.stageOf("ABC-1")).toBe("needs_human");
 		expect(await w.board.attention()).toMatchObject({
@@ -265,7 +267,7 @@ describe("claude-sol v5 behaves as before", () => {
 		});
 		await w.time(MINUTE);
 		expect(titles()).toEqual([
-			"ABC-1 ждёт вас: Агент ждёт ответа в треде: Какой формат?",
+			"ABC-1 is waiting for you: The agent is waiting for an answer in the thread: Which format?",
 		]);
 
 		w.fake.waitings.delete(threadId);
@@ -275,8 +277,8 @@ describe("claude-sol v5 behaves as before", () => {
 		expect(w.stageOf("ABC-1")).toBe("review");
 		await w.time(MINUTE);
 		expect(titles()).toEqual([
-			"ABC-1 ждёт вас: Агент ждёт ответа в треде: Какой формат?",
-			"ABC-1 ждёт вас: ревью",
+			"ABC-1 is waiting for you: The agent is waiting for an answer in the thread: Which format?",
+			"ABC-1 is waiting for you: review",
 		]);
 		expect(await w.board.attention()).toMatchObject({ review: 1 });
 
@@ -359,7 +361,7 @@ describe("the planner works in an isolated clone", () => {
 			return "idle";
 		};
 		await w.pass();
-		const epic = await w.goal("Сделать");
+		const epic = await w.goal("Build it");
 
 		expect(seen.error).toBeUndefined();
 		expect(w.stageOf(epic)).toBe("plan_review");
@@ -418,7 +420,7 @@ describe("the planner works in an isolated clone", () => {
 			return "idle";
 		};
 		await w.pass();
-		await w.goal("Сделать");
+		await w.goal("Build it");
 
 		expect(head).toBe(w.remoteMain());
 		expect(later).toBe(true);
@@ -431,7 +433,7 @@ describe("the planner works in an isolated clone", () => {
 
 		w.world.planAgent = () => "error";
 		await w.pass();
-		const epic = await w.goal("Сделать");
+		const epic = await w.goal("Build it");
 
 		expect(w.stageOf(epic)).toBe("needs_human");
 		expect(existsSync(checkout("ABC-1"))).toBe(false);
@@ -452,7 +454,7 @@ describe("the planner works in an isolated clone", () => {
 			return "idle";
 		};
 		await w.pass();
-		await w.goal("Сделать");
+		await w.goal("Build it");
 
 		expect(junk).toBe(false);
 		expect(w.stageOf("ABC-1")).toBe("plan_review");
@@ -472,7 +474,7 @@ describe("the planner works in an isolated clone", () => {
 			effect: "planGoal",
 			checkpoint: { name: "planner: workspace", at: InterruptAt.After },
 		};
-		const epic = await w.goal("Сделать");
+		const epic = await w.goal("Build it");
 
 		expect(w.world.crashes).toBe(1);
 		expect(existsSync(checkout(epic))).toBe(true);
@@ -493,7 +495,7 @@ describe("the planner works in an isolated clone", () => {
 			effect: "planGoal",
 			checkpoint: { name: "planner: spawn", at: InterruptAt.After },
 		};
-		const epic = await w.goal("Сделать");
+		const epic = await w.goal("Build it");
 
 		expect(existsSync(checkout(epic))).toBe(true);
 		w.restart();
@@ -511,7 +513,7 @@ describe("the planner works in an isolated clone", () => {
 			effect: "planGoal",
 			checkpoint: { name: "planner: spawn", at: InterruptAt.After },
 		};
-		const epic = await w.goal("Сделать");
+		const epic = await w.goal("Build it");
 		const bystanders = [
 			join(w.dir, "wt", "ABC-2.plan"),
 			join(w.dir, "wt", "ABC-1"),
@@ -546,7 +548,7 @@ describe("the planner works in an isolated clone", () => {
 			return "idle";
 		};
 		await w.pass();
-		await w.goal("Сделать");
+		await w.goal("Build it");
 
 		expect(existsSync(join(outside, "keep"))).toBe(true);
 		expect(existsSync(join(outside, "ABC-1.plan"))).toBe(false);
@@ -554,7 +556,7 @@ describe("the planner works in an isolated clone", () => {
 });
 
 describe("a runaway question is cut", () => {
-	const LONG = "Почему? ".repeat(1000);
+	const LONG = "Why? ".repeat(1000);
 
 	it("`ask` from the CLI: the reason and the comment are cut with a note, the push title stays short", async () => {
 		const key = await ops();
@@ -566,13 +568,13 @@ describe("a runaway question is cut", () => {
 		const reason = w.dataOf(key).reason ?? "";
 
 		expect(reason.length).toBeLessThan(2100);
-		expect(reason).toContain("[обрезано: ");
+		expect(reason).toContain("[truncated: ");
 		expect(reason.startsWith(LONG.slice(0, 2000))).toBe(true);
 
 		const comment = w.commentsOf(key).find((c) => c.kind === "agent");
 
 		expect(comment?.body.length).toBeLessThan(2200);
-		expect(comment?.body).toContain("[обрезано: ");
+		expect(comment?.body).toContain("[truncated: ");
 		await w.time(MINUTE);
 		expect(titles()).toHaveLength(1);
 		expect(titles()[0]?.length).toBeLessThan(200);
@@ -588,12 +590,12 @@ describe("a runaway question is cut", () => {
 
 		expect(w.stageOf(key)).toBe("needs_human");
 		expect(w.dataOf(key).reason?.length).toBeLessThan(2200);
-		expect(w.dataOf(key).reason).toContain("[обрезано: ");
+		expect(w.dataOf(key).reason).toContain("[truncated: ");
 	});
 
 	it("a question at the limit goes through whole", async () => {
 		const key = await ops();
-		const exact = "я".repeat(2000);
+		const exact = "é".repeat(2000);
 
 		await w.agentAsks(key, exact);
 

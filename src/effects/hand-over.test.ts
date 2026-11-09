@@ -35,7 +35,7 @@ describe("stopThen into needs_human (the hand-over exit)", () => {
 		expect(result.goto).toBe("needs_human");
 		expect(result.data?.({ taskId: "t1" })).toEqual({
 			taskId: "t1",
-			reason: "Передано человеку вручную: агенты остановлены",
+			reason: "Handed to a person manually: agents stopped",
 		});
 	});
 

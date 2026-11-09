@@ -13,7 +13,7 @@ describe("reads and stubs", () => {
 				id: "all",
 				prefix: "ALL",
 				projectId: "all",
-				projectName: "Все проекты",
+				projectName: "All projects",
 			},
 			{
 				id: board.projectId,
@@ -21,7 +21,7 @@ describe("reads and stubs", () => {
 				projectId: board.projectId,
 				projectName: "Demo",
 				configured: false,
-				machine: { id: null, name: "локально" },
+				machine: { id: null, name: "local" },
 			},
 		]);
 	});

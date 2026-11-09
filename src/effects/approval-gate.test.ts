@@ -45,7 +45,7 @@ describe("approvalGate", () => {
 			"settings",
 			"branch head",
 			expect.stringContaining(
-				"Автоодобрено: проверки зелёные, AI-ревью пройдено",
+				"Auto-approved: checks are green, AI review passed",
 			),
 		]);
 	});
@@ -60,18 +60,18 @@ describe("approvalGate", () => {
 
 		expect(ports.comment).toHaveBeenCalledWith(
 			"t1",
-			expect.stringContaining("AI-ревью пропущено (только документация)"),
+			expect.stringContaining("AI review skipped (documentation only)"),
 		);
 	});
 
 	it.each([
-		["no verdict", { aiVerdict: null }, "AI-ревью не подтверждено"],
+		["no verdict", { aiVerdict: null }, "AI review is not confirmed"],
 		[
 			"a verdict for another commit",
 			{ aiVerdict: { sha: "zzz", verdict: "passed" as const } },
-			"AI-ревью не подтверждено",
+			"AI review is not confirmed",
 		],
-		["no review", { review: null }, "нет результата проверок"],
+		["no review", { review: null }, "no check result"],
 	])("%s waits for the person with a reason", async (_name, patch, why) => {
 		const ports = fakePorts({ settings: () => auto });
 		const result = await characterize(gate(ports), { ...green, ...patch });
@@ -79,7 +79,7 @@ describe("approvalGate", () => {
 		expect(result.goto).toBe("review");
 		expect(ports.comment).toHaveBeenCalledWith(
 			"t1",
-			expect.stringContaining(`Автоодобрение пропущено: ${why}`),
+			expect.stringContaining(`Auto-approval skipped: ${why}`),
 		);
 	});
 
@@ -113,7 +113,7 @@ describe("approvalGate", () => {
 		expect(result.goto).toBe("review");
 		expect(ports.comment).toHaveBeenCalledWith(
 			"t1",
-			expect.stringContaining("настройки не прочитаны"),
+			expect.stringContaining("settings could not be read"),
 		);
 	});
 });

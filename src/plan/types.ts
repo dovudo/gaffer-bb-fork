@@ -25,4 +25,4 @@ export type Checked =
 	| { ok: true; plan: Plan }
 	| { ok: false; errors: string[] };
 
-export const AUTHOR = "Планировщик";
+export const AUTHOR = "Planner";

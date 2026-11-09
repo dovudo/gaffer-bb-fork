@@ -16,8 +16,8 @@ import type { ApprovePlanParams } from "./types.js";
 export const childDescription = (task: PlanTask, epicKey: string) =>
 	[
 		task.description.trim(),
-		`## Критерии приёмки\n${task.acceptance.map((line) => `- ${line}`).join("\n")}`,
-		`Часть цели ${epicKey}. Тип работы: ${task.flow}.`,
+		`## Acceptance criteria\n${task.acceptance.map((line) => `- ${line}`).join("\n")}`,
+		`Part of goal ${epicKey}. Work type: ${task.flow}.`,
 	].join("\n\n");
 
 type Created = Record<string, string>;
@@ -52,7 +52,7 @@ const createChildren = (
 
 				ports.comment(
 					id,
-					`Создано из плана цели ${epic.key} (${task.ref}). ${keys.length > 0 ? `Ждёт: ${keys.join(", ")}.` : "Без зависимостей."}`,
+					`Created from the plan of goal ${epic.key} (${task.ref}). ${keys.length > 0 ? `Waiting for: ${keys.join(", ")}.` : "No dependencies."}`,
 					AUTHOR,
 				);
 			}
@@ -114,7 +114,7 @@ export const approvePlanEffect = (
 
 		await run.step("plan: approved", async () => {
 			// A preempting second click runs this effect again; the note is written once.
-			const note = `**План утверждён:** создано задач ${tasks.length}. ${params.start ? "Задачи без незавершённых зависимостей запускаются сами, остальные стартуют, когда зависимости выполнены." : "Запускайте задачи сами; задача с незавершёнными зависимостями не запустится."}`;
+			const note = `**Plan approved:** ${tasks.length} task(s) created. ${params.start ? "Tasks without unfinished dependencies start on their own; the rest start once their dependencies are done." : "Start the tasks yourself; a task with unfinished dependencies will not start."}`;
 			const written = ports.store
 				.listComments(taskId)
 				.some((line) => line.body === note);

@@ -15,18 +15,18 @@ export const tailOf = (output: string) => {
 // Why a `gh` call failed, in words that say what to do on the project's machine.
 export const ghFailure = (what: string, result: ExecResult): string => {
 	if (result.code === 127 || MISSING.test(result.output)) {
-		return "gh не найден на машине проекта: установите GitHub CLI (https://cli.github.com) и выполните gh auth login";
+		return "gh is not installed on the project machine: install the GitHub CLI (https://cli.github.com) and run gh auth login";
 	}
 
 	if (AUTH.test(result.output)) {
-		return "gh не авторизован на машине проекта: выполните gh auth login (или задайте GH_TOKEN)";
+		return "gh is not authorized on the project machine: run gh auth login (or set GH_TOKEN)";
 	}
 
-	return `${what} не удался: ${tailOf(result.output) || `код ${result.code}`}`;
+	return `${what} failed: ${tailOf(result.output) || `code ${result.code}`}`;
 };
 
 // Why `git push` failed.
 export const pushFailure = (remote: string, result: ExecResult): string =>
 	REJECTED.test(result.output)
-		? `push в ${remote} отклонён: ${tailOf(result.output)}`
-		: `push в ${remote} не удался: ${tailOf(result.output) || `код ${result.code}`}`;
+		? `push to ${remote} rejected: ${tailOf(result.output)}`
+		: `push to ${remote} failed: ${tailOf(result.output) || `code ${result.code}`}`;

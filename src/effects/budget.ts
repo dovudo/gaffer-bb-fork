@@ -83,7 +83,7 @@ export const overBudgetEffect = (ports: Ports): Effect<BoardData> => ({
 		await say(
 			ports,
 			run,
-			`${budgetReason(used, limit)}. Треды задачи остановлены`,
+			`${budgetReason(used, limit)}. The task threads were stopped`,
 		);
 
 		return budgetStopResult(stageName, used, limit);
@@ -120,7 +120,7 @@ export const stopIfOver = async (
 	await say(
 		ports,
 		run,
-		`${budgetReason(used, limit)}. Треды задачи остановлены`,
+		`${budgetReason(used, limit)}. The task threads were stopped`,
 	);
 
 	return budgetStopResult(run.task.stageName, used, limit);

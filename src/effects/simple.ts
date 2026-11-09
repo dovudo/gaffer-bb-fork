@@ -40,7 +40,7 @@ export const stopThenEffect = (
 
 		// Handing the task to a person by hand: the card says why it is in needs_human.
 		return stage === StageName.NeedsHuman
-			? needsHuman("Передано человеку вручную: агенты остановлены")
+			? needsHuman("Handed to a person manually: agents stopped")
 			: goTo(stage);
 	},
 });

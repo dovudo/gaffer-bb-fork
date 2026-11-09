@@ -10,8 +10,8 @@ export type ProjectHint = {
 };
 
 const RULES = [
-	"Не используй инструменты, не открывай файлы и не запускай команды: всё нужное есть ниже.",
-	"Ответь ТОЛЬКО одним JSON-объектом в блоке ```json … ```, без текста до и после.",
+	"Do not use tools, open files or run commands: everything you need is below.",
+	"Answer with ONLY one JSON object in a ```json … ``` block, with no text before or after. The JSON keys and the enumerated values are literal Russian strings: copy them exactly as written in the schema. Write the free-text values in English.",
 ];
 
 const packetOf = (candidate: Candidate) => ({
@@ -28,19 +28,19 @@ const packetOf = (candidate: Candidate) => ({
 // Stage B: a cheap model sorts every candidate at once.
 export const triagePrompt = (candidates: readonly Candidate[]) =>
 	[
-		"Ты сортируешь незавершённые сессии агентов (треды bb). Для каждого треда реши по его данным, осталась ли в нём работа.",
+		"You are sorting unfinished agent sessions (bb threads). For each thread, decide from its data whether any work remains in it. The thread data keys are: заголовок = title, статус = status, проект_bb = bb project, колонка = board column, заметка = note, обновлён = updated at, хвост_вывода = tail of the output.",
 		...RULES,
 		"",
-		"Схема ответа:",
+		"Answer schema:",
 		"```json",
-		'{"items":[{"id":"<id треда>","незавершено":"да|нет|неясно","состояние":"<1–2 строки: что сделано и что осталось>","тип":"код|операции|исследование","проектная_подсказка":"<репозиторий/проект, к которому относится работа, или пусто>","уверенность":0.0}]}',
+		'{"items":[{"id":"<thread id>","незавершено":"да|нет|неясно","состояние":"<1-2 lines: what is done and what is left, in English>","тип":"код|операции|исследование","проектная_подсказка":"<repository/project the work belongs to, or empty>","уверенность":0.0}]}',
 		"```",
-		"- Ровно один элемент на каждый id из списка, других id не добавляй.",
-		"- «нет»: работа доведена до конца или в треде нечего продолжать (пустой, приветствие, вопрос без задачи).",
-		"- «неясно»: по хвосту вывода нельзя понять, закончена ли работа.",
-		"- уверенность: число от 0 до 1.",
+		"- Exactly one item per id in the list; do not add other ids.",
+		'- незавершено (unfinished): "да" = yes, work remains; "нет" = no: the work is finished or there is nothing to continue in the thread (empty, a greeting, a question without a task).',
+		'- "неясно" = unclear: the output tail does not show whether the work is finished.',
+		'- тип (type): "код" = code, "операции" = operations, "исследование" = research. уверенность (confidence): a number from 0 to 1.',
 		"",
-		"Треды:",
+		"Threads:",
 		"```json",
 		JSON.stringify(candidates.map(packetOf), null, 1),
 		"```",
@@ -58,25 +58,25 @@ export const proposalPrompt = (
 	projects: readonly ProjectHint[],
 ) =>
 	[
-		"Ты разбираешь незавершённые сессии агентов и предлагаешь по ним задачи для Gaffer (доска задач, где задачу выполняет агент).",
+		"You are reviewing unfinished agent sessions and proposing tasks for them in Gaffer (a task board where an agent carries out each task). The thread data keys are: заголовок = title, статус = status, проект_bb = bb project, колонка = board column, заметка = note, обновлён = updated at, хвост_вывода = tail of the output, оценка = the first assessment (незавершено = unfinished, состояние = state, тип = type, проектная_подсказка = project hint).",
 		...RULES,
 		"",
-		"Схема ответа:",
+		"Answer schema:",
 		"```json",
-		'{"proposals":[{"id":"<id треда>","решение":"продолжить|оставить как есть|закрыть","проект":"<префикс Gaffer-проекта из списка или null>","заголовок":"<короткий заголовок задачи>","описание":"<что сделано, что осталось, где ветка/файлы, ссылка на исходный тред>","поток":"код|операции без git"}]}',
+		'{"proposals":[{"id":"<thread id>","решение":"продолжить|оставить как есть|закрыть","проект":"<prefix of a Gaffer project from the list, or null>","заголовок":"<short task title>","описание":"<what is done, what is left, where the branch/files are, a link to the source thread>","поток":"код|операции без git"}]}',
 		"```",
-		"- Ровно одно предложение на каждый id из списка.",
-		"- «продолжить» — есть понятная оставшаяся работа; «оставить как есть» — трогать не нужно; «закрыть» — работа не нужна или завершена.",
-		"- проект: префикс из списка ниже, к которому относится работа; null, если ни один не подходит.",
-		"- описание: самодостаточное для нового агента, в конце строка «Исходный тред: @thread:<id>».",
-		"- поток «операции без git» — для работы без правки кода (сервер, исследование, настройка).",
+		"- Exactly one proposal per id in the list.",
+		'- решение (decision): "продолжить" = continue: there is clear work left; "оставить как есть" = leave as is: do not touch it; "закрыть" = close: the work is not needed or is finished.',
+		"- проект (project): the prefix from the list below that the work belongs to; null if none fits.",
+		'- описание (description): self-contained for a new agent, ending with the line "Source thread: @thread:<id>".',
+		'- поток (flow): "код" = code, for work that changes a repository; "операции без git" = operations without git, for work that changes no code (server, research, setup).',
 		"",
-		"Gaffer-проекты:",
+		"Gaffer projects:",
 		"```json",
 		JSON.stringify(projects, null, 1),
 		"```",
 		"",
-		"Треды с первичной оценкой и расширенным контекстом:",
+		"Threads with the first assessment and extended context:",
 		"```json",
 		JSON.stringify(
 			kept.map(({ candidate, triage, context }) => ({

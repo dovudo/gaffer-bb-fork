@@ -81,7 +81,7 @@ describe("usage", () => {
 		expect(overBudget(101, 100)).toBe(true);
 		expect(overBudget(10 ** 12, null)).toBe(false);
 		expect(budgetReason(1200, 1000)).toBe(
-			"Превышен бюджет токенов: 1200 из 1000",
+			"Token budget exceeded: 1200 of 1000",
 		);
 	});
 });

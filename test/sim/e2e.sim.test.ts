@@ -31,7 +31,7 @@ const goalWith = async (
 	// The notifier only records where tasks stand on its first pass; start from an empty board.
 	await w.pass();
 
-	return w.goal("Сделать сумматор");
+	return w.goal("Build an adder");
 };
 
 // The agent writes a commit and ends its turn.
@@ -55,7 +55,7 @@ describe("1. full path of a goal", () => {
 			metadata: { gafferRole: "planner", gafferEpic: w.taskOf(epic).id },
 		});
 		expect(
-			w.systemOf(epic).some((body) => body.startsWith("**План готов**")),
+			w.systemOf(epic).some((body) => body.startsWith("**Plan ready**")),
 		).toBe(true);
 		// The planner's checkout is gone, nothing was pushed or opened.
 		expect(w.pushes()).toBe(0);
@@ -65,9 +65,11 @@ describe("1. full path of a goal", () => {
 		await w.time(59_000);
 		expect(w.pushed).toEqual([]);
 		await w.time(1_000);
-		expect(titles()).toEqual(["ABC-1 ждёт вас: план на подтверждение"]);
+		expect(titles()).toEqual([
+			"ABC-1 is waiting for you: plan awaiting approval",
+		]);
 
-		// -- "Утвердить и запустить": only A starts
+		// -- "Approve and start": only A starts
 		expect((await w.act(epic, "approvePlanStart")).ok).toBe(true);
 		expect(w.stageOf(epic)).toBe("epic");
 		expect(w.store.listTasks().map((task) => task.key)).toEqual([
@@ -129,8 +131,8 @@ describe("1. full path of a goal", () => {
 				body.includes("AI review (gpt-6.1-sol), round 1/2: passed"),
 			),
 		).toBe(true);
-		expect(said.some((body) => body.includes("Автоодобрено"))).toBe(true);
-		expect(said.some((body) => body.includes("запасной"))).toBe(false);
+		expect(said.some((body) => body.includes("Auto-approved"))).toBe(true);
+		expect(said.some((body) => body.includes("fallback"))).toBe(false);
 		expect(w.pushes()).toBe(1);
 		expect(w.remoteHasBranch("ABC-2")).toBe(true);
 		expect(w.ghCreates()).toBe(1);
@@ -141,8 +143,8 @@ describe("1. full path of a goal", () => {
 		// -- pr_open: one notification
 		await w.time(MINUTE);
 		expect(titles()).toEqual([
-			"ABC-1 ждёт вас: план на подтверждение",
-			"ABC-2 ждёт вас: PR открыт",
+			"ABC-1 is waiting for you: plan awaiting approval",
+			"ABC-2 is waiting for you: PR open",
 		]);
 
 		// -- checkPr while the PR is open changes nothing
@@ -176,7 +178,8 @@ describe("1. full path of a goal", () => {
 				w
 					.systemOf(key)
 					.filter(
-						(body) => body === "Gaffer: зависимости выполнены, задача запущена",
+						(body) =>
+							body === "Gaffer: dependencies are done, the task has started",
 					),
 			).toHaveLength(1);
 		}
@@ -238,8 +241,8 @@ describe("1. full path of a goal", () => {
 		await w.time(5 * MINUTE);
 		// B and C left pr_open inside the batching window, so nobody needs to hear of them.
 		expect(titles()).toEqual([
-			"ABC-1 ждёт вас: план на подтверждение",
-			"ABC-2 ждёт вас: PR открыт",
+			"ABC-1 is waiting for you: plan awaiting approval",
+			"ABC-2 is waiting for you: PR open",
 		]);
 		expect(w.ghCreates()).toBe(3);
 	});
@@ -298,7 +301,7 @@ describe("2. the agent asks a question in the middle", () => {
 		const pushedBefore = w.pushed.length;
 		const { threadId } = w.builder("ABC-3");
 		const spawnedBefore = w.fake.spawned.length;
-		const question = "Где взять ключ API?";
+		const question = "Where do I get the API key?";
 
 		// -- ask
 		const asked = await w.agentAsks("ABC-3", question);
@@ -312,7 +315,7 @@ describe("2. the agent asks a question in the middle", () => {
 		expect(
 			w.commentsOf("ABC-3").filter((comment) => comment.kind === "agent"),
 		).toEqual([
-			{ kind: "agent", author: threadId, body: `Вопрос агента: ${question}` },
+			{ kind: "agent", author: threadId, body: `Agent question: ${question}` },
 		]);
 		expect(w.fake.stopped).toEqual([]);
 		expect(w.fake.spawned).toHaveLength(spawnedBefore);
@@ -322,7 +325,7 @@ describe("2. the agent asks a question in the middle", () => {
 		await w.time(MINUTE);
 		expect(
 			w.pushed.slice(pushedBefore).map((message) => message.title),
-		).toEqual([`ABC-3 ждёт вас: ${question}`]);
+		).toEqual([`ABC-3 is waiting for you: ${question}`]);
 
 		// -- the agent ends its turn: the idle thread completes nothing
 		await w.agentIdle("ABC-3", 1500);
@@ -331,9 +334,11 @@ describe("2. the agent asks a question in the middle", () => {
 			w.world.ran.filter((name) => name === "verify@verifying"),
 		).toHaveLength(1);
 
-		// -- "Ответить и продолжить"
+		// -- "Answer and continue"
 		const sentBefore = w.fake.sent.length;
-		expect((await w.act("ABC-3", "answer", "Ключ в 1Password")).ok).toBe(true);
+		expect((await w.act("ABC-3", "answer", "The key is in 1Password")).ok).toBe(
+			true,
+		);
 		expect(w.stageOf("ABC-3")).toBe("building");
 		expect(w.dataOf("ABC-3")).toMatchObject({
 			reason: null,
@@ -344,7 +349,7 @@ describe("2. the agent asks a question in the middle", () => {
 		const sent = w.fake.sent.slice(sentBefore);
 		expect(sent).toHaveLength(1);
 		expect(sent[0]?.threadId).toBe(threadId);
-		expect(sent[0]?.text).toContain("Ключ в 1Password");
+		expect(sent[0]?.text).toContain("The key is in 1Password");
 		expect(spawnsOf("ABC-3")).toHaveLength(1);
 
 		// -- on the normal path
@@ -360,7 +365,7 @@ describe("2. the agent asks a question in the middle", () => {
 		await afterA({ a: [], b: ["a"] });
 		const { threadId } = w.builder("ABC-3");
 		const ask = () =>
-			w.cli.run(["ask", "ABC-3", "--question", "ещё вопрос", "--json"], {
+			w.cli.run(["ask", "ABC-3", "--question", "another question", "--json"], {
 				threadId,
 			});
 
@@ -383,7 +388,7 @@ describe("2. the agent asks a question in the middle", () => {
 		await afterA({ a: [], b: ["a"] });
 		const reviewer = w.attachReference("ABC-3");
 		const result = await w.cli.run(
-			["ask", "ABC-3", "--question", "чужой", "--json"],
+			["ask", "ABC-3", "--question", "someone else's", "--json"],
 			{
 				threadId: reviewer,
 			},
@@ -403,7 +408,7 @@ describe("3. Codex is not available for the review of C", () => {
 		expect(reviewsOf("ABC-3")[0]?.preset).toMatchObject({
 			providerId: "codex",
 		});
-		expect(w.systemOf("ABC-3").some((body) => body.includes("запасной"))).toBe(
+		expect(w.systemOf("ABC-3").some((body) => body.includes("fallback"))).toBe(
 			false,
 		);
 
@@ -422,8 +427,8 @@ describe("3. Codex is not available for the review of C", () => {
 			modelId: "claude-opus-5-5",
 		});
 		const said = w.systemOf("ABC-4");
-		const note = said.find((body) => body.includes("запасной ревьюер"));
-		expect(note).toContain("Ревью выполнил запасной ревьюер claude-opus-5-5");
+		const note = said.find((body) => body.includes("fallback reviewer"));
+		expect(note).toContain("Reviewed by the fallback reviewer claude-opus-5-5");
 		expect(note).toContain("codex/gpt-6.1-sol");
 		expect(note).toContain("AI review (claude-opus-5-5), round 1/2: passed");
 		expect(w.dataOf("ABC-4")).toMatchObject({
@@ -433,7 +438,7 @@ describe("3. Codex is not available for the review of C", () => {
 		expect(w.dataOf("ABC-4").aiVerdict?.sha).toBe(
 			w.dataOf("ABC-4").review?.reviewedSha,
 		);
-		expect(said.some((body) => body.includes("Автоодобрено"))).toBe(true);
+		expect(said.some((body) => body.includes("Auto-approved"))).toBe(true);
 		expect(w.stageOf("ABC-4")).toBe("pr_open");
 		// The PR body quotes the review.
 		expect(
@@ -459,7 +464,7 @@ describe("3. Codex is not available for the review of C", () => {
 		await built("ABC-3");
 
 		expect(w.stageOf("ABC-3")).toBe("needs_human");
-		expect(w.dataOf("ABC-3").reason).toContain("AI-ревью не выполнено");
+		expect(w.dataOf("ABC-3").reason).toContain("AI review did not run");
 		expect(w.dataOf("ABC-3").aiVerdict).toBeNull();
 		expect(w.pushes()).toBe(pushes);
 		expect(w.ghCreates()).toBe(1);
@@ -523,11 +528,11 @@ describe("4. token budget", () => {
 		// -- stopped
 		expect(w.stageOf("ABC-2")).toBe("needs_human");
 		expect(w.dataOf("ABC-2")).toMatchObject({
-			reason: "Превышен бюджет токенов: 6000 из 5000",
+			reason: "Token budget exceeded: 6000 of 5000",
 			budgetStage: "building",
 		});
 		expect(w.systemOf("ABC-2")).toContain(
-			"Gaffer: Превышен бюджет токенов: 6000 из 5000. Треды задачи остановлены",
+			"Gaffer: Token budget exceeded: 6000 of 5000. The task threads were stopped",
 		);
 		expect(w.store.listTaskThreads(w.taskOf("ABC-2").id)[0]).toMatchObject({
 			tokens: 6000,
@@ -553,7 +558,7 @@ describe("4. token budget", () => {
 		});
 		// One notification for the stop.
 		expect(w.pushed.map((message) => message.title)).toContain(
-			"ABC-2 ждёт вас: Превышен бюджет токенов: 6000 из 5000",
+			"ABC-2 is waiting for you: Token budget exceeded: 6000 of 5000",
 		);
 
 		// -- a limit that is not above the use is refused
@@ -603,7 +608,9 @@ describe("4. token budget", () => {
 		await w.settle();
 		expect(w.stageOf("ABC-2")).toBe("needs_human");
 		expect(
-			w.systemOf("ABC-2").filter((body) => body.includes("Превышен")),
+			w
+				.systemOf("ABC-2")
+				.filter((body) => body.includes("Token budget exceeded")),
 		).toHaveLength(1);
 	});
 
@@ -647,9 +654,9 @@ describe("5. a dependency is canceled", () => {
 		expect(w.stageOf("ABC-2")).toBe("canceled");
 		for (const key of ["ABC-3", "ABC-4"]) {
 			expect(w.stageOf(key)).toBe("needs_human");
-			expect(w.dataOf(key).reason).toBe("зависимость ABC-2 отменена");
+			expect(w.dataOf(key).reason).toBe("dependency ABC-2 was cancelled");
 			expect(w.systemOf(key)).toContain(
-				"Gaffer: зависимость ABC-2 отменена; задача ждёт вашего решения",
+				"Gaffer: dependency ABC-2 was cancelled; the task is waiting for your decision",
 			);
 			expect(
 				w.taskOf(key).id && w.store.autostartTasks().map((task) => task.key),
@@ -662,7 +669,7 @@ describe("5. a dependency is canceled", () => {
 
 		// Two tasks entered needs_human together: one summary, not two pushes.
 		expect(w.pushed.slice(before)).toHaveLength(1);
-		expect(w.pushed[before]?.title).toBe("2 задач(и) ждут вас");
+		expect(w.pushed[before]?.title).toBe("2 task(s) waiting for you");
 
 		// Starting by hand is refused with the reason.
 		const retry = await w.act("ABC-3", "retry");
@@ -705,14 +712,14 @@ describe("6. no auto-approval", () => {
 		expect(w.stageOf("ABC-1")).toBe("review");
 		expect(w.dataOf("ABC-1").aiVerdict?.verdict).toBe("passed");
 		expect(
-			w.systemOf("ABC-1").some((body) => body.includes("Автоодобрено")),
+			w.systemOf("ABC-1").some((body) => body.includes("Auto-approved")),
 		).toBe(false);
 		expect(w.pushes()).toBe(0);
 		expect(w.ghCalls()).toEqual([]);
 		expect(w.world.ran).not.toContain("openPr@pr_opening");
 		await w.time(MINUTE);
 		expect(w.pushed.map((message) => message.title)).toEqual([
-			"ABC-1 ждёт вас: ревью",
+			"ABC-1 is waiting for you: review",
 		]);
 
 		expect((await w.act("ABC-1", "approve")).ok).toBe(true);
@@ -777,7 +784,7 @@ const single = async (options?: Parameters<typeof createE2e>[0]) => {
 	await w.act("ABC-1", "start");
 };
 const prNotices = () =>
-	w.pushed.filter((message) => message.title.endsWith("PR открыт"));
+	w.pushed.filter((message) => message.title.endsWith("PR open"));
 
 describe("7. restart and replay", () => {
 	it("push done, process dies before the PR step is stored: no second PR, no second notification", async () => {
@@ -842,7 +849,7 @@ describe("7. restart and replay", () => {
 		await built("ABC-1");
 
 		expect(w.stageOf("ABC-1")).toBe("needs_human");
-		expect(w.dataOf("ABC-1").reason).toContain("gh pr create не удался");
+		expect(w.dataOf("ABC-1").reason).toContain("gh pr create failed");
 		expect(w.gh.read().prs).toHaveLength(1);
 		await w.time(MINUTE);
 
@@ -856,7 +863,7 @@ describe("7. restart and replay", () => {
 		await w.time(MINUTE);
 		expect(w.pushed.map((message) => message.title)).toEqual([
 			expect.stringContaining("gh pr create"),
-			"ABC-1 ждёт вас: PR открыт",
+			"ABC-1 is waiting for you: PR open",
 		]);
 	});
 
@@ -878,7 +885,8 @@ describe("7. restart and replay", () => {
 			w
 				.systemOf("ABC-3")
 				.filter(
-					(body) => body === "Gaffer: зависимости выполнены, задача запущена",
+					(body) =>
+						body === "Gaffer: dependencies are done, the task has started",
 				),
 		).toHaveLength(1);
 		expect(w.stageOf("ABC-3")).toBe("building");
@@ -904,7 +912,9 @@ describe("7. restart and replay", () => {
 		expect(w.store.listTasks()).toHaveLength(3);
 		expect(w.store.blockersOf(w.taskOf("ABC-3").id)).toHaveLength(1);
 		expect(
-			w.systemOf("ABC-2").filter((body) => body.startsWith("Создано из плана")),
+			w
+				.systemOf("ABC-2")
+				.filter((body) => body.startsWith("Created from the plan")),
 		).toHaveLength(1);
 		expect(w.stageOf("ABC-2")).toBe("building");
 		expect(w.stageOf("ABC-3")).toBe("backlog");
@@ -926,7 +936,7 @@ describe("7. restart and replay", () => {
 		await w.settle();
 		expect(w.stageOf("ABC-1")).toBe("done");
 		expect(
-			w.systemOf("ABC-1").filter((body) => body.includes("влит")),
+			w.systemOf("ABC-1").filter((body) => body.includes("merged")),
 		).toHaveLength(1);
 	});
 });
@@ -951,9 +961,11 @@ describe("8. a reference (imported) thread on a task", () => {
 		expect(w.stageOf("ABC-3")).toBe("building");
 		expect(w.dataOf("ABC-3")).toMatchObject({ threadId, reason: null });
 		expect(w.world.ran).toHaveLength(ran);
-		expect(w.systemOf("ABC-3").some((body) => body.includes("Превышен"))).toBe(
-			false,
-		);
+		expect(
+			w
+				.systemOf("ABC-3")
+				.some((body) => body.includes("Token budget exceeded")),
+		).toBe(false);
 
 		// The builder's own tokens are counted alone.
 		await w.agentActive("ABC-3");
@@ -974,7 +986,7 @@ describe("8. a reference (imported) thread on a task", () => {
 		expect(row?.tokens).toBe(1200);
 
 		// Rework to building, then stop: the builder is stopped, the reference thread is not.
-		await w.act("ABC-3", "reworkPr", "поправь");
+		await w.act("ABC-3", "reworkPr", "fix it");
 		await w.agentActive("ABC-3");
 		expect((await w.act("ABC-3", "stop")).ok).toBe(true);
 		expect(w.stageOf("ABC-3")).toBe("todo");
@@ -1033,7 +1045,7 @@ describe("9. races", () => {
 				),
 		).toEqual(["ABC-2>ABC-3", "ABC-2>ABC-4"]);
 		expect(
-			w.systemOf(epic).filter((body) => body.startsWith("**План утверждён")),
+			w.systemOf(epic).filter((body) => body.startsWith("**Plan approved")),
 		).toHaveLength(1);
 		expect(spawnsOf("ABC-2")).toHaveLength(1);
 		expect(w.stageOf("ABC-3")).toBe("backlog");
@@ -1061,7 +1073,7 @@ describe("9. races", () => {
 		expect(answers.some((answer) => answer.ok)).toBe(true);
 		expect(w.stageOf("ABC-3")).toBe("done");
 		expect(
-			w.systemOf("ABC-3").filter((body) => body.includes("влит")),
+			w.systemOf("ABC-3").filter((body) => body.includes("merged")),
 		).toHaveLength(1);
 		// A third click after the finish is refused by the stage.
 		const late = await w.act("ABC-3", "checkPr");
@@ -1147,7 +1159,7 @@ describe("9. races", () => {
 
 			await w.lifecycle.idle(id);
 		};
-		await w.act("ABC-3", "answer", "ответ");
+		await w.act("ABC-3", "answer", "answer");
 		await w.settle();
 
 		expect(w.stageOf("ABC-3")).not.toBe("building");
@@ -1287,12 +1299,12 @@ describe("extra: dependency gate and PR rework", () => {
 		const first = w.dataOf("ABC-1").review?.reviewedSha;
 
 		await w.time(MINUTE);
-		expect((await w.act("ABC-1", "reworkPr", "добавь тесты")).ok).toBe(true);
+		expect((await w.act("ABC-1", "reworkPr", "add tests")).ok).toBe(true);
 		expect(w.stageOf("ABC-1")).toBe("building");
 		expect(
 			spawnsOf("ABC-1").filter((input) => !input.title.startsWith("AI")),
 		).toHaveLength(1);
-		expect(w.fake.sent.at(-1)?.text).toContain("добавь тесты");
+		expect(w.fake.sent.at(-1)?.text).toContain("add tests");
 		await built("ABC-1");
 
 		expect(w.stageOf("ABC-1")).toBe("pr_open");
@@ -1306,7 +1318,9 @@ describe("extra: dependency gate and PR rework", () => {
 		expect(
 			w
 				.systemOf("ABC-1")
-				.some((body) => body.includes("уже открыт, ветка обновлена")),
+				.some((body) =>
+					body.includes("is already open, the branch is updated"),
+				),
 		).toBe(true);
 		await w.time(MINUTE);
 		expect(prNotices()).toHaveLength(2);
@@ -1321,7 +1335,7 @@ describe("extra: dependency gate and PR rework", () => {
 		await w.act("ABC-2", "checkPr");
 
 		expect(w.stageOf("ABC-2")).toBe("needs_human");
-		expect(w.dataOf("ABC-2").reason).toContain("закрыт без слияния");
+		expect(w.dataOf("ABC-2").reason).toContain("was closed without merging");
 		await w.time(5 * MINUTE);
 		expect(w.stageOf("ABC-3")).toBe("backlog");
 		expect(
@@ -1372,7 +1386,7 @@ describe("extra: seams between the features", () => {
 			effect: "planGoal",
 			checkpoint: { name: "planner: spawn", at: InterruptAt.After },
 		};
-		const epic = await w.goal("Сделать");
+		const epic = await w.goal("Build it");
 		expect(w.world.crashes).toBe(1);
 		const checkout = `${join(w.dir, "wt")}/${epic}.plan`;
 		expect(existsSync(checkout)).toBe(true);

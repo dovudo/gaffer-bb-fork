@@ -42,7 +42,7 @@ export const AUTONOMY_SPEC: FlowSpec = {
 		answer: {
 			block: BlockKind.Answer,
 			params: { stage: "building" },
-			label: "Ответить и продолжить",
+			label: "Answer and continue",
 		},
 	},
 };

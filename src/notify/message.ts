@@ -17,11 +17,11 @@ const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 export const waitingFor = (entry: Pending) =>
 	entry.reason ? oneLine(entry.reason) : entry.label;
 
-// One entry: "<KEY> ждёт вас: <reason or stage>", the task title and the link in the body.
+// One entry: "<KEY> is waiting for you: <reason or stage>", the task title and the link in the body.
 // A stage that only reports (done, under notify=all) drops the "waits" wording.
 const single = (entry: Pending): Message => ({
 	title: entry.waits
-		? `${entry.key} ждёт вас: ${clip(waitingFor(entry), TITLE_LIMIT)}`
+		? `${entry.key} is waiting for you: ${clip(waitingFor(entry), TITLE_LIMIT)}`
 		: `${entry.key}: ${clip(waitingFor(entry), TITLE_LIMIT)}`,
 	body: clip(`${oneLine(entry.title)} · ${taskLink(entry.key)}`, BODY_LIMIT),
 });
@@ -34,8 +34,8 @@ const summary = (entries: Pending[]): Message => {
 
 	return {
 		title: entries.every((entry) => entry.waits)
-			? `${entries.length} задач(и) ждут вас`
-			: `${entries.length} задач(и): нужно внимание`,
+			? `${entries.length} task(s) waiting for you`
+			: `${entries.length} task(s) need attention`,
 		body: clip(`${BOARD}/all/board · ${list}`, BODY_LIMIT),
 	};
 };

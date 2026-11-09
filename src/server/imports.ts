@@ -22,7 +22,7 @@ import {
 } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
 
-// "Разобрать незавершённое" over bb (ADR 0041).
+// "Triage unfinished threads" over bb (ADR 0041).
 export const importWiring = (
 	bb: BbPluginApi,
 	store: Store,
@@ -49,8 +49,8 @@ export const importWiring = (
 		if (!project?.bbProjectId || !hostId) {
 			throw new Error(
 				wanted
-					? `Gaffer: проект ${wanted} для аналитиков не найден или не настроен`
-					: "Gaffer: нет настроенного проекта, к которому отнести аналитика",
+					? `Gaffer: project ${wanted} for the analysts is not found or not configured`
+					: "Gaffer: no configured project to attach the analyst to",
 			);
 		}
 
@@ -61,7 +61,7 @@ export const importWiring = (
 
 	const hints = (): ProjectHint[] =>
 		store.listProjects().map((project) => {
-			let machine = "локально";
+			let machine = "local";
 
 			try {
 				machine = store.getSettings(project.id).machineId ?? machine;

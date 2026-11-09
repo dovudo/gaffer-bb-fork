@@ -80,7 +80,7 @@ describe("openPr", () => {
 			expect.anything(),
 		);
 		expect(world.comments).toEqual([
-			"Gaffer: PR #9 открыт: https://github.com/a/b/pull/9",
+			"Gaffer: PR #9 opened: https://github.com/a/b/pull/9",
 		]);
 	});
 
@@ -121,7 +121,7 @@ describe("openPr", () => {
 		const result = await characterize(world.effect, world.data);
 
 		expect(result.goto).toBe("needs_human");
-		expect(result.data?.reason).toContain("доставка настроена как merge");
+		expect(result.data?.reason).toContain("delivery is set to merge");
 		expect(world.exec).not.toHaveBeenCalled();
 	});
 
@@ -141,7 +141,7 @@ describe("openPr", () => {
 		});
 
 		expect(result.goto).toBe("needs_human");
-		expect(result.data?.reason).toContain("не найдена");
+		expect(result.data?.reason).toContain("not found");
 	});
 
 	it("an unconfigured project is parked with the settings hint", async () => {

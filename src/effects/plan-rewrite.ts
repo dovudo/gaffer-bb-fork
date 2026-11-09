@@ -30,7 +30,7 @@ export const rewritePlanEffect = (
 				status: PlanStatus.Planning,
 				previous: current.draft ?? current.previous,
 				draft: null,
-				feedback: feedback ?? "(без комментария)",
+				feedback: feedback ?? "(no comment)",
 				error: null,
 			}));
 

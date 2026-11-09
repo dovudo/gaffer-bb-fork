@@ -12,7 +12,7 @@ export const clipQuestion = (text: string, limit = MAX_QUESTION): string => {
 		return text;
 	}
 
-	return `${text.slice(0, limit)}… [обрезано: ${text.length - limit} симв.]`;
+	return `${text.slice(0, limit)}… [truncated: ${text.length - limit} chars]`;
 };
 export const QUEUED = "is already on its way to a person";
 

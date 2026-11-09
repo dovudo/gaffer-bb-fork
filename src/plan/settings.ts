@@ -14,9 +14,9 @@ const MAX_ALLOWED = 50;
 export const PLANNER_SETTINGS = {
 	plannerModels: {
 		type: "string",
-		label: "Планировщик: модели (цель → план)",
+		label: "Planner: models (goal → plan)",
 		description:
-			"provider/model по одной в строке, по порядку предпочтения; берётся первая доступная. Нужна сильная модель.",
+			"provider/model, one per line, in order of preference; the first available one is used. Needs a strong model.",
 		experimental_multiline: true,
 		default: DEFAULT_PLANNER_MODELS.map(
 			(choice) => `${choice.provider}/${choice.model}`,
@@ -24,9 +24,9 @@ export const PLANNER_SETTINGS = {
 	},
 	plannerMaxTasks: {
 		type: "number",
-		label: "Планировщик: максимум задач в плане",
+		label: "Planner: maximum tasks in a plan",
 		description:
-			"План длиннее этого отклоняется; планировщик исправляет его сам.",
+			"A longer plan is rejected; the planner corrects it on its own.",
 		default: DEFAULT_MAX_TASKS,
 	},
 } as const;

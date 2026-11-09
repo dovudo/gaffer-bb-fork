@@ -1,4 +1,4 @@
-// "Разобрать незавершённое": bb threads that stopped half way become Gaffer tasks (fork, see ADR 0041).
+// "Triage unfinished threads": bb threads that stopped half way become Gaffer tasks (fork, see ADR 0041).
 
 // A bb thread as the scan reads it (bb.sdk.threads.list).
 export type ThreadRow = {

@@ -43,25 +43,25 @@ export const parseDays = (value: number | null | undefined) =>
 export const IMPORT_SETTINGS = {
 	importCheapModels: {
 		type: "string",
-		label: "Разбор незавершённого: дешёвые модели (отбор)",
+		label: "Unfinished-thread triage: cheap models (screening)",
 		description:
-			"provider/model по одной в строке, по порядку предпочтения; берётся первая доступная.",
+			"provider/model, one per line, in order of preference; the first available one is used.",
 		experimental_multiline: true,
 		default: modelListText(DEFAULT_MODELS.cheap),
 	},
 	importStrongModels: {
 		type: "string",
-		label: "Разбор незавершённого: сильные модели (анализ)",
+		label: "Unfinished-thread triage: strong models (analysis)",
 		description:
-			"provider/model по одной в строке, по порядку предпочтения; берётся первая доступная.",
+			"provider/model, one per line, in order of preference; the first available one is used.",
 		experimental_multiline: true,
 		default: modelListText(DEFAULT_MODELS.strong),
 	},
 	importAnalystProject: {
 		type: "string",
-		label: "Разбор незавершённого: проект для тредов-аналитиков",
+		label: "Unfinished-thread triage: project for analyst threads",
 		description:
-			"Префикс Gaffer-проекта, к bb-проекту которого относятся треды-аналитики (они работают на этой машине в пустом каталоге данных плагина); пусто — первый настроенный проект.",
+			"Prefix of the Gaffer project whose bb project the analyst threads belong to (they run on this machine in an empty plugin data directory); empty means the first configured project.",
 		default: "",
 	},
 } as const;

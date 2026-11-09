@@ -12,32 +12,34 @@ const refusal = async (ports: Ports, run: Run): Promise<string | null> => {
 	const { review, aiVerdict, repoPath, branch } = run.task.data;
 
 	if (!review) {
-		return "нет результата проверок";
+		return "no check result";
 	}
 
 	if (review.verify.some((check) => !check.ok)) {
-		return "проверки не зелёные";
+		return "checks are not green";
 	}
 
 	if (!aiVerdict || aiVerdict.sha !== review.reviewedSha) {
-		return "AI-ревью не подтверждено для этой версии ветки";
+		return "AI review is not confirmed for this version of the branch";
 	}
 
 	if (!repoPath || !branch) {
-		return "у задачи нет репозитория или ветки";
+		return "the task has no repository or branch";
 	}
 
 	const head = await run.step("branch head", (signal) =>
 		ports.git.headOf(repoPath, branch, signal),
 	);
 
-	return head === review.reviewedSha ? null : "ветка изменилась после проверок";
+	return head === review.reviewedSha
+		? null
+		: "the branch changed after the checks";
 };
 
 const approved = (verdict: "passed" | "skipped_docs") =>
 	verdict === "passed"
-		? "Автоодобрено: проверки зелёные, AI-ревью пройдено; финальная проверка — в PR"
-		: "Автоодобрено: проверки зелёные, AI-ревью пропущено (только документация); финальная проверка — в PR";
+		? "Auto-approved: checks are green, AI review passed; the final check is in the PR"
+		: "Auto-approved: checks are green, AI review skipped (documentation only); the final check is in the PR";
 
 // After the AI review: with autoApprove when-green and delivery pr, green checks plus a passed (or
 // docs-only skipped) AI review go straight to `auto` with a comment; anything else waits for a person in
@@ -53,7 +55,7 @@ export const approvalGateEffect = (
 			await say(
 				ports,
 				run,
-				`Автоодобрение пропущено: настройки не прочитаны (${read.error}); ждёт вашего одобрения`,
+				`Auto-approval skipped: settings could not be read (${read.error}); waiting for your approval`,
 			);
 
 			return goTo(manual);
@@ -71,7 +73,7 @@ export const approvalGateEffect = (
 			await say(
 				ports,
 				run,
-				`Автоодобрение пропущено: ${why}; ждёт вашего одобрения`,
+				`Auto-approval skipped: ${why}; waiting for your approval`,
 			);
 
 			return goTo(manual);

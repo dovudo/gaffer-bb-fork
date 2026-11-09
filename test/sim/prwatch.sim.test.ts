@@ -23,7 +23,7 @@ afterEach(() => w?.cleanup());
 const POLL = MINUTE;
 
 // A world with the PR self-check on, a goal approved, and every task of the plan that has no blocker built:
-// each of them waits in pr_open. Nothing in these scenarios clicks "Проверить PR" unless it says so.
+// each of them waits in pr_open. Nothing in these scenarios clicks "Check PR" unless it says so.
 const open = async (
 	deps: Record<string, string[]>,
 	prWatch: Partial<PrWatchConfig> = {},
@@ -35,7 +35,7 @@ const open = async (
 		return "idle";
 	};
 	await w.pass();
-	const epic = await w.goal("Сделать сумматор");
+	const epic = await w.goal("Build an adder");
 
 	await w.act(epic, "approvePlanStart");
 
@@ -81,7 +81,7 @@ describe("1. a merged PR is noticed without a click", () => {
 		});
 		expect(checks()).toBe(1);
 		expect(
-			w.systemOf("ABC-2").filter((b) => b.includes("PR #7 влит")),
+			w.systemOf("ABC-2").filter((b) => b.includes("PR #7 merged")),
 		).toHaveLength(1);
 		expect(w.dataOf("ABC-2").worktreePath).toBeTruthy();
 
@@ -160,9 +160,11 @@ describe("3. a PR closed without a merge", () => {
 		await w.time(POLL);
 
 		expect(w.stageOf("ABC-2")).toBe("needs_human");
-		expect(w.dataOf("ABC-2").reason).toContain("закрыт без слияния");
+		expect(w.dataOf("ABC-2").reason).toContain("was closed without merging");
 		expect(
-			w.systemOf("ABC-2").filter((b) => b.includes("закрыт без слияния")),
+			w
+				.systemOf("ABC-2")
+				.filter((b) => b.includes("was closed without merging")),
 		).toHaveLength(1);
 
 		await w.time(MINUTE);
@@ -170,7 +172,7 @@ describe("3. a PR closed without a merge", () => {
 
 		expect(w.pushed.slice(pr)).toHaveLength(1);
 		expect(w.pushed[pr]?.title).toContain("ABC-2");
-		expect(w.pushed[pr]?.title).toContain("закрыт без слияния");
+		expect(w.pushed[pr]?.title).toContain("was closed without merging");
 		expect(checks()).toBe(1);
 	});
 });
@@ -195,16 +197,16 @@ describe("4. gh fails", () => {
 
 		expect(watchWarns()[3]).toContain("4 of 5 in a row");
 		expect(w.coreOf("ABC-2").lastError ?? null).toBeNull();
-		expect(w.systemOf("ABC-2").some((b) => b.includes("не удаётся"))).toBe(
+		expect(w.systemOf("ABC-2").some((b) => b.includes("cannot check"))).toBe(
 			false,
 		);
 
 		await w.time(POLL);
 		expect(w.stageOf("ABC-2")).toBe("needs_human");
-		expect(w.dataOf("ABC-2").reason).toContain("не удаётся проверить PR:");
+		expect(w.dataOf("ABC-2").reason).toContain("cannot check the PR:");
 		expect(w.dataOf("ABC-2").reason).toContain("api.github.com");
 		expect(
-			w.systemOf("ABC-2").filter((b) => b.includes("не удаётся проверить PR")),
+			w.systemOf("ABC-2").filter((b) => b.includes("cannot check the PR")),
 		).toHaveLength(1);
 
 		// parked: not asked again, no second move, one notification
@@ -212,7 +214,7 @@ describe("4. gh fails", () => {
 		await w.time(10 * MINUTE);
 		expect(views()).toHaveLength(seen);
 		expect(w.pushed.slice(pr)).toHaveLength(1);
-		expect(w.pushed[pr]?.title).toContain("не удаётся проверить PR");
+		expect(w.pushed[pr]?.title).toContain("cannot check the PR");
 	});
 
 	it("a success between failures resets the count", async () => {
@@ -341,7 +343,7 @@ describe("6. a click and the self-check at once", () => {
 		expect(checks()).toBe(1);
 		expect(w.stageOf("ABC-2")).toBe("done");
 		expect(
-			w.systemOf("ABC-2").filter((b) => b.includes("PR #7 влит")),
+			w.systemOf("ABC-2").filter((b) => b.includes("PR #7 merged")),
 		).toHaveLength(1);
 		expect(w.stageOf("ABC-3")).toBe("building");
 		expect(
@@ -389,7 +391,7 @@ describe("6. a click and the self-check at once", () => {
 		expect(cancelled).toBe(true);
 		expect(w.stageOf("ABC-2")).toBe("canceled");
 		expect(checks()).toBe(0);
-		expect(w.systemOf("ABC-2").some((b) => b.includes("PR #7 влит"))).toBe(
+		expect(w.systemOf("ABC-2").some((b) => b.includes("PR #7 merged"))).toBe(
 			false,
 		);
 		expect(watchWarns()).toEqual([]);
@@ -446,7 +448,7 @@ describe("7. a restart", () => {
 
 		expect(w.stageOf("ABC-2")).toBe("done");
 		expect(
-			w.systemOf("ABC-2").filter((b) => b.includes("PR #7 влит")),
+			w.systemOf("ABC-2").filter((b) => b.includes("PR #7 merged")),
 		).toHaveLength(1);
 		expect(w.stageOf("ABC-3")).toBe("building");
 	});

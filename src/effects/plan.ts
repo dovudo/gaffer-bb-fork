@@ -48,9 +48,9 @@ const failed = async (
 
 		return true;
 	});
-	await comment(ports, run, `**План не получен.** ${reason}`);
+	await comment(ports, run, `**No plan received.** ${reason}`);
 
-	return needsHuman(`План не получен: ${reason}`);
+	return needsHuman(`No plan received: ${reason}`);
 };
 
 const wait = (ports: Ports, run: Run, clock: Clock, name: string, id: string) =>
@@ -147,7 +147,7 @@ export const planEffectWith =
 			);
 
 			if (!picked.ok) {
-				return failed(ports, run, `планировщик недоступен: ${picked.error}`);
+				return failed(ports, run, `planner unavailable: ${picked.error}`);
 			}
 
 			const maxTasks = await run.step("planner: limits", () =>
@@ -166,7 +166,7 @@ export const planEffectWith =
 			const workspace = await prepareWorkspace(ports, run, read.settings);
 
 			if ("error" in workspace) {
-				return failed(ports, run, `рабочая копия: ${workspace.error}`);
+				return failed(ports, run, `working copy: ${workspace.error}`);
 			}
 
 			const outcome = await plan(ports, run, clock, {
@@ -193,7 +193,7 @@ export const planEffectWith =
 				await comment(
 					ports,
 					run,
-					`Копия планировщика ${workspace.directory} не убрана: ${cleaned.error}`,
+					`Planner copy ${workspace.directory} not removed: ${cleaned.error}`,
 				);
 			}
 
@@ -209,7 +209,7 @@ export const planEffectWith =
 				}));
 				ports.comment(
 					taskId,
-					`**План готов** (${picked.choice.provider}/${picked.choice.model}, круг ${record.round}): ${outcome.draft.tasks.length} задач. Проверьте и утвердите или верните с комментарием.\n\n${outcome.draft.summary}`,
+					`**Plan ready** (${picked.choice.provider}/${picked.choice.model}, round ${record.round}): ${outcome.draft.tasks.length} task(s). Review and approve it, or send it back with a comment.\n\n${outcome.draft.summary}`,
 					AUTHOR,
 				);
 

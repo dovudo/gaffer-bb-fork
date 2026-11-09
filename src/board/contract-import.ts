@@ -62,7 +62,7 @@ const run = z
 	})
 	.nullable();
 
-// "Разобрать незавершённое" (ADR 0041). Only importAnalyze spawns threads (the analysts); importStart starts tasks.
+// "Triage unfinished threads" (ADR 0041). Only importAnalyze spawns threads (the analysts); importStart starts tasks.
 export const importContract = {
 	importScan: { input: z.object({ days }).strict(), output: scan },
 	importAnalyze: {

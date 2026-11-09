@@ -32,7 +32,7 @@ export const publish = async (
 
 	if (found?.state === "MERGED") {
 		return {
-			error: `PR #${found.number} этой ветки уже влит (${found.url}); отметьте задачу влитой или начните новую ветку`,
+			error: `PR #${found.number} of this branch is already merged (${found.url}); mark the task merged or start a new branch`,
 		};
 	}
 

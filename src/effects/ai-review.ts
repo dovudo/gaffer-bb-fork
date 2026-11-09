@@ -53,10 +53,10 @@ const unavailable = async (
 		ports,
 		run,
 		params.author,
-		`**AI-ревью не выполнено.** ${reason}. Задача не проверена и ждёт вашего решения.`,
+		`**AI review did not run.** ${reason}. The task is unchecked and waits for your decision.`,
 	);
 
-	const parked = needsHuman(`AI-ревью не выполнено: ${reason}`);
+	const parked = needsHuman(`AI review did not run: ${reason}`);
 
 	return {
 		...parked,
@@ -112,7 +112,7 @@ const decide = async (
 		await say("still has blocking findings, so it is left to you");
 
 		const parked = needsHuman(
-			`AI-ревью: после ${round} из ${params.maxRounds} кругов остались блокирующие замечания: ${short}`,
+			`AI review: blocking findings remain after ${round} of ${params.maxRounds} rounds: ${short}`,
 		);
 
 		return {

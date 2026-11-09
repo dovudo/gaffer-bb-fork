@@ -50,7 +50,7 @@ describe("checkActionOf", () => {
 				recheck: {
 					block: BlockKind.CheckPr,
 					params: { done: "done" },
-					label: "Ещё раз",
+					label: "Once more",
 				},
 			},
 		};

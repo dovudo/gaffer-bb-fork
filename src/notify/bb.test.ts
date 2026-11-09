@@ -32,7 +32,7 @@ describe("bbSend", () => {
 		const fake = plugins({ ok: true, channels: ["desktop"] });
 
 		await bbSend(fake.plugins)({
-			title: "ABC-1 ждёт вас: ревью",
+			title: "ABC-1 is waiting for you: review",
 			body: "link",
 		});
 
@@ -40,7 +40,7 @@ describe("bbSend", () => {
 			{
 				pluginId: "push-notifications",
 				method: "notifications.send",
-				input: { title: "ABC-1 ждёт вас: ревью", body: "link" },
+				input: { title: "ABC-1 is waiting for you: review", body: "link" },
 			},
 		]);
 	});

@@ -18,31 +18,28 @@ const clip = (text: string, limit: number) =>
 
 const checksText = (verify: readonly VerifyResult[]) =>
 	verify.length === 0
-		? "Проверки не настроены."
+		? "No checks configured."
 		: verify
-				.map(
-					(check) =>
-						`- ${check.name}: ${check.ok ? "пройдена" : "не пройдена"}`,
-				)
+				.map((check) => `- ${check.name}: ${check.ok ? "passed" : "failed"}`)
 				.join("\n");
 
 // The pull request description: the task, its checks, the AI review summary and the task key.
 export const prBody = (input: BodyInput): string =>
 	[
-		`## Задача ${input.key}`,
+		`## Task ${input.key}`,
 		input.description.trim()
 			? clip(input.description.trim(), MAX_DESCRIPTION)
 			: input.title,
-		"## Итог проверок",
+		"## Check results",
 		checksText(input.verify),
-		"## AI-ревью",
+		"## AI review",
 		input.aiReview
 			? clip(input.aiReview.trim(), MAX_REVIEW)
-			: "AI-ревью не выполнялось или не оставило резюме.",
+			: "The AI review did not run or left no summary.",
 		input.commits.length > 0
-			? `## Коммиты\n${input.commits.map((line) => `- ${line}`).join("\n")}`
+			? `## Commits\n${input.commits.map((line) => `- ${line}`).join("\n")}`
 			: "",
-		`---\nЗадача Gaffer: ${input.key}`,
+		`---\nGaffer task: ${input.key}`,
 	]
 		.filter((part) => part !== "")
 		.join("\n\n");

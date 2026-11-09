@@ -31,8 +31,8 @@ const park = async (engine: Engine, taskId: string, keys: string[]) => {
 
 	const reason =
 		keys.length === 1
-			? `зависимость ${keys[0]} отменена`
-			: `зависимости ${keys.join(", ")} отменены`;
+			? `dependency ${keys[0]} was cancelled`
+			: `dependencies ${keys.join(", ")} were cancelled`;
 
 	await engine.versions.serialize(task.projectId, async () => {
 		const coreTaskId = await ensureCoreTask(engine, taskId);
@@ -50,7 +50,11 @@ const park = async (engine: Engine, taskId: string, keys: string[]) => {
 
 		if (answer.ok) {
 			engine.store.setAutostart(taskId, false);
-			say(engine, taskId, `Gaffer: ${reason}; задача ждёт вашего решения`);
+			say(
+				engine,
+				taskId,
+				`Gaffer: ${reason}; the task is waiting for your decision`,
+			);
 			engine.publish(CHANGED_CHANNEL, {});
 		}
 	});
@@ -95,7 +99,7 @@ const startReady = async (engine: Engine, warned: Set<string>) => {
 			say(
 				engine,
 				task.id,
-				`Gaffer: цель ${goal.key} отменена, автозапуск снят`,
+				`Gaffer: goal ${goal.key} was cancelled, autostart removed`,
 			);
 			continue;
 		}
@@ -115,7 +119,11 @@ const startReady = async (engine: Engine, warned: Set<string>) => {
 
 		if (result.ok) {
 			engine.store.setAutostart(task.id, false);
-			say(engine, task.id, "Gaffer: зависимости выполнены, задача запущена");
+			say(
+				engine,
+				task.id,
+				"Gaffer: dependencies are done, the task has started",
+			);
 		} else if (!result.reason.includes("stale") && !warned.has(task.key)) {
 			warned.add(task.key);
 			engine.onError(new Error(`autostart ${task.key}: ${result.reason}`));

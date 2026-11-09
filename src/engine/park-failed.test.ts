@@ -46,11 +46,11 @@ describe("parkFailed", () => {
 		expect(core.effectName).toBe("block");
 		expect(core.counter).toBe(counter + 1);
 		expect(core.data).toMatchObject({
-			reason: "Эффект merge упал: cannot lock ref",
+			reason: "Effect merge crashed: cannot lock ref",
 			effectError: { effect: "merge", message: "cannot lock ref" },
 		});
 		expect(comments(task.id)).toContain(
-			"Gaffer: Эффект merge упал: cannot lock ref; задача ждёт вашего решения",
+			"Gaffer: Effect merge crashed: cannot lock ref; the task is waiting for your decision",
 		);
 	});
 
@@ -78,7 +78,7 @@ describe("parkFailed", () => {
 
 		expect(core.counter).toBe(counter);
 		expect(
-			comments(task.id).filter((body) => body.includes("упал")),
+			comments(task.id).filter((body) => body.includes("crashed")),
 		).toHaveLength(1);
 	});
 

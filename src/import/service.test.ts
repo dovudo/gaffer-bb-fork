@@ -87,7 +87,7 @@ describe("import service", () => {
 		const first = service.analyse(14);
 		const second = service.analyse(14);
 
-		await expect(second).rejects.toThrow("разбор уже идёт");
+		await expect(second).rejects.toThrow("a triage is already running");
 		release();
 		await first;
 		await new Promise((resolve) => setTimeout(resolve, 0));
@@ -135,7 +135,7 @@ describe("import service", () => {
 		});
 		await expect(
 			service.start(Array.from({ length: 21 }, (_, index) => `ABC-${index}`)),
-		).rejects.toThrow(/не больше 20/);
+		).rejects.toThrow(/at most 20/);
 	});
 });
 
@@ -169,7 +169,7 @@ describe("import handlers", () => {
 
 		await expect(
 			handlers.importApply({ items: [{ ...item, tracker: "all" }] }),
-		).rejects.toThrow(/не «Все проекты»/);
+		).rejects.toThrow(/not "All projects"/);
 		await expect(
 			handlers.importApply({ items: [{ ...item, tracker: "nope" }] }),
 		).rejects.toThrow();
@@ -188,7 +188,7 @@ describe("import handlers", () => {
 		const board = createTestBoard();
 
 		await expect(importHandlers(board.ports).importRun()).rejects.toThrow(
-			/недоступен/,
+			/unavailable/,
 		);
 	});
 });

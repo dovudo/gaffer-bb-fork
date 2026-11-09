@@ -14,16 +14,16 @@ export type PrWatchConfig = {
 export const PR_WATCH_SETTINGS = {
 	prPollSeconds: {
 		type: "number",
-		label: "Gaffer: самопроверка PR, секунд",
+		label: "Gaffer: PR self-check, seconds",
 		description:
-			"Как часто движок сам спрашивает GitHub о PR задач в стадии «PR открыт» (влит — задача завершается без кнопки). 0 — выключить, остаётся кнопка «Проверить PR».",
+			'How often the engine asks GitHub about the PRs of tasks in the "PR open" stage (merged: the task completes without a button). 0 turns it off; the "Check PR" button remains.',
 		default: DEFAULT_POLL_SECONDS,
 	},
 	prPollMaxErrors: {
 		type: "number",
-		label: "Gaffer: ошибок подряд до «нужно решение»",
+		label: 'Gaffer: consecutive errors before "needs a decision"',
 		description:
-			"Сколько проверок PR подряд могут не удаться (gh, сеть), прежде чем задача перейдёт в «нужно решение». Одна удачная проверка обнуляет счёт.",
+			'How many PR checks in a row may fail (gh, network) before the task moves to "needs a decision". One successful check resets the count.',
 		default: DEFAULT_MAX_ERRORS,
 	},
 } as const;

@@ -167,7 +167,7 @@ describe("planner: a plan that is not accepted", () => {
 		expect(s.children(epic)).toHaveLength(0);
 		expect(s.fake.sent).toHaveLength(1);
 		expect(
-			s.comments(epic).some((line) => line.includes("План не получен")),
+			s.comments(epic).some((line) => line.includes("No plan received")),
 		).toBe(true);
 	});
 
@@ -297,7 +297,7 @@ describe("planner: no model", () => {
 		const epic = await s.goal("Goal");
 
 		expect(await s.stageOf(epic)).toBe("needs_human");
-		expect(await s.reasonOf(epic)).toContain("планировщик недоступен");
+		expect(await s.reasonOf(epic)).toContain("planner unavailable");
 		expect(s.fake.spawned).toHaveLength(0);
 		expect(readRecord(s.v.store, epic.id)?.error).toContain(
 			"none of the models is available",
@@ -586,8 +586,10 @@ describe("planner: a canceled dependency", () => {
 
 		expect(await s.stageOf(b)).toBe("canceled");
 		expect(await s.stageOf(c)).toBe("needs_human");
-		expect(await s.reasonOf(c)).toBe(`зависимость ${b.key} отменена`);
-		expect(s.comments(c).some((line) => line.includes("отменена"))).toBe(true);
+		expect(await s.reasonOf(c)).toBe(`dependency ${b.key} was cancelled`);
+		expect(s.comments(c).some((line) => line.includes("was cancelled"))).toBe(
+			true,
+		);
 
 		await s.finish(a);
 		await s.tick();
@@ -617,7 +619,7 @@ describe("planner: a canceled dependency", () => {
 
 		expect(await s.stageOf(waiting)).toBe("needs_human");
 		expect(
-			s.comments(waiting).filter((line) => line.includes("отменена")),
+			s.comments(waiting).filter((line) => line.includes("was cancelled")),
 		).toHaveLength(1);
 	});
 });
@@ -638,7 +640,7 @@ describe("planner: repeats, races and restarts", () => {
 		expect(s.children(epic)).toHaveLength(3);
 		expect(s.v.store.autostartTasks().length).toBeLessThanOrEqual(3);
 		expect(
-			s.comments(epic).filter((line) => line.includes("План утверждён")),
+			s.comments(epic).filter((line) => line.includes("Plan approved")),
 		).toHaveLength(1);
 		expect(await s.stageOf(epic)).toBe("epic");
 	});
@@ -684,7 +686,9 @@ describe("planner: repeats, races and restarts", () => {
 
 		for (const child of s.children(epic)) {
 			expect(
-				s.comments(child).filter((line) => line.includes("Создано из плана")),
+				s
+					.comments(child)
+					.filter((line) => line.includes("Created from the plan")),
 			).toHaveLength(1);
 		}
 	});
@@ -735,7 +739,7 @@ describe("planner: repeats, races and restarts", () => {
 		expect(await counter()).toBe(started);
 		expect(await s.stageOf(c)).toBe("backlog");
 		expect(
-			s.comments(b).filter((line) => line.includes("задача запущена")),
+			s.comments(b).filter((line) => line.includes("the task has started")),
 		).toHaveLength(1);
 		expect(s.sim.ran.filter((run) => run === "start@backlog")).toHaveLength(2);
 
@@ -788,7 +792,7 @@ describe("planner: the board entry", () => {
 		s.sim.agent = handsOver(planOf({ a: [] }));
 
 		expect(() => s.board.planCreate({ tracker: "all", goal: "Goal" })).toThrow(
-			"Выберите конкретный проект",
+			"pick a specific project",
 		);
 		expect(s.v.store.listTasks()).toHaveLength(0);
 

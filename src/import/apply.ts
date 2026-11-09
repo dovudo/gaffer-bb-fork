@@ -31,12 +31,12 @@ export type Applied = {
 	skipped: { threadId: string; reason: string }[];
 };
 
-export const IMPORT_AUTHOR = "Разбор незавершённого";
+export const IMPORT_AUTHOR = "Unfinished-thread triage";
 
 export const contextComment = (item: ApplyItem) =>
 	[
-		`Создано из незавершённого треда @thread:${item.threadId} (тред привязан к задаче как справочный, сам тред не менялся).`,
-		`Тип потока по оценке аналитика: ${item.flow}.`,
+		`Created from the unfinished thread @thread:${item.threadId} (the thread is attached to the task for reference; the thread itself was not changed).`,
+		`Flow type per the analyst: ${item.flow}.`,
 		"",
 		item.description,
 	].join("\n");
@@ -65,7 +65,7 @@ export const applyProposals = async (
 			description: item.description,
 		});
 
-		ports.attach(task.id, item.threadId, `Исходный тред: ${item.title}`);
+		ports.attach(task.id, item.threadId, `Source thread: ${item.title}`);
 		ports.comment(task.id, contextComment(item));
 		applied.created.push({ key: task.key, threadId: item.threadId });
 	}

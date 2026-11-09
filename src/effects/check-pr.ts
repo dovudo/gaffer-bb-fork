@@ -18,14 +18,14 @@ const stateData = (pr: Pr) => (latest: BoardData) => ({
 const merged = async (ports: Ports, run: Run, pr: Pr, done: string) => {
 	const sha = pr.mergeSha?.slice(0, 7);
 
-	await say(ports, run, `PR #${pr.number} влит${sha ? ` (${sha})` : ""}`);
+	await say(ports, run, `PR #${pr.number} merged${sha ? ` (${sha})` : ""}`);
 
 	const left = await run.step("remove worktree", (signal) =>
 		removeWorktree(ports, run.task.data, signal),
 	);
 
 	if (left) {
-		await say(ports, run, `рабочая копия не убрана: ${left}`);
+		await say(ports, run, `working copy not removed: ${left}`);
 	}
 
 	return {
@@ -54,7 +54,7 @@ export const checkPrEffect = (
 		const cwd = repoPath;
 
 		if (!ref || !cwd) {
-			return needsHuman("у задачи нет PR или ветки для проверки");
+			return needsHuman("the task has no PR or branch to check");
 		}
 
 		const pr = await run.step("pr: view", (signal) =>
@@ -62,11 +62,11 @@ export const checkPrEffect = (
 		);
 
 		if (pr === null) {
-			return needsHuman(`PR для ${ref} не найден: откройте его заново`);
+			return needsHuman(`PR for ${ref} not found: open it again`);
 		}
 
 		if ("error" in pr) {
-			return needsHuman(`проверка PR: ${pr.error}`);
+			return needsHuman(`PR check: ${pr.error}`);
 		}
 
 		if (pr.state === "MERGED") {
@@ -74,7 +74,7 @@ export const checkPrEffect = (
 		}
 
 		if (pr.state === "CLOSED") {
-			const reason = `PR #${pr.number} закрыт без слияния (${pr.url}): откройте заново или отмените задачу`;
+			const reason = `PR #${pr.number} was closed without merging (${pr.url}): reopen it or cancel the task`;
 
 			await say(ports, run, reason);
 

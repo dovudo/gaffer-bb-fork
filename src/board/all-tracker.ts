@@ -6,10 +6,10 @@ export const ALL_TRACKER = Object.freeze({
 	id: ALL_TRACKER_ID,
 	prefix: "ALL",
 	projectId: ALL_TRACKER_ID,
-	projectName: "Все проекты",
+	projectName: "All projects",
 });
 
-export const PICK_PROJECT = "Gaffer: Выберите конкретный проект";
+export const PICK_PROJECT = "Gaffer: pick a specific project";
 
 // The input fields that name one project across the contract: trackerId (board, setup), tracker (create)
 // and projectId (config).
