@@ -2,7 +2,6 @@ import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import type { Plans } from "../effects/index.js";
 import { bbCatalog } from "../import/index.js";
 import {
-	PLANNER_PRESET,
 	PLANNER_SETTINGS,
 	PROPOSE_TOOL,
 	plan,
@@ -11,11 +10,6 @@ import {
 	proposePlan,
 } from "../plan/index.js";
 import type { Store } from "../store/index.js";
-
-const ROLE_KEY = "gafferRole";
-
-// The plugin's skill for ordinary threads (skills/gaffer-bb); a planner needs none.
-const SKILLS = ["gaffer-bb"];
 
 const text = (body: string, isError = false) => ({
 	content: [{ type: "text" as const, text: body }],
@@ -56,11 +50,7 @@ export const plannerWiring = (bb: BbPluginApi, store: Store): Plans => {
 		},
 	});
 
-	bb.agents.configure((context) =>
-		context.pluginMetadata[ROLE_KEY] === PLANNER_PRESET
-			? { tools: [PROPOSE_TOOL], skills: [] }
-			: { tools: [], skills: SKILLS },
-	);
+	// The planner's tool is granted per thread by the plugin's one agent configuration (agent-config.ts).
 
 	return plans;
 };
