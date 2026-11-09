@@ -1,4 +1,4 @@
-import type { Settings } from "../settings/index.js";
+import { AutoApprove, Delivery, type Settings } from "../settings/index.js";
 import type { Project, Store } from "../store/index.js";
 
 const presetText = (store: Store, name: string | null) => {
@@ -18,6 +18,16 @@ const repoText = (project: Project, repoPath: string | null) => {
 		? "- (uses linked bb project)"
 		: "- (none: set --repo-path)";
 };
+
+const deliveryText = ({ delivery, remote }: Settings) =>
+	delivery === Delivery.Pr
+		? `pr (push to ${remote}, open a pull request)`
+		: "merge (local fast-forward)";
+
+const autoApproveText = ({ autoApprove }: Settings) =>
+	autoApprove === AutoApprove.WhenGreen
+		? "when-green (checks green and AI review passed go straight to a pull request)"
+		: "off (a person approves)";
 
 // The `settings show` rows.
 export const settingsRows = (
@@ -45,4 +55,7 @@ export const settingsRows = (
 	["Repo path", repoText(project, settings.repoPath)],
 	["Preset", presetText(store, settings.presetName)],
 	["Investigate model", settings.investigateModel],
+	["Delivery", deliveryText(settings)],
+	["Remote", settings.remote],
+	["Auto-approve", autoApproveText(settings)],
 ];

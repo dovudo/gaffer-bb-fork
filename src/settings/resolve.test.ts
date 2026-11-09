@@ -96,3 +96,39 @@ describe("mergePatch", () => {
 		},
 	);
 });
+
+describe("delivery settings (ADR 0042)", () => {
+	it("reads a row stored before they existed as the local merge with no auto-approve", () => {
+		expect(
+			resolveSettings({ base: "dev", machineId: "host_srv" }),
+		).toMatchObject({
+			base: "dev",
+			machineId: "host_srv",
+			delivery: "merge",
+			remote: "origin",
+			autoApprove: "off",
+		});
+	});
+
+	it("refuses when-green with a local merge, naming the field to change", () => {
+		expect(() => resolveSettings({ autoApprove: "when-green" })).toThrow(
+			"when-green needs delivery pr",
+		);
+		expect(() =>
+			resolveSettings({ delivery: "merge", autoApprove: "when-green" }),
+		).toThrow(ZodError);
+		expect(
+			firstPath(() => resolveSettings({ autoApprove: "when-green" })),
+		).toEqual(["autoApprove"]);
+	});
+
+	it("allows when-green with delivery pr, and checks the remote name", () => {
+		expect(
+			resolveSettings({ delivery: "pr", autoApprove: "when-green" }),
+		).toMatchObject({ delivery: "pr", autoApprove: "when-green" });
+		expect(() => resolveSettings({ remote: "has space" })).toThrow(
+			"must be a git remote name",
+		);
+		expect(() => resolveSettings({ delivery: "ftp" })).toThrow(ZodError);
+	});
+});

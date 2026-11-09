@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DraftState, type FlowDraft } from "../board/ui.js";
+import { AutoApprove, Delivery } from "../settings/delivery.js";
 import {
 	boardControlsShown,
 	canRecheck,
@@ -105,6 +106,9 @@ const loaded: LoadedSettings = {
 	machineId: null,
 	presetName: null,
 	investigateModel: "haiku",
+	delivery: Delivery.Merge,
+	remote: "origin",
+	autoApprove: AutoApprove.Off,
 };
 
 const edit = (fields: Partial<SettingsDraft>, from = loaded) =>

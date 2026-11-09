@@ -2,7 +2,7 @@ import { verifyText } from "./settings-verify.js";
 import type { LoadedSettings, SettingsDraft } from "./types-setup.js";
 
 // The settings form's fields by how settingsPatchOf reads their text (ADR 0028).
-type TextField = "base" | "worktreeRoot" | "investigateModel";
+type TextField = "base" | "worktreeRoot" | "investigateModel" | "remote";
 type NullableField = "install" | "repoPath" | "machineId" | "presetName";
 type AttemptsField = "maxAttempts" | "pushAttempts";
 
@@ -11,6 +11,7 @@ export const TEXT_FIELDS: readonly TextField[] = [
 	"base",
 	"worktreeRoot",
 	"investigateModel",
+	"remote",
 ];
 // An emptied field is null.
 export const NULLABLE_FIELDS: readonly NullableField[] = [
@@ -36,4 +37,7 @@ export const settingsDraft = (settings: LoadedSettings): SettingsDraft => ({
 	machineId: settings.machineId ?? "",
 	presetName: settings.presetName ?? "",
 	investigateModel: settings.investigateModel,
+	delivery: settings.delivery,
+	remote: settings.remote,
+	autoApprove: settings.autoApprove,
 });

@@ -1,9 +1,11 @@
 import type {
 	PluginCliBooleanOption,
 	PluginCliConstraint,
+	PluginCliEnumOption,
 	PluginCliIntegerOption,
 	PluginCliStringOption,
 } from "@get-bb/plugin-sdk";
+import { AutoApprove, Delivery } from "../settings/index.js";
 
 const text = (placeholder: string, description: string) =>
 	({
@@ -49,6 +51,22 @@ export const settingsFields = {
 	preset: text("name", "Preset of the build agent"),
 	"clear-preset": flag("Unset the preset"),
 	"investigate-model": text("id", "Model of the investigate thread"),
+	delivery: {
+		type: "enum",
+		values: Object.values(Delivery),
+		description:
+			"How an approved task is delivered: merge it locally (default) or push it and open a pull request",
+	} satisfies PluginCliEnumOption,
+	remote: text(
+		"name",
+		"Git remote the pull-request branch is pushed to (default origin)",
+	),
+	"auto-approve": {
+		type: "enum",
+		values: Object.values(AutoApprove),
+		description:
+			"when-green: skip the manual approval when checks are green and the AI review passed; only with --delivery pr",
+	} satisfies PluginCliEnumOption,
 };
 
 export const settingsConstraints: PluginCliConstraint[] = [

@@ -21,4 +21,7 @@ export interface SettingsDraft {
 	machineId: string;
 	presetName: string;
 	investigateModel: string;
+	delivery: string;
+	remote: string;
+	autoApprove: string;
 }

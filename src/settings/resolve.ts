@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defaultSettings } from "./defaults.js";
-import { settingsSchema } from "./schema.js";
+import { checkedSettingsSchema } from "./schema.js";
 import type { Settings, SettingsPatch } from "./types.js";
 
 // Fails with an empty-path issue for an array, null or a primitive.
@@ -10,7 +10,10 @@ const overrides = z.record(z.string(), z.unknown());
 // A stored value that is not a plain object (array, null, primitive) fails with an
 // empty-path issue, so its hint is `--reset` only.
 export const resolveSettings = (stored: unknown): Settings =>
-	settingsSchema.parse({ ...defaultSettings, ...overrides.parse(stored) });
+	checkedSettingsSchema.parse({
+		...defaultSettings,
+		...overrides.parse(stored),
+	});
 
 // The stored overrides with a validated patch applied. `stored` is `{}` for a missing
 // row or with reset; any other value that is not a plain object throws a ZodError with
