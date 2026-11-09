@@ -1,5 +1,5 @@
 import type { BoardRow } from "../../src/board/ui.js";
-import { formatTokens } from "../../src/ui/index.js";
+import { effectErrorLine, formatTokens } from "../../src/ui/index.js";
 import {
 	activateOnKey,
 	PriorityIcon,
@@ -57,6 +57,11 @@ export const CardBody = (
 				</span>
 			</span>
 			<span className="line-clamp-2">{row.title}</span>
+			{row.effectError && (
+				<span role="alert" className="line-clamp-2 text-[12px] text-red-500">
+					{effectErrorLine(row.effectError)}
+				</span>
+			)}
 			{row.blockedOn && (
 				<span className="font-mono text-[11px] text-muted-foreground">
 					ждёт: {row.blockedOn.join(", ")}

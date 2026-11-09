@@ -1,5 +1,6 @@
 import { Column, type TaskDetail } from "../../../src/board/ui.js";
 import {
+	effectErrorLine,
 	kanbanColumnOf,
 	lastRunRef,
 	lastStopReason,
@@ -21,6 +22,11 @@ export const StatusSections = (props: {
 
 	return (
 		<>
+			{detail.effectError && (
+				<p role="alert" className="text-sm text-red-500">
+					{effectErrorLine(detail.effectError)}
+				</p>
+			)}
 			<PrSection detail={detail} />
 			{column === Column.NeedsHuman && (
 				<NeedsHumanBanner

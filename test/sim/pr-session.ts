@@ -4,7 +4,7 @@ import { effectsOf } from "../../src/blocks/index.js";
 import type { BoardData } from "../../src/flow/index.js";
 import { compositionOf, parseFlowSpec } from "../../src/spec/index.js";
 import { serialized } from "../../src/versions/serialize.js";
-import { fakeContext } from "../fakes/context.js";
+import { type FakeContext, fakeContext } from "../fakes/context.js";
 import type { World } from "./pr-world.js";
 
 export const V4 = new URL(
@@ -13,7 +13,12 @@ export const V4 = new URL(
 );
 
 // A run of one effect that can be repeated with its finished steps kept, as the core replays it.
-type Run = { effect: string; context: Context<BoardData>; steps: string[] };
+type Run = {
+	effect: string;
+	context: Context<BoardData>;
+	inner: FakeContext;
+	steps: string[];
+};
 
 export class Crash extends Error {}
 
@@ -41,9 +46,11 @@ export const createSession = (
 		crashAfter: null as string | null,
 	};
 
-	const runOf = (effect: string): Run => {
-		const context = fakeContext(state.data);
-		const steps: string[] = [];
+	const runOf = (
+		effect: string,
+		context = fakeContext(state.data),
+		steps: string[] = [],
+	): Run => {
 		const step: Context<BoardData>["step"] = async (name, work) => {
 			const known = steps.includes(name);
 			steps.push(name);
@@ -58,7 +65,7 @@ export const createSession = (
 			return context.step(name, work);
 		};
 
-		return { effect, context: { ...context, step }, steps };
+		return { effect, context: { ...context, step }, inner: context, steps };
 	};
 
 	const settle = async (run: Run) => {
@@ -121,8 +128,8 @@ export const createSession = (
 				throw new Error("nothing to replay");
 			}
 
-			const { effect, context, steps } = state.pending;
-			await settle({ effect, context, steps });
+			const { effect, inner, steps } = state.pending;
+			await settle(runOf(effect, inner.rerun(), steps));
 		},
 		crashAfterStep: (name: string) => {
 			state.crashAfter = name;

@@ -20,7 +20,13 @@ export const NEEDS_YOU_STAGES: readonly string[] = [
 // stages, so the stored column does not follow them and the stage id counts on its own.
 export const PLAN_REVIEW_STAGE = "plan_review";
 
-export const needsYou = (row: { column: Column; stage?: string }) =>
+// A task whose effect threw waits on a person in whatever stage it stopped (src/engine/failed.ts).
+export const needsYou = (row: {
+	column: Column;
+	stage?: string;
+	effectError?: unknown;
+}) =>
+	Boolean(row.effectError) ||
 	row.stage === PR_OPEN ||
 	row.stage === PLAN_REVIEW_STAGE ||
 	NEEDS_YOU.has(row.column);

@@ -62,7 +62,7 @@ describe("readSettings", () => {
 		const context = fakeContext({ taskId: "t1" });
 
 		await readSettings(ports, context);
-		await readSettings(ports, context);
+		await readSettings(ports, context.rerun());
 
 		expect(getter).toHaveBeenCalledTimes(1);
 		expect(getter).toHaveBeenCalledWith("t1");

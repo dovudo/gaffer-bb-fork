@@ -106,7 +106,7 @@ describe("openPr", () => {
 		const context = fakeContext(world.data);
 
 		await world.effect.run(context);
-		await world.effect.run(context);
+		await world.effect.run(context.rerun());
 
 		const count = (word: string) =>
 			world.exec.mock.calls.filter(([, args]) => args.includes(word)).length;

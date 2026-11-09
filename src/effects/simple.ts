@@ -1,8 +1,8 @@
 import type { Effect } from "gaffer";
-import type { BoardData } from "../flow/index.js";
+import { type BoardData, StageName } from "../flow/index.js";
 import type { Ports } from "./ports.js";
 import { removePlannerCopy, removeReviewCopy } from "./retry-worktree.js";
-import { goTo } from "./shared.js";
+import { goTo, needsHuman } from "./shared.js";
 import type { GotoParams, StopThenParams } from "./types.js";
 
 export const gotoEffect = (
@@ -38,6 +38,9 @@ export const stopThenEffect = (
 			return true;
 		});
 
-		return goTo(stage);
+		// Handing the task to a person by hand: the card says why it is in needs_human.
+		return stage === StageName.NeedsHuman
+			? needsHuman("Передано человеку вручную: агенты остановлены")
+			: goTo(stage);
 	},
 });

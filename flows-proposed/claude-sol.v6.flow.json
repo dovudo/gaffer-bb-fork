@@ -1,0 +1,471 @@
+{
+	"name": "claude-sol",
+	"stages": {
+		"backlog": {
+			"actions": ["plan", "start", "cancel", "decompose"]
+		},
+		"todo": {
+			"actions": ["start", "backlog", "cancel"]
+		},
+		"claiming": {
+			"onEnter": "claim",
+			"actions": ["stop", "backlog", "toHuman", "cancel"]
+		},
+		"building": {
+			"onEnter": "build",
+			"actions": ["built", "ask", "stop", "backlog", "toHuman", "cancel"]
+		},
+		"verifying": {
+			"onEnter": "verify",
+			"actions": ["stop", "backlog", "toHuman", "cancel"]
+		},
+		"review": {
+			"actions": ["approve", "rework", "rebuild", "stop", "backlog", "cancel"]
+		},
+		"merging": {
+			"onEnter": "merge",
+			"actions": ["mergeRetry", "toReview", "cancel"]
+		},
+		"done": {
+			"actions": ["revert", "reopen"]
+		},
+		"needs_human": {
+			"actions": [
+				"answer",
+				"replan",
+				"aiRetry",
+				"toReview",
+				"retry",
+				"rebuild",
+				"adopt",
+				"prRetry",
+				"markMerged",
+				"investigate",
+				"cancel"
+			]
+		},
+		"canceled": {
+			"actions": ["reopen"]
+		},
+		"ai_review": {
+			"onEnter": "aiReview",
+			"actions": ["aiRetry", "toReview", "stop", "backlog", "cancel"]
+		},
+		"approval": {
+			"onEnter": "gate",
+			"actions": ["gateRetry", "toReview", "cancel"]
+		},
+		"pr_opening": {
+			"onEnter": "openPr",
+			"actions": ["prRetry", "toReview", "cancel"]
+		},
+		"pr_open": {
+			"actions": ["checkPr", "reworkPr", "markMerged", "cancel"]
+		},
+		"planning": {
+			"onEnter": "planGoal",
+			"actions": ["toHuman", "cancel"]
+		},
+		"plan_review": {
+			"actions": ["approvePlanStart", "approvePlan", "rewritePlan", "cancel"]
+		},
+		"epic": {
+			"actions": ["epicDone", "cancel"]
+		}
+	},
+	"effects": {
+		"plan": {
+			"block": "goto",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "В очередь"
+		},
+		"start": {
+			"block": "goto",
+			"params": {
+				"stage": "claiming"
+			},
+			"label": "Запустить",
+			"tone": "primary"
+		},
+		"reopen": {
+			"block": "goto",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Вернуть в работу"
+		},
+		"built": {
+			"block": "goto",
+			"params": {
+				"stage": "verifying"
+			},
+			"label": "Агент закончил → проверка"
+		},
+		"adopt": {
+			"block": "goto",
+			"params": {
+				"stage": "merging"
+			},
+			"label": "Принять ветку как есть"
+		},
+		"stop": {
+			"block": "stopThen",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Остановить"
+		},
+		"backlog": {
+			"block": "stopThen",
+			"params": {
+				"stage": "backlog"
+			},
+			"label": "В бэклог"
+		},
+		"cancel": {
+			"block": "stopThen",
+			"params": {
+				"stage": "canceled"
+			},
+			"label": "Отменить",
+			"tone": "destructive"
+		},
+		"markMerged": {
+			"block": "notify",
+			"params": {
+				"body": "marked merged by hand",
+				"stage": "done"
+			},
+			"label": "Уже влито"
+		},
+		"claim": {
+			"block": "claim",
+			"params": {
+				"next": "building"
+			},
+			"label": "Claim"
+		},
+		"build": {
+			"block": "build",
+			"params": {
+				"finished": "verifying"
+			},
+			"label": "Build"
+		},
+		"verify": {
+			"block": "verify",
+			"params": {
+				"pass": "ai_review",
+				"retry": "building"
+			},
+			"label": "Verify"
+		},
+		"approve": {
+			"block": "approve",
+			"params": {
+				"merge": "merging",
+				"reverify": "verifying"
+			},
+			"label": "Одобрить",
+			"tone": "primary"
+		},
+		"merge": {
+			"block": "merge",
+			"params": {
+				"done": "done",
+				"reverify": "verifying",
+				"pr": "pr_opening"
+			},
+			"label": "Merge"
+		},
+		"rework": {
+			"block": "rework",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Запросить правки"
+		},
+		"rebuild": {
+			"block": "rebuild",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Пересобрать с контекстом"
+		},
+		"retry": {
+			"block": "retry",
+			"params": {
+				"stage": "claiming"
+			},
+			"label": "Заново с нуля",
+			"tone": "primary"
+		},
+		"investigate": {
+			"block": "investigate",
+			"params": {},
+			"label": "Разобраться"
+		},
+		"revert": {
+			"block": "revert",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Откатить слияние",
+			"tone": "destructive"
+		},
+		"aiReview": {
+			"block": "aiReview",
+			"params": {
+				"pass": "approval",
+				"fail": "building",
+				"provider": "codex",
+				"model": "gpt-6.1-sol",
+				"reasoning": "high",
+				"maxRounds": 2,
+				"onUnavailable": "human"
+			},
+			"label": "AI-ревью (Sol)"
+		},
+		"aiRetry": {
+			"block": "stopThen",
+			"params": {
+				"stage": "ai_review"
+			},
+			"label": "Повторить AI-ревью"
+		},
+		"toReview": {
+			"block": "stopThen",
+			"params": {
+				"stage": "review"
+			},
+			"label": "На ваше ревью без AI"
+		},
+		"gate": {
+			"block": "approvalGate",
+			"params": {
+				"manual": "review",
+				"auto": "pr_opening"
+			},
+			"label": "Решение об одобрении"
+		},
+		"openPr": {
+			"block": "openPr",
+			"params": {
+				"open": "pr_open"
+			},
+			"label": "Открыть PR"
+		},
+		"checkPr": {
+			"block": "checkPr",
+			"params": {
+				"done": "done"
+			},
+			"label": "Проверить PR",
+			"tone": "primary"
+		},
+		"reworkPr": {
+			"block": "rework",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Доработать"
+		},
+		"prRetry": {
+			"block": "goto",
+			"params": {
+				"stage": "pr_opening"
+			},
+			"label": "Открыть PR заново"
+		},
+		"ask": {
+			"block": "ask",
+			"params": {},
+			"label": "Агент спрашивает"
+		},
+		"answer": {
+			"block": "answer",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Ответить и продолжить",
+			"tone": "primary"
+		},
+		"decompose": {
+			"block": "goto",
+			"params": {
+				"stage": "planning"
+			},
+			"label": "Спланировать"
+		},
+		"replan": {
+			"block": "goto",
+			"params": {
+				"stage": "planning"
+			},
+			"label": "Спланировать заново"
+		},
+		"approvePlan": {
+			"block": "approvePlan",
+			"params": {
+				"next": "epic",
+				"start": false
+			},
+			"label": "Утвердить план"
+		},
+		"approvePlanStart": {
+			"block": "approvePlan",
+			"params": {
+				"next": "epic",
+				"start": true
+			},
+			"label": "Утвердить и запустить",
+			"tone": "primary"
+		},
+		"rewritePlan": {
+			"block": "rewritePlan",
+			"params": {
+				"stage": "planning"
+			},
+			"label": "Переписать план"
+		},
+		"epicDone": {
+			"block": "goto",
+			"params": {
+				"stage": "done"
+			},
+			"label": "Цель выполнена"
+		},
+		"planGoal": {
+			"block": "plan",
+			"params": {
+				"review": "plan_review"
+			},
+			"label": "Планировщик"
+		},
+		"toHuman": {
+			"block": "stopThen",
+			"params": {
+				"stage": "needs_human"
+			},
+			"label": "Передать мне"
+		},
+		"gateRetry": {
+			"block": "goto",
+			"params": {
+				"stage": "approval"
+			},
+			"label": "Повторить решение об одобрении"
+		},
+		"mergeRetry": {
+			"block": "goto",
+			"params": {
+				"stage": "merging"
+			},
+			"label": "Слить заново"
+		}
+	},
+	"columns": [
+		{
+			"stage": "backlog",
+			"title": "Бэклог",
+			"icon": "circle-dashed",
+			"drop": true
+		},
+		{
+			"stage": "todo",
+			"title": "К запуску",
+			"icon": "circle",
+			"drop": true
+		},
+		{
+			"stage": "planning",
+			"title": "Планируется",
+			"icon": "compass",
+			"drag": "stop"
+		},
+		{
+			"stage": "plan_review",
+			"title": "Ждёт вас: план",
+			"icon": "list-checks",
+			"drag": "locked"
+		},
+		{
+			"stage": "epic",
+			"title": "Цели в работе",
+			"icon": "target",
+			"drag": "locked"
+		},
+		{
+			"stage": "claiming",
+			"title": "Подготовка",
+			"icon": "package",
+			"drag": "stop"
+		},
+		{
+			"stage": "building",
+			"title": "Пишет Claude",
+			"icon": "hammer",
+			"drag": "stop"
+		},
+		{
+			"stage": "verifying",
+			"title": "Проверка",
+			"icon": "flask-conical",
+			"drag": "stop"
+		},
+		{
+			"stage": "ai_review",
+			"title": "AI-ревью (Sol)",
+			"icon": "bot",
+			"drag": "stop"
+		},
+		{
+			"stage": "approval",
+			"title": "Решение",
+			"icon": "scale",
+			"drag": "locked"
+		},
+		{
+			"stage": "review",
+			"title": "Ждёт вас: ревью",
+			"icon": "eye",
+			"drag": "stop"
+		},
+		{
+			"stage": "pr_open",
+			"title": "PR ждёт проверки",
+			"icon": "git-pull-request",
+			"drag": "locked"
+		},
+		{
+			"stage": "needs_human",
+			"title": "Ждёт вас: сбой",
+			"icon": "alert-triangle"
+		},
+		{
+			"stage": "merging",
+			"title": "Слияние",
+			"icon": "git-merge",
+			"drag": "locked"
+		},
+		{
+			"stage": "pr_opening",
+			"title": "Открывается PR",
+			"icon": "git-merge",
+			"drag": "locked"
+		},
+		{
+			"stage": "done",
+			"title": "Готово",
+			"icon": "check-circle"
+		},
+		{
+			"stage": "canceled",
+			"title": "Отменено",
+			"icon": "x-circle",
+			"drop": true
+		}
+	]
+}

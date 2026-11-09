@@ -21,6 +21,26 @@ export const keepPin = (result: Result<BoardData>): Result<BoardData> => {
 	};
 };
 
+// A task that leaves needs_human is no longer stopped by the budget nor parked for a failed effect: both
+// marks go with it (the budget park and the engine's own park set them, and both end in needs_human).
+export const leaveMarks = (
+	result: Result<BoardData>,
+	data: BoardData,
+): Result<BoardData> => {
+	const { data: change, ...rest } = result;
+	const marked = Boolean(data.budgetStage || data.effectError);
+
+	if (!marked || !result.goto || result.goto === StageName.NeedsHuman) {
+		return result;
+	}
+
+	return {
+		...rest,
+		data: ({ budgetStage: _stopped, effectError: _failed, ...latest }) =>
+			change ? change(latest) : latest,
+	};
+};
+
 // A registered name the pinned spec lacks parks the task for a person.
 export const missingEffect = (
 	effectName: string,

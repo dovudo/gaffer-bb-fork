@@ -65,7 +65,7 @@ describe("verify", () => {
 		const context = fakeContext(data);
 
 		const result = await verify(ports).run(context);
-		await verify(ports).run(context);
+		await verify(ports).run(context.rerun());
 
 		expect(git.aheadCount).toHaveBeenCalledWith(
 			"/wt/ABC-1",

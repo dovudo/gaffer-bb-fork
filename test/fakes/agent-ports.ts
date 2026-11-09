@@ -1,8 +1,5 @@
-import type { Context } from "gaffer";
-import type { BoardData } from "../../src/flow/index.js";
 import { openStore } from "../../src/store/test-db.js";
 import { fakeThreads } from "../../src/threads/index.js";
-import { fakeContext } from "./context.js";
 import { fakeGit } from "./git.js";
 import { fakePorts } from "./ports.js";
 
@@ -37,26 +34,4 @@ export const fakeAgentPorts = () => {
 	});
 
 	return { ports, store, task, project, comments, git, ...fake };
-};
-
-// A context whose steps keep their JSON result by name, as the core replays a rerun effect.
-export const replayContext = (data: BoardData): Context<BoardData> => {
-	const base = fakeContext(data);
-	const results = new Map<string, string>();
-
-	return {
-		...base,
-		step: async (name, work) => {
-			const kept = results.get(name);
-
-			if (kept !== undefined) {
-				return JSON.parse(kept);
-			}
-
-			const value = await base.step(name, work);
-			results.set(name, JSON.stringify(value));
-
-			return value;
-		},
-	};
 };

@@ -1,4 +1,4 @@
-import { pinResolver, taskPinned } from "../engine/index.js";
+import { pinResolver, shownFailure, taskPinned } from "../engine/index.js";
 import { Stage } from "../store/index.js";
 import { columnOfStage } from "./columns.js";
 import { rowStageOf } from "./detail-stage.js";
@@ -36,6 +36,7 @@ export const boardRows = async (
 			...rowStageOf(pinned, stageIdFor(task, core)),
 			ledger: ledgerOf(core),
 			pr: prOf(core),
+			effectError: core ? shownFailure(pinned, core) : null,
 			stopping: false,
 			...tokenFields(ports, task, core),
 			...(parentKey ? { epic: parentKey } : {}),

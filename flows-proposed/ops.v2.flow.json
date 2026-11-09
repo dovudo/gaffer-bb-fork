@@ -1,0 +1,189 @@
+{
+	"name": "ops",
+	"stages": {
+		"backlog": {
+			"actions": ["plan", "start", "cancel"]
+		},
+		"todo": {
+			"actions": ["start", "backlog", "cancel"]
+		},
+		"preparing": {
+			"onEnter": "prepare",
+			"actions": ["stop", "backlog", "toHuman", "cancel"]
+		},
+		"working": {
+			"onEnter": "work",
+			"actions": ["worked", "ask", "stop", "backlog", "toHuman", "cancel"]
+		},
+		"check": {
+			"actions": ["accept", "rework", "stop", "backlog", "cancel"]
+		},
+		"done": {
+			"actions": ["reopen"]
+		},
+		"needs_human": {
+			"actions": ["answer", "restart", "cancel"]
+		},
+		"canceled": {
+			"actions": ["reopen"]
+		}
+	},
+	"effects": {
+		"plan": {
+			"block": "goto",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "В очередь"
+		},
+		"start": {
+			"block": "goto",
+			"params": {
+				"stage": "preparing"
+			},
+			"label": "Запустить",
+			"tone": "primary"
+		},
+		"reopen": {
+			"block": "goto",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Вернуть в работу"
+		},
+		"worked": {
+			"block": "goto",
+			"params": {
+				"stage": "check"
+			},
+			"label": "Агент закончил → проверка"
+		},
+		"stop": {
+			"block": "stopThen",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Остановить"
+		},
+		"backlog": {
+			"block": "stopThen",
+			"params": {
+				"stage": "backlog"
+			},
+			"label": "В бэклог"
+		},
+		"cancel": {
+			"block": "stopThen",
+			"params": {
+				"stage": "canceled"
+			},
+			"label": "Отменить",
+			"tone": "destructive"
+		},
+		"prepare": {
+			"block": "workdir",
+			"params": {
+				"next": "working"
+			},
+			"label": "Рабочий каталог"
+		},
+		"work": {
+			"block": "build",
+			"params": {
+				"finished": "check"
+			},
+			"label": "Работа агента"
+		},
+		"accept": {
+			"block": "goto",
+			"params": {
+				"stage": "done"
+			},
+			"label": "Принять",
+			"tone": "primary"
+		},
+		"rework": {
+			"block": "rework",
+			"params": {
+				"stage": "working"
+			},
+			"label": "Запросить правки"
+		},
+		"restart": {
+			"block": "goto",
+			"params": {
+				"stage": "preparing"
+			},
+			"label": "Запустить снова",
+			"tone": "primary"
+		},
+		"ask": {
+			"block": "ask",
+			"params": {},
+			"label": "Агент спрашивает"
+		},
+		"answer": {
+			"block": "answer",
+			"params": {
+				"stage": "working"
+			},
+			"label": "Ответить и продолжить",
+			"tone": "primary"
+		},
+		"toHuman": {
+			"block": "stopThen",
+			"params": {
+				"stage": "needs_human"
+			},
+			"label": "Передать мне"
+		}
+	},
+	"columns": [
+		{
+			"stage": "backlog",
+			"title": "Бэклог",
+			"icon": "circle-dashed",
+			"drop": true
+		},
+		{
+			"stage": "todo",
+			"title": "К запуску",
+			"icon": "circle",
+			"drop": true
+		},
+		{
+			"stage": "preparing",
+			"title": "Подготовка",
+			"icon": "package",
+			"drag": "stop"
+		},
+		{
+			"stage": "working",
+			"title": "Работает агент",
+			"icon": "hammer",
+			"drag": "stop"
+		},
+		{
+			"stage": "check",
+			"title": "Ждёт вас: проверка",
+			"icon": "eye",
+			"drag": "stop"
+		},
+		{
+			"stage": "needs_human",
+			"title": "Ждёт вас: сбой",
+			"icon": "alert-triangle"
+		},
+		{
+			"stage": "done",
+			"title": "Готово",
+			"icon": "check-circle"
+		},
+		{
+			"stage": "canceled",
+			"title": "Отменено",
+			"icon": "x-circle",
+			"drop": true
+		}
+	]
+}

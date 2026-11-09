@@ -23,6 +23,11 @@ export const tracker = z.object({
 	machine: z.object({ id: z.string().nullable(), name: z.string() }).optional(),
 });
 
+// The effect that threw and what it said, while a person has to act on it (src/engine/failed.ts).
+export const effectError = z
+	.object({ effect: z.string(), message: z.string() })
+	.nullable();
+
 export const taskRow = z.object({
 	id: z.string(),
 	tracker: z.string(),
@@ -48,6 +53,8 @@ export const boardRow = taskRow.extend({
 	// Tokens the task's Gaffer-launched threads used, and the limit that applies; null before any report.
 	tokens: z.number().nullable().optional(),
 	tokenLimit: z.number().nullable().optional(),
+	// Absent from an older server.
+	effectError: effectError.optional(),
 	epic: z.string().optional(),
 	progress: z.object({ done: z.number(), total: z.number() }).optional(),
 	blockedOn: z.array(z.string()).optional(),
