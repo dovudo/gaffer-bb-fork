@@ -1,4 +1,4 @@
-import type { Store, Task } from "../store/index.js";
+import { Stage, type Store, type Task } from "../store/index.js";
 import { type CoreTask, stageFor } from "./engine-tasks.js";
 import type { TaskRow } from "./schema-row.js";
 
@@ -21,7 +21,10 @@ export const taskRowOf = (
 	priority: task.priority,
 	labels: store.listTaskLabels(task.id),
 	version: versionOf(task),
-	blockedBy: [],
+	blockedBy: store
+		.blockersOf(task.id)
+		.filter((blocker) => blocker.stage !== Stage.Done)
+		.map((blocker) => blocker.key),
 	createdAt: Date.parse(task.createdAt),
 	updatedAt: Date.parse(task.updatedAt),
 });

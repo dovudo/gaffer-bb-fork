@@ -59,6 +59,11 @@ bb gaffer-bb move ABC-12 todo
 - A project can live on another bb machine: `settings set --project <PREFIX> --machine <host-id>` (`bb machine list`; `--clear-machine` returns it here). Git, worktrees, verify/install commands, custom effects and the agents then run on that machine through Gaffer's host entry; `--worktree-root` must be a path there. `machine check --project <PREFIX>` shows whether the host entry answers and sees the repository and worktree root. A preset pinned to a different machine is refused.
 - The built-in `aiReview` block (flow effect `{ "block": "aiReview", "params": { "pass": ..., "fail": ... } }`) runs a cross-model reviewer on the task's diff; when the review cannot run the task goes to `needs_human` with `AI-ревью не выполнено: …` unless `onUnavailable` is `pass`.
 
+### Goals and dependencies
+
+- `plan --project ABC --goal-file ./goal.md [--notes-file ./architecture.md]` states a goal: a planner on a strong model reads the repository (read only) and proposes tasks with dependencies; the goal waits in `plan_review` for a person. `plan-show <key>` prints the plan. Approve with `action <key> approvePlan` (tasks go to the backlog) or `approvePlanStart` (they also start by themselves in dependency order), send back with `action <key> rewritePlan --comment "<text>"`. Run these only when a person asks.
+- A task with open dependencies cannot start: the refusal names them. Dependencies are `blockedBy` on `list`/board rows; the board's `relate`/`unrelate` manage them. A canceled dependency parks its not-yet-started dependents in `needs_human` (`зависимость KEY отменена`).
+
 ## Change the flow (only when a person asks)
 
 A project's flow (stages, effects, columns) is a list of versions; the latest is active. Change it only when a person asks, for example "add a security-review stage":

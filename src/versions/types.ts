@@ -8,6 +8,8 @@ export enum InternalEffect {
 	Enter = "enter",
 	Displace = "displace",
 	Repin = "repin",
+	// Parks a task that waits for a dependency that can no longer finish; its reason is set just before the call.
+	Block = "block",
 }
 
 // The serializer key every registry change takes before any project key.

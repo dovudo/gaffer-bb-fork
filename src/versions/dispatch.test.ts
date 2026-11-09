@@ -38,6 +38,7 @@ describe("dispatchers", () => {
 			"enter",
 			"displace",
 			"repin",
+			"block",
 		]);
 		expect(effects.merge).toMatchObject({ limit: 1, group: "main" });
 		expect(effects.revert).toMatchObject({ limit: 1, group: "main" });

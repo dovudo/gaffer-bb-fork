@@ -1,0 +1,153 @@
+import { startActionOf, waitingOn } from "../deps/index.js";
+import { StageName } from "../flow/index.js";
+import { PlanStatus, readRecord, updateRecord } from "../plan/index.js";
+import { CommentKind, Stage } from "../store/index.js";
+import { InternalEffect } from "../versions/index.js";
+import { CHANGED_CHANNEL, callEffect } from "./call.js";
+import { ensureCoreTask } from "./create.js";
+import type { Engine } from "./types.js";
+
+// Stages a task can wait in before it starts work.
+const UNSTARTED: string[] = [StageName.Backlog, StageName.Todo];
+
+// The effect that closes a goal when all its tasks are done; a flow that has no such action leaves the goal open.
+export const EPIC_DONE = "epicDone";
+
+const say = (engine: Engine, taskId: string, body: string) =>
+	engine.store.addComment({
+		taskId,
+		kind: CommentKind.System,
+		authorName: "Gaffer",
+		body,
+	});
+
+// A task that waits for a blocker that was canceled can never start by itself: a person decides.
+const park = async (engine: Engine, taskId: string, keys: string[]) => {
+	const task = engine.store.getTaskById(taskId);
+
+	if (!task) {
+		return;
+	}
+
+	const reason =
+		keys.length === 1
+			? `зависимость ${keys[0]} отменена`
+			: `зависимости ${keys.join(", ")} отменены`;
+
+	await engine.versions.serialize(task.projectId, async () => {
+		const coreTaskId = await ensureCoreTask(engine, taskId);
+		const core = await engine.core.getTask(coreTaskId);
+
+		if (!core || !UNSTARTED.includes(core.stageName) || core.effectName) {
+			return;
+		}
+
+		await engine.core.update(coreTaskId, (latest) => ({ ...latest, reason }));
+		const answer = await engine.core.call(coreTaskId, InternalEffect.Block, {
+			expectedCounter: core.counter,
+			requestId: `block:${taskId}:${core.counter}`,
+		});
+
+		if (answer.ok) {
+			engine.store.setAutostart(taskId, false);
+			say(engine, taskId, `Gaffer: ${reason}; задача ждёт вашего решения`);
+			engine.publish(CHANGED_CHANNEL, {});
+		}
+	});
+};
+
+const parkStranded = async (engine: Engine) => {
+	const byTask = new Map<string, string[]>();
+
+	for (const { taskId, blockerKey } of engine.store.strandedBlocks()) {
+		byTask.set(taskId, [...(byTask.get(taskId) ?? []), blockerKey]);
+	}
+
+	for (const [taskId, keys] of byTask) {
+		await park(engine, taskId, keys).catch(engine.onError);
+	}
+};
+
+// Starts a marked task once every blocker is done, through the task's own start action (so the gate, the
+// pin and the counter fence apply). The mark is cleared when the start is accepted, or when the task has
+// started some other way; a start that is refused is tried again on the next pass.
+const startReady = async (engine: Engine, warned: Set<string>) => {
+	for (const task of engine.store.autostartTasks()) {
+		const coreTaskId = await ensureCoreTask(engine, task.id);
+		const core = await engine.core.getTask(coreTaskId);
+
+		if (!core) {
+			continue;
+		}
+
+		if (!UNSTARTED.includes(core.stageName)) {
+			engine.store.setAutostart(task.id, false);
+			continue;
+		}
+
+		const pinned = engine.versions.pinned.ofTask(core);
+		const action = pinned.ok && startActionOf(pinned.spec, core.stageName);
+
+		if (
+			core.effectName ||
+			waitingOn(engine.store, task.id).keys.length > 0 ||
+			!action
+		) {
+			continue;
+		}
+
+		const result = await callEffect(engine, task.id, action, core.counter);
+
+		if (result.ok) {
+			engine.store.setAutostart(task.id, false);
+			say(engine, task.id, "Gaffer: зависимости выполнены, задача запущена");
+		} else if (!result.reason.includes("stale") && !warned.has(task.key)) {
+			warned.add(task.key);
+			engine.onError(new Error(`autostart ${task.key}: ${result.reason}`));
+		}
+	}
+};
+
+// A goal whose tasks are all done (canceled ones do not count) is closed by its own action.
+const finishEpics = async (engine: Engine) => {
+	for (const epicId of engine.store.planEpicIds()) {
+		const epic = engine.store.getTaskById(epicId);
+		const record = epic && readRecord(engine.store, epicId);
+
+		if (!epic || record?.status !== PlanStatus.Approved) {
+			continue;
+		}
+
+		const children = engine.store
+			.listTasks({ projectId: epic.projectId })
+			.filter(
+				(task) => task.parentTaskId === epicId && task.stage !== Stage.Canceled,
+			);
+		const closed = epic.stage === Stage.Done || epic.stage === Stage.Canceled;
+		const finished =
+			children.length > 0 &&
+			children.every((task) => task.stage === Stage.Done);
+
+		if (
+			closed ||
+			(finished && (await callEffect(engine, epicId, EPIC_DONE)).ok)
+		) {
+			updateRecord(engine.store, epicId, (current) => ({
+				...current,
+				status: PlanStatus.Finished,
+			}));
+		}
+	}
+};
+
+// One pass of the dependency rules, run by the projection after the store has followed the core:
+// park what waits for a canceled blocker, start what is ready, close finished goals. Level-triggered
+// (it reads durable state, never an event), so a restart loses nothing and a repeat does nothing.
+export const scheduleDependencies = async (
+	engine: Engine,
+	warned: Set<string>,
+) => {
+	await parkStranded(engine);
+	await startReady(engine, warned);
+	await finishEpics(engine);
+};

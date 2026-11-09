@@ -1,4 +1,5 @@
 import type { Git } from "../git/index.js";
+import type { Catalog, ModelChoice } from "../import/index.js";
 import type { Scripts } from "../script/index.js";
 import type { Settings } from "../settings/index.js";
 import type { Store } from "../store/index.js";
@@ -27,7 +28,20 @@ export type PortStore = Pick<
 	| "listTaskThreads"
 	| "getThread"
 	| "setLiveStatus"
+	| "getPlanData"
+	| "savePlanData"
+	| "planChildId"
+	| "createPlanChild"
+	| "addEdge"
+	| "setAutostart"
 >;
+
+// What the planner needs from the plugin: its models in order of preference, what bb offers, the task limit.
+export type Plans = {
+	models: () => Promise<ModelChoice[]>;
+	catalog: Catalog;
+	maxTasks: () => Promise<number>;
+};
 
 export type Ports = {
 	threads: TaskThreads;
@@ -41,6 +55,7 @@ export type Ports = {
 	scripts: Scripts;
 	// Settings of the task's project, by plugin store task id; throws when not configured or invalid.
 	settings: (taskId: string) => Settings;
+	plans: Plans;
 	// The ports of one task, on its project's machine (git, scripts, agents); absent means these ports.
 	route?: (taskId: string) => Ports;
 };

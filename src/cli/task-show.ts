@@ -1,4 +1,5 @@
 import { cliCommand } from "@get-bb/plugin-sdk";
+import { waitingOn } from "../deps/index.js";
 import {
 	pinnedActions,
 	pinResolver,
@@ -28,6 +29,7 @@ export const taskShow = (deps: CliDeps) =>
 					engine: engine ? await readState(engine, task.id) : null,
 					comments: store.listComments(task.id),
 					threads: store.listTaskThreads(task.id),
+					waiting: waitingOn(store, task.id).keys,
 				};
 
 				const pinned = taskPinned(store, pinResolver(store, engine), task);

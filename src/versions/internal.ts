@@ -45,6 +45,11 @@ export const displaceEffect = (pinned: PinnedSpecs): Effect<BoardData> => ({
 	},
 });
 
+// goto needs_human; the caller (the dependency scheduler) wrote data.reason first.
+export const blockEffect = (): Effect<BoardData> => ({
+	run: async () => ({ goto: StageName.NeedsHuman }),
+});
+
 // Returns {}: the accepted call itself moves the counter past the old pin.
 export const repinEffect = (): Effect<BoardData> => ({
 	run: async () => ({}),

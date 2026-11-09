@@ -5,6 +5,7 @@ import type {
 	Flow,
 	Task,
 } from "gaffer";
+import type { Plans } from "../effects/index.js";
 import type { BoardData } from "../flow/index.js";
 import type { HostCall } from "../remote/index.js";
 import type { Threads } from "../threads/index.js";
@@ -55,4 +56,6 @@ export type Host = {
 	stopSignal: () => AbortSignal;
 	// Gaffer's host entry on other machines (bb.host); absent runs every project here.
 	hostCall?: HostCall;
+	// The planner's models, catalog and limit; absent means no model is available.
+	plans?: Plans;
 };

@@ -19,7 +19,9 @@ export const actionKind = (
 		return ActionKind.BuiltIn;
 	}
 
-	return refOf(spec, effect)?.block === BlockKind.Rework
+	const block = refOf(spec, effect)?.block;
+
+	return block === BlockKind.Rework || block === BlockKind.RewritePlan
 		? ActionKind.NeedsComment
 		: ActionKind.Plain;
 };

@@ -1,7 +1,7 @@
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
 import type { Store } from "../store/index.js";
-import type { ProviderModels } from "./models.js";
+import type { Catalog, ProviderModels } from "./models.js";
 import type { ImportPorts } from "./run.js";
 import type { Card, ThreadRow } from "./types.js";
 
@@ -53,6 +53,29 @@ const attachedThreads = (store: Store) =>
 			.flatMap((task) => store.listTaskThreads(task.id))
 			.map((link) => link.threadId),
 	);
+
+// What bb says a provider can run right now (bb provider models <provider>).
+export const bbCatalog =
+	(bb: BbPluginApi): Catalog =>
+	async (provider): Promise<ProviderModels> => {
+		const listed = (await bb.sdk.providers.list()).find(
+			(item) => item.id === provider,
+		);
+
+		if (!listed?.available) {
+			return { available: false, loadError: null, models: [] };
+		}
+
+		const options = await bb.sdk.providers.models({ providerId: provider });
+
+		return {
+			available: true,
+			loadError: options.modelLoadError
+				? `${options.modelLoadError.code}${options.modelLoadError.detail ? ` (${options.modelLoadError.detail})` : ""}`
+				: null,
+			models: options.models.flatMap((model) => [model.id, model.model]),
+		};
+	};
 
 // bb's side of the import, read only except for the analyst threads it spawns.
 export const bbImportPorts = (
@@ -134,25 +157,7 @@ export const bbImportPorts = (
 		output: async (threadId) =>
 			(await bb.sdk.threads.output({ threadId })).output,
 		attached: () => attachedThreads(store),
-		catalog: async (provider): Promise<ProviderModels> => {
-			const listed = (await bb.sdk.providers.list()).find(
-				(item) => item.id === provider,
-			);
-
-			if (!listed?.available) {
-				return { available: false, loadError: null, models: [] };
-			}
-
-			const options = await bb.sdk.providers.models({ providerId: provider });
-
-			return {
-				available: true,
-				loadError: options.modelLoadError
-					? `${options.modelLoadError.code}${options.modelLoadError.detail ? ` (${options.modelLoadError.detail})` : ""}`
-					: null,
-				models: options.models.flatMap((model) => [model.id, model.model]),
-			};
-		},
+		catalog: bbCatalog(bb),
 		spawn: async ({ model, title, prompt }) => {
 			const where = await place();
 			const thread = await bb.sdk.threads.spawn({

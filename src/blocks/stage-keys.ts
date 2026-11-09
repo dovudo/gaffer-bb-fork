@@ -20,4 +20,7 @@ export const stageKeys = {
 	[BlockKind.Custom]: ["pass", "fail"],
 	[BlockKind.AiReview]: ["pass", "fail"],
 	[BlockKind.Workdir]: ["next"],
+	[BlockKind.Plan]: ["review"],
+	[BlockKind.ApprovePlan]: ["next"],
+	[BlockKind.RewritePlan]: ["stage"],
 } satisfies StageKeys;

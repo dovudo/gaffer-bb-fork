@@ -30,6 +30,10 @@ const attemptText = (attempt: number | null | undefined) =>
 		? `Implementing · attempt ${attempt}`
 		: "Implementing";
 
+// What a task that has not started waits for (ADR 0042).
+export const waitingText = (blockedBy: readonly string[]) =>
+	`ждёт: ${blockedBy.join(", ")}`;
+
 export const nowHint = ({
 	column,
 	phase,
@@ -54,10 +58,10 @@ export const nowHint = ({
 			return phase === "resolve" ? "Resolving conflicts" : "Merging";
 		case Column.NeedsHuman:
 			return "Needs you";
+		case Column.Backlog:
+			return blockedBy.length > 0 ? waitingText(blockedBy) : "";
 		case Column.Todo:
-			return blockedBy.length > 0
-				? `Blocked by ${blockedBy.join(", ")}`
-				: "Queued";
+			return blockedBy.length > 0 ? waitingText(blockedBy) : "Queued";
 		default:
 			return "";
 	}

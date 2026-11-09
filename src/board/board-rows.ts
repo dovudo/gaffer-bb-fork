@@ -26,14 +26,17 @@ export const boardRows = async (
 			? keyOf.get(task.parentTaskId)
 			: undefined;
 
+		const row = taskRowOf(ports.store, task, core);
+
 		return {
-			...taskRowOf(ports.store, task, core),
+			...row,
 			column: columnOfStage(stageFor(task, core)),
 			...rowStageOf(pinned, stageIdFor(task, core)),
 			ledger: ledgerOf(core),
 			stopping: false,
 			tokens: null,
 			...(parentKey ? { epic: parentKey } : {}),
+			...(row.blockedBy.length > 0 ? { blockedOn: row.blockedBy } : {}),
 			...(children.length > 0
 				? {
 						progress: {

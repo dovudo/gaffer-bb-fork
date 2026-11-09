@@ -3,8 +3,10 @@ import { buildActions } from "./actions.js";
 import { specActionHandlers } from "./actions-flow.js";
 import { closeActions } from "./close-actions.js";
 import { importHandlers } from "./import-handlers.js";
+import { planHandlers } from "./plan-handlers.js";
 import { readHandlers } from "./reads.js";
 import { realProject } from "./real-project.js";
+import { relationHandlers } from "./relations.js";
 import { stubHandlers } from "./stubs.js";
 import type { BoardPorts } from "./types.js";
 import { writeHandlers } from "./writes.js";
@@ -15,6 +17,7 @@ export const boardHandlers = (ports: BoardPorts) => {
 	const writes = writeHandlers(ports);
 	const stubs = stubHandlers(ports);
 	const setup = setupHandlers(ports);
+	const plans = planHandlers(ports);
 
 	return {
 		...readHandlers(ports),
@@ -25,6 +28,9 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...closeActions(ports),
 		...stubs,
 		...importHandlers(ports),
+		...relationHandlers(ports),
+		...plans,
+		planCreate: realProject(plans.planCreate),
 		configGet: realProject(stubs.configGet),
 		configSet: realProject(stubs.configSet),
 		configReset: realProject(stubs.configReset),

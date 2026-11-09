@@ -1,3 +1,4 @@
+import { launchRefusal } from "../deps/index.js";
 import { isRegistered, migrationSettled } from "./gate-steps.js";
 import type { Engine } from "./types.js";
 import type { Gate } from "./types-state.js";
@@ -39,5 +40,13 @@ export const snapshotOf = async (
 		return { ok: false, reason: `Gaffer: ${effect} rejected (stale)` };
 	}
 
-	return { ok: true, task, pinned };
+	const refusal = launchRefusal(engine.store, pinned.spec, {
+		taskId,
+		stageId: task.stageName,
+		effect,
+	});
+
+	return refusal === undefined
+		? { ok: true, task, pinned }
+		: { ok: false, reason: refusal };
 };

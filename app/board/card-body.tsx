@@ -45,7 +45,7 @@ export const CardBody = (
 			<span className="line-clamp-2">{row.title}</span>
 			{row.blockedOn && (
 				<span className="font-mono text-[11px] text-muted-foreground">
-					Blocked by {row.blockedOn.join(", ")}
+					ждёт: {row.blockedOn.join(", ")}
 				</span>
 			)}
 		</button>

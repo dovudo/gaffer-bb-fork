@@ -37,7 +37,12 @@ export const detailOf = async (
 		ledger: ledgerRowOf(task, core),
 		...(await reviewOf(ports, task, core)),
 		history: historyOf(core, Date.parse(task.updatedAt)),
-		deps: [],
+		deps: store.blockersOf(task.id).map((blocker) => ({
+			key: blocker.key,
+			title: blocker.title,
+			column: columnOfStage(blocker.stage),
+			source: "explicit" as const,
+		})),
 		adoptable:
 			stageOf(core) === StageName.NeedsHuman && Boolean(core?.data.branch),
 		tracker: project

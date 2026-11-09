@@ -43,6 +43,19 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 
 Новые места конфликтов с upstream: `src/blocks/block.ts` (маршрутизация `Ports.route`), `src/effects/build.ts` (режим `noGit`), `src/board/reads.ts` (`projects` асинхронный, поле `machine`), `src/server/index.ts`, `src/settings/schema.ts` (`machineId`), `package.json` (`bb.host`).
 
+### Ветка feat/planner: цель → план → подтверждение → запуск по зависимостям (ADR 0042, 0043)
+
+| Что | Где |
+|---|---|
+| Цель = эпик с записью плана; блоки `plan`, `approvePlan`, `rewritePlan`; stage-ы `planning`, `plan_review`, `epic` | `src/plan/`, `src/effects/plan*.ts`, предлагаемый flow `flows-proposed/planner.flow.json` (применяет координатор: `bb gaffer-bb flow apply`) |
+| Инструмент `gaffer_propose_plan` только для треда-планировщика (`agents.registerTool` + `agents.configure` по `pluginMetadata`) | `src/server/planner.ts`, `src/threads/*` (метаданные при spawn) |
+| Настройки `plannerModels` (порядок моделей), `plannerMaxTasks` (15) | `src/plan/settings.ts` |
+| Вход: кнопка «Новая цель», RPC `planCreate/planGet/planEdit/planRemove`, CLI `plan`, `plan-show` | `app/page/new-goal*.tsx`, `app/detail/plan/`, `src/board/plan-handlers.ts`, `src/cli/plan.ts` |
+| Зависимости: таблица `task_edges`, `tasks.autostart`, `relate/unrelate`, `blockedBy`, отказ старта, автозапуск, отмена зависимости → `needs_human` | `src/store/edges.ts`, `src/deps/`, `src/engine/schedule.ts`, `src/board/relations.ts` |
+| Новые миграции 12-15, внутренний эффект `block` | `src/store/sql-migrations-planner.ts`, `src/versions/*` |
+
+Новые места конфликтов: `src/store/sql.ts` (миграции добавляются в конец), `src/versions/union.ts` и тесты (`block` в списке внутренних эффектов), `src/engine/call-snapshot.ts`, `src/engine/projection.ts`, `src/effects/ports.ts` (порт `plans`), `src/board/handlers.ts`, `src/board/contract.ts`, `src/server/index.ts`, `vitest.config.ts` (include симуляций).
+
 ## Сборка и перезагрузка
 
 ```sh

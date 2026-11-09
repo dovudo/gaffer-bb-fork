@@ -92,3 +92,16 @@ export const aiReviewParams = z.strictObject({
 
 // A plain per-task directory instead of a git worktree (operations without a repository).
 export const workdirParams = z.strictObject({ next: stage });
+
+// The planner: a read-only thread decomposes the goal; `review` is the stage where a person checks the plan.
+export const planParams = z.strictObject({ review: stage });
+
+// Creates the plan's tasks under the epic. `start` also marks them to start by themselves once their
+// dependencies are done.
+export const approvePlanParams = z.strictObject({
+	next: stage,
+	start: z.boolean().default(false),
+});
+
+// Sends the plan back to the planner with the person's comment.
+export const rewritePlanParams = z.strictObject({ stage });

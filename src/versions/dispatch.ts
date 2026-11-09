@@ -3,6 +3,7 @@ import type { Ports } from "../effects/index.js";
 import type { BoardData } from "../flow/index.js";
 import type { FlowSpec } from "../spec/index.js";
 import {
+	blockEffect,
 	displaceEffect,
 	enterEffect,
 	pinnedOf,
@@ -57,5 +58,6 @@ export const dispatchers = (
 		},
 		[InternalEffect.Displace]: displaceEffect(pinned),
 		[InternalEffect.Repin]: repinEffect(),
+		[InternalEffect.Block]: blockEffect(),
 	};
 };

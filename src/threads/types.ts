@@ -8,6 +8,8 @@ export type SpawnInput = {
 	prompt: string;
 	worktreePath: string;
 	hostId: string;
+	// Plugin metadata seeded on the thread; bb.agents.configure reads it to pick the thread's tools.
+	metadata?: Record<string, string | number | boolean>;
 };
 
 export type ThreadInfo = { status: string; deleted: boolean };

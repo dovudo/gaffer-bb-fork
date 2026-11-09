@@ -39,6 +39,7 @@ export const unionStages = (specs: FlowSpec[]): Stages => {
 				...actions,
 				InternalEffect.Displace,
 				InternalEffect.Repin,
+				InternalEffect.Block,
 			]),
 		};
 	}

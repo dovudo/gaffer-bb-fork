@@ -28,6 +28,9 @@ export const base: {
 		fail: "x",
 	},
 	[BlockKind.Workdir]: { next: "x" },
+	[BlockKind.Plan]: { review: "x" },
+	[BlockKind.ApprovePlan]: { next: "x", start: false },
+	[BlockKind.RewritePlan]: { stage: "x" },
 	[BlockKind.AiReview]: {
 		pass: "x",
 		fail: "x",
@@ -49,6 +52,7 @@ export const base: {
 export const otherKeys: Partial<Record<BlockKind, string[]>> = {
 	[BlockKind.Notify]: ["body"],
 	[BlockKind.Escalate]: ["reason"],
+	[BlockKind.ApprovePlan]: ["start"],
 	[BlockKind.Custom]: ["script", "timeoutSeconds"],
 	[BlockKind.AiReview]: [
 		"provider",

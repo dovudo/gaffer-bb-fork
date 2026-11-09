@@ -6,6 +6,7 @@ import type { Store } from "../store/index.js";
 import type {
 	aiReviewParams,
 	approveParams,
+	approvePlanParams,
 	buildParams,
 	claimParams,
 	customParams,
@@ -13,10 +14,12 @@ import type {
 	gotoParams,
 	mergeParams,
 	notifyParams,
+	planParams,
 	rebuildParams,
 	retryParams,
 	revertParams,
 	reworkParams,
+	rewritePlanParams,
 	stopThenParams,
 	verifyParams,
 	workdirParams,
@@ -62,3 +65,6 @@ export type RevertParams = z.infer<typeof revertParams>;
 export type CustomParams = z.infer<typeof customParams>;
 export type AiReviewParams = z.infer<typeof aiReviewParams>;
 export type WorkdirParams = z.infer<typeof workdirParams>;
+export type PlanParams = z.infer<typeof planParams>;
+export type ApprovePlanParams = z.infer<typeof approvePlanParams>;
+export type RewritePlanParams = z.infer<typeof rewritePlanParams>;

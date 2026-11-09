@@ -27,6 +27,10 @@ export enum BlockKind {
 	AiReview = "aiReview",
 	// A plain per-task directory, no git (operations flows).
 	Workdir = "workdir",
+	// Goal planning (ADR 0042): the planner thread, the person-approved creation of tasks, the send-back.
+	Plan = "plan",
+	ApprovePlan = "approvePlan",
+	RewritePlan = "rewritePlan",
 }
 
 // `schema` types BlockParams (and the flow spec's upfront check); `create` validates, then builds.

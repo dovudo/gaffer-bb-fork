@@ -14,6 +14,7 @@ import { engineHost } from "./engine-host.js";
 import { engineRef } from "./engine-ref.js";
 import { registerEvents } from "./events.js";
 import { importWiring } from "./imports.js";
+import { plannerWiring } from "./planner.js";
 import { PASS_INTERVAL_MS, registerService } from "./service.js";
 import { sourcePathOf } from "./source-path.js";
 
@@ -37,7 +38,8 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	};
 	const machines = remoteMachines(hostCall);
 	const localGit = bindGit(realExec);
-	const engine = engineHost(bb, store, threads, hostCall);
+	const plans = plannerWiring(bb, store);
+	const engine = engineHost(bb, store, threads, hostCall, plans);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);
 	const warn = (message: string) => bb.log.warn(message);

@@ -15,6 +15,7 @@ export const bbThreads = (bb: BbPluginApi): Threads => ({
 			...executionOf(input.preset, input.model),
 			title: input.title,
 			prompt: input.prompt,
+			...(input.metadata ? { pluginMetadata: input.metadata } : {}),
 		});
 
 		return thread.id;
