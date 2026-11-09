@@ -16,13 +16,15 @@
 			"actions": ["worked", "ask", "stop", "backlog", "toHuman", "cancel"]
 		},
 		"check": {
-			"actions": ["accept", "rework", "stop", "backlog", "cancel"]
+			"actions": ["accept", "rework", "stop", "backlog", "cancel"],
+			"attention": true
 		},
 		"done": {
 			"actions": ["reopen"]
 		},
 		"needs_human": {
-			"actions": ["answer", "restart", "cancel"]
+			"actions": ["answer", "restart", "cancel"],
+			"attention": true
 		},
 		"canceled": {
 			"actions": ["reopen"]

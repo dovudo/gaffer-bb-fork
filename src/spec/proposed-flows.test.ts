@@ -12,7 +12,7 @@ const read = (name: string): unknown =>
 
 // The flows the coordinator applies to enable the agent's questions (ADR 0045) must be valid specs.
 describe("flows-proposed", () => {
-	it.each(["claude-sol.flow.json", "ops.flow.json"])(
+	it.each(["claude-sol.flow.json", "ops.flow.json", "ops.v2.flow.json"])(
 		"%s parses and lists ask in the build stage and answer in needs_human",
 		(name) => {
 			const parsed = parseFlowSpec(read(name));

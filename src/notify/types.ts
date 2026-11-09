@@ -11,6 +11,9 @@ export type Pending = {
 	key: string;
 	title: string;
 	stage: string;
+	// How the stage is worded (finishes "<KEY> ждёт вас: …") and whether a person is expected to act.
+	label: string;
+	waits: boolean;
 	reason: string | null;
 	enteredAt: number;
 };

@@ -1,4 +1,5 @@
 import { FLOW_NAME, StageName } from "../flow/index.js";
+import { rolesUnder } from "../spec/index.js";
 import { backfill } from "./backfill.js";
 import { CHANGED_CHANNEL } from "./call.js";
 import { followStage } from "./follow.js";
@@ -52,7 +53,13 @@ export const createProjection = (engine: Engine) => {
 			});
 
 			followStage(engine, task, core);
-			observe(engine, () => engine.observer?.task(task, core));
+			observe(engine, () =>
+				engine.observer?.task(
+					task,
+					core,
+					rolesUnder(engine.versions.pinned.ofTask(core), core.stageName),
+				),
+			);
 
 			const print = [
 				core.stageName,

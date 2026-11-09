@@ -23,7 +23,8 @@ export const askCommand = (deps: CliDeps) =>
 				placeholder: "text",
 				aliases: ["message", "text"],
 				required: true,
-				description: "The question, one clear paragraph",
+				description:
+					"The question, one clear paragraph (up to 2000 characters, longer text is cut)",
 			},
 			json: JSON_OPTION,
 		},

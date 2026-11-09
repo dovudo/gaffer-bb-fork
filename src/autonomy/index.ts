@@ -1,4 +1,10 @@
-export { ASK_EFFECT, askPerson, isBuilderOf } from "./ask.js";
+export {
+	ASK_EFFECT,
+	askPerson,
+	clipQuestion,
+	isBuilderOf,
+	MAX_QUESTION,
+} from "./ask.js";
 export { autonomyConfiguration } from "./configure.js";
 export {
 	type Escalation,

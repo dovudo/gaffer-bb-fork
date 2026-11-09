@@ -1,6 +1,5 @@
 import type { createSweep } from "../autonomy/index.js";
 import type { Observer } from "../engine/index.js";
-import { StageName } from "../flow/index.js";
 import type { Notifier } from "../notify/index.js";
 
 type Deps = {
@@ -10,18 +9,20 @@ type Deps = {
 };
 
 // What the plugin does around the projection pass (ADR 0045): announce tasks that wait for a person and
-// look for builder threads that wait for an answer. Each part fails on its own, never the pass.
+// look for builder threads that wait for an answer. Both follow the roles of the stage under the task's own
+// pin, so a flow with other stage names (ops: working, check) gets the same care. Each part fails on its own, never the pass.
 export const pluginObserver = ({ notifier, sweep, warn }: Deps): Observer => ({
-	task: (task, core) => {
+	task: (task, core, roles) => {
 		notifier.task({
 			taskId: task.id,
 			key: task.key,
 			title: task.title,
 			stage: core.stageName,
+			attention: roles.attention,
 			reason: core.data.reason ?? null,
 		});
 
-		if (core.stageName === StageName.Building && core.data.threadId) {
+		if (roles.builder && core.data.threadId) {
 			sweep.building(core.data.threadId);
 		}
 	},

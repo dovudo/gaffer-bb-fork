@@ -1,5 +1,10 @@
 import { pinResolver, taskPinned } from "../engine/index.js";
-import { columnRules, type FlowSpec, KANBAN_SPEC } from "../spec/index.js";
+import {
+	columnRules,
+	type FlowSpec,
+	KANBAN_SPEC,
+	rolesUnder,
+} from "../spec/index.js";
 import type { Task } from "../store/index.js";
 import type { Pinned } from "../versions/index.js";
 import { type CoreTask, stageIdFor } from "./engine-tasks.js";
@@ -21,6 +26,7 @@ export const rowStageOf = (
 	actions: pinned.ok ? layoutActions(pinned.spec, stageId) : [],
 	hiddenEffects: hiddenEffects(pinned, stageId),
 	missingStages: missingStages(pinned),
+	attention: rolesUnder(pinned, stageId).attention,
 });
 
 // The detail's stage fields: the pinned column's title, icon and drag rule, else the KANBAN_SPEC column's,

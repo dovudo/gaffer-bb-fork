@@ -2,6 +2,18 @@ import { checkedCall, coreTaskOf, type Engine } from "../engine/index.js";
 import { CommentKind, type Task } from "../store/index.js";
 
 export const ASK_EFFECT = "ask";
+
+// A question travels in the task's data, a comment, the reason on the card and a push: a runaway agent (or
+// hostile text it was fed) must not make those arbitrarily long. Longer text is cut and says so.
+export const MAX_QUESTION = 2000;
+
+export const clipQuestion = (text: string, limit = MAX_QUESTION): string => {
+	if (text.length <= limit) {
+		return text;
+	}
+
+	return `${text.slice(0, limit)}… [обрезано: ${text.length - limit} симв.]`;
+};
 export const QUEUED = "is already on its way to a person";
 
 type Asker = { comment: string; authorName: string; threadId: string };
@@ -12,9 +24,11 @@ type Asker = { comment: string; authorName: string; threadId: string };
 export const askPerson = async (
 	engine: Engine,
 	task: Task,
-	question: string,
+	asked: string,
 	asker: Asker,
 ): Promise<{ ok: true } | { ok: false; reason: string }> => {
+	const question = clipQuestion(asked);
+	const comment = clipQuestion(asker.comment, MAX_QUESTION + 100);
 	const link = engine.store.getCoreTask(task.id);
 	let written = false;
 
@@ -39,7 +53,7 @@ export const askPerson = async (
 			kind: CommentKind.Agent,
 			authorName: asker.authorName,
 			threadId: asker.threadId,
-			body: asker.comment,
+			body: comment,
 		});
 
 		return undefined;

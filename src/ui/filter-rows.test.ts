@@ -27,6 +27,7 @@ const row = (
 	actions: [],
 	hiddenEffects: [],
 	missingStages: [],
+	attention: false,
 	ledger: null,
 	stopping: false,
 });

@@ -9,20 +9,22 @@ export const SidebarCounter = () => {
 		!attention ||
 		(attention.needsHuman === 0 &&
 			attention.review === 0 &&
-			attention.prOpen === 0)
+			attention.prOpen === 0 &&
+			attention.planReview === 0)
 	) {
 		return null;
 	}
 
-	const { needsHuman, prOpen } = attention;
-	// A pull request that waits for its check is a review too, just later in the flow.
-	const review = attention.review + prOpen;
+	const { needsHuman, prOpen, planReview } = attention;
+	// A pull request that waits for its check and a plan that waits for its verdict are reviews too.
+	const review = attention.review + prOpen + planReview;
 	const title = [
 		needsHuman > 0
 			? `${needsHuman} need${needsHuman === 1 ? "s" : ""} a human`
 			: null,
 		attention.review > 0 ? `${attention.review} in review` : null,
 		prOpen > 0 ? `${prOpen} PR to check` : null,
+		planReview > 0 ? `${planReview} plan to review` : null,
 	]
 		.filter(Boolean)
 		.join(" · ");

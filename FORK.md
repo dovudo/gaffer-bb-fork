@@ -138,6 +138,19 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 | Симуляция | `test/sim/prwatch.sim.test.ts` (+ опция `prWatch` и `world.watchGit` в `e2e-world.ts`, `failViews` в `pr-gh.ts`) |
 
 Места конфликтов: `src/engine/projection.ts`, `src/engine/types.ts`, `src/engine/plugin.ts`, `src/engine/index.ts`, `src/server/index.ts`, `src/server/engine-host.ts`, `src/pr/index.ts`, `test/sim/e2e-world.ts`, `test/sim/pr-gh.ts`.
+### Ветка fix/opsplan: роли стадий по закреплённому spec, изоляция планировщика (`REPORT-opsplan.md`)
+
+| Что | Где |
+|---|---|
+| Роли стадий читаются из spec, к которому закреплена задача, а не из имён: «сборщик работает» = `onEnter` стадии это блок `build`; «ждёт человека» = необязательное поле стадии `attention` либо, если его нет, стадия `needs_human` или стадия с действием-блоком `approve`/`rework`/`answer`/`approvePlan`/`rewritePlan`/`checkPr`. Старые версии flow работают без правок | `src/spec/{schema,roles}.ts` |
+| Один источник для страховки «молчаливого вопроса», обхода сборщиков, push-уведомлений, счётчика боковой панели и «Нужно вам» (`needsYou` берёт `row.attention`, его считает сервер) | `src/engine/{projection,types}.ts`, `src/server/observer.ts`, `src/autonomy/interaction.ts`, `src/notify/{stages,notifier,message,types}.ts`, `src/board/{attention,detail-stage,schema-stage,schema-activity}.ts`, `src/ui/needs-you.ts`, `app/sidebar-counter.tsx` |
+| `attention` сервера считает `plan_review` (поле `planReview`) и любую другую стадию ожидания человека (ops `check`) в `review` | `src/board/attention.ts` |
+| Предлагаемый flow ops v2: `attention: true` у `check` и `needs_human` (поведение то же) | `flows-proposed/ops.v2.flow.json` |
+| Планировщик работает в изолированном клоне `<worktreeRoot>/<KEY>.plan` вместо detached worktree, делящего `.git`: полная копия без жёстких ссылок и alternates, без remote и без пути назад, хуки выключены, credential helper и ssh command обезврежены, проверка клона до старта; уборка удаляет только `.plan` прямо под корнем | `src/effects/{planner-clone,planner-dir,plan-steps,plan,retry-worktree}.ts` |
+| `ask`: вопрос длиннее 2000 символов обрезается с пометкой (CLI и страховка), заголовок push не длиннее 120 символов вопроса | `src/autonomy/ask.ts`, `src/cli/ask.ts`, `src/notify/message.ts` |
+| Симуляция | `test/sim/opsplan.sim.test.ts` (в `test/sim/e2e-world.ts` — опция `flow`) |
+
+Места конфликтов: `src/notify/{stages,notifier}.ts`, `src/server/observer.ts`, `src/autonomy/{interaction,ask}.ts`, `src/effects/{plan-steps,retry-worktree}.ts`, `src/spec/{schema,index}.ts`, `src/engine/{projection,types}.ts`, `src/board/{attention,schema-stage,schema-activity,detail-stage}.ts`, `src/ui/needs-you.ts`, `test/fakes/git.ts`, `test/sim/e2e-world.ts`.
 
 ## Сборка и перезагрузка
 

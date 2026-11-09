@@ -61,9 +61,14 @@ export const V5 = new URL(
 	import.meta.url,
 );
 
-// Flow v6: every stage that starts an effect has a way out for a person (ADR 0013, the exits branch).
 export const V6 = new URL(
 	"../../flows-proposed/claude-sol.v6.flow.json",
+	import.meta.url,
+);
+
+// The flow without git, with the exits of flow v6 and the stage roles marked (ADR 0013, the opsplan branch).
+export const OPS_V2 = new URL(
+	"../../flows-proposed/ops.v2.flow.json",
 	import.meta.url,
 );
 
@@ -107,7 +112,7 @@ export const createE2e = (
 	options: {
 		settings?: Record<string, unknown>;
 		notify?: NotifyMode;
-		// The flow file the project runs; v5 unless given.
+		// The flow file the project runs; flow v5 unless said (e.g. V6, OPS_V2).
 		flow?: URL;
 		// Turns the PR self-check on (the server always has it); absent leaves it out of the world.
 		prWatch?: Partial<PrWatchConfig>;

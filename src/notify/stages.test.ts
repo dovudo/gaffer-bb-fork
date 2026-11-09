@@ -1,36 +1,57 @@
 import { describe, expect, it } from "vitest";
 import { messageOf } from "./message.js";
-import { NOTIFY_STAGES, notifyStages } from "./stages.js";
+import { announces, noticeOf } from "./stages.js";
 import { NotifyMode } from "./types.js";
 
 describe("notify stages", () => {
-	it("lists the stages a person is needed in, per mode, from one table", () => {
-		expect(notifyStages(NotifyMode.Attention)).toEqual([
-			"review",
-			"needs_human",
-			"pr_open",
-			"plan_review",
-		]);
-		expect(notifyStages(NotifyMode.All)).toEqual([
-			...notifyStages(NotifyMode.Attention),
-			"done",
-		]);
-		expect(notifyStages(NotifyMode.Off)).toEqual([]);
-		expect(NOTIFY_STAGES.map((row) => row.stage)).toEqual(
-			notifyStages(NotifyMode.All),
-		);
+	it("announces a stage the pinned spec marks as calling for a person, whatever its name", () => {
+		expect(noticeOf("review", true)?.label).toBe("ревью");
+		expect(noticeOf("plan_review", true)?.label).toBe("план на подтверждение");
+		expect(noticeOf("check", true)).toMatchObject({
+			level: NotifyMode.Attention,
+			waits: true,
+			reasoned: false,
+		});
+		expect(noticeOf("needs_human", true)?.reasoned).toBe(true);
+	});
+
+	it("does not announce a stage the spec does not mark, even one named like a built-in", () => {
+		expect(noticeOf("review", false)).toBeUndefined();
+		expect(noticeOf("building", false)).toBeUndefined();
+	});
+
+	it("announces done only for notify=all, and only as a report", () => {
+		const done = noticeOf("done", false);
+
+		expect(done).toMatchObject({ waits: false });
+		expect(done && announces(NotifyMode.All, done)).toBe(true);
+		expect(done && announces(NotifyMode.Attention, done)).toBe(false);
+	});
+
+	it("announces attention stages in attention and all, never in off", () => {
+		const notice = noticeOf("check", true);
+
+		expect(notice && announces(NotifyMode.Attention, notice)).toBe(true);
+		expect(notice && announces(NotifyMode.All, notice)).toBe(true);
+		expect(notice && announces(NotifyMode.Off, notice)).toBe(false);
 	});
 });
 
 describe("notification text", () => {
-	const entry = (stage: string, reason: string | null = null) => ({
-		taskId: "t",
-		key: "ABC-1",
-		title: "Add\nsum",
-		stage,
-		reason,
-		enteredAt: 0,
-	});
+	const entry = (stage: string, reason: string | null = null) => {
+		const notice = noticeOf(stage, true);
+
+		return {
+			taskId: "t",
+			key: "ABC-1",
+			title: "Add\nsum",
+			stage,
+			label: notice?.label ?? "",
+			waits: notice?.waits ?? true,
+			reason,
+			enteredAt: 0,
+		};
+	};
 
 	it("names the task, what it waits for and links the board", () => {
 		expect(messageOf([entry("pr_open")])).toEqual({
@@ -43,6 +64,18 @@ describe("notification text", () => {
 		expect(messageOf([entry("needs_human", "tests\nfail")]).title).toBe(
 			"ABC-1 ждёт вас: tests fail",
 		);
+		expect(messageOf([entry("check")]).title).toBe(
+			"ABC-1 ждёт вас: нужно ваше действие",
+		);
+	});
+
+	it("words a report without the waits wording", () => {
+		const done = noticeOf("done", false);
+
+		expect(
+			messageOf([{ ...entry("done"), label: done?.label ?? "", waits: false }])
+				.title,
+		).toBe("ABC-1: готово");
 	});
 
 	it("keeps the body inside bb's limit", () => {

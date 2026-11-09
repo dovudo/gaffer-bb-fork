@@ -10,6 +10,7 @@ import type { BoardData } from "../flow/index.js";
 import type { Git } from "../git/index.js";
 import type { PrWatchConfig } from "../pr/index.js";
 import type { HostCall } from "../remote/index.js";
+import type { StageRoles } from "../spec/index.js";
 import type { Task as StoreTask } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
 import type { Versions } from "../versions/index.js";
@@ -37,10 +38,11 @@ export type EngineCore = {
 	listTasks: () => Promise<Task<BoardData>[]>;
 };
 
-// What the projection pass tells the plugin around it (ADR 0045): every projected task, then the end of the pass.
-// Errors in either are reported and never stop the pass.
+// What the projection pass tells the plugin around it (ADR 0045): every projected task with the roles of its
+// stage under the task's own pin, then the end of the pass. Errors in either are reported and
+// never stop the pass.
 export type Observer = {
-	task: (task: StoreTask, core: Task<BoardData>) => void;
+	task: (task: StoreTask, core: Task<BoardData>, roles: StageRoles) => void;
 	pass: () => Promise<void>;
 };
 

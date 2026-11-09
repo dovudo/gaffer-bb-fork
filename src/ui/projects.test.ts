@@ -67,6 +67,7 @@ const row = (key: string, trackerId: string, column: Column) => ({
 	tracker: trackerId,
 	column,
 	stage: column,
+	attention: column === Column.Review || column === Column.NeedsHuman,
 	priority: "none",
 	labels: [],
 });
@@ -112,10 +113,8 @@ describe("project and attention filters", () => {
 
 describe("pull request stage", () => {
 	it("counts a pr_open card as needing you although its stored column is stale", () => {
-		expect(needsYou({ column: Column.Verifying, stage: "pr_open" })).toBe(true);
-		expect(needsYou({ column: Column.Verifying, stage: "pr_opening" })).toBe(
-			false,
-		);
+		expect(needsYou({ attention: true })).toBe(true);
+		expect(needsYou({ attention: false })).toBe(false);
 	});
 
 	it("puts pr_open in the lane between review and needs_human", () => {

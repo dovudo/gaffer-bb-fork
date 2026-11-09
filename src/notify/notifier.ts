@@ -1,7 +1,7 @@
 import type Database from "better-sqlite3";
 import { type Mark, MarkState, openMarks } from "./marks.js";
 import { messageOf } from "./message.js";
-import { knownNotifyStages, notifyStages, reasonedStage } from "./stages.js";
+import { announces, type Notice, noticeOf } from "./stages.js";
 import type { NotifyMode, Pending, Send } from "./types.js";
 
 export const WINDOW_MS = 60_000;
@@ -13,6 +13,8 @@ export type Seen = {
 	key: string;
 	title: string;
 	stage: string;
+	// Whether the stage calls for a person under the task's pinned spec (StageRoles.attention).
+	attention: boolean;
 	reason: string | null;
 };
 
@@ -25,11 +27,15 @@ export type NotifierDeps = {
 	windowMs?: number;
 };
 
-const entryOf = (seen: Seen, mark: Mark): Pending => ({
+const noticeFor = (seen: Seen) => noticeOf(seen.stage, seen.attention);
+
+const entryOf = (seen: Seen, notice: Notice, mark: Mark): Pending => ({
 	taskId: seen.taskId,
 	key: seen.key,
 	title: seen.title,
 	stage: mark.stage,
+	label: notice.label,
+	waits: notice.waits,
 	reason: mark.reason,
 	enteredAt: mark.enteredAt,
 });
@@ -41,7 +47,7 @@ export const createNotifier = (deps: NotifierDeps) => {
 	const windowMs = deps.windowMs ?? WINDOW_MS;
 	let list: Seen[] = [];
 
-	const record = (item: Seen, active: Set<string>) => {
+	const record = (item: Seen, mode: NotifyMode) => {
 		const now = deps.now();
 		const row = marks.get(item.taskId);
 		const base = {
@@ -53,7 +59,9 @@ export const createNotifier = (deps: NotifierDeps) => {
 			retryAt: 0,
 		};
 
-		if (!knownNotifyStages().includes(item.stage)) {
+		const notice = noticeFor(item);
+
+		if (!notice) {
 			if (row?.stage !== item.stage || row.state !== MarkState.Idle) {
 				marks.put({ ...base, state: MarkState.Idle });
 			}
@@ -67,20 +75,26 @@ export const createNotifier = (deps: NotifierDeps) => {
 
 		marks.put({
 			...base,
-			state: active.has(item.stage) ? MarkState.Pending : MarkState.Sent,
-			reason: reasonedStage(item.stage) ? item.reason : null,
+			state: announces(mode, notice) ? MarkState.Pending : MarkState.Sent,
+			reason: notice.reasoned ? item.reason : null,
 		});
 	};
 
-	const flush = async (seen: Seen[], active: Set<string>) => {
+	const flush = async (seen: Seen[], mode: NotifyMode) => {
 		const byTask = new Map(seen.map((item) => [item.taskId, item]));
-		const live: { seen: Seen; mark: Mark }[] = [];
+		const live: { seen: Seen; notice: Notice; mark: Mark }[] = [];
 
 		for (const mark of marks.pending()) {
 			const item = byTask.get(mark.taskId);
+			const notice = item && noticeFor(item);
 
-			if (item && item.stage === mark.stage && active.has(mark.stage)) {
-				live.push({ seen: item, mark });
+			if (
+				item &&
+				notice &&
+				item.stage === mark.stage &&
+				announces(mode, notice)
+			) {
+				live.push({ seen: item, notice, mark });
 			} else {
 				marks.put({ ...mark, state: MarkState.Dropped });
 			}
@@ -99,7 +113,9 @@ export const createNotifier = (deps: NotifierDeps) => {
 
 		try {
 			await deps.send(
-				messageOf(live.map((entry) => entryOf(entry.seen, entry.mark))),
+				messageOf(
+					live.map((entry) => entryOf(entry.seen, entry.notice, entry.mark)),
+				),
 			);
 
 			for (const { mark } of live) {
@@ -132,13 +148,11 @@ export const createNotifier = (deps: NotifierDeps) => {
 			list = [];
 
 			if (!marks.baselined()) {
-				const known = knownNotifyStages();
-
 				for (const item of seen) {
 					marks.put({
 						taskId: item.taskId,
 						stage: item.stage,
-						state: known.includes(item.stage) ? MarkState.Sent : MarkState.Idle,
+						state: noticeFor(item) ? MarkState.Sent : MarkState.Idle,
 						reason: null,
 						enteredAt: deps.now(),
 						attempts: 0,
@@ -161,14 +175,12 @@ export const createNotifier = (deps: NotifierDeps) => {
 				return;
 			}
 
-			const active = new Set(notifyStages(mode));
-
 			for (const item of seen) {
-				record(item, active);
+				record(item, mode);
 			}
 
 			marks.forget(seen.map((item) => item.taskId));
-			await flush(seen, active);
+			await flush(seen, mode);
 		},
 	};
 };

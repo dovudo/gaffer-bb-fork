@@ -1,5 +1,6 @@
 import type { BoardData } from "../flow/index.js";
 import { reviewDirOf } from "./ai-review-steps.js";
+import { plannerDirOf, removePlannerDir } from "./planner-dir.js";
 import type { Ports } from "./ports.js";
 import { messageOf } from "./say.js";
 
@@ -64,9 +65,10 @@ export const removeWorktree = async (
 	}
 };
 
-// A goal's planner works in `<worktreeRoot>/<KEY>.plan` (plan-steps.ts). A goal canceled while the planner ran,
-// or after its process died, would keep that checkout forever. Best effort and silent, and only for a goal:
-// any other task has no plan record and nothing to remove.
+// A goal's planner works in the clone `<worktreeRoot>/<KEY>.plan` (plan-steps.ts). A goal canceled
+// while the planner ran, or after its process died, would keep that clone forever. Best effort and silent, and
+// only for a goal: any other task has no plan record and nothing to remove. Only a `.plan` directory directly
+// under the worktree root is ever deleted.
 export const removePlannerCopy = async (
 	ports: Ports,
 	data: BoardData,
@@ -78,19 +80,14 @@ export const removePlannerCopy = async (
 		}
 
 		const located = await ports.projects.locate(data.taskId, signal);
-		const root = ports.settings(data.taskId).worktreeRoot.replace(/\/+$/, "");
-		const directory = `${root}/${located.key}.plan`;
-		const repoPath = located.repoPath ?? ports.settings(data.taskId).repoPath;
+		const root = ports.settings(data.taskId).worktreeRoot;
 
-		if (repoPath) {
-			await ports.git.removeWorktree(repoPath, directory, signal);
-		} else {
-			await ports.git.run(
-				`rm -rf '${directory.replace(/'/g, "'\\''")}'`,
-				"/",
-				signal,
-			);
-		}
+		await removePlannerDir(
+			ports,
+			root,
+			plannerDirOf(root, located.key),
+			signal,
+		);
 	} catch {
 		// Nothing more can be done here.
 	}

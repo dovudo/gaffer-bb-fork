@@ -187,7 +187,15 @@ export const planEffectWith =
 				},
 			});
 
-			await removeWorkspace(ports, run, workspace);
+			const cleaned = await removeWorkspace(ports, run, workspace);
+
+			if ("error" in cleaned) {
+				await comment(
+					ports,
+					run,
+					`Копия планировщика ${workspace.directory} не убрана: ${cleaned.error}`,
+				);
+			}
 
 			if ("error" in outcome) {
 				return failed(ports, run, outcome.error);

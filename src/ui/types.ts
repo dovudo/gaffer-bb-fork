@@ -33,6 +33,8 @@ export interface FilterRow {
 	column: Column;
 	// What Hide closed tests: the stage ids done and canceled.
 	stage: string;
+	// The stage waits on a person (server-side, by the task's pin).
+	attention: boolean;
 	priority: Priority | string;
 	labels: readonly string[];
 	epic?: string | undefined;

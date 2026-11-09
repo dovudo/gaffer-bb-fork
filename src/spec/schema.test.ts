@@ -25,6 +25,16 @@ describe("flowSpec", () => {
 		expect(issuesOf(minimalSpec())).toEqual([]);
 	});
 
+	it("accepts a boolean attention on a stage and rejects anything else", () => {
+		expect(issuesOf(withStage({ actions: [], attention: true }))).toEqual([]);
+		expect(issuesOf(withStage({ actions: [], attention: false }))).toEqual([]);
+		expect(
+			issuesOf(withStage({ actions: [], attention: "yes" })).map(
+				(issue) => issue.path,
+			),
+		).toEqual([["stages", "todo", "attention"]]);
+	});
+
 	it.each([
 		["an unknown top-level key", { ...minimalSpec(), start: "todo" }, []],
 		[
