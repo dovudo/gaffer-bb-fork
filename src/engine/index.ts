@@ -1,6 +1,7 @@
 export { actionKind } from "./action-kind.js";
 export { applyFlowVersion } from "./apply.js";
 export { applyChecks, STALE_FLOW } from "./apply-checks.js";
+export { type BudgetResumed, resumeWithLimit } from "./budget.js";
 export { CHANGED_CHANNEL, callEffect, callUnlocked } from "./call.js";
 export { checkedCall } from "./checked-call.js";
 export { ensureCoreTask } from "./create.js";

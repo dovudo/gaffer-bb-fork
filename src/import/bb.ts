@@ -1,7 +1,8 @@
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
 import type { Store } from "../store/index.js";
-import type { ProviderModels } from "./models.js";
+import { bbCatalog } from "../threads/catalog.js";
+import { bbThreadTokens } from "../threads/tokens.js";
 import type { ImportPorts } from "./run.js";
 import type { Card, ThreadRow } from "./types.js";
 
@@ -21,30 +22,6 @@ const kanbanBoard = z.object({
 	),
 	columns: z.array(z.object({ key: z.string(), name: z.string() })),
 });
-
-// The first `totalTokens` under a `total` object anywhere in an event row.
-export const totalTokensOf = (value: unknown, depth = 0): number | null => {
-	if (!value || typeof value !== "object" || depth > 6) {
-		return null;
-	}
-
-	const record = value as Record<string, unknown>;
-	const total = record.total as Record<string, unknown> | undefined;
-
-	if (total && typeof total.totalTokens === "number") {
-		return total.totalTokens;
-	}
-
-	for (const child of Object.values(record)) {
-		const found = totalTokensOf(child, depth + 1);
-
-		if (found !== null) {
-			return found;
-		}
-	}
-
-	return null;
-};
 
 const attachedThreads = (store: Store) =>
 	new Set(
@@ -134,25 +111,7 @@ export const bbImportPorts = (
 		output: async (threadId) =>
 			(await bb.sdk.threads.output({ threadId })).output,
 		attached: () => attachedThreads(store),
-		catalog: async (provider): Promise<ProviderModels> => {
-			const listed = (await bb.sdk.providers.list()).find(
-				(item) => item.id === provider,
-			);
-
-			if (!listed?.available) {
-				return { available: false, loadError: null, models: [] };
-			}
-
-			const options = await bb.sdk.providers.models({ providerId: provider });
-
-			return {
-				available: true,
-				loadError: options.modelLoadError
-					? `${options.modelLoadError.code}${options.modelLoadError.detail ? ` (${options.modelLoadError.detail})` : ""}`
-					: null,
-				models: options.models.flatMap((model) => [model.id, model.model]),
-			};
-		},
+		catalog: bbCatalog(bb),
 		spawn: async ({ model, title, prompt }) => {
 			const where = await place();
 			const thread = await bb.sdk.threads.spawn({
@@ -173,16 +132,7 @@ export const bbImportPorts = (
 			return thread.id;
 		},
 		status: async (threadId) => (await bb.sdk.threads.get({ threadId })).status,
-		tokens: async (threadId) => {
-			const events = await bb.sdk.threads.events.list({
-				threadId,
-				types: ["thread/tokenUsage/updated"],
-				order: "desc",
-				limit: "1",
-			});
-
-			return totalTokensOf(events[0]);
-		},
+		tokens: bbThreadTokens(bb),
 		stop: async (threadId) => {
 			await bb.sdk.threads.stop({ threadId });
 		},

@@ -55,6 +55,8 @@ export const taskThreadRow = z.object({
 	title: z.string(),
 	liveStatus: z.enum(LiveStatus),
 	attachedAt: z.string(),
+	// Cumulative tokens bb reported for the thread; null before the first report.
+	tokens: z.number().int().nullable(),
 });
 
 export const coreTaskRow = z.object({

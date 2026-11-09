@@ -36,6 +36,16 @@ export const threadFunctions = (db: Database.Database) => {
 			.prepare("UPDATE task_threads SET live_status = ? WHERE thread_id = ?")
 			.run(status, threadId).changes > 0;
 
+	// Keeps the largest total seen: bb reports a running total, so a repeated, replayed or late
+	// report never lowers or doubles the thread's count (ADR 0043).
+	const recordThreadTokens = (threadId: string, total: number): boolean =>
+		db
+			.prepare(
+				`UPDATE task_threads SET tokens = ?
+				WHERE thread_id = ? AND (tokens IS NULL OR tokens < ?)`,
+			)
+			.run(total, threadId, total).changes > 0;
+
 	const listTaskThreads = (taskId: string): TaskThread[] =>
 		db
 			.prepare(
@@ -52,6 +62,7 @@ export const threadFunctions = (db: Database.Database) => {
 		getThread,
 		attachThread,
 		setLiveStatus,
+		recordThreadTokens,
 		listTaskThreads,
 		detachThread,
 	};

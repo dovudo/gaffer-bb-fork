@@ -9,7 +9,7 @@ import { KANBAN_SPEC, stagesOf } from "../spec/index.js";
 import { minimalSpec } from "../spec/test-spec.js";
 import { effectNames, unionStages } from "./union.js";
 
-const INTERNAL = ["displace", "repin"];
+const INTERNAL = ["displace", "repin", "overBudget", "budgetResume"];
 
 const kanbanUnion = Object.fromEntries(
 	Object.entries(stagesOf(KANBAN_SPEC)).map(([stageId, stage]) => [
@@ -19,7 +19,7 @@ const kanbanUnion = Object.fromEntries(
 );
 
 describe("unionStages", () => {
-	it("is KANBAN's stage rules plus displace and repin on every stage", () => {
+	it("is KANBAN's stage rules plus the internal effects on every stage", () => {
 		expect(unionStages([KANBAN_SPEC])).toStrictEqual(kanbanUnion);
 	});
 

@@ -36,4 +36,6 @@ export const settingsDraft = (settings: LoadedSettings): SettingsDraft => ({
 	machineId: settings.machineId ?? "",
 	presetName: settings.presetName ?? "",
 	investigateModel: settings.investigateModel,
+	tokenBudget:
+		settings.tokenBudget === null ? "" : String(settings.tokenBudget),
 });

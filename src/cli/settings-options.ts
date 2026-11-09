@@ -49,6 +49,14 @@ export const settingsFields = {
 	preset: text("name", "Preset of the build agent"),
 	"clear-preset": flag("Unset the preset"),
 	"investigate-model": text("id", "Model of the investigate thread"),
+	"token-budget": {
+		type: "integer",
+		min: 1,
+		max: 1_000_000_000,
+		description:
+			"Tokens one task may use across its threads; over it the task goes to needs_human",
+	} satisfies PluginCliIntegerOption,
+	"clear-token-budget": flag("Set no token budget"),
 };
 
 export const settingsConstraints: PluginCliConstraint[] = [
@@ -57,5 +65,6 @@ export const settingsConstraints: PluginCliConstraint[] = [
 	{ kind: "at-most-one", options: ["repo-path", "clear-repo-path"] },
 	{ kind: "at-most-one", options: ["preset", "clear-preset"] },
 	{ kind: "at-most-one", options: ["machine", "clear-machine"] },
+	{ kind: "at-most-one", options: ["token-budget", "clear-token-budget"] },
 	{ kind: "at-least-one", options: ["reset", ...Object.keys(settingsFields)] },
 ];

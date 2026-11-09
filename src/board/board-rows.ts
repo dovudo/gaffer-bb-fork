@@ -6,6 +6,7 @@ import { engineTasks, stageFor, stageIdFor } from "./engine-tasks.js";
 import { ledgerOf } from "./ledger.js";
 import { taskRowOf } from "./rows.js";
 import type { BoardRow } from "./schema-row.js";
+import { tokenFields } from "./token-fields.js";
 import type { BoardPorts } from "./types.js";
 
 export const boardRows = async (
@@ -32,7 +33,7 @@ export const boardRows = async (
 			...rowStageOf(pinned, stageIdFor(task, core)),
 			ledger: ledgerOf(core),
 			stopping: false,
-			tokens: null,
+			...tokenFields(ports, task, core),
 			...(parentKey ? { epic: parentKey } : {}),
 			...(children.length > 0
 				? {

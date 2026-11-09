@@ -12,14 +12,22 @@ export const notifyParams = z.strictObject({
 });
 export const escalateParams = z.strictObject({ reason: z.string().min(1) });
 export const claimParams = z.strictObject({ next: stage });
-export const buildParams = z.strictObject({ finished: stage });
+// A preset name for one stage (ADR 0042); whether it exists is checked when the flow is validated.
+const presetName = z.string().min(1);
+
+export const buildParams = z.strictObject({
+	finished: stage,
+	preset: presetName.optional(),
+});
 export const verifyParams = z.strictObject({ pass: stage, retry: stage });
 export const approveParams = z.strictObject({ merge: stage, reverify: stage });
 export const mergeParams = z.strictObject({ done: stage, reverify: stage });
 export const reworkParams = z.strictObject({ stage });
 export const rebuildParams = z.strictObject({ stage });
 export const retryParams = z.strictObject({ stage });
-export const investigateParams = z.strictObject({});
+export const investigateParams = z.strictObject({
+	preset: presetName.optional(),
+});
 export const revertParams = z.strictObject({ stage });
 
 // A custom effect (ADR 0033): a script in .gaffer/effects/<script>.mjs or a shell command.
@@ -56,24 +64,38 @@ export const customParams = z
 
 // The built-in cross-model review (aiReview): a reviewer thread judges the task's diff.
 // `onUnavailable: "human"` parks the task when the review could not run; "pass" goes on with a comment.
+const reasoningLevel = z.enum([
+	"none",
+	"low",
+	"medium",
+	"high",
+	"xhigh",
+	"ultracode",
+	"max",
+	"ultra",
+]);
+const permissionMode = z.enum(["accept-edits", "auto", "full"]);
+
+// One candidate reviewer; reasoning and permission fall back to the block's.
+const reviewer = z.strictObject({
+	provider: z.string().min(1),
+	model: z.string().min(1),
+	reasoning: reasoningLevel.optional(),
+	permission: permissionMode.optional(),
+});
+
+// The ordered reviewers (ADR 0042): the first one that is available runs the review, so a project without
+// Codex falls back to Claude in a fresh thread. Without `reviewers`, `provider`/`model` name the primary
+// (the old params) and the default fallback follows; `fallback: false` keeps only the first reviewer.
 export const aiReviewParams = z.strictObject({
 	pass: stage,
 	fail: stage,
-	provider: z.string().min(1).default("codex"),
-	model: z.string().min(1).default("gpt-6.1-sol"),
-	reasoning: z
-		.enum([
-			"none",
-			"low",
-			"medium",
-			"high",
-			"xhigh",
-			"ultracode",
-			"max",
-			"ultra",
-		])
-		.default("high"),
-	permission: z.enum(["accept-edits", "auto", "full"]).default("auto"),
+	provider: z.string().min(1).optional(),
+	model: z.string().min(1).optional(),
+	reviewers: z.array(reviewer).min(1).max(5).optional(),
+	fallback: z.boolean().default(true),
+	reasoning: reasoningLevel.default("high"),
+	permission: permissionMode.default("auto"),
 	maxRounds: z.number().int().min(1).max(10).default(2),
 	waitSeconds: z.number().int().min(10).max(3600).default(1500),
 	approvalGraceSeconds: z.number().int().min(0).max(3600).default(180),

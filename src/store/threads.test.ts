@@ -32,6 +32,19 @@ describe("task threads", () => {
 		]);
 	});
 
+	it("keeps the largest token total a thread reported (ADR 0043)", () => {
+		const { store, task } = setup();
+
+		store.attachThread(thread(task.id, "thr_1"));
+		expect(store.getThread("thr_1")?.tokens).toBeNull();
+		expect(store.recordThreadTokens("thr_1", 100)).toBe(true);
+		expect(store.recordThreadTokens("thr_1", 100)).toBe(false);
+		expect(store.recordThreadTokens("thr_1", 40)).toBe(false);
+		expect(store.recordThreadTokens("thr_1", 250)).toBe(true);
+		expect(store.recordThreadTokens("nope", 5)).toBe(false);
+		expect(store.getThread("thr_1")?.tokens).toBe(250);
+	});
+
 	it("keeps thread ids unique", () => {
 		const { store, task } = setup();
 

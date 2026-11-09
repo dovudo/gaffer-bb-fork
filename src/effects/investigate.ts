@@ -4,9 +4,13 @@ import type { Ports } from "./ports.js";
 import { say } from "./say.js";
 import { readSettings } from "./settings.js";
 import { spawnAgent } from "./spawn.js";
+import type { InvestigateParams } from "./types.js";
 
 // A read-only thread (by prompt) that comments why the task is stuck; the stage stays.
-export const investigateEffect = (ports: Ports): Effect<BoardData> => ({
+export const investigateEffect = (
+	ports: Ports,
+	params: InvestigateParams,
+): Effect<BoardData> => ({
 	run: async (run) => {
 		const { data } = run.task;
 		const read = await readSettings(ports, run);
@@ -26,6 +30,7 @@ export const investigateEffect = (ports: Ports): Effect<BoardData> => ({
 			extra,
 			model: read.settings.investigateModel,
 			title: `${key} · investigate`,
+			...(params.preset === undefined ? {} : { preset: params.preset }),
 		});
 
 		if ("error" in spawned) {

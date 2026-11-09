@@ -1,5 +1,6 @@
 export { aiReviewEffect, aiReviewEffectWith } from "./ai-review.js";
 export { approveEffect } from "./approve.js";
+export { overBudgetEffect } from "./budget.js";
 export { buildEffect } from "./build.js";
 export { claimEffect } from "./claim.js";
 export { customEffect } from "./custom.js";

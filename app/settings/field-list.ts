@@ -19,6 +19,7 @@ export const INPUT_FIELDS: readonly { field: InputField; label: string }[] = [
 		label: "Machine: bb host id (empty: this machine)",
 	},
 	{ field: "investigateModel", label: "Investigate model" },
+	{ field: "tokenBudget", label: "Token budget per task (empty: no limit)" },
 ];
 
 const FORM_FIELDS: ReadonlySet<string> = new Set([

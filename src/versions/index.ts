@@ -1,5 +1,6 @@
 export { applyIssues } from "./checks.js";
 export { buildIssues } from "./checks-build.js";
+export { presetIssues } from "./checks-preset.js";
 export { completionOf } from "./completion.js";
 export { dispatchers } from "./dispatch.js";
 export { versionEntry } from "./entry.js";

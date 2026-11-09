@@ -1,5 +1,6 @@
 import { agentMigrations } from "./sql-migrations-agents.js";
 import { boardMigrations } from "./sql-migrations-board.js";
+import { usageMigrations } from "./sql-migrations-usage.js";
 import { versionMigrations } from "./sql-migrations-versions.js";
 
 // Ordered migrations: the index of a statement is its migration id.
@@ -7,6 +8,7 @@ export const migrations: string[] = [
 	...boardMigrations,
 	...agentMigrations,
 	...versionMigrations,
+	...usageMigrations,
 ];
 
 export const projectColumns = `id, prefix, name, next_task_number AS nextTaskNumber,
@@ -29,7 +31,7 @@ export const presetColumns = `id, name, provider_id AS providerId, model_id AS m
 
 export const threadColumns = `task_id AS taskId, thread_id AS threadId,
 	preset_name AS presetName, title, live_status AS liveStatus,
-	attached_at AS attachedAt`;
+	attached_at AS attachedAt, tokens`;
 
 export const selectSettings =
 	"SELECT data FROM project_settings WHERE project_id = ?";

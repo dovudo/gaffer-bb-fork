@@ -67,7 +67,7 @@ describe("flow versions", () => {
 
 		const store = createStore(db);
 
-		expect(migrations).toHaveLength(12);
+		expect(migrations).toHaveLength(13);
 		expect(store.getTaskById("t1")?.title).toBe("kept");
 		expect(store.taskFlowVersion("t1")).toBeNull();
 		expect(store.flowMigrationOf("t1")).toBeUndefined();

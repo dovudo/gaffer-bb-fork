@@ -1,4 +1,5 @@
 import { LiveStatus, REFERENCE_PRESET } from "../store/index.js";
+import { afterAgentTurn } from "./budget.js";
 import { submitOnIdle } from "./complete.js";
 import type { Lifecycle } from "./types.js";
 
@@ -23,6 +24,15 @@ const finish = async (
 	status: LiveStatus,
 ) => {
 	setStatus(lifecycle, threadId, status);
+
+	try {
+		// Over the task's token budget: the engine parks it, so this turn does not complete the stage.
+		if (await afterAgentTurn(lifecycle, threadId)) {
+			return;
+		}
+	} catch (error) {
+		lifecycle.warn(`token budget on ${status} ${threadId}: ${String(error)}`);
+	}
 
 	try {
 		await submitOnIdle(lifecycle, threadId);

@@ -21,4 +21,5 @@ export interface SettingsDraft {
 	machineId: string;
 	presetName: string;
 	investigateModel: string;
+	tokenBudget: string;
 }

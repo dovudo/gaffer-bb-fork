@@ -13,7 +13,9 @@ export const shownEffectName = (
 	}
 
 	return effectName === InternalEffect.Displace ||
-		effectName === InternalEffect.Repin
+		effectName === InternalEffect.Repin ||
+		effectName === InternalEffect.OverBudget ||
+		effectName === InternalEffect.BudgetResume
 		? null
 		: effectName;
 };

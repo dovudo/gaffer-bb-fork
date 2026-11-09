@@ -45,3 +45,5 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0039](0039-built-in-ai-review.md) | Built-in AI review block | Proposed |
 | [0040](0040-projects-on-another-machine.md) | Projects on another machine | Proposed |
 | [0041](0041-import-unfinished-threads.md) | Import unfinished threads | Proposed |
+| [0042](0042-fallback-reviewer-and-stage-presets.md) | Fallback reviewer and stage presets | Proposed |
+| [0043](0043-token-accounting-and-budget.md) | Token accounting and task budget | Proposed |

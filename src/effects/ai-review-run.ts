@@ -1,0 +1,124 @@
+import { recordTokens } from "../usage/index.js";
+import {
+	builderOf,
+	checkReviewer,
+	type Reviewer,
+	reviewerName,
+} from "./ai-review-reviewers.js";
+import { spawnReviewer } from "./ai-review-steps.js";
+import {
+	type Clock,
+	type ReviewReply,
+	readReply,
+	waitForReviewer,
+} from "./ai-review-wait.js";
+import type { Ports } from "./ports.js";
+import type { Run } from "./say.js";
+import type { AiReviewParams } from "./types.js";
+
+export type Reviewed = Extract<ReviewReply, { verdict: string }>;
+
+// A verdict, who gave it, its thread, and why the reviewers before it did not run.
+export type Verdicted = Reviewed & {
+	reviewer: Reviewer;
+	threadId: string;
+	replaced: string[];
+};
+
+export const substituteLine = (reviewer: Reviewer, replaced: string[]) =>
+	`Ревью выполнил запасной ревьюер ${reviewer.model}: основной недоступен — ${replaced.join("; ")}`;
+
+type Input = Omit<
+	Parameters<typeof spawnReviewer>[2],
+	"params" | "reviewer" | "suffix"
+>;
+
+// A later candidate's durable steps get their own names; the first keeps the old ones.
+const suffixOf = (index: number) => (index === 0 ? "" : ` #${index + 1}`);
+
+// Tries the reviewers in order and returns the first verdict. A reviewer is passed over when it is the
+// builder's own model, its provider or model is not available, the thread cannot start (no host, no
+// authorisation) or the thread ends as an error or is gone. Each is a fresh thread with no context of the
+// builder. A reviewer that ran but did not finish (timeout, blocked approval) is not replaced: the
+// review ran, only without an answer.
+export const reviewWithFallback = async (
+	ports: Ports,
+	run: Run,
+	params: AiReviewParams,
+	reviewers: Reviewer[],
+	clock: Clock,
+	input: Input,
+): Promise<Verdicted | { error: string }> => {
+	const builder = builderOf(ports, run.task.data.threadId);
+	const passedOver: string[] = [];
+	const fails: string[] = [];
+
+	for (const [index, reviewer] of reviewers.entries()) {
+		const suffix = suffixOf(index);
+		const name = reviewerName(reviewer);
+		const checked = await run.step(`ai review: model${suffix}`, () =>
+			checkReviewer(ports, reviewer, builder),
+		);
+
+		if ("skip" in checked) {
+			passedOver.push(checked.skip);
+			fails.push(checked.skip);
+			continue;
+		}
+
+		const spawned = await spawnReviewer(ports, run, {
+			...input,
+			params,
+			reviewer,
+			suffix,
+		});
+
+		if ("error" in spawned) {
+			passedOver.push(`${name}: не запустился (${spawned.error})`);
+			fails.push(`could not start the reviewer: ${spawned.error}`);
+			continue;
+		}
+
+		const { threadId } = spawned;
+		const waited = await run.step(`ai review: wait${suffix}`, (signal) =>
+			waitForReviewer(ports.agents, threadId, params, clock, signal),
+		);
+
+		await run.step(`tokens: ${threadId}`, () => recordTokens(ports, threadId));
+
+		if (waited.outcome !== "idle") {
+			await run.step(`ai review: stop${suffix}`, async () => {
+				await ports.agents.stop(threadId).catch(() => {});
+
+				return true;
+			});
+
+			const detail = waited.detail ? ` (${waited.detail})` : "";
+			const ended = `the reviewer thread ${threadId} ended as ${waited.outcome}${detail}`;
+
+			if (waited.outcome === "error" || waited.outcome === "gone") {
+				passedOver.push(`${name}: тред завершился как ${waited.outcome}`);
+				fails.push(ended);
+				continue;
+			}
+
+			return { error: ended };
+		}
+
+		const reply = await run.step(`ai review: verdict${suffix}`, (signal) =>
+			readReply(ports.agents, threadId, clock, signal),
+		);
+
+		return "error" in reply
+			? reply
+			: { ...reply, reviewer, threadId, replaced: passedOver };
+	}
+
+	// With one candidate the reason is its own; with several, all of them.
+	return {
+		error:
+			reviewers.length === 1
+				? (fails[0] ?? "no reviewer")
+				: `ни один ревьюер не доступен: ${passedOver.join("; ")}`,
+	};
+};

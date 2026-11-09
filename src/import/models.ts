@@ -1,13 +1,7 @@
+import type { ProviderModels } from "../threads/types.js";
 import type { ModelChoice } from "./types.js";
 
-// What bb says a provider can run right now (bb provider models <provider>).
-export type ProviderModels = {
-	// The provider is listed and available.
-	available: boolean;
-	// bb could not load the models (auth_required, missing_executable, ...).
-	loadError: string | null;
-	models: string[];
-};
+export type { ProviderModels };
 
 export type Catalog = (provider: string) => Promise<ProviderModels>;
 

@@ -13,6 +13,8 @@ export const buildWrites = (rpc: Rpc, helpers: TaskActionHelpers) => {
 				(key, version) => rpc.call(ButtonId.Retry, { key, version }),
 				INLINE,
 			),
+		continueBudget: (limit: number) =>
+			write((key) => rpc.call("continueBudget", { key, limit }), INLINE),
 		resolveConflicts: () =>
 			write(
 				(key, version) => rpc.call(ButtonId.ResolveConflicts, { key, version }),

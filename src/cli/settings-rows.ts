@@ -45,4 +45,5 @@ export const settingsRows = (
 	["Repo path", repoText(project, settings.repoPath)],
 	["Preset", presetText(store, settings.presetName)],
 	["Investigate model", settings.investigateModel],
+	["Token budget", settings.tokenBudget ?? "- (no limit)"],
 ];

@@ -43,6 +43,7 @@ export * from "./stop.js";
 export * from "./stop-choices.js";
 export { isNotFound, nowHint, parseTaskKey } from "./task-card.js";
 export { buildTimeline, lastRunRef, lastStopReason } from "./timeline.js";
+export { formatTokens, newLimitIssue } from "./tokens.js";
 export type * from "./types.js";
 export type * from "./types-layout.js";
 export type * from "./types-setup.js";

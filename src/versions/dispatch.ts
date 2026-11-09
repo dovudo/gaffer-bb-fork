@@ -1,7 +1,8 @@
 import type { Effect } from "gaffer";
-import type { Ports } from "../effects/index.js";
+import { overBudgetEffect, type Ports } from "../effects/index.js";
 import type { BoardData } from "../flow/index.js";
 import type { FlowSpec } from "../spec/index.js";
+import { budgetResumeEffect } from "./budget.js";
 import {
 	displaceEffect,
 	enterEffect,
@@ -57,5 +58,7 @@ export const dispatchers = (
 		},
 		[InternalEffect.Displace]: displaceEffect(pinned),
 		[InternalEffect.Repin]: repinEffect(),
+		[InternalEffect.OverBudget]: overBudgetEffect(ports),
+		[InternalEffect.BudgetResume]: budgetResumeEffect(pinned),
 	};
 };

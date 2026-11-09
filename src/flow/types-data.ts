@@ -27,4 +27,8 @@ export type BoardData = {
 	aiReviewRound?: number | null;
 	// The task works in a plain directory (workdir block): no branch, no commits, no merge.
 	noGit?: boolean;
+	// This task's own token limit, set by "continue with a new limit"; it wins over the project's tokenBudget.
+	tokenLimit?: number | null;
+	// The stage the task was in when the budget stopped it; set only while it waits in needs_human.
+	budgetStage?: string | null;
 };

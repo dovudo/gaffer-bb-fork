@@ -16,4 +16,6 @@ export const defaultSettings: Settings = {
 	machineId: null,
 	presetName: null,
 	investigateModel: "claude-opus-5-5",
+	// Stored settings without it read as no budget, so old rows need no migration.
+	tokenBudget: null,
 };

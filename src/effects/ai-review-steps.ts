@@ -1,5 +1,6 @@
 import { buildReviewPrompt } from "../review/index.js";
 import { LiveStatus, type Preset } from "../store/index.js";
+import type { Reviewer } from "./ai-review-reviewers.js";
 import type { Ports } from "./ports.js";
 import { messageOf, type Run } from "./say.js";
 import type { SpawnTarget } from "./target.js";
@@ -79,17 +80,17 @@ export const removeWorkspace = (ports: Ports, run: Run, worktreePath: string) =>
 		return { ok: true as const };
 	});
 
-// The reviewer as a preset: the block's model, on the machine of the project's agent.
+// The reviewer as a preset: the chosen model, on the machine of the project's agent.
 export const reviewerPreset = (
-	params: AiReviewParams,
+	reviewer: Reviewer,
 	machineId: string | null,
 ): Preset => ({
 	id: "ai-review",
 	name: "ai-review",
-	providerId: params.provider,
-	modelId: params.model,
-	reasoningLevel: params.reasoning,
-	permissionMode: params.permission,
+	providerId: reviewer.provider,
+	modelId: reviewer.model,
+	reasoningLevel: reviewer.reasoning,
+	permissionMode: reviewer.permission,
 	environmentKind: "unmanaged",
 	baseBranch: null,
 	machineId,
@@ -99,6 +100,9 @@ export const reviewerPreset = (
 type SpawnInput = {
 	target: SpawnTarget;
 	params: AiReviewParams;
+	reviewer: Reviewer;
+	// Added to the step names of a later candidate, so each attempt has its own durable steps.
+	suffix: string;
 	machineId: string | null;
 	base: string;
 	diff: Diff;
@@ -108,11 +112,20 @@ type SpawnInput = {
 export const spawnReviewer = async (
 	ports: Ports,
 	run: Run,
-	{ target, params, machineId, base, diff, round }: SpawnInput,
+	{
+		target,
+		params,
+		reviewer,
+		suffix,
+		machineId,
+		base,
+		diff,
+		round,
+	}: SpawnInput,
 ): Promise<{ threadId: string } | Failed> => {
 	const { task } = target;
 	const title = `AI review ${task.key} r${round}`;
-	const spawned = await guarded(run, "ai review: spawn", async () => {
+	const spawned = await guarded(run, `ai review: spawn${suffix}`, async () => {
 		const hostId = await ports.agents.resolveHostId(machineId);
 
 		if (!hostId) {
@@ -121,7 +134,7 @@ export const spawnReviewer = async (
 
 		const threadId = await ports.agents.spawn({
 			projectId: target.bbProjectId,
-			preset: reviewerPreset(params, machineId),
+			preset: reviewerPreset(reviewer, machineId),
 			title,
 			prompt: buildReviewPrompt({
 				key: task.key,
@@ -145,7 +158,7 @@ export const spawnReviewer = async (
 	}
 
 	// Attached so the thread shows on the task and a stop or cancel stops it too.
-	await guarded(run, "ai review: attach", async () => {
+	await guarded(run, `ai review: attach${suffix}`, async () => {
 		ports.store.attachThread({
 			taskId: task.id,
 			threadId: spawned.threadId,

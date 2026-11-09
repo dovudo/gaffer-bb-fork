@@ -1,4 +1,9 @@
-import type { SpawnInput, ThreadInfo, Threads } from "./types.js";
+import type {
+	ProviderModels,
+	SpawnInput,
+	ThreadInfo,
+	Threads,
+} from "./types.js";
 
 // In-memory Threads for tests: records every call; `outputs` scripts each thread's reply.
 export const fakeThreads = () => {
@@ -8,6 +13,10 @@ export const fakeThreads = () => {
 	const infos = new Map<string, ThreadInfo>();
 	const outputs = new Map<string, string>();
 	const pendings = new Map<string, number>();
+	// Scripted catalog (provider to models); a provider not listed is not available.
+	const catalogs = new Map<string, ProviderModels>();
+	// What bb reports as each thread's running token total.
+	const tokenTotals = new Map<string, number>();
 
 	const threads: Threads = {
 		spawn: async (input) => {
@@ -36,8 +45,25 @@ export const fakeThreads = () => {
 		},
 		output: async (threadId) => outputs.get(threadId) ?? null,
 		pending: async (threadId) => pendings.get(threadId) ?? 0,
+		catalog: async (provider) =>
+			catalogs.get(provider) ?? {
+				available: true,
+				loadError: null,
+				models: ["gpt-6.1-sol", "claude-opus-5-5"],
+			},
+		tokens: async (threadId) => tokenTotals.get(threadId) ?? null,
 		resolveHostId: async (machineId) => machineId ?? "host-1",
 	};
 
-	return { threads, spawned, sent, stopped, infos, outputs, pendings };
+	return {
+		threads,
+		spawned,
+		sent,
+		stopped,
+		infos,
+		outputs,
+		pendings,
+		catalogs,
+		tokenTotals,
+	};
 };

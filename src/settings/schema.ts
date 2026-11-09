@@ -30,6 +30,8 @@ export const settingsSchema = z.strictObject({
 		.nullable(),
 	presetName: text.nullable(),
 	investigateModel: text,
+	// Tokens one task may use across its Gaffer-launched threads (builder, reviewer, investigate); null is off.
+	tokenBudget: z.number().int().min(1).nullable(),
 });
 
 // The fields a user sets; `null` clears a nullable field.

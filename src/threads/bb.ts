@@ -1,6 +1,8 @@
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
+import { bbCatalog } from "./catalog.js";
 import { executionOf } from "./execution.js";
 import { resolveHostId } from "./host.js";
+import { bbThreadTokens } from "./tokens.js";
 import type { Threads } from "./types.js";
 
 export const bbThreads = (bb: BbPluginApi): Threads => ({
@@ -44,5 +46,7 @@ export const bbThreads = (bb: BbPluginApi): Threads => ({
 			(entry) => entry.status === undefined || entry.status === "pending",
 		).length;
 	},
+	catalog: bbCatalog(bb),
+	tokens: bbThreadTokens(bb),
 	resolveHostId: (machineId) => resolveHostId(bb, machineId),
 });

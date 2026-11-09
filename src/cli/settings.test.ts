@@ -111,6 +111,20 @@ describe("settings", () => {
 		});
 	});
 
+	it("sets and clears the token budget", async () => {
+		const cli = createTestCli();
+
+		await cli.run(set("--token-budget", "250000"));
+		expect((await cli.json(show)).body.settings).toMatchObject({
+			tokenBudget: 250000,
+		});
+
+		await cli.run(set("--clear-token-budget"));
+		expect((await cli.json(show)).body.settings).toMatchObject({
+			tokenBudget: null,
+		});
+	});
+
 	it("maps every value option to its field", async () => {
 		const cli = createTestCli();
 		await cli.run(
@@ -149,6 +163,7 @@ describe("settings", () => {
 			machineId: "host_srv",
 			presetName: "p",
 			investigateModel: "model-x",
+			tokenBudget: null,
 		});
 	});
 

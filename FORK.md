@@ -43,6 +43,17 @@ Flow-файлы рядом: `gaffer-stack/flows/claude-sol.flow.json` (v3, вс�
 
 Новые места конфликтов с upstream: `src/blocks/block.ts` (маршрутизация `Ports.route`), `src/effects/build.ts` (режим `noGit`), `src/board/reads.ts` (`projects` асинхронный, поле `machine`), `src/server/index.ts`, `src/settings/schema.ts` (`machineId`), `package.json` (`bb.host`).
 
+### Четвёртая волна: запасной ревьюер, модели по стадиям, токены и бюджет (ветка `feat/review`, `REPORT-review.md`)
+
+| Что | Где | ADR |
+|---|---|---|
+| `aiReview`: список `reviewers` (codex, затем claude-code), первый доступный; пометка в комментарии; `fallback: false` отключает; модель сборщика пропускается | `src/effects/ai-review*.ts`, `params.ts` | 0042 |
+| `preset` у `build` и `investigate`; несуществующий отклоняется в `applyChecks` | `src/effects/{params,target,spawn}.ts`, `src/versions/checks-preset.ts` | 0042 |
+| Токены по тредам (`task_threads.tokens`, максимум из отчётов bb), сумма на карточке и в деталях | `src/usage/`, `src/store/threads.ts`, `src/board/token-fields.ts` | 0043 |
+| `tokenBudget` проекта, остановка `overBudget`, «Продолжить с новым лимитом» (`continueBudget`) | `src/effects/budget.ts`, `src/lifecycle/budget.ts`, `src/engine/budget.ts`, `src/versions/budget.ts` | 0043 |
+
+Симуляция: `test/sim/review.sim.test.ts` (в `vitest.config.ts` добавлен путь `test/sim`).
+
 ## Сборка и перезагрузка
 
 ```sh
