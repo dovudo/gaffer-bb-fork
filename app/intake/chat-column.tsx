@@ -1,4 +1,5 @@
 import { ThreadChat } from "@get-bb/plugin-sdk/app";
+import { useState } from "react";
 import { AnswerBox } from "./answer-box.js";
 import { QuestionCard } from "./question-card.js";
 import type { IntakeState } from "./use-intake.js";
@@ -14,6 +15,8 @@ export const ChatColumn = (props: {
 	readOnly: boolean;
 }) => {
 	const { view, busy } = props.intake;
+	// The transcript starts with the interviewer's own instructions, so it is closed until asked for.
+	const [showChat, setShowChat] = useState(false);
 
 	if (view === null) {
 		return null;
@@ -24,12 +27,25 @@ export const ChatColumn = (props: {
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border">
-			<ThreadChat
-				key={props.threadId}
-				threadId={props.threadId}
-				variant="timeline"
-				className="min-h-0 flex-1"
-			/>
+			<button
+				type="button"
+				aria-expanded={showChat}
+				onClick={() => setShowChat(!showChat)}
+				className="flex items-center justify-between border-b border-border px-3 py-1.5 text-left text-[11px] text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+			>
+				<span>{showChat ? "Hide conversation" : "Show full conversation"}</span>
+				<span aria-hidden>{showChat ? "▴" : "▾"}</span>
+			</button>
+			{showChat ? (
+				<ThreadChat
+					key={props.threadId}
+					threadId={props.threadId}
+					variant="timeline"
+					className="min-h-0 flex-1"
+				/>
+			) : (
+				<div className="min-h-0 flex-1" />
+			)}
 			{working && !asking && !props.readOnly && (
 				<p
 					role="status"
