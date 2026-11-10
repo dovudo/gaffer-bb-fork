@@ -3,6 +3,7 @@ export { answerEffect } from "./answer.js";
 export { approvalGateEffect } from "./approval-gate.js";
 export { approveEffect } from "./approve.js";
 export { askEffect } from "./ask.js";
+export { baseRefOf, fetchBase } from "./base-ref.js";
 export { overBudgetEffect } from "./budget.js";
 export { buildEffect } from "./build.js";
 export { checkPrEffect } from "./check-pr.js";
@@ -44,6 +45,8 @@ export {
 export { planEffect, planEffectWith } from "./plan.js";
 export { approvePlanEffect } from "./plan-approve.js";
 export { rewritePlanEffect } from "./plan-rewrite.js";
+export { cloneForPlanner, verifyClone } from "./planner-clone.js";
+export { plannerDirOf, quoted, removePlannerDir } from "./planner-dir.js";
 export type { Plans, Ports, Projects, TaskThreads } from "./ports.js";
 export { storeProjects } from "./projects.js";
 export { rebuildEffect } from "./rebuild.js";

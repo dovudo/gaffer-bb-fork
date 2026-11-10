@@ -26,6 +26,7 @@ import { engineHost } from "./engine-host.js";
 import { engineRef } from "./engine-ref.js";
 import { registerEvents } from "./events.js";
 import { importWiring } from "./imports.js";
+import { intakeWiring } from "./intake.js";
 import { pluginObserver } from "./observer.js";
 import { plannerWiring } from "./planner.js";
 import { PASS_INTERVAL_MS, registerService } from "./service.js";
@@ -131,6 +132,10 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		path.join(path.dirname(db.name), "import-analyst"),
 		settings,
 	);
+	boardPorts.intake = intakeWiring(bb, store, threads, boardPorts);
+	void boardPorts.intake
+		.sweep()
+		.catch((error: unknown) => warn(`intake sweep: ${String(error)}`));
 	registerBoard(bb, boardPorts);
 	registerCli(bb, {
 		store,

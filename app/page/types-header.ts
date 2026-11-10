@@ -15,27 +15,21 @@ export interface BoardControlsProps {
 	labels: readonly string[];
 	search: RefObject<HTMLInputElement | null>;
 	onView: (view: View) => void;
-	onCreate: (draft: NewTaskDraft) => Promise<void>;
-	onGoal: (draft: GoalDraft) => Promise<void>;
+	// The New task button: opens or closes the interview window.
+	onNewTask: () => void;
+	newTaskOpen: boolean;
 	// Cards that wait on a person, over every row of the board.
 	needsYou: number;
 	trackers: readonly Tracker[] | null;
 }
 
-// What the New task form sends: the project (the page's own, or the picked one on "all projects"),
+// What Skip interview sends: the project (the page's own, or the picked one on "all projects"),
 // the title and description, and whether to start it (todo) or leave it in the backlog.
 export interface NewTaskDraft {
 	tracker: string;
 	title: string;
 	description: string;
 	start: boolean;
-}
-
-// What the New goal form sends: the project, the goal and optional architecture notes.
-export interface GoalDraft {
-	tracker: string;
-	goal: string;
-	notes: string;
 }
 
 // Setup and Settings buttons for a non-null tracker: screen.open(next), or screen.close() on the open one.
@@ -56,6 +50,6 @@ export interface PageHeaderProps {
 	data: PageData;
 	search: RefObject<HTMLInputElement | null>;
 	taskKey: string | null;
-	openTask: (key: string | null) => void;
 	screen: ScreenState;
+	newTask: { open: boolean; toggle: () => void };
 }

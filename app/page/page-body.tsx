@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import type { ActivityEvent, BoardRow } from "../../src/board/ui.js";
+import type { ActivityEvent, BoardRow, Tracker } from "../../src/board/ui.js";
 import { mainHidden, pageLayout, type View } from "../../src/ui/index.js";
+import { IntakeWindow } from "../intake/index.js";
 import type { Approval, BoardStore, SelectionProps } from "../shared/index.js";
 import { DetailSide } from "./detail-side.js";
 import type { MainViewProps } from "./main-props.js";
@@ -24,6 +25,11 @@ export const PageBody = (props: {
 	onEpic: (key: string) => void;
 	selection: SelectionProps;
 	panel: PanelState;
+	tracker: Tracker | null;
+	trackers: readonly Tracker[] | null;
+	// The New task window replaces the work area (kept mounted underneath, hidden).
+	newTaskOpen: boolean;
+	closeNewTask: () => void;
 }) => {
 	const { panel } = props;
 	// Feed rows are not tasks: a task has many events, so the feed keeps its own row selection.
@@ -37,30 +43,43 @@ export const PageBody = (props: {
 
 	return (
 		<div className="flex min-h-0 flex-1">
-			<main
-				className={`min-h-0 min-w-0 flex-1 flex-col ${mainHidden(props.screen.screen, panel.open && panel.size === "full") ? "hidden" : "flex"}`}
-			>
-				<MainView
-					{...props}
-					selectedEvent={selectedEvent}
-					onSelectEvent={setSelectedEvent}
-				/>
-			</main>
-			{panel.open && (
-				<DetailSide
-					taskKey={panel.taskKey}
-					thread={panel.thread}
+			{props.newTaskOpen && props.tracker && (
+				<IntakeWindow
+					tracker={props.tracker}
+					trackers={props.trackers ?? []}
 					store={props.store}
-					approval={props.approval}
-					layout={shownLayout}
-					size={panel.size}
-					width={panel.width}
-					onSize={panel.setSize}
-					onWidth={panel.setWidth}
-					closeThread={panel.closeThread}
 					openTask={panel.openTask}
+					onClose={props.closeNewTask}
 				/>
 			)}
+			<div
+				className={props.newTaskOpen ? "hidden" : "flex min-h-0 min-w-0 flex-1"}
+			>
+				<main
+					className={`min-h-0 min-w-0 flex-1 flex-col ${mainHidden(props.screen.screen, panel.open && panel.size === "full") ? "hidden" : "flex"}`}
+				>
+					<MainView
+						{...props}
+						selectedEvent={selectedEvent}
+						onSelectEvent={setSelectedEvent}
+					/>
+				</main>
+				{panel.open && (
+					<DetailSide
+						taskKey={panel.taskKey}
+						thread={panel.thread}
+						store={props.store}
+						approval={props.approval}
+						layout={shownLayout}
+						size={panel.size}
+						width={panel.width}
+						onSize={panel.setSize}
+						onWidth={panel.setWidth}
+						closeThread={panel.closeThread}
+						openTask={panel.openTask}
+					/>
+				)}
+			</div>
 		</div>
 	);
 };
