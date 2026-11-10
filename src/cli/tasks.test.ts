@@ -16,7 +16,9 @@ describe("projects", () => {
 			prefix: "BIGTHING",
 			bbProjectId: "proj_1",
 		});
-		expect(listed.stdout).toContain("BIGTHING  Big Thing  proj_1");
+		expect(listed.stdout).toContain(
+			"BIGTHING  Big Thing  active  -       0     proj_1",
+		);
 		expect(shown.body.project.name).toBe("Big Thing");
 		expect(cli.changes).toHaveLength(1);
 	});

@@ -1,14 +1,15 @@
+import type { Engine } from "../engine/index.js";
 import { coreTaskOf } from "../engine/index.js";
 import { RUNNING_STAGES } from "../lifecycle/index.js";
 import { rolesUnder } from "../spec/index.js";
-import type { LinkDeps } from "./types.js";
+import type { Store } from "../store/index.js";
 
 // The keys of the project's tasks that are at work: an effect runs, or the stage runs the engine or holds a
 // builder (under the task's own pin). A task parked with a person is not busy; thread rows are not read, as
 // a finished helper thread can stay "starting" in the store.
 export const busyKeys = async (
-	deps: LinkDeps,
-	engine: NonNullable<ReturnType<LinkDeps["engine"]>>,
+	deps: { store: Pick<Store, "listTasks"> },
+	engine: Engine,
 	projectId: string,
 ): Promise<string[]> => {
 	const keys: string[] = [];

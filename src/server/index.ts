@@ -23,6 +23,7 @@ import { createStore, migrations } from "../store/index.js";
 import { bbThreads } from "../threads/index.js";
 import { bbThreadTokens } from "../threads/tokens.js";
 import { registerAutonomy } from "./autonomy.js";
+import { bbProjectsOf } from "./bb-projects.js";
 import { engineHost } from "./engine-host.js";
 import { engineRef } from "./engine-ref.js";
 import { evaluatorWiring } from "./evaluator.js";
@@ -31,6 +32,7 @@ import { importWiring } from "./imports.js";
 import { intakeWiring } from "./intake.js";
 import { pluginObserver } from "./observer.js";
 import { plannerWiring } from "./planner.js";
+import { healthOf } from "./project-health.js";
 import { PASS_INTERVAL_MS, registerService } from "./service.js";
 import { sourceHostsOf, sourcePathOf } from "./source-path.js";
 
@@ -107,6 +109,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	});
 
 	registerRpc(bb, current);
+	const health = healthOf(bb, store);
 	const boardPorts: BoardPorts = {
 		store,
 		engine: current,
@@ -123,6 +126,8 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		warn,
 		sourcePath: sourcePathOf(bb),
 		sourceHosts: sourceHostsOf(bb),
+		bbProjects: bbProjectsOf(bb),
+		health,
 		hostNames: async () =>
 			new Map(
 				(await bb.sdk.hosts.list()).map(
@@ -148,6 +153,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		store,
 		engine: current,
 		threads,
+		health,
 		machine: {
 			sourcePath: sourcePathOf(bb),
 			sourceHosts: sourceHostsOf(bb),

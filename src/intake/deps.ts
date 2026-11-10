@@ -8,6 +8,7 @@ export type IntakeStore = ContractStore &
 	Pick<
 		Store,
 		| "getProject"
+		| "assertNotArchived"
 		| "getSettings"
 		| "updateSettings"
 		| "settingsConfigured"

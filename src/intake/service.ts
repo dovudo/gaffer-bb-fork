@@ -1,3 +1,4 @@
+import { isGone } from "../project-health/index.js";
 import { approveSession } from "./approve.js";
 import type { IntakeDeps } from "./deps.js";
 import { cleanup, fail, messageOf, stopThread } from "./finish.js";
@@ -10,12 +11,6 @@ const MAX_TEXT = 50_000;
 const LIVE = [IntakeStatus.Interviewing, IntakeStatus.Proposed];
 
 const refuse = (message: string) => new Error(`Gaffer: ${message}`);
-
-// bb answers 404 for a project that was deleted there.
-const isGone = (error: unknown) =>
-	/\b404\b|not found/i.test(
-		error instanceof Error ? error.message : String(error),
-	);
 
 // A project whose linked bb project is gone cannot host an interview: say so now and with the way out,
 // instead of creating a session that can only fail ("HTTP 404: Project not found").
@@ -109,6 +104,7 @@ export const intakeService = (deps: IntakeDeps) => {
 				throw refuse(`project ${input.tracker} not found`);
 			}
 
+			deps.store.assertNotArchived(project.id);
 			await refuseGoneProject(deps, project);
 
 			const id = `int_${deps.newId()}`;

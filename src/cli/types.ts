@@ -1,4 +1,5 @@
 import type { Engine } from "../engine/index.js";
+import type { ProjectHealth } from "../project-health/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
 
@@ -13,6 +14,8 @@ export type CliDeps = {
 	engineStatus: () => { ready: boolean; message: string | null };
 	// Gaffer's host entry on other machines; absent when the plugin runs without one.
 	machine?: MachinePort;
+	// Project health for `project list`; absent leaves the column empty (ADR 0058).
+	health?: ProjectHealth;
 };
 
 export type PingInfo = {
@@ -43,7 +46,10 @@ export type MachinePort = {
 	sourceHosts: (bbProjectId: string, signal: AbortSignal) => Promise<string[]>;
 };
 
-export type CliBase = Pick<CliDeps, "store" | "engine" | "threads" | "machine">;
+export type CliBase = Pick<
+	CliDeps,
+	"store" | "engine" | "threads" | "machine" | "health"
+>;
 
 // What a positional names, for knownName's message (ADR 0037).
 export enum NameKind {

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
 import { projectInput } from "./inputs.js";
+import { projectArchiveFunctions } from "./projects-archive.js";
 import { projectRow } from "./schemas.js";
 import { projectColumns } from "./sql.js";
 import type { Project } from "./types.js";
@@ -63,6 +64,7 @@ export const projectFunctions = (db: Database.Database) => {
 		db.prepare("DELETE FROM projects WHERE id = ?").run(id).changes > 0;
 
 	return {
+		...projectArchiveFunctions(db, getProject),
 		createProject,
 		getProject,
 		getProjectByPrefix,

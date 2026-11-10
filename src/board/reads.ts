@@ -6,6 +6,7 @@ import { detailByKey } from "./detail.js";
 import type { KeyInput, TrackerInput } from "./input-types.js";
 import { stepsOf } from "./steps.js";
 import type { BoardPorts } from "./types.js";
+import type { Tracker } from "./ui.js";
 
 const LOCAL = "local";
 
@@ -31,22 +32,53 @@ const machineOf = (
 	return { id, name: id === null ? LOCAL : (names.get(id) ?? id) };
 };
 
-export const readHandlers = (ports: BoardPorts) => ({
-	// The virtual "all projects" tracker first, then the projects in store order.
-	projects: async () => {
-		const names = await machineNames(ports);
+// Tasks per project, closed ones too.
+const countTasks = (ports: BoardPorts) => {
+	const counts = new Map<string, number>();
 
-		return [
-			{ ...ALL_TRACKER },
-			...ports.store.listProjects().map((project) => ({
-				id: project.id,
-				prefix: project.prefix,
-				projectId: project.bbProjectId ?? project.id,
-				projectName: project.name,
-				configured: ports.store.settingsConfigured(project.id),
-				machine: machineOf(ports, project.id, names),
-			})),
-		];
+	for (const task of ports.store.listTasks()) {
+		counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
+	}
+
+	return counts;
+};
+
+export const readHandlers = (ports: BoardPorts) => ({
+	// The virtual "all projects" tracker first, then the projects in store order. Archived projects only on
+	// request; each project's colour index is its place among all of them (ADR 0058).
+	projects: async (input?: {
+		includeArchived?: boolean | undefined;
+	}): Promise<Tracker[]> => {
+		const names = await machineNames(ports);
+		const everyone = ports.store.listProjects();
+		const counts = countTasks(ports);
+		const shown = everyone.filter(
+			(project) => input?.includeArchived === true || !project.archivedAt,
+		);
+		const real = await Promise.all(
+			shown.map(async (project) => {
+				const archived = project.archivedAt !== null;
+				const health =
+					ports.health && !archived
+						? { health: await ports.health.of(project) }
+						: {};
+
+				return {
+					id: project.id,
+					prefix: project.prefix,
+					projectId: project.bbProjectId ?? project.id,
+					projectName: project.name,
+					configured: ports.store.settingsConfigured(project.id),
+					machine: machineOf(ports, project.id, names),
+					archived,
+					colorIndex: everyone.indexOf(project),
+					taskCount: counts.get(project.id) ?? 0,
+					...health,
+				};
+			}),
+		);
+
+		return [{ ...ALL_TRACKER }, ...real];
 	},
 	board: (input: TrackerInput) => boardOf(ports, input.trackerId),
 	layout: (input: TrackerInput) => layoutOfTracker(ports, input.trackerId),

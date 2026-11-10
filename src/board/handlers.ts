@@ -7,6 +7,7 @@ import { importHandlers } from "./import-handlers.js";
 import { intakeHandlers } from "./intake-handlers.js";
 import { linkHandlers } from "./link-handlers.js";
 import { planHandlers } from "./plan-handlers.js";
+import { projectHandlers } from "./project-handlers.js";
 import { questionHandlers } from "./question-handlers.js";
 import { readHandlers } from "./reads.js";
 import { realProject } from "./real-project.js";
@@ -25,6 +26,7 @@ export const boardHandlers = (ports: BoardPorts) => {
 	const plans = planHandlers(ports);
 	const link = linkHandlers(ports);
 	const intake = intakeHandlers(ports);
+	const projects = projectHandlers(ports);
 
 	return {
 		...readHandlers(ports),
@@ -41,9 +43,13 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...taskContractHandlers(ports),
 		...link,
 		...intake,
+		...projects,
 		...questionHandlers(ports),
 		planCreate: realProject(plans.planCreate),
 		projectLink: realProject(link.projectLink),
+		projectArchive: realProject(projects.projectArchive),
+		projectRename: realProject(projects.projectRename),
+		projectDelete: realProject(projects.projectDelete),
 		intakeStart: realProject(intake.intakeStart),
 		configGet: realProject(stubs.configGet),
 		configSet: realProject(stubs.configSet),

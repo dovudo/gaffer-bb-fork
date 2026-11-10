@@ -20,6 +20,9 @@ export const versionInput = z
 	.strict();
 export const trackerInput = z.object({ trackerId: identifier }).strict();
 export const emptyInput = z.object({}).strict();
+export const projectsInput = z
+	.object({ includeArchived: z.boolean().optional() })
+	.strict();
 export const createInput = z
 	.object({
 		tracker: identifier,

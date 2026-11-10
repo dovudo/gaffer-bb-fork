@@ -58,3 +58,78 @@ describe("projects", () => {
 		expect(store.getTaskById(task.id)).toBeUndefined();
 	});
 });
+
+describe("archived projects (ADR 0058)", () => {
+	const two = () => {
+		const store = openStore();
+		const keep = store.createProject({ prefix: "KEEP", name: "Keep" });
+		const old = store.createProject({ prefix: "OLD", name: "Old" });
+
+		return { store, keep, old };
+	};
+
+	it("starts active and archives and restores without losing anything", () => {
+		const { store, old } = two();
+		const task = store.createTask({ projectId: old.id, title: "t" });
+
+		expect(old.archivedAt).toBeNull();
+		expect(
+			store.setArchivedAt(old.id, "2026-11-10T00:00:00.000Z"),
+		).toMatchObject({ archivedAt: "2026-11-10T00:00:00.000Z" });
+		expect(store.getTaskById(task.id)?.title).toBe("t");
+		expect(store.setArchivedAt(old.id, null)?.archivedAt).toBeNull();
+		expect(store.setArchivedAt("missing", null)).toBeUndefined();
+	});
+
+	it("listProjects stays complete while listActiveProjects leaves the archived out", () => {
+		const { store, keep, old } = two();
+
+		store.setArchivedAt(old.id, "now");
+
+		expect(store.listProjects().map((item) => item.prefix)).toEqual([
+			"KEEP",
+			"OLD",
+		]);
+		expect(store.listActiveProjects().map((item) => item.id)).toEqual([
+			keep.id,
+		]);
+	});
+
+	it("filters tasks of archived projects out on request only", () => {
+		const { store, keep, old } = two();
+
+		store.createTask({ projectId: keep.id, title: "k" });
+		store.createTask({ projectId: old.id, title: "o" });
+		store.setArchivedAt(old.id, "now");
+
+		expect(store.listTasks().map((task) => task.title)).toEqual(["k", "o"]);
+		expect(
+			store.listTasks({ activeProjects: true }).map((task) => task.title),
+		).toEqual(["k"]);
+		expect(
+			store.listTasks({ projectId: old.id, activeProjects: true }),
+		).toEqual([]);
+	});
+
+	it("renames a project and keeps its prefix", () => {
+		const { store, old } = two();
+
+		expect(store.renameProject(old.id, "Older")).toMatchObject({
+			name: "Older",
+			prefix: "OLD",
+		});
+		expect(store.renameProject("missing", "x")).toBeUndefined();
+	});
+
+	it("refuses new work for an archived project only", () => {
+		const { store, keep, old } = two();
+
+		store.setArchivedAt(old.id, "now");
+
+		expect(() => store.assertNotArchived(old.id)).toThrow(
+			"project OLD is archived",
+		);
+		expect(() => store.assertNotArchived(keep.id)).not.toThrow();
+		expect(() => store.assertNotArchived("missing")).not.toThrow();
+	});
+});

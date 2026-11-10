@@ -4,6 +4,7 @@ import type { attention, tracker } from "./schema-row.js";
 export { kanbanMove } from "../flow/moves.js";
 export { isStageName } from "../flow/rules.js";
 export { EffectName, Tone } from "../flow/types.js";
+export { HealthState } from "../project-health/state.js";
 export { DraftState } from "../setup/draft-state.js";
 export type {
 	DescribeFlowResult,

@@ -48,6 +48,24 @@ describe("start", () => {
 		expect(w.store.listIntakeSessions()).toEqual([]);
 	});
 
+	it("refuses an archived project, naming the way back; no session is left, and a restored project starts", async () => {
+		const w = intakeWorld();
+
+		w.store.setArchivedAt(w.project.id, "now");
+
+		await expect(
+			w.service.start({ tracker: w.project.id, text: TEXT }),
+		).rejects.toThrow(/project ABC is archived.*project unarchive ABC/s);
+		expect(w.store.listIntakeSessions()).toEqual([]);
+
+		w.store.setArchivedAt(w.project.id, null);
+
+		const { id } = await w.service.start({ tracker: w.project.id, text: TEXT });
+
+		await w.service.idle();
+		expect(w.store.getIntakeSession(id)).toBeDefined();
+	});
+
 	it("does not mistake a bb outage for a deleted project: the interview starts and may fail later", async () => {
 		const w = intakeWorld();
 

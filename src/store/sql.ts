@@ -3,6 +3,7 @@ import { boardMigrations } from "./sql-migrations-board.js";
 import { contractMigrations } from "./sql-migrations-contracts.js";
 import { intakeMigrations } from "./sql-migrations-intake.js";
 import { plannerMigrations } from "./sql-migrations-planner.js";
+import { projectMigrations } from "./sql-migrations-projects.js";
 import { questionMigrations } from "./sql-migrations-questions.js";
 import { replyMigrations } from "./sql-migrations-replies.js";
 import { usageMigrations } from "./sql-migrations-usage.js";
@@ -21,10 +22,12 @@ export const migrations: string[] = [
 	...verdictMigrations,
 	...intakeMigrations,
 	...questionMigrations,
+	...projectMigrations,
 ];
 
 export const projectColumns = `id, prefix, name, next_task_number AS nextTaskNumber,
-	bb_project_id AS bbProjectId, created_at AS createdAt`;
+	bb_project_id AS bbProjectId, created_at AS createdAt,
+	archived_at AS archivedAt`;
 
 export const taskColumns = `t.id, t.project_id AS projectId, t.number,
 	p.prefix || '-' || t.number AS key, t.title, t.description, t.priority,

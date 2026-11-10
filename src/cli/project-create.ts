@@ -1,8 +1,8 @@
 import { cliCommand } from "@get-bb/plugin-sdk";
+import { prefixFor } from "../project-manage/index.js";
 import { fail, guarded } from "./errors.js";
 import { reply } from "./format.js";
 import { JSON_OPTION } from "./options.js";
-import { derivePrefix, PREFIX_PATTERN } from "./parse.js";
 import type { CliDeps } from "./types.js";
 
 export const projectCreate = ({ store, changed }: CliDeps) =>
@@ -29,13 +29,13 @@ export const projectCreate = ({ store, changed }: CliDeps) =>
 		run: (input, ctx) =>
 			guarded(async () => {
 				const name = input.options.name;
-				const prefix = (
-					input.options.prefix ?? derivePrefix(name)
-				).toUpperCase();
+				const picked = prefixFor(name, input.options.prefix);
 
-				if (!PREFIX_PATTERN.test(prefix)) {
-					fail(`invalid prefix: ${prefix}`, "invalid_value", "use A-Z and 0-9");
+				if (!picked.ok) {
+					return fail(picked.message, "invalid_value", "use A-Z and 0-9");
 				}
+
+				const { prefix } = picked;
 
 				const bbProjectId = input.options["bb-project"] ?? ctx.projectId;
 				const project = store.createProject({ prefix, name, bbProjectId });

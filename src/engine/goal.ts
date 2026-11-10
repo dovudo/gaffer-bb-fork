@@ -57,6 +57,8 @@ export const createGoal = async (
 		throw new Error("Gaffer: the goal is empty");
 	}
 
+	store.assertNotArchived(input.projectId);
+
 	const refusal = planningRefusal(engine, store, input.projectId);
 
 	if (refusal) {

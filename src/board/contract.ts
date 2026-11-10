@@ -5,6 +5,7 @@ import { importContract } from "./contract-import.js";
 import { intakeContract } from "./contract-intake.js";
 import { linkContract } from "./contract-link.js";
 import { planContract } from "./contract-plan.js";
+import { projectsContract } from "./contract-projects.js";
 import { questionContract } from "./contract-questions.js";
 import { taskContractContract } from "./contract-task.js";
 import * as input from "./inputs.js";
@@ -23,7 +24,7 @@ import { taskSteps, taskUsage } from "./schema-stubs.js";
 // The old Gaffer board contract, trimmed to what the board UI calls, plus layout, retry and runAction
 // (ADRs 0022, 0025; setup 0026–0028).
 export const rpcContract = defineRpcContract({
-	projects: { input: input.emptyInput, output: z.array(tracker) },
+	projects: { input: input.projectsInput, output: z.array(tracker) },
 	board: { input: input.trackerInput, output: z.array(boardRow) },
 	layout: { input: input.trackerInput, output: boardLayout },
 	task: { input: input.keyInput, output: taskDetail },
@@ -67,6 +68,7 @@ export const rpcContract = defineRpcContract({
 	...planContract,
 	...taskContractContract,
 	...linkContract,
+	...projectsContract,
 	...intakeContract,
 	...questionContract,
 });

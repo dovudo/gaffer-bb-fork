@@ -6,8 +6,9 @@ import type { BoardLayout } from "./schema-layout.js";
 import type { BoardRow } from "./schema-row.js";
 import type { BoardPorts } from "./types.js";
 
+// The projects the "all" tracker serves: archived ones are left out (ADR 0058).
 const projectIds = (ports: BoardPorts) =>
-	ports.store.listProjects().map((project) => project.id);
+	ports.store.listActiveProjects().map((project) => project.id);
 
 // The board of one project, or every project's rows in project order for the virtual tracker; each row's
 // `tracker` stays its own project.

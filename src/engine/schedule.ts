@@ -72,11 +72,16 @@ const parkStranded = async (engine: Engine) => {
 	}
 };
 
-// Starts a marked task once every blocker is done, through the task's own start action (so the gate, the
+// Starts a marked task (of a project that is not archived) once every blocker is done, through the task's own start action (so the gate, the
 // pin and the counter fence apply). The mark is cleared when the start is accepted, or when the task has
 // started some other way; a start that is refused is tried again on the next pass.
 const startReady = async (engine: Engine, warned: Set<string>) => {
 	for (const task of engine.store.autostartTasks()) {
+		// An archived project starts nothing by itself; its mark stays, so unarchive resumes the chain.
+		if (engine.store.getProject(task.projectId)?.archivedAt) {
+			continue;
+		}
+
 		const coreTaskId = await ensureCoreTask(engine, task.id);
 		const core = await engine.core.getTask(coreTaskId);
 

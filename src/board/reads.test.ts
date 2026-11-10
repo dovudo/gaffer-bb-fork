@@ -22,6 +22,9 @@ describe("reads and stubs", () => {
 				projectName: "Demo",
 				configured: false,
 				machine: { id: null, name: "local" },
+				archived: false,
+				colorIndex: 0,
+				taskCount: 0,
 			},
 		]);
 	});

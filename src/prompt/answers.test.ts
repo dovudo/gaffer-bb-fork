@@ -28,6 +28,7 @@ const project: Project = {
 	nextTaskNumber: 2,
 	bbProjectId: null,
 	createdAt: "now",
+	archivedAt: null,
 };
 const base = {
 	task,

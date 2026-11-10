@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HealthState } from "../project-health/state.js";
 import { Priority, Stage } from "../store/index.js";
 import { Column } from "./columns.js";
 import { prView } from "./pr.js";
@@ -23,6 +24,17 @@ export const tracker = z.object({
 	configured: z.boolean().optional(),
 	// Where the project runs (settings.machineId): id null is this machine; absent on "all".
 	machine: z.object({ id: z.string().nullable(), name: z.string() }).optional(),
+	// How the project stands with bb (ADR 0058); absent on "all" and while the lookup is not wired.
+	health: z
+		.object({ state: z.enum(HealthState), detail: z.string().nullable() })
+		.optional(),
+	// Archived projects appear only when `projects` is asked with includeArchived.
+	archived: z.boolean().optional(),
+	// The index of the project's colour: its place among all projects, archived ones too, so archiving
+	// another project never recolours it.
+	colorIndex: z.number().int().optional(),
+	// Every task of the project, closed ones too (a project is deletable only at 0).
+	taskCount: z.number().int().optional(),
 });
 
 // The effect that threw and what it said, while a person has to act on it (src/engine/failed.ts).

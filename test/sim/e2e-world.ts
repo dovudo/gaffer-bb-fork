@@ -14,7 +14,7 @@ import type { PluginCliContext } from "@get-bb/plugin-sdk";
 import { type Task as CoreTask, EffectState } from "gaffer";
 import { createSweep, escalateWaiting } from "../../src/autonomy/index.js";
 import { boardHandlers } from "../../src/board/handlers.js";
-import type { BoardPorts } from "../../src/board/types.js";
+import type { BbProjectSource, BoardPorts } from "../../src/board/types.js";
 import { cliSpec } from "../../src/cli/index.js";
 import type { Ports } from "../../src/effects/index.js";
 import { createProjection, type Observer } from "../../src/engine/index.js";
@@ -34,6 +34,7 @@ import {
 	DEFAULT_POLL_SECONDS,
 	type PrWatchConfig,
 } from "../../src/pr/index.js";
+import { projectHealth } from "../../src/project-health/index.js";
 import { pluginObserver } from "../../src/server/observer.js";
 import { parseFlowSpec } from "../../src/spec/index.js";
 import {
@@ -249,9 +250,17 @@ export const createE2e = (
 		watchGit: null as null | ((taskId: string) => Git),
 		// The sources by bb project id, edited by tests; the lookups read it on every call.
 		sources: { ...options.sources } as Record<string, string[]>,
+		// A failure for every lookup of sources, as a bb outage (not a deleted project): the message it throws.
+		sourcesDown: null as string | null,
+		// The bb projects `bbProjects` lists (ADR 0058), edited by tests.
+		bbProjects: [] as BbProjectSource[],
 	};
 	const sourceHosts = options.sources
 		? async (bbProjectId: string): Promise<string[]> => {
+				if (world.sourcesDown) {
+					throw new Error(world.sourcesDown);
+				}
+
 				const hosts = world.sources[bbProjectId];
 
 				if (!hosts) {
@@ -416,7 +425,16 @@ export const createE2e = (
 		agents,
 		warn,
 	});
+	// Project health (ADR 0058) reads the same sources as the machine guard, on the world's clock.
+	const health = sourceHosts
+		? projectHealth({
+				sourceHosts,
+				machineOf: (projectId) => v.store.getSettings(projectId).machineId,
+				now: () => world.now,
+			})
+		: undefined;
 	const cli = cliSpec({
+		...(health ? { health } : {}),
 		store: v.store,
 		engine: () => v.engine,
 		threads: agents,
@@ -446,6 +464,9 @@ export const createE2e = (
 		warn,
 		sourcePath: async () => repo,
 		...(sourceHosts ? { sourceHosts } : {}),
+		...(health ? { health } : {}),
+		bbProjects: async () => world.bbProjects,
+		now: () => world.now,
 	};
 	const board = boardHandlers(boardPorts);
 

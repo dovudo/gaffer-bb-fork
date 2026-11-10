@@ -8,6 +8,8 @@ export const projectRow = z.object({
 	nextTaskNumber: z.number().int(),
 	bbProjectId: z.string().nullable(),
 	createdAt: z.string(),
+	// When the project was archived (ADR 0058); null while it is active.
+	archivedAt: z.string().nullable(),
 });
 
 export const taskRow = z.object({

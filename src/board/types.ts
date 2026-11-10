@@ -2,6 +2,7 @@ import type { Engine } from "../engine/index.js";
 import type { Git } from "../git/index.js";
 import type { ImportService } from "../import/service.js";
 import type { IntakeService } from "../intake/service.js";
+import type { ProjectHealth } from "../project-health/index.js";
 import type { SetupPorts } from "../setup/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
@@ -27,10 +28,23 @@ export type BoardPorts = {
 	sourceHosts?: (bbProjectId: string, signal: AbortSignal) => Promise<string[]>;
 	// bb host names by id, for showing a project's machine; absent shows the id.
 	hostNames?: () => Promise<ReadonlyMap<string, string>>;
+	// The bb projects the user has, as bb lists them; absent refuses `bbProjects` (ADR 0058).
+	bbProjects?: () => Promise<BbProjectSource[]>;
+	// Project health with bb (ADR 0058); absent leaves `health` off the `projects` list.
+	health?: ProjectHealth;
+	// The clock of the 30 s bb project list cache; absent is Date.now.
+	now?: () => number;
 	// "Triage unfinished threads" (ADR 0041); absent refuses the import RPCs.
 	imports?: ImportService;
 	// The New task interview (ADR 0051); absent refuses the intake RPCs.
 	intake?: IntakeService;
+};
+
+// One bb project as the SDK lists it, trimmed to what Gaffer shows.
+export type BbProjectSource = {
+	id: string;
+	name: string;
+	sources: { hostId: string; path: string; isDefault: boolean }[];
 };
 
 // A task's readable pin and the stage id it is in (pinnedStage).

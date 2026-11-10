@@ -26,6 +26,9 @@ const noTodoReason = (ports: BoardPorts, taskId: string) => {
 // A new task in backlog or todo; the core task is made at once when the engine is up, else by the projection.
 export const createTask = async (ports: BoardPorts, input: CreateInput) => {
 	const { store } = ports;
+
+	store.assertNotArchived(input.tracker);
+
 	const created = store.createTask({
 		projectId: input.tracker,
 		title: input.title,

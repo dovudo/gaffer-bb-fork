@@ -47,6 +47,9 @@ export const taskCreate = (deps: CliDeps) =>
 				const { store } = deps;
 				const { options } = input;
 				const project = pickProject(store, options.project, ctx);
+
+				store.assertNotArchived(project.id);
+
 				const parent = options.parent && resolveTask(store, options.parent);
 				const created = store.createTask({
 					projectId: project.id,

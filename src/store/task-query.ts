@@ -5,6 +5,8 @@ import type { Stage, Task } from "./types.js";
 
 export type TaskFilter = {
 	projectId?: string;
+	// Only tasks of projects that are not archived (ADR 0058).
+	activeProjects?: boolean;
 	stage?: Stage;
 	search?: string;
 };
@@ -43,6 +45,10 @@ export const taskQueries = (db: Database.Database) => {
 		if (filter.projectId !== undefined) {
 			where.push("t.project_id = ?");
 			params.push(filter.projectId);
+		}
+
+		if (filter.activeProjects) {
+			where.push("p.archived_at IS NULL");
 		}
 
 		if (filter.stage !== undefined) {

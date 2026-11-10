@@ -55,11 +55,13 @@ describe("flow versions", () => {
 			db.exec(statement);
 		}
 
-		const old = createStore(db);
-		const project = old.createProject({ prefix: "OLD", name: "Old" });
+		// Raw rows: the store only knows the newest schema (it reads archived_at).
 		db.prepare(
-			"INSERT INTO tasks (id, project_id, number, title, position, created_at, updated_at) VALUES ('t1', ?, 1, 'kept', 1, 'now', 'now')",
-		).run(project.id);
+			"INSERT INTO projects (id, prefix, name, created_at) VALUES ('p1', 'OLD', 'Old', 'now')",
+		).run();
+		db.prepare(
+			"INSERT INTO tasks (id, project_id, number, title, position, created_at, updated_at) VALUES ('t1', 'p1', 1, 'kept', 1, 'now', 'now')",
+		).run();
 
 		for (const statement of migrations.slice(9)) {
 			db.exec(statement);
@@ -67,8 +69,8 @@ describe("flow versions", () => {
 
 		const store = createStore(db);
 
-		// 12 base migrations, 1 for token accounting (id 12), 4 for the planner (ids 13-16), 1 for pending replies (id 17), 1 for task contracts (id 18), 1 for evaluator verdicts (id 19), 1 for interview sessions (id 20), 1 for the owner question queue (id 21).
-		expect(migrations).toHaveLength(22);
+		// 12 base migrations, 1 for token accounting (id 12), 4 for the planner (ids 13-16), 1 for pending replies (id 17), 1 for task contracts (id 18), 1 for evaluator verdicts (id 19), 1 for interview sessions (id 20), 1 for the owner question queue (id 21), 1 for archived projects (id 22).
+		expect(migrations).toHaveLength(23);
 		expect(store.getTaskById("t1")?.title).toBe("kept");
 		expect(store.taskFlowVersion("t1")).toBeNull();
 		expect(store.flowMigrationOf("t1")).toBeUndefined();
