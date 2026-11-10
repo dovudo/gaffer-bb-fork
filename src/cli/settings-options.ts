@@ -75,6 +75,13 @@ export const settingsFields = {
 			"Tokens one task may use across its threads; over it the task goes to needs_human",
 	} satisfies PluginCliIntegerOption,
 	"clear-token-budget": flag("Set no token budget"),
+	"round-token-limit": {
+		type: "integer",
+		min: 1,
+		max: 1_000_000_000,
+		description:
+			"Tokens one builder round may use when the task has no token budget (with a budget a round gets a third of it); over it the round stops and is still evaluated",
+	} satisfies PluginCliIntegerOption,
 	autonomy: {
 		type: "enum",
 		values: ["strict", "off"],

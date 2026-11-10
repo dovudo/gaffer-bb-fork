@@ -24,6 +24,8 @@ export const defaultSettings: Settings = {
 	autoApprove: AutoApprove.Off,
 	// Stored settings without it read as no budget, so old rows need no migration.
 	tokenBudget: null,
+	// Stored settings without it read as three million, so old rows need no migration (ADR 0052).
+	roundTokenLimit: 3_000_000,
 	// Stored settings without it read as strict, so old rows need no migration.
 	autonomy: Autonomy.Strict,
 };

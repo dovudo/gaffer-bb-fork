@@ -15,6 +15,7 @@ import type {
 	claimParams,
 	customParams,
 	escalateParams,
+	evaluateParams,
 	gotoParams,
 	investigateParams,
 	mergeParams,
@@ -80,3 +81,4 @@ export type ApprovalGateParams = z.infer<typeof approvalGateParams>;
 export type PlanParams = z.infer<typeof planParams>;
 export type ApprovePlanParams = z.infer<typeof approvePlanParams>;
 export type RewritePlanParams = z.infer<typeof rewritePlanParams>;
+export type EvaluateParams = z.infer<typeof evaluateParams>;

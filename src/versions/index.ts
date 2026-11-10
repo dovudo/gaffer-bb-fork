@@ -4,6 +4,7 @@ export { presetIssues } from "./checks-preset.js";
 export { completionOf } from "./completion.js";
 export { dispatchers } from "./dispatch.js";
 export { versionEntry } from "./entry.js";
+export { freshBuildIn } from "./fresh.js";
 export { pinOf } from "./pin-of.js";
 export { pinnedSpecs } from "./pinned.js";
 export { readVersion, storedJson } from "./read-version.js";

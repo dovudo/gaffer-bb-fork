@@ -23,6 +23,10 @@ const noopStore: PortStore = {
 	setAutostart: () => {},
 	getContractData: () => undefined,
 	addContractData: () => false,
+	saveContractData: () => {},
+	getVerdictData: () => undefined,
+	armVerdict: () => {},
+	clearVerdict: () => {},
 };
 
 export const noopPorts: Ports = {

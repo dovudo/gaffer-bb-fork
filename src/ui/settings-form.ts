@@ -82,6 +82,19 @@ export const settingsPatchOf = (
 		}
 	}
 
+	if (changed("roundTokenLimit")) {
+		const value = draft.roundTokenLimit.trim();
+
+		if (WHOLE_NUMBER.test(value) && Number(value) >= 1) {
+			patch.roundTokenLimit = Number(value);
+		} else {
+			issues.push({
+				field: "roundTokenLimit",
+				message: "must be a whole number of tokens, at least 1",
+			});
+		}
+	}
+
 	const verify = verifyEdit(loaded.verify, draft.verify);
 
 	if (verify !== null && "issue" in verify) {

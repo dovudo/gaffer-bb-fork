@@ -47,6 +47,8 @@ export const settingsSchema = z.strictObject({
 	autoApprove: z.enum(AutoApprove),
 	// Tokens one task may use across its Gaffer-launched threads (builder, reviewer, investigate); null is off.
 	tokenBudget: z.number().int().min(1).nullable(),
+	// Tokens one builder round may use when the task has no budget to take a third of (ADR 0052).
+	roundTokenLimit: z.number().int().min(1),
 	autonomy: z.enum(Autonomy),
 });
 

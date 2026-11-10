@@ -124,4 +124,65 @@ describe("sweep", () => {
 			expect(w.finished).toEqual([]);
 		});
 	});
+	describe("a round over its token slice (ADR 0052)", () => {
+		const world = (overRound: (threadId: string) => Promise<boolean>) => {
+			const finished: string[] = [];
+			const checked: string[] = [];
+			const sweep = createSweep({
+				threads: {
+					get: async () => ({ status: "idle", deleted: false }),
+					waiting: async () => null,
+				},
+				escalate: async () => {},
+				finished: async (threadId) => finished.push(threadId),
+				overRound: async (threadId) => {
+					checked.push(threadId);
+
+					return overRound(threadId);
+				},
+				warn: () => {},
+				every: 1,
+			});
+
+			return { finished, checked, sweep };
+		};
+
+		it("is asked about every running builder on a sweep, and a cut round is left alone afterwards", async () => {
+			const w = world(async (threadId) => threadId === "cut");
+
+			w.sweep.building("cut");
+			w.sweep.building("fine");
+			await w.sweep.pass();
+			w.sweep.building("cut");
+			w.sweep.building("fine");
+			await w.sweep.pass();
+
+			expect(w.checked).toEqual(["cut", "fine", "cut", "fine"]);
+			// "fine" was seen idle twice and recovered; "cut" never: the round's stage was completed by the cut.
+			expect(w.finished).toEqual(["fine"]);
+		});
+
+		it("is not asked about a thread that waits for an answer", async () => {
+			const checked: string[] = [];
+			const sweep = createSweep({
+				threads: {
+					get: async () => ({ status: "active", deleted: false }),
+					waiting: async () => ({ text: "Q?" }),
+				},
+				escalate: async () => {},
+				overRound: async (threadId) => {
+					checked.push(threadId);
+
+					return false;
+				},
+				warn: () => {},
+				every: 1,
+			});
+
+			sweep.building("thr-1");
+			await sweep.pass();
+
+			expect(checked).toEqual([]);
+		});
+	});
 });

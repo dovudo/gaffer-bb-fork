@@ -9,6 +9,7 @@ export { checkPrEffect } from "./check-pr.js";
 export { claimEffect } from "./claim.js";
 export { customEffect } from "./custom.js";
 export { escalateEffect } from "./escalate.js";
+export { evaluateEffect, evaluateEffectWith } from "./evaluate.js";
 export { investigateEffect } from "./investigate.js";
 export { noSourceReason } from "./link-guard.js";
 export { mergeEffect } from "./merge.js";
@@ -27,6 +28,7 @@ export {
 	claimParams,
 	customParams,
 	escalateParams,
+	evaluateParams,
 	gotoParams,
 	investigateParams,
 	mergeParams,

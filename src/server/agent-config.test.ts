@@ -18,6 +18,25 @@ describe("agentConfiguration", () => {
 		});
 	});
 
+	it("gives the evaluator its verdict tool and nothing else, not even the skill", () => {
+		expect(agentConfiguration({ [ROLE_KEY]: "evaluator" })).toEqual({
+			tools: ["gaffer_verdict"],
+			skills: [],
+		});
+	});
+
+	it("does not hand the verdict tool to a thread that only claims a similar role", () => {
+		for (const metadata of [
+			{ role: "evaluator" },
+			{ [ROLE_KEY]: "builder" },
+			{ [ROLE_KEY]: "Evaluator" },
+		]) {
+			expect(agentConfiguration(metadata).tools ?? []).not.toContain(
+				"gaffer_verdict",
+			);
+		}
+	});
+
 	it("gives a builder of a strict project the autonomy rules and the skill", () => {
 		const config = agentConfiguration(builder(Autonomy.Strict));
 

@@ -3,9 +3,11 @@ import { LiveStatus, REFERENCE_PRESET } from "../store/index.js";
 import { afterAgentTurn } from "./budget.js";
 import { submitOnIdle } from "./complete.js";
 import { mirrorReply } from "./reply.js";
+import { cutLongRound } from "./round.js";
 import type { Lifecycle } from "./types.js";
 
 export { RUNNING as RUNNING_STAGES } from "./budget.js";
+export { cutLongRound } from "./round.js";
 export type { Lifecycle } from "./types.js";
 
 const setStatus = (
@@ -44,6 +46,13 @@ const finish = async (
 	}
 
 	try {
+		// The turn is over: a round that used more than its slice is marked, so the evaluator is told.
+		await cutLongRound(lifecycle, threadId, false);
+	} catch (error) {
+		lifecycle.warn(`round limit on ${status} ${threadId}: ${String(error)}`);
+	}
+
+	try {
 		await submitOnIdle(lifecycle, threadId);
 	} catch (error) {
 		lifecycle.warn(`submit on ${status} ${threadId}: ${String(error)}`);
@@ -57,6 +66,8 @@ export const lifecycleHandlers = (lifecycle: Lifecycle) => ({
 	deleted: (threadId: string) =>
 		setStatus(lifecycle, threadId, LiveStatus.Completed),
 	idle: (threadId: string) => finish(lifecycle, threadId, LiveStatus.Idle),
+	// A running builder thread over its round's token slice is stopped and its round goes to the evaluator (ADR 0052).
+	round: (threadId: string) => cutLongRound(lifecycle, threadId, true),
 	// A failed build thread also ends the build: verify decides what is left.
 	failed: (threadId: string) => finish(lifecycle, threadId, LiveStatus.Failed),
 	// A pending interaction in a builder thread parks its task for a person (ADR 0045).

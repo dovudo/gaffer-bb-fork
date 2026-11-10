@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { Effect } from "gaffer";
-import type { BoardData } from "../flow/index.js";
+import { type BoardData, resetEvaluation } from "../flow/index.js";
 import { linkProblem } from "./link-guard.js";
 import type { Ports } from "./ports.js";
 import { messageOf, say } from "./say.js";
@@ -53,7 +53,7 @@ export const workdirEffect = (
 
 			return {
 				data: ({ threadId: _previous, ...latest }) => ({
-					...latest,
+					...resetEvaluation(latest),
 					worktreePath: directory,
 					noGit: true,
 					attempts: 0,

@@ -125,6 +125,18 @@ describe("settings", () => {
 		});
 	});
 
+	it("sets the round token limit and reads the default for old rows", async () => {
+		const cli = createTestCli();
+
+		await cli.run(set("--base", "dev"));
+		expect((await cli.json(show)).body.settings.roundTokenLimit).toBe(
+			3_000_000,
+		);
+
+		await cli.run(set("--round-token-limit", "900000"));
+		expect((await cli.json(show)).body.settings.roundTokenLimit).toBe(900_000);
+	});
+
 	it("maps every value option to its field", async () => {
 		const cli = createTestCli();
 		await cli.run(
@@ -175,6 +187,7 @@ describe("settings", () => {
 			remote: "upstream",
 			autoApprove: "when-green",
 			tokenBudget: null,
+			roundTokenLimit: 3_000_000,
 			autonomy: "off",
 		});
 	});

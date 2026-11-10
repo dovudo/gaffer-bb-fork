@@ -1,0 +1,240 @@
+{
+	"name": "ops",
+	"stages": {
+		"backlog": {
+			"actions": ["plan", "start", "cancel"]
+		},
+		"todo": {
+			"actions": ["start", "backlog", "cancel"]
+		},
+		"preparing": {
+			"onEnter": "prepare",
+			"actions": ["stop", "backlog", "toHuman", "cancel"]
+		},
+		"working": {
+			"onEnter": "work",
+			"actions": ["worked", "ask", "stop", "backlog", "toHuman", "cancel"]
+		},
+		"evaluating": {
+			"onEnter": "evaluate",
+			"actions": ["evalRetry", "stop", "backlog", "toHuman", "cancel"],
+			"attention": false
+		},
+		"waiting": {
+			"actions": ["wakeNow", "backlog", "toHuman", "cancel"],
+			"attention": false
+		},
+		"check": {
+			"actions": ["accept", "rework", "stop", "backlog", "cancel"],
+			"attention": true
+		},
+		"done": {
+			"actions": ["reopen"]
+		},
+		"needs_human": {
+			"actions": ["answer", "restart", "evalRetry", "cancel"],
+			"attention": true
+		},
+		"canceled": {
+			"actions": ["reopen"]
+		}
+	},
+	"effects": {
+		"plan": {
+			"block": "goto",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Queue"
+		},
+		"start": {
+			"block": "goto",
+			"params": {
+				"stage": "preparing"
+			},
+			"label": "Start",
+			"tone": "primary"
+		},
+		"reopen": {
+			"block": "goto",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Back to work"
+		},
+		"worked": {
+			"block": "goto",
+			"params": {
+				"stage": "evaluating"
+			},
+			"label": "Agent finished → evaluation"
+		},
+		"stop": {
+			"block": "stopThen",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Stop"
+		},
+		"backlog": {
+			"block": "stopThen",
+			"params": {
+				"stage": "backlog"
+			},
+			"label": "To backlog"
+		},
+		"cancel": {
+			"block": "stopThen",
+			"params": {
+				"stage": "canceled"
+			},
+			"label": "Cancel",
+			"tone": "destructive"
+		},
+		"prepare": {
+			"block": "workdir",
+			"params": {
+				"next": "working"
+			},
+			"label": "Working directory"
+		},
+		"work": {
+			"block": "build",
+			"params": {
+				"finished": "evaluating",
+				"fresh": true
+			},
+			"label": "Agent work (new session every round)"
+		},
+		"accept": {
+			"block": "goto",
+			"params": {
+				"stage": "done"
+			},
+			"label": "Accept",
+			"tone": "primary"
+		},
+		"rework": {
+			"block": "rework",
+			"params": {
+				"stage": "working"
+			},
+			"label": "Request changes"
+		},
+		"restart": {
+			"block": "goto",
+			"params": {
+				"stage": "preparing"
+			},
+			"label": "Start again",
+			"tone": "primary"
+		},
+		"ask": {
+			"block": "ask",
+			"params": {},
+			"label": "Agent asks"
+		},
+		"answer": {
+			"block": "answer",
+			"params": {
+				"stage": "working"
+			},
+			"label": "Answer and continue",
+			"tone": "primary"
+		},
+		"toHuman": {
+			"block": "stopThen",
+			"params": {
+				"stage": "needs_human"
+			},
+			"label": "Hand to me"
+		},
+		"evaluate": {
+			"block": "evaluate",
+			"params": {
+				"done": "done",
+				"rework": "working",
+				"wait": "waiting",
+				"human": "check",
+				"plain": "check",
+				"maxRounds": 6
+			},
+			"label": "Evaluator"
+		},
+		"evalRetry": {
+			"block": "goto",
+			"params": {
+				"stage": "evaluating"
+			},
+			"label": "Repeat the evaluation"
+		},
+		"wakeNow": {
+			"block": "goto",
+			"params": {
+				"stage": "working"
+			},
+			"label": "Check now",
+			"tone": "primary"
+		}
+	},
+	"columns": [
+		{
+			"stage": "backlog",
+			"title": "Backlog",
+			"icon": "circle-dashed",
+			"drop": true
+		},
+		{
+			"stage": "todo",
+			"title": "Ready to start",
+			"icon": "circle",
+			"drop": true
+		},
+		{
+			"stage": "preparing",
+			"title": "Preparing",
+			"icon": "package",
+			"drag": "stop"
+		},
+		{
+			"stage": "working",
+			"title": "Agent working",
+			"icon": "hammer",
+			"drag": "stop"
+		},
+		{
+			"stage": "evaluating",
+			"title": "Evaluating",
+			"icon": "scale",
+			"drag": "stop"
+		},
+		{
+			"stage": "waiting",
+			"title": "Waiting for a time or event",
+			"icon": "hourglass",
+			"drag": "stop"
+		},
+		{
+			"stage": "check",
+			"title": "Waiting for you: check",
+			"icon": "eye",
+			"drag": "stop"
+		},
+		{
+			"stage": "needs_human",
+			"title": "Waiting for you: failure",
+			"icon": "alert-triangle"
+		},
+		{
+			"stage": "done",
+			"title": "Done",
+			"icon": "check-circle"
+		},
+		{
+			"stage": "canceled",
+			"title": "Cancelled",
+			"icon": "x-circle",
+			"drop": true
+		}
+	]
+}

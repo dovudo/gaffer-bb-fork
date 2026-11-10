@@ -30,6 +30,11 @@ export const INPUT_FIELDS: readonly { field: InputField; label: string }[] = [
 			"Auto-approve: off, or when-green (checks green and AI review passed; only with delivery pr)",
 	},
 	{ field: "tokenBudget", label: "Token budget per task (empty: no limit)" },
+	{
+		field: "roundTokenLimit",
+		label:
+			"Token limit of one builder round (used when there is no task budget)",
+	},
 ];
 
 const FORM_FIELDS: ReadonlySet<string> = new Set([

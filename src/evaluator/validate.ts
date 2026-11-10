@@ -1,0 +1,165 @@
+import {
+	applyEvaluation,
+	CheckKind,
+	type Contract,
+	CriterionStatus,
+} from "../contract/index.js";
+import { mentions } from "./mentions.js";
+import { movedNothing, openIds } from "./progress.js";
+import { verdict } from "./schema.js";
+import {
+	Drift,
+	MAX_WAIT_HOURS,
+	Outcome,
+	PIVOT_PREFIX,
+	type RoundContext,
+	type Verdict,
+} from "./types.js";
+
+export type Judged =
+	| { ok: true; verdict: Verdict; after: Contract }
+	| { ok: false; errors: string[] };
+
+const HOUR_MS = 3_600_000;
+const WITH_ZONE = /(Z|[+-]\d\d:?\d\d)$/i;
+
+const waitProblems = (input: Verdict, now: number): string[] => {
+	const problems: string[] = [];
+	const until = input.waitUntil;
+
+	if (!until) {
+		problems.push(
+			"wait needs waitUntil: an ISO 8601 time with a zone, within the next 24 hours",
+		);
+	} else if (!WITH_ZONE.test(until) || Number.isNaN(Date.parse(until))) {
+		problems.push(
+			`waitUntil "${until}" is not an ISO 8601 time with a zone (for example 2026-01-31T14:30:00Z)`,
+		);
+	} else if (Date.parse(until) <= now) {
+		problems.push(
+			`waitUntil ${until} is in the past: the time now is ${new Date(now).toISOString()}`,
+		);
+	} else if (Date.parse(until) > now + MAX_WAIT_HOURS * HOUR_MS) {
+		problems.push(
+			`waitUntil ${until} is more than ${MAX_WAIT_HOURS} hours ahead: wait at most ${MAX_WAIT_HOURS} hours and ask for the next wait after it`,
+		);
+	}
+
+	if (!input.waitFor) {
+		problems.push("wait needs waitFor: what to check when the wait is over");
+	}
+
+	return problems;
+};
+
+const doneProblems = (after: Contract): string[] =>
+	after.criteria
+		.filter((item) =>
+			item.check.kind === CheckKind.Owner
+				? item.status === CriterionStatus.Failed
+				: item.status !== CriterionStatus.Passed,
+		)
+		.map(
+			(item) =>
+				`done is refused: ${item.id} is ${item.status}. done needs every criterion passed; use continue and name ${item.id} in next`,
+		);
+
+const continueProblems = (
+	input: Verdict,
+	before: Contract,
+	after: Contract,
+	context: RoundContext,
+): string[] => {
+	const problems: string[] = [];
+	const open = openIds(after);
+	const named = open.length > 0 ? open : after.criteria.map((item) => item.id);
+
+	if (!input.next) {
+		return ["continue needs next: what the builder must do, naming criteria"];
+	}
+
+	if (!named.some((id) => mentions(input.next ?? "", id))) {
+		problems.push(
+			`next must name the id of a criterion still to do (${named.join(", ")}): the builder works only on listed criteria`,
+		);
+	}
+
+	const stuck = movedNothing(before, after) || input.drift === Drift.Major;
+
+	if (
+		stuck &&
+		!context.pivoted &&
+		!input.next.toLowerCase().startsWith(PIVOT_PREFIX.toLowerCase())
+	) {
+		problems.push(
+			`this round moved no criterion: next must start with "${PIVOT_PREFIX} the previous approach did not move <id>. Try: ..." and name another way`,
+		);
+	}
+
+	return problems;
+};
+
+// What the evaluator's report must satisfy before it is stored (ADR 0052). Every problem is returned at once,
+// so the evaluator fixes them in the same thread; nothing is stored here.
+export const judge = (
+	before: Contract,
+	input: unknown,
+	context: RoundContext,
+	now: number,
+): Judged => {
+	const parsed = verdict.safeParse(input);
+
+	if (!parsed.success) {
+		return {
+			ok: false,
+			errors: parsed.error.issues.map(
+				(issue) => `${issue.path.join(".") || "verdict"}: ${issue.message}`,
+			),
+		};
+	}
+
+	const report = parsed.data;
+	const applied = applyEvaluation(before, report.criteria);
+
+	if (!applied.ok) {
+		return { ok: false, errors: applied.errors };
+	}
+
+	const judged = new Set(report.criteria.map((item) => item.id));
+	const errors = before.criteria
+		.filter((item) => !judged.has(item.id))
+		.map((item) => `${item.id}: not judged: judge every criterion`);
+
+	if (report.drift !== Drift.None && !report.driftNote) {
+		errors.push("driftNote is required: name each drifting file or action");
+	}
+
+	if (
+		report.drift !== Drift.None &&
+		(report.verdict === Outcome.Done || report.verdict === Outcome.Wait)
+	) {
+		errors.push(
+			`drift is ${report.drift}: the verdict must be continue (the builder reverts it first) or owner, not ${report.verdict}`,
+		);
+	}
+
+	if (report.verdict === Outcome.Done) {
+		errors.push(...doneProblems(applied.contract));
+	}
+
+	if (report.verdict === Outcome.Continue) {
+		errors.push(...continueProblems(report, before, applied.contract, context));
+	}
+
+	if (report.verdict === Outcome.Wait) {
+		errors.push(...waitProblems(report, now));
+	}
+
+	if (report.verdict === Outcome.Owner && !report.question) {
+		errors.push("owner needs question: one concrete action or question");
+	}
+
+	return errors.length > 0
+		? { ok: false, errors }
+		: { ok: true, verdict: report, after: applied.contract };
+};

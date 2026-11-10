@@ -1,5 +1,5 @@
 import type { Effect } from "gaffer";
-import type { BoardData } from "../flow/index.js";
+import { type BoardData, resetEvaluation } from "../flow/index.js";
 import { claimSteps } from "./claim-steps.js";
 import { linkProblem } from "./link-guard.js";
 import type { Ports } from "./ports.js";
@@ -32,7 +32,7 @@ export const claimEffect = (
 
 			return {
 				data: ({ threadId: _previous, budgetStage: _stopped, ...latest }) => ({
-					...latest,
+					...resetEvaluation(latest),
 					...claimed,
 					attempts: 0,
 					aiReviewRound: null,

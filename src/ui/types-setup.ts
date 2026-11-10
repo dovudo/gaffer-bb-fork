@@ -25,4 +25,5 @@ export interface SettingsDraft {
 	remote: string;
 	autoApprove: string;
 	tokenBudget: string;
+	roundTokenLimit: string;
 }

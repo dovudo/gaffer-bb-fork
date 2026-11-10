@@ -22,8 +22,10 @@ const LEAVES: string[] = [StageName.NeedsHuman, StageName.Review];
 describe.each([
 	"claude-sol.v6.flow.json",
 	"claude-sol.v7.flow.json",
+	"claude-sol.v8.flow.json",
 	"ops.v2.flow.json",
 	"ops.v3.flow.json",
+	"ops.v4.flow.json",
 ])("flows-proposed/%s", (name) => {
 	const spec = read(name);
 	const guarded = Object.entries(spec.stages).filter(

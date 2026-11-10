@@ -55,3 +55,15 @@ export const overBudget = (used: number, limit: number | null): boolean =>
 
 export const budgetReason = (used: number, limit: number) =>
 	`Token budget exceeded: ${used} of ${limit}`;
+
+// What one builder round of the evaluator loop may use (ADR 0052): a third of the task's limit; without any limit
+// the project's `roundTokenLimit`.
+export const roundLimitOf = (
+	taskLimit: number | null | undefined,
+	projectBudget: number | null,
+	roundTokenLimit: number,
+): number => {
+	const limit = limitOf(taskLimit, projectBudget);
+
+	return limit === null ? roundTokenLimit : Math.max(1, Math.floor(limit / 3));
+};

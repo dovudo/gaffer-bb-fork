@@ -28,6 +28,8 @@ export enum BlockKind {
 	Custom = "custom",
 	// The built-in cross-model review of the task's diff by a reviewer thread.
 	AiReview = "aiReview",
+	// A thread on another model checks the task against its contract and decides: done, more work, wait, owner (ADR 0052).
+	Evaluate = "evaluate",
 	// A plain per-task directory, no git (operations flows).
 	Workdir = "workdir",
 	// Push the branch and open or reuse the task's pull request (ADR 0042).

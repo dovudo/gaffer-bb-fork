@@ -24,6 +24,7 @@ import { bbThreadTokens } from "../threads/tokens.js";
 import { registerAutonomy } from "./autonomy.js";
 import { engineHost } from "./engine-host.js";
 import { engineRef } from "./engine-ref.js";
+import { evaluatorWiring } from "./evaluator.js";
 import { registerEvents } from "./events.js";
 import { importWiring } from "./imports.js";
 import { pluginObserver } from "./observer.js";
@@ -78,9 +79,11 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		escalate: (threadId, text) =>
 			escalateWaiting({ store, engine: current, warn }, threadId, text),
 		finished: (threadId) => lifecycle.idle(threadId),
+		overRound: (threadId) => lifecycle.round(threadId),
 		warn,
 	});
 	const plans = plannerWiring(bb, store);
+	evaluatorWiring(bb, store);
 	const engine = engineHost(
 		bb,
 		store,

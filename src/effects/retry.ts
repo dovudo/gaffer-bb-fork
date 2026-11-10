@@ -1,5 +1,5 @@
 import type { Effect } from "gaffer";
-import type { BoardData } from "../flow/index.js";
+import { type BoardData, resetEvaluation } from "../flow/index.js";
 import type { Ports } from "./ports.js";
 import { removeWorktree } from "./retry-worktree.js";
 import { say } from "./say.js";
@@ -29,7 +29,7 @@ export const retryEffect = (
 
 		return {
 			data: ({ threadId: _threadId, budgetStage: _stopped, ...rest }) => ({
-				...rest,
+				...resetEvaluation(rest),
 				reason: null,
 				review: null,
 				attempts: 0,

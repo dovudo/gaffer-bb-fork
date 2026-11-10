@@ -42,6 +42,7 @@ export const settingsPatchOf = (
 		autoApprove: options["auto-approve"],
 		tokenBudget: options["clear-token-budget"] ? null : options["token-budget"],
 		autonomy: options.autonomy,
+		roundTokenLimit: options["round-token-limit"],
 	};
 
 	return Object.fromEntries(

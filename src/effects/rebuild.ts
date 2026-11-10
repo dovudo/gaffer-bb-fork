@@ -1,5 +1,5 @@
 import type { Effect } from "gaffer";
-import type { BoardData } from "../flow/index.js";
+import { type BoardData, resetEvaluation } from "../flow/index.js";
 import { rebuildReason } from "../prompt/index.js";
 import type { Ports } from "./ports.js";
 import type { RebuildParams } from "./types.js";
@@ -13,7 +13,7 @@ export const rebuildEffect = (
 
 		return {
 			data: ({ budgetStage: _stopped, ...current }) => ({
-				...current,
+				...resetEvaluation(current),
 				reason,
 				attempts: 0,
 				aiReviewRound: null,
