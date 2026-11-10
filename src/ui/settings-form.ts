@@ -95,6 +95,19 @@ export const settingsPatchOf = (
 		}
 	}
 
+	if (changed("maxWaitHours")) {
+		const value = draft.maxWaitHours.trim();
+
+		if (WHOLE_NUMBER.test(value) && Number(value) >= 1 && Number(value) <= 24) {
+			patch.maxWaitHours = Number(value);
+		} else {
+			issues.push({
+				field: "maxWaitHours",
+				message: "must be a whole number of hours from 1 to 24",
+			});
+		}
+	}
+
 	const verify = verifyEdit(loaded.verify, draft.verify);
 
 	if (verify !== null && "issue" in verify) {

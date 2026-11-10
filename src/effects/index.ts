@@ -43,6 +43,7 @@ export {
 	rewritePlanParams,
 	stopThenParams,
 	verifyParams,
+	wakeParams,
 	workdirParams,
 } from "./params.js";
 export { planEffect, planEffectWith } from "./plan.js";
@@ -60,4 +61,5 @@ export { taskSettings } from "./settings.js";
 export { gotoEffect, stopThenEffect } from "./simple.js";
 export { LIVE, stopTaskThreads } from "./stop-threads.js";
 export { verifyEffect } from "./verify.js";
+export { wakeEffect } from "./wake.js";
 export { workdirEffect } from "./workdir.js";

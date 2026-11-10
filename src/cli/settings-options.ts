@@ -91,6 +91,13 @@ export const settingsFields = {
 		"Read the runbook from this file on the invoking machine",
 	),
 	"clear-runbook": flag("Remove the runbook"),
+	"max-wait-hours": {
+		type: "integer",
+		min: 1,
+		max: 24,
+		description:
+			"The longest one wait of the evaluator loop may last, in hours (default 24); a longer wait is cut to it",
+	} satisfies PluginCliIntegerOption,
 	autonomy: {
 		type: "enum",
 		values: ["strict", "off"],

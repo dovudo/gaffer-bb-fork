@@ -74,4 +74,5 @@ export const settingsRows = (
 	["Autonomy", settings.autonomy],
 	["Round token limit", settings.roundTokenLimit],
 	["Runbook", runbookText(settings.runbook)],
+	["Max wait hours", settings.maxWaitHours],
 ];

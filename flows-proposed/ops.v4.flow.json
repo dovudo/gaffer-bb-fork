@@ -169,7 +169,7 @@
 			"label": "Repeat the evaluation"
 		},
 		"wakeNow": {
-			"block": "goto",
+			"block": "wake",
 			"params": {
 				"stage": "working"
 			},

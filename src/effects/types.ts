@@ -29,6 +29,7 @@ import type {
 	rewritePlanParams,
 	stopThenParams,
 	verifyParams,
+	wakeParams,
 	workdirParams,
 } from "./params.js";
 
@@ -81,4 +82,5 @@ export type ApprovalGateParams = z.infer<typeof approvalGateParams>;
 export type PlanParams = z.infer<typeof planParams>;
 export type ApprovePlanParams = z.infer<typeof approvePlanParams>;
 export type RewritePlanParams = z.infer<typeof rewritePlanParams>;
+export type WakeParams = z.infer<typeof wakeParams>;
 export type EvaluateParams = z.infer<typeof evaluateParams>;

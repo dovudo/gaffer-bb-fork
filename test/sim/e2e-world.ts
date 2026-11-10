@@ -344,7 +344,12 @@ export const createE2e = (
 			setup,
 		),
 	};
-	const loggedPorts: Ports = { ...ports, git: bindGit(spy) };
+	// `now` is the clock of the wait limits (ADR 0053): the world's own.
+	const loggedPorts: Ports = {
+		...ports,
+		git: bindGit(spy),
+		now: () => world.now,
+	};
 	const v = createVersionedEngine({ db, ports: loggedPorts });
 
 	store = v.store;

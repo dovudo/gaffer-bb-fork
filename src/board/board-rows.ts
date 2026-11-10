@@ -10,6 +10,7 @@ import { taskRowOf } from "./rows.js";
 import type { BoardRow } from "./schema-row.js";
 import { tokenFields } from "./token-fields.js";
 import type { BoardPorts } from "./types.js";
+import { waitingOf } from "./waiting.js";
 
 export const boardRows = async (
 	ports: BoardPorts,
@@ -38,6 +39,7 @@ export const boardRows = async (
 			...rowStageOf(pinned, stageIdFor(task, core)),
 			ledger: ledgerOf(core),
 			pr: prOf(core),
+			waiting: waitingOf(pinned, core),
 			effectError: core ? shownFailure(pinned, core) : null,
 			stopping: false,
 			...tokenFields(ports, task, core),

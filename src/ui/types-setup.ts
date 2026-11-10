@@ -28,4 +28,5 @@ export interface SettingsDraft {
 	roundTokenLimit: string;
 	// Multi-line text; emptied is null (ADR 0055).
 	runbook: string;
+	maxWaitHours: string;
 }

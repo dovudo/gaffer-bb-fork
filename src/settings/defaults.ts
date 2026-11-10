@@ -26,6 +26,8 @@ export const defaultSettings: Settings = {
 	tokenBudget: null,
 	// Stored settings without it read as three million, so old rows need no migration (ADR 0052).
 	roundTokenLimit: 3_000_000,
+	// Stored settings without it read as a day, so old rows need no migration (ADR 0053).
+	maxWaitHours: 24,
 	// Stored settings without it read as strict, so old rows need no migration.
 	autonomy: Autonomy.Strict,
 	// Stored settings without it read as none, so old rows need no migration (ADR 0055).

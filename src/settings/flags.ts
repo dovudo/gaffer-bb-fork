@@ -17,6 +17,7 @@ export const settingFlags: Record<keyof Settings, string> = {
 	autoApprove: "--auto-approve",
 	tokenBudget: "--token-budget",
 	roundTokenLimit: "--round-token-limit",
+	maxWaitHours: "--max-wait-hours",
 	autonomy: "--autonomy",
 	runbook: "--runbook",
 };

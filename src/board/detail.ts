@@ -14,6 +14,7 @@ import { taskRowOf } from "./rows.js";
 import type { TaskDetail } from "./schema-detail.js";
 import { tokenUsageOf } from "./token-fields.js";
 import type { BoardPorts } from "./types.js";
+import { waitingOf } from "./waiting.js";
 
 export const requireTaskByKey = (ports: BoardPorts, key: string) => {
 	const task = ports.store.getTaskByKey(key);
@@ -32,13 +33,10 @@ export const detailOf = async (
 	const { store } = ports;
 	const core = await engineTaskOf(ports, task.id).catch(() => undefined);
 	const project = store.getProject(task.projectId);
-	const pinned = taskPinned(
-		store,
-		pinResolver(store, ports.engine()),
-		task,
-		core,
-	);
-	const cycle = cycleOf(ports, task, core, pinned);
+	const pinned = core
+		? taskPinned(store, pinResolver(store, ports.engine()), task, core)
+		: undefined;
+	const cycle = pinned ? cycleOf(ports, task, core, pinned) : null;
 
 	return {
 		task: taskRowOf(store, task, core),
@@ -55,7 +53,7 @@ export const detailOf = async (
 			column: columnOfStage(blocker.stage),
 			source: "explicit" as const,
 		})),
-		effectError: core ? shownFailure(pinned, core) : null,
+		effectError: core && pinned ? shownFailure(pinned, core) : null,
 		adoptable:
 			stageOf(core) === StageName.NeedsHuman && Boolean(core?.data.branch),
 		tracker: project
@@ -65,6 +63,7 @@ export const detailOf = async (
 		attachments: [],
 		thread: threadOf(store, task, core),
 		stopping: false,
+		waiting: pinned ? waitingOf(pinned, core) : null,
 		tokenUsage: tokenUsageOf(ports, task, core),
 		...(cycle ? { cycle } : {}),
 		children: store

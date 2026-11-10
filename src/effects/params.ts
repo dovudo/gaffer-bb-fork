@@ -152,6 +152,9 @@ export const approvePlanParams = z.strictObject({
 // Sends the plan back to the planner with the person's comment.
 export const rewritePlanParams = z.strictObject({ stage });
 
+// The wait is over (ADR 0053): where the task goes for a new builder round; the effect clears the wait.
+export const wakeParams = z.strictObject({ stage });
+
 // The evaluator (ADR 0052): a thread on another model checks the task against its contract and decides.
 // `done` is where a finished task goes, `human` where it goes when a person must act (a gate or an owner
 // criterion), `rework` back to the builder, `wait` to the waiting stage (a flow without one sends a wait verdict to

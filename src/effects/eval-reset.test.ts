@@ -26,6 +26,7 @@ const looped: BoardData = {
 	evalCut: true,
 	waitUntil: "2026-03-10T15:00:00Z",
 	waitFor: "the file holds ok",
+	waitCount: 4,
 	reason: "something",
 };
 

@@ -54,6 +54,9 @@ export type PrWatch = {
 	now: () => number;
 };
 
+// What the waker needs: the clock (ADR 0053). The wait itself lives in the task's data.
+export type Wake = { now: () => number };
+
 export type Engine = {
 	core: EngineCore;
 	flow: Flow<BoardData>;
@@ -63,6 +66,7 @@ export type Engine = {
 	onError: (error: unknown) => void;
 	observer?: Observer;
 	prWatch?: PrWatch;
+	wake?: Wake;
 };
 
 // What the plugin host gives the engine; moved here from plugin.ts.

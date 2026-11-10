@@ -133,6 +133,9 @@ export const evalWorld = async (
 	} = options;
 	const world = await createWorld({ spec: flowSpec(), ...rest });
 
+	// The wall clock of the wait limits (ADR 0053) is the one the evaluator's tool sees.
+	world.effectPorts.now = () => NOW;
+
 	if (contract) {
 		giveContract(world);
 	}

@@ -1,5 +1,9 @@
 import type { BoardRow } from "../../src/board/ui.js";
-import { effectErrorLine, formatTokens } from "../../src/ui/index.js";
+import {
+	effectErrorLine,
+	formatTokens,
+	waitingLine,
+} from "../../src/ui/index.js";
 import {
 	activateOnKey,
 	PriorityIcon,
@@ -8,6 +12,20 @@ import {
 	type SelectionProps,
 	StatusText,
 } from "../shared/index.js";
+
+// The wait's end in the reader's time zone; an unreadable time is shown as it came.
+const localTime = (iso: string) => {
+	const at = new Date(iso);
+
+	return Number.isNaN(at.getTime())
+		? iso
+		: at.toLocaleString([], {
+				month: "short",
+				day: "numeric",
+				hour: "2-digit",
+				minute: "2-digit",
+			});
+};
 
 // The card's keyboard button. Its ::after covers the whole card, so a click anywhere opens
 // it; the menu and the chips are positioned siblings that paint above the cover.
@@ -60,6 +78,11 @@ export const CardBody = (
 			{row.effectError && (
 				<span role="alert" className="line-clamp-2 text-[12px] text-red-500">
 					{effectErrorLine(row.effectError)}
+				</span>
+			)}
+			{row.waiting && (
+				<span className="line-clamp-2 text-[12px] text-muted-foreground">
+					{waitingLine(row.waiting, localTime)}
 				</span>
 			)}
 			{row.blockedOn && (
