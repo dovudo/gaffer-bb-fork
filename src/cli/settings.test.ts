@@ -137,6 +137,61 @@ describe("settings", () => {
 		expect((await cli.json(show)).body.settings.roundTokenLimit).toBe(900_000);
 	});
 
+	it("sets the runbook from text or a file, shows it, and clears it", async () => {
+		const cli = createTestCli({
+			"/work/runbook.md": "Run `npm test`.\nLogs: /var/log",
+		});
+
+		await cli.run(set("--base", "dev"));
+		expect((await cli.json(show)).body.settings.runbook).toBeNull();
+		expect((await cli.run(show)).stdout).toContain(
+			"Runbook            - (none)",
+		);
+
+		await cli.run(set("--runbook", "Start with make dev"));
+		expect((await cli.json(show)).body.settings.runbook).toBe(
+			"Start with make dev",
+		);
+		expect((await cli.run(show)).stdout).toContain(
+			"Runbook            19 chars: Start with make dev",
+		);
+
+		const file = await cli.run(set("--runbook-file", "runbook.md"), {
+			cwd: "/work",
+		});
+
+		expect(file.exitCode).toBe(0);
+		expect((await cli.json(show)).body.settings.runbook).toBe(
+			"Run `npm test`.\nLogs: /var/log",
+		);
+
+		await cli.run(set("--clear-runbook"));
+		expect((await cli.json(show)).body.settings.runbook).toBeNull();
+	});
+
+	it("refuses an unreadable runbook file, a runbook over 8000 characters and conflicting options", async () => {
+		const cli = createTestCli({ "/w/big.md": "x".repeat(8001) });
+
+		const missing = await cli.run(set("--runbook-file", "/w/none.md"));
+		const big = await cli.run(set("--runbook-file", "/w/big.md"));
+		const both = await cli.run(set("--runbook", "a", "--clear-runbook"));
+		const two = await cli.run(
+			set("--runbook", "a", "--runbook-file", "/w/big.md"),
+		);
+
+		expect(missing.exitCode).not.toBe(0);
+		expect(missing.stderr).toContain("could not read /w/none.md");
+		expect(big.exitCode).not.toBe(0);
+		expect(big.stderr).toContain("--runbook");
+		expect(both.exitCode).not.toBe(0);
+		expect(two.exitCode).not.toBe(0);
+		expect((await cli.json(show)).body.settings.runbook).toBeNull();
+
+		const edge = await cli.run(set("--runbook", "y".repeat(8000)));
+
+		expect(edge.exitCode).toBe(0);
+	});
+
 	it("maps every value option to its field", async () => {
 		const cli = createTestCli();
 		await cli.run(
@@ -189,6 +244,7 @@ describe("settings", () => {
 			tokenBudget: null,
 			roundTokenLimit: 3_000_000,
 			autonomy: "off",
+			runbook: null,
 		});
 	});
 

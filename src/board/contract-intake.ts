@@ -31,7 +31,10 @@ export const intakeContract = {
 		output: done,
 	},
 	intakeApprove: {
-		input: sessionId.extend({ brief }).strict(),
+		// `acceptRunbook`: the person ticked "Add this to the project runbook" (ADR 0055).
+		input: sessionId
+			.extend({ brief, acceptRunbook: z.boolean().optional() })
+			.strict(),
 		output: z.strictObject({ key: z.string(), size: z.enum(BriefSize) }),
 	},
 	intakeDiscard: { input: sessionId.strict(), output: done },

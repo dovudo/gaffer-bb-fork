@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	type IntakeWorld,
 	intakeWorld,
@@ -553,5 +553,150 @@ describe("sweep after a restart", () => {
 		await w.service.sweep();
 
 		expect(w.store.getIntakeSession(id)?.workspace).toBeNull();
+	});
+});
+
+describe("the project runbook", () => {
+	const DATE = "2026-11-10";
+	const ADDITION =
+		"Start the worker with `make worker`; logs in /var/log/worker.log";
+	const withRunbook = (runbook: string | null, size = BriefSize.Task) => ({
+		...briefInput(),
+		size,
+		contract: { ...briefInput().contract, runbook },
+	});
+	const projectRunbook = (w: IntakeWorld) =>
+		w.store.getSettings(w.project.id).runbook;
+
+	beforeEach(() => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		vi.setSystemTime(new Date(`${DATE}T12:00:00Z`));
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it("is in the interviewer's first message when the project has one, and not when it has none", async () => {
+		const plain = await started();
+
+		expect(plain.w.fake.spawned[0]?.prompt).not.toContain("Project runbook");
+
+		const w = intakeWorld();
+
+		w.store.updateSettings(w.project.id, { runbook: "Run make dev" });
+		await w.service.start({ tracker: w.project.id, text: TEXT });
+		await w.service.idle();
+
+		const second = { w };
+
+		expect(second.w.fake.spawned[0]?.prompt).toContain(
+			"## Project runbook\n\nThe owner wrote this",
+		);
+		expect(second.w.fake.spawned[0]?.prompt).toContain("Run make dev");
+	});
+
+	it("is appended under a dated heading when the person accepts a new runbook", async () => {
+		const { w, id } = await proposed();
+
+		w.store.updateSettings(w.project.id, { runbook: "Run make dev" });
+
+		const { key } = await w.service.approve(id, withRunbook(ADDITION), true);
+
+		expect(projectRunbook(w)).toBe(
+			`Run make dev\n\n## Added by interview ${key} ${DATE}\n\n${ADDITION}`,
+		);
+	});
+
+	it("becomes the whole runbook of a project that had none, and a goal gets the goal's key", async () => {
+		const { w, id } = await proposed();
+		const { key } = await w.service.approve(
+			id,
+			withRunbook(ADDITION, BriefSize.Goal),
+			true,
+		);
+
+		expect(key).toBe("ABC-99");
+		expect(projectRunbook(w)).toBe(
+			`## Added by interview ABC-99 ${DATE}\n\n${ADDITION}`,
+		);
+	});
+
+	it("is not touched without the flag", async () => {
+		const { w, id } = await proposed();
+
+		w.store.updateSettings(w.project.id, { runbook: "Run make dev" });
+		await w.service.approve(id, withRunbook(ADDITION));
+
+		expect(projectRunbook(w)).toBe("Run make dev");
+	});
+
+	it("is not touched with the flag when the brief has no runbook or only blanks", async () => {
+		const first = await proposed();
+
+		first.w.store.updateSettings(first.w.project.id, {
+			runbook: "Run make dev",
+		});
+		await first.w.service.approve(first.id, withRunbook(null), true);
+
+		const second = await proposed();
+
+		second.w.store.updateSettings(second.w.project.id, {
+			runbook: "Run make dev",
+		});
+		await second.w.service.approve(second.id, withRunbook("  \n"), true);
+
+		expect(projectRunbook(first.w)).toBe("Run make dev");
+		expect(projectRunbook(second.w)).toBe("Run make dev");
+	});
+
+	it("is not added again when the project runbook already says it", async () => {
+		const { w, id } = await proposed();
+
+		w.store.updateSettings(w.project.id, {
+			runbook: `Before\n${ADDITION}\nAfter`,
+		});
+		await w.service.approve(id, withRunbook(`  ${ADDITION}\n`), true);
+
+		expect(projectRunbook(w)).toBe(`Before\n${ADDITION}\nAfter`);
+	});
+
+	it("is added once: a second approval is refused, and a retry after a crash does not duplicate it", async () => {
+		const { w, id } = await proposed();
+		const brief = withRunbook(ADDITION);
+
+		await w.service.approve(id, brief, true);
+
+		const once = projectRunbook(w);
+
+		await expect(w.service.approve(id, brief, true)).rejects.toThrow(
+			"approved",
+		);
+		expect(projectRunbook(w)).toBe(once);
+
+		// The process died after the runbook was written but before the session was marked approved.
+		w.store.patchIntakeSession(id, { status: IntakeStatus.Proposed });
+		await w.service.approve(id, brief, true);
+
+		expect(projectRunbook(w)).toBe(once);
+		expect(once?.split("Added by interview")).toHaveLength(2);
+		expect(w.tasks).toHaveLength(1);
+	});
+
+	it("refuses an approval whose addition would not fit, before anything is created", async () => {
+		const { w, id } = await proposed();
+
+		w.store.updateSettings(w.project.id, { runbook: "r".repeat(7900) });
+
+		await expect(
+			w.service.approve(id, withRunbook(ADDITION), true),
+		).rejects.toThrow(/longer than 8000 characters/);
+		expect(w.tasks).toHaveLength(0);
+		expect(statusOf(w, id)).toBe(IntakeStatus.Proposed);
+
+		// Without the box the same brief is approved and the runbook stays as it was.
+		await w.service.approve(id, withRunbook(ADDITION));
+
+		expect(projectRunbook(w)).toHaveLength(7900);
 	});
 });

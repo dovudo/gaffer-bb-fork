@@ -4,6 +4,7 @@ import { validateBrief } from "../../src/intake/validate.js";
 import { PlanFlow } from "../../src/plan/types.js";
 import { proposedCount } from "../../src/ui/index.js";
 import { Button, CONTROL, ConfirmButton } from "../shared/index.js";
+import { BriefRunbook } from "./brief-runbook.js";
 import { CriteriaEditor } from "./criteria-editor.js";
 import { AREA, Block, Field, LinesField } from "./fields.js";
 import { GatesEditor } from "./gates-editor.js";
@@ -32,6 +33,7 @@ const pick = <Value extends string>(
 export const BriefEditor = (props: { brief: Brief; intake: IntakeState }) => {
 	const { intake } = props;
 	const [brief, setBrief] = useState(props.brief);
+	const [accept, setAccept] = useState(false);
 	const [asking, setAsking] = useState(false);
 	const [comment, setComment] = useState("");
 	const problems = useMemo(() => {
@@ -134,6 +136,12 @@ export const BriefEditor = (props: { brief: Brief; intake: IntakeState }) => {
 				<Block title="Stays with you (gates)">
 					<GatesEditor brief={brief} onChange={setBrief} />
 				</Block>
+				<BriefRunbook
+					brief={brief}
+					onChange={setBrief}
+					accept={accept}
+					onAccept={setAccept}
+				/>
 				<Block title="Boundaries">
 					<LinesField
 						label="Out of scope"
@@ -204,7 +212,7 @@ export const BriefEditor = (props: { brief: Brief; intake: IntakeState }) => {
 						loading={saving}
 						disabled={problems.length > 0 || !idle}
 						title="Create the task in the backlog. Nothing starts."
-						onClick={() => void intake.approve(brief)}
+						onClick={() => void intake.approve(brief, accept)}
 					>
 						Approve → backlog
 					</Button>

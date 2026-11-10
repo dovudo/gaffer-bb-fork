@@ -1,4 +1,5 @@
 import { anchorBlock, type Contract } from "../contract/index.js";
+import { RUNBOOK_LIMIT } from "../settings/schema.js";
 import type { Comment, Project, Task } from "../store/index.js";
 import { progressRules } from "./autonomy.js";
 import { type Round, roundSection } from "./round.js";
@@ -15,6 +16,8 @@ export type SeedInput = {
 	contract?: Contract;
 	// A fresh round of the evaluator loop (ADR 0052): its number and the evaluator's instructions.
 	round?: Round;
+	// The project's runbook (ADR 0055): how to run and verify it. Absent or empty: no section, the prompt is as before.
+	runbook?: string | null;
 };
 
 const RECENT_COMMENTS = 5;
@@ -50,6 +53,14 @@ export const seedPrompt = (input: SeedInput) => {
 			task.description.trim() || "No description provided.",
 		),
 		section("Project context", `- Name: ${input.project.name}`),
+		...(input.runbook?.trim()
+			? [
+					section(
+						"Project runbook",
+						input.runbook.trim().slice(0, RUNBOOK_LIMIT),
+					),
+				]
+			: []),
 		section("Recent comments", formatComments(input.comments)),
 		section(
 			"Report-back contract",

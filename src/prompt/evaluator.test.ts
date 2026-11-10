@@ -114,4 +114,41 @@ describe("evaluatorPrompt", () => {
 
 		expect(evaluatorPrompt(input({ files }))).toContain("(50 more not listed)");
 	});
+
+	it("falls back to the project runbook when the contract has none, trimmed and cut at 8000", () => {
+		const text = evaluatorPrompt(input({ projectRunbook: "  Run make dev\n" }));
+
+		expect(text).toContain("Project runbook: Run make dev\n\n");
+		expect(text).not.toContain("Project runbook: none");
+		expect(
+			evaluatorPrompt(input({ projectRunbook: "y".repeat(8100) })),
+		).toContain(`Project runbook: ${"y".repeat(8000)}\n\n`);
+		expect(
+			evaluatorPrompt(input({ projectRunbook: "y".repeat(8100) })),
+		).not.toContain("y".repeat(8001));
+	});
+
+	it("keeps the contract's own runbook when both exist", () => {
+		const contract = { ...contractOf(), runbook: "For this task" };
+		const text = evaluatorPrompt(
+			input({ contract, projectRunbook: "For the project" }),
+		);
+
+		expect(text).toContain("Project runbook: For this task");
+		expect(text).not.toContain("For the project");
+	});
+
+	it("is byte for byte the old prompt without a project runbook", () => {
+		const plain = evaluatorPrompt(input());
+
+		expect(evaluatorPrompt(input({ projectRunbook: null }))).toBe(plain);
+		expect(evaluatorPrompt(input({ projectRunbook: "  " }))).toBe(plain);
+		expect(plain).toContain("Project runbook: none\n\n");
+
+		const contract = { ...contractOf(), runbook: "For this task" };
+
+		expect(
+			evaluatorPrompt(input({ contract, projectRunbook: "For the project" })),
+		).toBe(evaluatorPrompt(input({ contract })));
+	});
 });

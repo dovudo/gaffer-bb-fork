@@ -1,7 +1,9 @@
 import { saveDraft } from "../contract/index.js";
+import { RUNBOOK_LIMIT } from "../settings/index.js";
 import { goalNotes } from "./brief-text.js";
 import type { IntakeDeps } from "./deps.js";
 import { cleanup, stopThread } from "./finish.js";
+import { appendedRunbook, fitsRunbook } from "./runbook.js";
 import { sessionOf } from "./session.js";
 import { type Brief, BriefSize, IntakeStatus, type Session } from "./types.js";
 import { validateBrief } from "./validate.js";
@@ -59,6 +61,66 @@ const approveGoal = async (
 	return goal.key;
 };
 
+const today = () => new Date().toISOString().slice(0, 10);
+
+// The runbook the project gets when the person ticked "Add this to the project runbook", else null (ADR 0055).
+// `key` is the key the work got, or a stand-in of the same size before it exists.
+const runbookToAdd = (
+	deps: IntakeDeps,
+	session: Session,
+	brief: Brief,
+	accept: boolean,
+	key: string,
+) =>
+	accept
+		? appendedRunbook(
+				deps.store.getSettings(session.projectId).runbook,
+				brief.contract.runbook,
+				key,
+				today(),
+			)
+		: null;
+
+// Before anything is created: an addition that would not fit the setting refuses the approval, so the person
+// can shorten it or untick the box instead of getting a task and a lost addition.
+const checkRunbookFits = (
+	deps: IntakeDeps,
+	session: Session,
+	brief: Brief,
+	accept: boolean,
+) => {
+	const project = deps.store.getProject(session.projectId);
+	const stand = `${project?.prefix ?? "KEY"}-${project?.nextTaskNumber ?? 0}`;
+	const next = runbookToAdd(deps, session, brief, accept, stand);
+
+	if (next !== null && !fitsRunbook(next)) {
+		throw refuse(
+			`the project runbook would be longer than ${RUNBOOK_LIMIT} characters with this addition: shorten the runbook in Settings, or untick "Add this to the project runbook"`,
+		);
+	}
+};
+
+// Appends the addition after the work exists; a failure is a warning, the task and the approval stand.
+const addToRunbook = (
+	deps: IntakeDeps,
+	session: Session,
+	brief: Brief,
+	accept: boolean,
+	key: string,
+) => {
+	try {
+		const next = runbookToAdd(deps, session, brief, accept, key);
+
+		if (next !== null) {
+			deps.store.updateSettings(session.projectId, { runbook: next });
+		}
+	} catch (error) {
+		deps.warn(
+			`intake ${session.id}: the project runbook was not updated: ${error instanceof Error ? error.message : String(error)}`,
+		);
+	}
+};
+
 // What the person approved is what is stored and created, not what the model proposed: the brief comes from the
 // window (edited), is validated like the model's, and replaces the stored one.
 export const approveSession = async (
@@ -66,6 +128,7 @@ export const approveSession = async (
 	id: string,
 	input: unknown,
 	approving: Set<string>,
+	acceptRunbook = false,
 ): Promise<{ key: string; size: BriefSize }> => {
 	const row = deps.store.getIntakeSession(id);
 
@@ -95,10 +158,15 @@ export const approveSession = async (
 
 	try {
 		const brief = checked.value;
+
+		checkRunbookFits(deps, session, brief, acceptRunbook);
+
 		const key =
 			brief.size === BriefSize.Goal
 				? await approveGoal(deps, session, brief)
 				: await approveTask(deps, session, brief);
+
+		addToRunbook(deps, session, brief, acceptRunbook, key);
 
 		deps.store.patchIntakeSession(
 			id,

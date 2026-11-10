@@ -23,8 +23,10 @@ const verifyPatch = (values: string[], clear: boolean) => {
 
 // The settings patch from the given options; options that were not given are left
 // out. `--clear-*` stores null. The store validates the patch.
+// `runbookFile` is the text of `--runbook-file`, read by the caller (it is on the invoking machine).
 export const settingsPatchOf = (
 	options: PluginCliOptionValues<typeof settingsFields>,
+	runbookFile?: string,
 ) => {
 	const fields = {
 		base: options.base,
@@ -43,6 +45,7 @@ export const settingsPatchOf = (
 		tokenBudget: options["clear-token-budget"] ? null : options["token-budget"],
 		autonomy: options.autonomy,
 		roundTokenLimit: options["round-token-limit"],
+		runbook: options["clear-runbook"] ? null : (runbookFile ?? options.runbook),
 	};
 
 	return Object.fromEntries(

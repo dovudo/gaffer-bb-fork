@@ -72,6 +72,9 @@ export const spawnAgent = async (
 					extraInstructions: options.extra,
 					...(autonomous ? { autonomy: autonomyRules(task.key) } : {}),
 					...(contract ? { contract } : {}),
+					...(options.builder && settings.runbook
+						? { runbook: settings.runbook }
+						: {}),
 					...(options.round ? { round: options.round } : {}),
 				}),
 				worktreePath: target.worktreePath,

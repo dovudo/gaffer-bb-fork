@@ -161,8 +161,9 @@ export const intakeService = (deps: IntakeDeps) => {
 
 			deps.changed();
 		},
-		approve: (id: string, brief: unknown) =>
-			approveSession(deps, id, brief, approving),
+		// `acceptRunbook`: append the brief's runbook to the project's (ADR 0055).
+		approve: (id: string, brief: unknown, acceptRunbook = false) =>
+			approveSession(deps, id, brief, approving, acceptRunbook),
 		// Ends the interview: stops and deletes the thread, deletes the clone. A task already created stays.
 		discard: async (id: string) => {
 			const session = load(id);

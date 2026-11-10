@@ -97,6 +97,7 @@ export const runStart = async (deps: IntakeDeps, id: string): Promise<void> => {
 				text: session.text,
 				directory: workspace.directory,
 				clone: workspace.clone,
+				runbook: settings.runbook,
 			}),
 			worktreePath: workspace.directory,
 			hostId,
