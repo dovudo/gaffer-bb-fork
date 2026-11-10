@@ -52,6 +52,12 @@ export const readHandlers = (ports: BoardPorts) => ({
 		const names = await machineNames(ports);
 		const everyone = ports.store.listProjects();
 		const counts = countTasks(ports);
+		// Colours follow the order projects were created in, archived ones included: a new project or an
+		// archived one never changes the colour of another.
+		const byCreation = [...everyone].sort(
+			// Stable sort: projects made in the same millisecond keep the list's prefix order.
+			(a, b) => a.createdAt.localeCompare(b.createdAt),
+		);
 		const shown = everyone.filter(
 			(project) => input?.includeArchived === true || !project.archivedAt,
 		);
@@ -71,7 +77,7 @@ export const readHandlers = (ports: BoardPorts) => ({
 					configured: ports.store.settingsConfigured(project.id),
 					machine: machineOf(ports, project.id, names),
 					archived,
-					colorIndex: everyone.indexOf(project),
+					colorIndex: byCreation.indexOf(project),
 					taskCount: counts.get(project.id) ?? 0,
 					...health,
 				};

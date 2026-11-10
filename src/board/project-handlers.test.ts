@@ -69,6 +69,24 @@ describe("projects: health, archive and colours", () => {
 		expect(second?.health?.detail).toContain("project link --project ZED");
 	});
 
+	it("colours projects by the order they were created, so a new project never recolours another", async () => {
+		const test = setup();
+		const before = (await test.handlers.projects({})).find(
+			(item) => item.prefix === "ABC",
+		)?.colorIndex;
+
+		// Later and alphabetically first: it takes the next colour, ABC keeps its own.
+		test.store.createProject({ prefix: "AAA", name: "Newer" });
+		const after = await test.handlers.projects({});
+
+		expect(after.find((item) => item.prefix === "ABC")?.colorIndex).toBe(
+			before,
+		);
+		expect(
+			after.find((item) => item.prefix === "AAA")?.colorIndex,
+		).toBeGreaterThan(before ?? 0);
+	});
+
 	it("leaves health off without a health service", async () => {
 		const test = setup();
 

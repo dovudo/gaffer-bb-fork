@@ -1,21 +1,22 @@
 // Sixteen clearly different project colours, readable on dark and light boards.
+// No yellow or amber: those mean "needs you" on the board, so a project never looks like an alarm.
 export const PROJECT_PALETTE: readonly string[] = [
 	"#3b82f6",
-	"#f97316",
 	"#10b981",
-	"#e11d48",
 	"#a855f7",
-	"#eab308",
+	"#e11d48",
 	"#06b6d4",
 	"#ec4899",
 	"#84cc16",
 	"#6366f1",
-	"#b45309",
 	"#14b8a6",
-	"#f43f5e",
+	"#f97316",
 	"#64748b",
-	"#22c55e",
 	"#c026d3",
+	"#0f766e",
+	"#22c55e",
+	"#f43f5e",
+	"#7c3aed",
 ];
 
 const GOLDEN_ANGLE = 137.508;

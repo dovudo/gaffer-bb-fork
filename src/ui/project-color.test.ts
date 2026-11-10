@@ -61,6 +61,15 @@ describe("projectColor", () => {
 		expect(projectColor(0)).toBe(PROJECT_PALETTE[0]);
 	});
 
+	it("has no yellow or amber, the colour of 'needs you'", () => {
+		for (const color of PROJECT_PALETTE) {
+			const [red = 0, green = 0, blue = 0] = rgbOf(color);
+
+			// Yellow/amber: strong red and green, weak blue.
+			expect(red > 180 && green > 120 && blue < 80).toBe(false);
+		}
+	});
+
 	it("is deterministic by index", () => {
 		expect(projectColor(23)).toBe(projectColor(23));
 	});
