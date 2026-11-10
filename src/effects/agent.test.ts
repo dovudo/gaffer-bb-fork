@@ -312,6 +312,19 @@ describe("investigate", () => {
 		expect(setup.store.listTaskThreads(setup.task.id)).toHaveLength(1);
 	});
 
+	it("does not hand the project runbook to the investigator; the builder gets it", async () => {
+		const setup = fakeAgentPorts();
+
+		setup.ports.settings = () => ({ ...fakeSettings, runbook: "Run make dev" });
+		await run(setup, EffectName.Investigate, { reason: "stuck" });
+		await run(setup, EffectName.Build);
+
+		expect(setup.spawned[0]?.prompt).not.toContain("Project runbook");
+		expect(setup.spawned[1]?.prompt).toContain(
+			"## Project runbook\n\nRun make dev",
+		);
+	});
+
 	it("says why when settings cannot be read", async () => {
 		const setup = fakeAgentPorts();
 		setup.ports.settings = notSet;

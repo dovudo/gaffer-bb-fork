@@ -103,6 +103,46 @@ describe("the interview over the board RPCs", () => {
 	});
 });
 
+describe("accepting the brief's runbook over the board RPC", () => {
+	const approveWith = async (acceptRunbook: boolean | undefined) => {
+		const { board, world, service, projectId } = wired();
+		const { id } = await board.handlers.intakeStart({
+			tracker: projectId,
+			text: "Send a daily report",
+		});
+
+		await service.idle();
+		proposeBrief(world.store, "thread-1", briefInput());
+
+		const brief = {
+			...briefInput(),
+			contract: { ...briefInput().contract, runbook: "Logs: /var/log/app" },
+		};
+		const { key } = await board.handlers.intakeApprove({
+			id,
+			brief,
+			...(acceptRunbook === undefined ? {} : { acceptRunbook }),
+		});
+
+		return { runbook: board.store.getSettings(projectId).runbook, key };
+	};
+
+	it("appends it when acceptRunbook is true", async () => {
+		const { runbook, key } = await approveWith(true);
+
+		expect(runbook).toMatch(
+			new RegExp(
+				`^## Added by interview ${key} \\d{4}-\\d{2}-\\d{2}\\n\\nLogs: /var/log/app$`,
+			),
+		);
+	});
+
+	it("leaves the project runbook alone when it is false or absent", async () => {
+		expect((await approveWith(false)).runbook).toBeNull();
+		expect((await approveWith(undefined)).runbook).toBeNull();
+	});
+});
+
 describe("the interview RPC inputs", () => {
 	it("accept only known fields and a brief without evaluator fields", () => {
 		const start = intakeContract.intakeStart.input;
