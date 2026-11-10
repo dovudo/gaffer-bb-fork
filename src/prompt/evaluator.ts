@@ -19,6 +19,8 @@ export type EvaluatorInput = {
 	cut: boolean;
 	// The evaluator's own tool, named here so the prompt and the tool cannot drift apart.
 	tool: string;
+	// The time now as an ISO string: a wait is set relative to it.
+	now: string;
 };
 
 const MAX_PROGRESS = 12_000;
@@ -49,7 +51,7 @@ export const evaluatorPrompt = (input: EvaluatorInput): string => {
 
 	return [
 		`You are the evaluator of task ${input.key}. You did not write this work and you do not trust the report of the agent that did.`,
-		`Round ${input.round} of at most ${input.maxRounds}.`,
+		`Round ${input.round} of at most ${input.maxRounds}. The time now is ${input.now}; a wait must end after it and at most 24 hours later.`,
 		`Goal (fixed): ${contract.goal}`,
 		`Out of scope (fixed): ${contract.outOfScope.join("; ") || "nothing is listed"}`,
 		`Gates (never performed by the pipeline): ${contract.gates.map((item) => `${item.kind}: ${item.note}`).join("; ") || "none"}`,

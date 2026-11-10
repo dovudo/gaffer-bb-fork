@@ -30,17 +30,20 @@ export const resultOf = (
 				goto: params.rework,
 			};
 		case "wait":
-			return params.wait === undefined
-				? parked("wait is not supported by this flow", decision)
-				: {
-						data: (latest) => ({
-							...counted(latest),
-							waitUntil: route.until,
-							waitFor: route.waitFor,
-							evalNext: `The wait is over: check ${route.waitFor}, update PROGRESS.md.`,
-						}),
-						goto: params.wait,
-					};
+			// The effect turns a wait into a hand-over before this when the flow has no waiting stage.
+			if (params.wait === undefined) {
+				throw new Error("a wait route needs the block's wait stage");
+			}
+
+			return {
+				data: (latest) => ({
+					...counted(latest),
+					waitUntil: route.until,
+					waitFor: route.waitFor,
+					evalNext: `The wait is over: check ${route.waitFor}, update PROGRESS.md.`,
+				}),
+				goto: params.wait,
+			};
 		case "human":
 			return parked(route.reason, decision);
 	}

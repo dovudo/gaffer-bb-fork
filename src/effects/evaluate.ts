@@ -140,6 +140,7 @@ export const evaluateEffectWith =
 						directory,
 						cut: data.evalCut ?? false,
 						tool: VERDICT_TOOL,
+						now: new Date().toISOString(),
 					}),
 				},
 			);

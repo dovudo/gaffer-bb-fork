@@ -13,6 +13,7 @@ const input = (over: Partial<EvaluatorInput> = {}): EvaluatorInput => ({
 	directory: "/wt/ABC-7.ai-review",
 	cut: false,
 	tool: "gaffer_verdict",
+	now: "2026-03-10T12:00:00.000Z",
 	...over,
 });
 
@@ -21,7 +22,9 @@ describe("evaluatorPrompt", () => {
 		const text = evaluatorPrompt(input());
 
 		expect(text).toContain("You are the evaluator of task ABC-7.");
-		expect(text).toContain("Round 2 of at most 6.");
+		expect(text).toContain(
+			"Round 2 of at most 6. The time now is 2026-03-10T12:00:00.000Z; a wait must end after it and at most 24 hours later.",
+		);
 		expect(text).toContain(
 			"Goal (fixed): Daily report is sent to the team at 09:00",
 		);
