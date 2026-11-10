@@ -9,10 +9,9 @@ export enum Autonomy {
 }
 
 // When a finished task waits for a person (ADR 0056): `always` is every task, `gated` only one with a gate.
-export enum HumanCheck {
-	Always = "always",
-	Gated = "gated",
-}
+export { HumanCheck } from "./human-check.js";
+
+import { HumanCheck } from "./human-check.js";
 
 // The longest project runbook, in characters; the prompts cut at it too.
 export const RUNBOOK_LIMIT = 8000;

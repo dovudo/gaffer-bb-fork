@@ -1,6 +1,6 @@
 import type { SettingsIssue } from "../board/ui.js";
 import { AutoApprove, Delivery } from "../settings/delivery.js";
-import { HumanCheck } from "../settings/schema.js";
+import { HumanCheck } from "../settings/human-check.js";
 import {
 	ATTEMPTS_FIELDS,
 	NULLABLE_FIELDS,
