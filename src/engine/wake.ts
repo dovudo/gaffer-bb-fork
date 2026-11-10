@@ -38,7 +38,6 @@ const isOver = (data: BoardData, now: number) => {
 };
 
 // Tasks whose pinned stage has a wake action (by the spec, never by the stage's name) and whose wait is over.
-// A task whose effect is still running is left alone.
 const dueTasks = (engine: Engine, cores: Task<BoardData>[], now: number) =>
 	cores.flatMap((core): Due[] => {
 		const link = engine.store.findByCoreTask(core.id);
@@ -49,7 +48,6 @@ const dueTasks = (engine: Engine, cores: Task<BoardData>[], now: number) =>
 		return core.flowName === FLOW_NAME &&
 			task &&
 			action &&
-			!core.effectName &&
 			isOver(core.data, now)
 			? [
 					{
@@ -63,9 +61,12 @@ const dueTasks = (engine: Engine, cores: Task<BoardData>[], now: number) =>
 			: [];
 	});
 
-// A person's click that came first, or a task that already left the stage, is not an error.
+// A person's click that came first, or a task that already left the stage, is not an error (the core's own
+// reasons are `stale` and `not-allowed`, the engine's gate says "is not allowed in <stage>").
 const benign = (reason: string) =>
-	reason.includes("stale") || reason.includes("is not allowed in");
+	reason.includes("stale") ||
+	reason.includes("not-allowed") ||
+	reason.includes("is not allowed in");
 
 // Under the project's key the task is read again: only a task still in the stage, idle, at the same counter and
 // with its wait still over (a newer verdict may have replaced it) is woken, through the stage's own action.
@@ -159,14 +160,18 @@ export const watchWakes = async (
 		try {
 			const error = await wakeOne(engine, item, now);
 
-			if (error === null) {
-				state.errors.delete(item.taskId);
-				state.retryAt.delete(item.taskId);
-			} else {
+			// A woken task is no longer due, so the next pass drops its error count with the others.
+			if (error !== null) {
 				await fail(engine, state, item, now, error);
 			}
 		} catch (error) {
-			await fail(engine, state, item, now, String(error)).catch(engine.onError);
+			await fail(
+				engine,
+				state,
+				item,
+				now,
+				error instanceof Error ? error.message : String(error),
+			).catch(engine.onError);
 		}
 	}
 };

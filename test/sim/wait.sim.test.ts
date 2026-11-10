@@ -1,3 +1,4 @@
+import { type CallAnswer, RejectReason } from "gaffer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { InterruptAt, MINUTE } from "./e2e-world.js";
 import {
@@ -613,9 +614,7 @@ describe("8. the waker's errors", () => {
 		expect(errors(x)).toHaveLength(5);
 		expect(errors(x)[4]).toContain("(5 of 5 in a row)");
 		expect(w.stageOf(key)).toBe("needs_human");
-		expect(w.dataOf(key).reason).toMatch(
-			/^cannot wake the task: .*core is down/,
-		);
+		expect(w.dataOf(key).reason).toBe("cannot wake the task: core is down");
 		expect(
 			w.systemOf(key).filter((body) => body.includes("cannot wake the task")),
 		).toHaveLength(1);
@@ -666,6 +665,32 @@ describe("8. the waker's errors", () => {
 
 		expect(w.stageOf(key)).toBe("working");
 		expect(errors(x)).toHaveLength(8);
+	});
+
+	it("a refusal of the call is an error, except one that only means someone was first", async () => {
+		const x = await open();
+		const { w, key } = x;
+		const { core } = w.v.engine;
+		const call = core.call;
+		let reason: string = RejectReason.Stale;
+
+		core.call = async (taskId, effect, options) =>
+			effect === "wakeNow"
+				? ({ ok: false, reason } as unknown as CallAnswer)
+				: call(taskId, effect, options);
+
+		await waitFor(x, MINUTE);
+		await w.time(MINUTE);
+		reason = RejectReason.NotAllowed;
+		await w.time(31_000);
+		expect(errors(x)).toEqual([]);
+		expect(w.stageOf(key)).toBe("waiting");
+
+		reason = "the core says no";
+		await w.time(31_000);
+		expect(errors(x)).toHaveLength(1);
+		expect(errors(x)[0]).toContain("wakeNow rejected (the core says no)");
+		expect(errors(x)[0]).toContain("(1 of 5 in a row)");
 	});
 
 	it("a task someone else moved is not an error", async () => {
