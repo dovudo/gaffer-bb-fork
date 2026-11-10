@@ -2,6 +2,7 @@ import { pinResolver, shownFailure, taskPinned } from "../engine/index.js";
 import { StageName } from "../flow/index.js";
 import type { Task } from "../store/index.js";
 import { columnOfStage } from "./columns.js";
+import { cycleOf } from "./cycle.js";
 import { commentView, revertOf, threadOf } from "./detail-parts.js";
 import { taskStageFields } from "./detail-stage.js";
 import { engineTaskOf, stageFor, stageOf } from "./engine-tasks.js";
@@ -31,6 +32,13 @@ export const detailOf = async (
 	const { store } = ports;
 	const core = await engineTaskOf(ports, task.id).catch(() => undefined);
 	const project = store.getProject(task.projectId);
+	const pinned = taskPinned(
+		store,
+		pinResolver(store, ports.engine()),
+		task,
+		core,
+	);
+	const cycle = cycleOf(ports, task, core, pinned);
 
 	return {
 		task: taskRowOf(store, task, core),
@@ -47,12 +55,7 @@ export const detailOf = async (
 			column: columnOfStage(blocker.stage),
 			source: "explicit" as const,
 		})),
-		effectError: core
-			? shownFailure(
-					taskPinned(store, pinResolver(store, ports.engine()), task, core),
-					core,
-				)
-			: null,
+		effectError: core ? shownFailure(pinned, core) : null,
 		adoptable:
 			stageOf(core) === StageName.NeedsHuman && Boolean(core?.data.branch),
 		tracker: project
@@ -63,6 +66,7 @@ export const detailOf = async (
 		thread: threadOf(store, task, core),
 		stopping: false,
 		tokenUsage: tokenUsageOf(ports, task, core),
+		...(cycle ? { cycle } : {}),
 		children: store
 			.listTasks({ projectId: task.projectId })
 			.filter((child) => child.parentTaskId === task.id)

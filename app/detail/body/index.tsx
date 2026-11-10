@@ -10,6 +10,7 @@ import { buildFeed } from "../../../src/ui/index.js";
 import { type Approval, TaskPrefixesContext } from "../../shared/index.js";
 import { ActivityFeed, CommentForm } from "../comments/index.js";
 import { ContractSection } from "../contract/index.js";
+import { CycleSection } from "../cycle/index.js";
 import { Description } from "../description/index.js";
 import { TaskHeader } from "../editors/index.js";
 import { PlanSection } from "../plan/index.js";
@@ -47,6 +48,7 @@ export const DetailBody = (props: {
 				attachments={detail.attachments}
 			/>
 			<StatusSections detail={detail} approval={props.approval} />
+			<CycleSection cycle={detail.cycle} actions={detail.actions} />
 			<ContractSection taskKey={task.key} />
 			<PlanSection taskKey={task.key} />
 			<ActionSections detail={detail} />

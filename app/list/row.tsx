@@ -2,6 +2,7 @@ import { memo } from "react";
 import type { BoardRow } from "../../src/board/ui.js";
 import { LabelChip, type SelectionProps } from "../shared/index.js";
 import { EpicChip } from "../task-card/index.js";
+import { CycleChip } from "./cycle-chip.js";
 import { RowButton } from "./row-button.js";
 import { useScrollIfSelected } from "./use-scroll-if-selected.js";
 
@@ -46,6 +47,7 @@ export const Row = memo(function Row(props: RowProps) {
 					<LabelChip key={label} label={label} />
 				))}
 			</span>
+			<CycleChip row={row} />
 			{row.ledger && row.ledger.attempt > 0 && (
 				<span className="w-8 shrink-0 text-right font-mono text-[11px] text-muted-foreground">
 					#{row.ledger.attempt}

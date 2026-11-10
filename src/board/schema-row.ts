@@ -2,6 +2,7 @@ import { z } from "zod";
 import { Priority, Stage } from "../store/index.js";
 import { Column } from "./columns.js";
 import { prView } from "./pr.js";
+import { cycleBrief } from "./schema-cycle.js";
 import { ledgerSummary } from "./schema-ledger.js";
 import { rowStageFields } from "./schema-stage.js";
 
@@ -55,6 +56,8 @@ export const boardRow = taskRow.extend({
 	tokenLimit: z.number().nullable().optional(),
 	// Absent from an older server.
 	effectError: effectError.optional(),
+	// The evaluator loop in short, for the list chip (ADR 0054); absent when the task has none.
+	cycle: cycleBrief.optional(),
 	epic: z.string().optional(),
 	progress: z.object({ done: z.number(), total: z.number() }).optional(),
 	blockedOn: z.array(z.string()).optional(),

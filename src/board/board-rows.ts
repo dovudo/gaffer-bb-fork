@@ -1,6 +1,7 @@
 import { pinResolver, shownFailure, taskPinned } from "../engine/index.js";
 import { Stage } from "../store/index.js";
 import { columnOfStage } from "./columns.js";
+import { briefOf, cycleOf } from "./cycle.js";
 import { rowStageOf } from "./detail-stage.js";
 import { engineTasks, stageFor, stageIdFor } from "./engine-tasks.js";
 import { ledgerOf } from "./ledger.js";
@@ -29,6 +30,7 @@ export const boardRows = async (
 			: undefined;
 
 		const row = taskRowOf(ports.store, task, core);
+		const cycle = cycleOf(ports, task, core, pinned);
 
 		return {
 			...row,
@@ -39,6 +41,7 @@ export const boardRows = async (
 			effectError: core ? shownFailure(pinned, core) : null,
 			stopping: false,
 			...tokenFields(ports, task, core),
+			...(cycle ? { cycle: briefOf(cycle) } : {}),
 			...(parentKey ? { epic: parentKey } : {}),
 			...(row.blockedBy.length > 0 ? { blockedOn: row.blockedBy } : {}),
 			...(children.length > 0

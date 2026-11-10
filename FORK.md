@@ -197,6 +197,15 @@ moved nothing (after one forced "Different approach required") or `maxRounds` (6
 its token slice (a third of the budget, else the setting `roundTokenLimit`, 3 000 000) is stopped and still judged.
 Flows to apply: `flows-proposed/ops.v4.flow.json`, `claude-sol.v8.flow.json`.
 
+### Ветка feat/pui: вид цикла оценщика (ADR 0054, `REPORT-pui.md`)
+
+The evaluator loop is now visible. `TaskDetail.cycle` (absent unless the pinned flow has an `evaluate` effect, the task
+has a contract and loop counters in its data) carries the round, `maxRounds` (from the evaluate params of the pinned
+spec), criteria passed, the history, stalled and drift counters, the evaluator's hint (400 characters), the wait and
+the stop reason. The detail panel gets a `Cycle` section above `Contract` (`app/detail/cycle/`), the list row a chip
+`r2/6 · 3/4` (`app/list/cycle-chip.tsx`, from `BoardRow.cycle`). Board cards are not touched. Formatting is in
+`src/ui/cycle.ts` and `src/ui/cycle-stop.ts`, the builder in `src/board/cycle.ts`. No data or setting is added.
+
 ### Ветка feat/p2: окно интервью для New task (ADR 0051, фаза 2 `docs/plans/autonomy-loop.md`, `REPORT-p2.md`)
 
 `New task` opens one window over the whole work area (`app/intake/`) and replaces the old New task form and the

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { prView } from "./pr.js";
+import { cycleView } from "./schema-cycle.js";
 import { reviewPacket, reviewRecord } from "./schema-review.js";
 import { column, effectError, ledgerSummary, taskRow } from "./schema-row.js";
 import { detailStageFields } from "./schema-stage.js";
@@ -117,6 +118,8 @@ export const taskDetail = z.object({
 	stopping: z.boolean(),
 	// Token use by thread (ADR 0044); absent from an older server.
 	tokenUsage: tokenUsage.optional(),
+	// The evaluator loop (ADR 0054); absent for a task without a contract or a flow without an evaluate stage.
+	cycle: cycleView.nullable().optional(),
 	children: z.array(
 		z.object({ key: z.string(), title: z.string(), status: z.string() }),
 	),
