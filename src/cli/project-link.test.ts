@@ -183,9 +183,56 @@ describe("settings set --machine", () => {
 			"host_server",
 		]);
 
-	it("warns, but sets the machine, when the linked bb project has no source there", async () => {
+	it("refuses, and changes nothing, when the linked bb project has no source there", async () => {
 		const cli = withProject(machineWith({ proj_personal: ["host_laptop"] }));
-		const result = await setMachine(cli);
+		const result = await cli.run([
+			"settings",
+			"set",
+			"--project",
+			"TPOPS",
+			"--reset",
+			"--machine",
+			"host_server",
+		]);
+
+		expect(result.exitCode).not.toBe(0);
+		expect(result.stderr).toContain("proj_personal");
+		expect(result.stderr).toContain("Nothing was changed");
+		expect(result.stderr).toContain("--force");
+		expect(cli.changes).toHaveLength(0);
+		expect(cli.store.getSettings(cli.project.id)?.machineId ?? null).not.toBe(
+			"host_server",
+		);
+	});
+
+	it("refuses when bb cannot say what the linked bb project has (it may be gone)", async () => {
+		const cli = withProject(machineWith({}));
+		const result = await cli.run([
+			"settings",
+			"set",
+			"--project",
+			"TPOPS",
+			"--reset",
+			"--machine",
+			"host_server",
+		]);
+
+		expect(result.exitCode).not.toBe(0);
+		expect(result.stderr).toContain("could not read the sources");
+	});
+
+	it("--force sets the machine anyway and still warns", async () => {
+		const cli = withProject(machineWith({ proj_personal: ["host_laptop"] }));
+		const result = await cli.json([
+			"settings",
+			"set",
+			"--project",
+			"TPOPS",
+			"--reset",
+			"--machine",
+			"host_server",
+			"--force",
+		]);
 
 		expect(result.body.settings.machineId).toBe("host_server");
 		expect(result.body.warning).toContain("proj_personal");

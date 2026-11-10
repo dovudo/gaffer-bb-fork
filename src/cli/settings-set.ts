@@ -1,5 +1,5 @@
 import { cliCommand } from "@get-bb/plugin-sdk";
-import { guarded, settingsCall } from "./errors.js";
+import { fail, guarded, settingsCall } from "./errors.js";
 import { reply } from "./format.js";
 import { JSON_OPTION, PROJECT_OPTION } from "./options.js";
 import { pickProject } from "./resolve.js";
@@ -39,12 +39,23 @@ export const settingsSet = (deps: CliDeps) => {
 					options["runbook-file"],
 				);
 				const patch = settingsPatchOf(options, runbookFile);
+				// Checked before anything is written: a machine the linked bb project has no source on would
+				// park every task of the project (ADR 0049); `--force` sets it anyway (the link may follow).
+				const warning = await machineWarning(deps, project, options.machine);
+
+				if (warning && !options.force) {
+					fail(
+						`${warning}. Nothing was changed.`,
+						"machine_mismatch",
+						"Link the project first (bb gaffer-bb project link …), or add --force to set the machine anyway.",
+					);
+				}
+
 				const settings = settingsCall(() =>
 					store.updateSettings(project.id, patch, options.reset),
 				);
 				changed();
 
-				const warning = await machineWarning(deps, project, options.machine);
 				const text = `Updated settings of project ${project.prefix}`;
 
 				return reply(

@@ -48,6 +48,9 @@ export const settingsFields = {
 		"bb host the repository, worktrees, checks and agents run on (bb machine list)",
 	),
 	"clear-machine": flag("Run the project on this machine"),
+	force: flag(
+		"Set --machine even when the linked bb project has no source on that machine",
+	),
 	preset: text("name", "Preset of the build agent"),
 	"clear-preset": flag("Unset the preset"),
 	"investigate-model": text("id", "Model of the investigate thread"),
