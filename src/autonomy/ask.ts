@@ -3,17 +3,10 @@ import { CommentKind, type Task } from "../store/index.js";
 
 export const ASK_EFFECT = "ask";
 
-// A question travels in the task's data, a comment, the reason on the card and a push: a runaway agent (or
-// hostile text it was fed) must not make those arbitrarily long. Longer text is cut and says so.
-export const MAX_QUESTION = 2000;
+export { clipQuestion, MAX_QUESTION } from "./clip.js";
 
-export const clipQuestion = (text: string, limit = MAX_QUESTION): string => {
-	if (text.length <= limit) {
-		return text;
-	}
+import { clipQuestion, MAX_QUESTION } from "./clip.js";
 
-	return `${text.slice(0, limit)}… [truncated: ${text.length - limit} chars]`;
-};
 export const QUEUED = "is already on its way to a person";
 
 type Asker = { comment: string; authorName: string; threadId: string };

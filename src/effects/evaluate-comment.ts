@@ -35,6 +35,8 @@ type Input = {
 	route: Route;
 	verdict: Verdict;
 	after: Contract;
+	// The question this verdict put to the owner (ADR 0057), when it did.
+	asked?: { id: number; blocking: boolean; text: string } | null;
 	// Who judged when it was not the first candidate, and why the earlier ones did not.
 	substitute: string;
 };
@@ -49,6 +51,11 @@ export const evaluationComment = (input: Input): string => {
 		...(report.drift === Drift.None
 			? []
 			: [`Drift (${report.drift}): ${report.driftNote ?? "see the criteria"}`]),
+		...(input.asked
+			? [
+					`Question #${input.asked.id} for the owner (${input.asked.blocking ? "blocks the task" : "does not block, the work goes on"}): ${input.asked.text}`,
+				]
+			: []),
 		...(input.route.to === "rework" ? [`Next: ${input.route.next}`] : []),
 	];
 

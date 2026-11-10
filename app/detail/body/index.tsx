@@ -14,6 +14,7 @@ import { CycleSection } from "../cycle/index.js";
 import { Description } from "../description/index.js";
 import { TaskHeader } from "../editors/index.js";
 import { PlanSection } from "../plan/index.js";
+import { QuestionsSection } from "../questions/index.js";
 import { Section } from "../section/index.js";
 import { StepsSection } from "../steps/index.js";
 import { ActionSections } from "./action-sections.js";
@@ -49,6 +50,7 @@ export const DetailBody = (props: {
 			/>
 			<StatusSections detail={detail} approval={props.approval} />
 			<CycleSection cycle={detail.cycle} actions={detail.actions} />
+			<QuestionsSection taskKey={task.key} />
 			<ContractSection taskKey={task.key} />
 			<PlanSection taskKey={task.key} />
 			<ActionSections detail={detail} />

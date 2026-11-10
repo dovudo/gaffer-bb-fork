@@ -2,6 +2,7 @@ import { type BbPluginApi, defineCli } from "@get-bb/plugin-sdk";
 import { getRuntime, isReady } from "../core/index.js";
 import { CHANGED_CHANNEL } from "../engine/index.js";
 import { actionCommands } from "./actions.js";
+import { answerCommand } from "./answer.js";
 import { askCommand } from "./ask.js";
 import { commentCommand } from "./comments.js";
 import { contractCommands } from "./contract.js";
@@ -31,6 +32,7 @@ export const cliSpec = (deps: CliDeps) =>
 			comment: commentCommand(deps),
 			...contractCommands(deps),
 			ask: askCommand(deps),
+			answer: answerCommand(deps),
 			...actionCommands(deps),
 			plan: planCreate(deps),
 			"plan-show": planShow(deps),

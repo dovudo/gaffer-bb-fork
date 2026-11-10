@@ -27,6 +27,11 @@ const noopStore: PortStore = {
 	getVerdictData: () => undefined,
 	armVerdict: () => {},
 	clearVerdict: () => {},
+	addOwnerQuestion: () => {
+		throw new Error("no store");
+	},
+	listOwnerQuestions: () => [],
+	answerOpenBlocking: () => 0,
 };
 
 export const noopPorts: Ports = {

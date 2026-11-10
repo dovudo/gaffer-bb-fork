@@ -6,6 +6,7 @@ import { rowStageOf } from "./detail-stage.js";
 import { engineTasks, stageFor, stageIdFor } from "./engine-tasks.js";
 import { ledgerOf } from "./ledger.js";
 import { prOf } from "./pr.js";
+import { questionCounts, questionFields } from "./question-counts.js";
 import { taskRowOf } from "./rows.js";
 import type { BoardRow } from "./schema-row.js";
 import { tokenFields } from "./token-fields.js";
@@ -20,6 +21,7 @@ export const boardRows = async (
 	const cores = await engineTasks(ports);
 	const keyOf = new Map(tasks.map((task) => [task.id, task.key]));
 	const resolver = pinResolver(ports.store, ports.engine());
+	const questions = questionCounts(ports.store.listOpenQuestions());
 
 	return tasks.map((task) => {
 		const core = cores.get(task.id);
@@ -32,11 +34,17 @@ export const boardRows = async (
 
 		const row = taskRowOf(ports.store, task, core);
 		const cycle = cycleOf(ports, task, core, pinned);
+		const stageFields = rowStageOf(pinned, stageIdFor(task, core));
 
 		return {
 			...row,
 			column: columnOfStage(stageFor(task, core)),
-			...rowStageOf(pinned, stageIdFor(task, core)),
+			...stageFields,
+			...questionFields(
+				questions.get(task.id),
+				stageFields.stage,
+				stageFields.attention,
+			),
 			ledger: ledgerOf(core),
 			pr: prOf(core),
 			waiting: waitingOf(pinned, core),

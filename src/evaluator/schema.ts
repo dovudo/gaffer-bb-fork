@@ -38,6 +38,12 @@ export const verdict = z.strictObject({
 		.nullable()
 		.default(null)
 		.describe("For owner: one concrete action or question for the person"),
+	blocking: z
+		.boolean()
+		.default(true)
+		.describe(
+			"For owner: true (default) when the work cannot go on without the answer and the task stops for the person; false when the remaining criteria can go on, so the question joins the owner's queue and you also give `next` naming the criteria still to do",
+		),
 	gate: z
 		.boolean()
 		.default(false)

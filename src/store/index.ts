@@ -7,6 +7,7 @@ import { flowMigrationFunctions } from "./flow-migrations.js";
 import { flowVersionFunctions } from "./flow-versions.js";
 import { intakeFunctions } from "./intake.js";
 import { labelFunctions } from "./labels.js";
+import { ownerQuestionFunctions } from "./owner-questions.js";
 import { planFunctions } from "./plans.js";
 import { presetFunctions } from "./presets.js";
 import { projectFunctions } from "./projects.js";
@@ -18,6 +19,12 @@ import { threadFunctions } from "./threads.js";
 import { verdictFunctions } from "./verdicts.js";
 
 export type { IntakePatch, IntakeRow } from "./intake.js";
+export {
+	type NewQuestion,
+	type OpenQuestion,
+	type OwnerQuestion,
+	QuestionSource,
+} from "./owner-questions.js";
 export { isInvalidSettings } from "./settings-error.js";
 export { migrations } from "./sql.js";
 export {
@@ -50,6 +57,7 @@ export const createStore = (db: Database.Database) => {
 		...contractFunctions(db),
 		...verdictFunctions(db),
 		...intakeFunctions(db),
+		...ownerQuestionFunctions(db),
 		...labelFunctions(db),
 		...commentFunctions(db),
 		...presetFunctions(db),

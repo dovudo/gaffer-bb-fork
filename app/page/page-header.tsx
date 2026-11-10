@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo } from "react";
-import { needsYou } from "../../src/ui/index.js";
+import { needsYou, questionCount } from "../../src/ui/index.js";
 import { Header } from "./header.js";
 import type { PageHeaderProps } from "./types-header.js";
 
@@ -8,6 +8,8 @@ export const PageHeader = (props: PageHeaderProps): ReactNode => {
 	const { page, data, taskKey } = props;
 	const { board, layout, activity, filters, rows } = data;
 	const waiting = useMemo(() => (rows ?? []).filter(needsYou).length, [rows]);
+
+	const questions = useMemo(() => questionCount(rows ?? []), [rows]);
 
 	return (
 		<Header
@@ -25,6 +27,7 @@ export const PageHeader = (props: PageHeaderProps): ReactNode => {
 			newTaskOpen={props.newTask.open}
 			screen={props.screen}
 			needsYou={waiting}
+			questions={questions}
 		/>
 	);
 };

@@ -5,7 +5,10 @@ import { EVALUATOR_PRESET, VERDICT_TOOL, type Verdict } from "./types.js";
 import { judge } from "./validate.js";
 
 export type VerdictStore = ContractReader &
-	Pick<Store, "getThread" | "getVerdictData" | "saveVerdictBody">;
+	Pick<
+		Store,
+		"getThread" | "getVerdictData" | "saveVerdictBody" | "listOwnerQuestions"
+	>;
 
 export type Submitted =
 	| { ok: true; verdict: Verdict }
@@ -51,7 +54,13 @@ export const submitVerdict = (
 		return refused("the task has no contract to judge");
 	}
 
-	const judged = judge(before, input, context.data, now);
+	const judged = judge(
+		before,
+		input,
+		context.data,
+		now,
+		store.listOwnerQuestions(link.taskId),
+	);
 
 	if (!judged.ok) {
 		return refused(

@@ -2,7 +2,7 @@ import { anchorBlock, type Contract } from "../contract/index.js";
 import { RUNBOOK_LIMIT } from "../settings/schema.js";
 import type { Comment, Project, Task } from "../store/index.js";
 import { progressRules } from "./autonomy.js";
-import { type Round, roundSection } from "./round.js";
+import { answersText, type Round, roundSection } from "./round.js";
 
 export type SeedInput = {
 	task: Task;
@@ -47,6 +47,9 @@ export const seedPrompt = (input: SeedInput) => {
 			: []),
 		...(input.round
 			? [section("This round", roundSection(input.round, input.contract))]
+			: []),
+		...(answersText(input.round?.answers)
+			? [section("Answers from the owner", answersText(input.round?.answers))]
 			: []),
 		section(
 			"Description",

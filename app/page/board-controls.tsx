@@ -19,6 +19,7 @@ export const BoardControls = (props: BoardControlsProps): ReactNode => (
 			labels={props.labels}
 			search={props.search}
 			needsYou={props.needsYou}
+			questions={props.questions ?? 0}
 		/>
 		{props.tracker !== null && (
 			<NewTask open={props.newTaskOpen} onToggle={props.onNewTask} />

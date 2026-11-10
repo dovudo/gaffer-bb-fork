@@ -245,6 +245,18 @@ fallback when the contract has no runbook of its own. A project without a runboo
 default) and then appends the brief's `contract.runbook` under `## Added by interview <KEY> <date>` when the project
 runbook does not already contain it.
 
+### Ветка feat/p6: очередь вопросов владельцу (ADR 0057, фаза 6 `docs/plans/autonomy-loop.md`, `REPORT-p6.md`)
+
+Таблица `owner_questions` (миграция 21, последняя в `src/store/sql.ts`). `ask <KEY> --question ... --non-blocking`
+записывает вопрос и не паркует задачу; без флага `ask` прежний. Вердикт оценщика `owner` получает `blocking`
+(по умолчанию `true`): `false` кладёт вопрос в очередь и цикл идёт дальше по оставшимся критериям. `gaffer_verdict`
+отказывает в `done`, пока есть неотвеченный блокирующий вопрос или вопрос, называющий по id непройденный критерий.
+Ответ: RPC `questionAnswer`, CLI `answer <KEY> --question-id N --text ...`; уходит в живой тред сборщика (по ролям
+стадии из закреплённого spec), для блокирующего вопроса припаркованной задачи возобновляет её действием `answer`, иначе
+читается в стартовой подсказке следующего круга (раздел `Answers from the owner`, без ответов подсказка не меняется).
+Неблокирующие вопросы уходят одной сводкой не чаще раза в 6 часов (`src/notify/questions.ts`). В панели задачи раздел
+`Questions`, в полосе фильтров чип `Questions: N`; у строки доски `openQuestions`, блокирующий вопрос даёт `attention`.
+
 ## Сборка и перезагрузка
 
 ```sh

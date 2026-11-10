@@ -51,6 +51,9 @@ export type PortStore = Pick<
 	| "getVerdictData"
 	| "armVerdict"
 	| "clearVerdict"
+	| "addOwnerQuestion"
+	| "listOwnerQuestions"
+	| "answerOpenBlocking"
 >;
 
 // What the planner needs from the plugin: its models in order of preference, what bb offers, the task limit.

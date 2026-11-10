@@ -3,10 +3,12 @@ import { readContract, recordEvaluation } from "../contract/index.js";
 import {
 	decide,
 	limitedWait,
+	Outcome,
 	type Route,
 	VERDICT_TOOL,
 } from "../evaluator/index.js";
 import type { BoardData } from "../flow/index.js";
+import { recordEvaluatorQuestion } from "../owner-questions/record.js";
 import { evaluatorPrompt } from "../prompt/index.js";
 import { substituteLine } from "./ai-review-run.js";
 import { reviewDirOf } from "./ai-review-steps.js";
@@ -147,6 +149,7 @@ export const evaluateEffectWith =
 						tool: VERDICT_TOOL,
 						now: new Date().toISOString(),
 						projectRunbook: settings.runbook,
+						questions: ports.store.listOwnerQuestions(data.taskId),
 					}),
 				},
 			);
@@ -185,6 +188,21 @@ export const evaluateEffectWith =
 					`the verdict does not fit the contract any more: ${recorded.errors.join("; ")}`,
 				);
 			}
+
+			// An `owner` verdict, blocking or not, is kept in the owner's queue (ADR 0057); a replay keeps the row.
+			const asked =
+				reply.verdict.verdict === Outcome.Owner && reply.verdict.question
+					? await run.step("evaluate: owner question", async () => {
+							const row = recordEvaluatorQuestion(
+								ports.store,
+								data.taskId,
+								reply.verdict.question ?? "",
+								reply.verdict.blocking,
+							);
+
+							return { id: row.id, blocking: row.blocking, text: row.question };
+						})
+					: null;
 
 			const decision = decide({
 				before,
@@ -225,6 +243,7 @@ export const evaluateEffectWith =
 					route,
 					verdict: reply.verdict,
 					after: recorded.contract,
+					asked,
 					substitute:
 						reply.replaced.length > 0
 							? substituteLine(reply.reviewer, reply.replaced)

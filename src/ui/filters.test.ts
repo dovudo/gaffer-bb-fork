@@ -79,6 +79,7 @@ it("activeChips lists only the set filters", () => {
 			epic: "BBP-9",
 			projects: [],
 			attention: false,
+			questions: false,
 		}),
 	).toEqual([
 		{ kind: "priority", value: "high" },
@@ -97,6 +98,7 @@ it("clearFilters resets everything", () => {
 		epic: null,
 		projects: [],
 		attention: false,
+		questions: false,
 	});
 });
 

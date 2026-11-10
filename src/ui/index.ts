@@ -35,6 +35,7 @@ export { prChipText, prStateText, stageCaption } from "./pr-text.js";
 export { PRIORITIES } from "./priorities.js";
 export { PROJECT_PALETTE, projectColor } from "./project-color.js";
 export * from "./projects.js";
+export * from "./questions.js";
 export { relativeTime } from "./relative-time.js";
 export * from "./route.js";
 export { flipDeltas, mergeRows, statusChanges } from "./row-diff.js";

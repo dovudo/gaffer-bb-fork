@@ -8,7 +8,8 @@ export const isFiltered = (filters: Filters) =>
 	filters.epic !== null ||
 	filters.hideClosed ||
 	filters.projects.length > 0 ||
-	filters.attention;
+	filters.attention ||
+	filters.questions;
 
 export const labelsOf = (rows: readonly BoardRow[] | null) =>
 	[...new Set((rows ?? []).flatMap((row) => row.labels))].sort();

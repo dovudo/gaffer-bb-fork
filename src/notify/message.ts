@@ -1,7 +1,7 @@
 import type { Message, Pending } from "./types.js";
 
 const BODY_LIMIT = 180;
-const BOARD = "/plugins/gaffer-bb";
+export const BOARD = "/plugins/gaffer-bb";
 
 export const taskLink = (key: string) =>
 	`${BOARD}/task/${encodeURIComponent(key)}`;

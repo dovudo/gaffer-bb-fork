@@ -5,8 +5,52 @@ import {
 	PROGRESS_FILE,
 } from "./autonomy.js";
 
-// A fresh builder round: its number and what the evaluator asked for (ADR 0052).
-export type Round = { number: number; next: string | null };
+// An answer the owner gave to a question of this task (ADR 0057).
+export type OwnerAnswer = { id: number; question: string; answer: string };
+
+// A fresh builder round: its number and what the evaluator asked for (ADR 0052). `answers`: what the owner
+// answered so far; absent or empty gives no section and a prompt byte for byte as before.
+export type Round = {
+	number: number;
+	next: string | null;
+	answers?: OwnerAnswer[];
+};
+
+const MAX_ANSWERS = 10;
+const MAX_QUESTION_SHOWN = 300;
+const MAX_ANSWER_SHOWN = 1500;
+
+const clipText = (text: string, limit: number) =>
+	text.length <= limit ? text : `${text.slice(0, limit)}...`;
+
+// The owner's answers for a fresh round, newest last: a fresh round has no memory, so every answer so far
+// stays in the prompt (the most recent few, each cut). Unanswered questions give nothing.
+export const ownerAnswersOf = (
+	questions: readonly {
+		id: number;
+		question: string;
+		answer: string | null;
+	}[],
+): OwnerAnswer[] =>
+	questions
+		.flatMap((item) =>
+			item.answer === null
+				? []
+				: [{ id: item.id, question: item.question, answer: item.answer }],
+		)
+		.slice(-MAX_ANSWERS);
+
+// The prompt section `Answers from the owner`; empty text when there are none (the caller adds no section).
+export const answersText = (answers: readonly OwnerAnswer[] | undefined) =>
+	!answers || answers.length === 0
+		? ""
+		: [
+				"The owner answered these questions. They are decisions: use them and do not ask again.",
+				...answers.map(
+					(item) =>
+						`- Question #${item.id}: ${clipText(item.question, MAX_QUESTION_SHOWN)}\n  Answer: ${clipText(item.answer, MAX_ANSWER_SHOWN)}`,
+				),
+			].join("\n");
 
 const todo = (value: Contract) =>
 	value.criteria

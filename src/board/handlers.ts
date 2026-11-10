@@ -7,6 +7,7 @@ import { importHandlers } from "./import-handlers.js";
 import { intakeHandlers } from "./intake-handlers.js";
 import { linkHandlers } from "./link-handlers.js";
 import { planHandlers } from "./plan-handlers.js";
+import { questionHandlers } from "./question-handlers.js";
 import { readHandlers } from "./reads.js";
 import { realProject } from "./real-project.js";
 import { relationHandlers } from "./relations.js";
@@ -40,6 +41,7 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...taskContractHandlers(ports),
 		...link,
 		...intake,
+		...questionHandlers(ports),
 		planCreate: realProject(plans.planCreate),
 		projectLink: realProject(link.projectLink),
 		intakeStart: realProject(intake.intakeStart),

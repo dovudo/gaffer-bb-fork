@@ -10,6 +10,8 @@ export interface Filters {
 	projects: readonly string[];
 	// Only the cards that wait on a person (needsYou).
 	attention: boolean;
+	// Only the cards with a question that waits for the owner (ADR 0057).
+	questions: boolean;
 }
 
 export type FilterKind =
@@ -18,7 +20,8 @@ export type FilterKind =
 	| "hideClosed"
 	| "epic"
 	| "project"
-	| "attention";
+	| "attention"
+	| "questions";
 
 export interface ActiveChip {
 	kind: FilterKind;
@@ -35,6 +38,8 @@ export interface FilterRow {
 	stage: string;
 	// The stage waits on a person (server-side, by the task's pin).
 	attention: boolean;
+	// Questions to the owner that wait on this card (ADR 0057); absent from an older server.
+	openQuestions?: number | undefined;
 	priority: Priority | string;
 	labels: readonly string[];
 	epic?: string | undefined;

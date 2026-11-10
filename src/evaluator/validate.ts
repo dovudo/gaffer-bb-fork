@@ -6,6 +6,7 @@ import {
 } from "../contract/index.js";
 import { mentions } from "./mentions.js";
 import { movedNothing, openIds } from "./progress.js";
+import { type OpenQuestion, openQuestionProblems } from "./questions.js";
 import { verdict } from "./schema.js";
 import {
 	Drift,
@@ -52,8 +53,11 @@ const waitProblems = (input: Verdict, now: number): string[] => {
 	return problems;
 };
 
-const doneProblems = (after: Contract): string[] =>
-	after.criteria
+const doneProblems = (
+	after: Contract,
+	open: readonly OpenQuestion[],
+): string[] => [
+	...after.criteria
 		.filter((item) =>
 			item.check.kind === CheckKind.Owner
 				? item.status === CriterionStatus.Failed
@@ -62,7 +66,9 @@ const doneProblems = (after: Contract): string[] =>
 		.map(
 			(item) =>
 				`done is refused: ${item.id} is ${item.status}. done needs every criterion passed; use continue and name ${item.id} in next`,
-		);
+		),
+	...openQuestionProblems(after, open),
+];
 
 const continueProblems = (
 	input: Verdict,
@@ -106,6 +112,8 @@ export const judge = (
 	input: unknown,
 	context: RoundContext,
 	now: number,
+	// The task's unanswered questions to the owner (ADR 0057); done is refused while they stand in its way.
+	open: readonly OpenQuestion[] = [],
 ): Judged => {
 	const parsed = verdict.safeParse(input);
 
@@ -144,7 +152,7 @@ export const judge = (
 	}
 
 	if (report.verdict === Outcome.Done) {
-		errors.push(...doneProblems(applied.contract));
+		errors.push(...doneProblems(applied.contract, open));
 	}
 
 	if (report.verdict === Outcome.Continue) {
@@ -157,6 +165,17 @@ export const judge = (
 
 	if (report.verdict === Outcome.Owner && !report.question) {
 		errors.push("owner needs question: one concrete action or question");
+	}
+
+	// A question that does not block is a round that goes on (ADR 0057): the builder needs its instructions.
+	if (report.verdict === Outcome.Owner && !report.blocking) {
+		errors.push(
+			...(report.next
+				? continueProblems(report, before, applied.contract, context)
+				: [
+						"owner with blocking false needs next: the builder goes on with the other criteria, name the ids still to do (or set blocking true to stop the task)",
+					]),
+		);
 	}
 
 	return errors.length > 0

@@ -112,7 +112,11 @@ const sendBack = (input: Input): Decision => {
 export const decide = (input: Input): Decision => {
 	const { verdict, after, data } = input;
 
-	if (verdict.verdict === Outcome.Continue) {
+	// A question that does not block goes to the owner's queue and the round goes on as a continue (ADR 0057).
+	if (
+		verdict.verdict === Outcome.Continue ||
+		(verdict.verdict === Outcome.Owner && !verdict.blocking)
+	) {
 		return sendBack(input);
 	}
 

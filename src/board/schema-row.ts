@@ -54,6 +54,8 @@ export const boardRow = taskRow.extend({
 	// Set while the task waits for a time (ADR 0053); absent from an older server.
 	waiting: waitingView.optional(),
 	stopping: z.boolean(),
+	// Questions to the owner that wait for an answer (ADR 0057); absent from an older server.
+	openQuestions: z.number().int().min(0).optional(),
 	// Tokens the task's Gaffer-launched threads used, and the limit that applies; null before any report.
 	tokens: z.number().nullable().optional(),
 	tokenLimit: z.number().nullable().optional(),

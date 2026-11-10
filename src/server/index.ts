@@ -14,6 +14,7 @@ import {
 	modeOf,
 	NOTIFY_SETTINGS,
 } from "../notify/index.js";
+import { digestQuestions } from "../owner-questions/index.js";
 import { PR_WATCH_SETTINGS, prWatchConfig } from "../pr/index.js";
 import { hostContract } from "../remote/contract.js";
 import { type HostCall, remoteMachines } from "../remote/index.js";
@@ -66,6 +67,8 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		mode: async () => modeOf((await settings.get()).notify),
 		now: Date.now,
 		warn,
+		// The owner's unanswered non-blocking questions go out as one digest (ADR 0057).
+		questions: () => digestQuestions(store),
 	});
 	// The same handlers as bb's thread events (events.ts), for the sweep's recovered idle events.
 	const lifecycle = lifecycleHandlers({

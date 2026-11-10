@@ -20,6 +20,8 @@ export interface BoardControlsProps {
 	newTaskOpen: boolean;
 	// Cards that wait on a person, over every row of the board.
 	needsYou: number;
+	// Questions that wait for the owner over every row of the board (ADR 0057).
+	questions?: number;
 	trackers: readonly Tracker[] | null;
 }
 

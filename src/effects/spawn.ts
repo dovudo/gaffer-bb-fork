@@ -2,6 +2,7 @@ import { readContract } from "../contract/index.js";
 import {
 	autonomyRules,
 	BUILDER_ROLE,
+	ownerAnswersOf,
 	type Round,
 	seedPrompt,
 } from "../prompt/index.js";
@@ -11,6 +12,16 @@ import { linkProblem } from "./link-guard.js";
 import type { Ports } from "./ports.js";
 import { messageOf, type Run, say } from "./say.js";
 import { spawnTarget } from "./target.js";
+
+// The owner's answers to this task's questions join a fresh round's prompt (ADR 0057); none, no change.
+const withAnswers = (
+	round: Round,
+	questions: Parameters<typeof ownerAnswersOf>[0],
+): Round => {
+	const answers = ownerAnswersOf(questions);
+
+	return answers.length === 0 ? round : { ...round, answers };
+};
 
 export type Spawned = { threadId: string } | { error: string };
 
@@ -75,7 +86,14 @@ export const spawnAgent = async (
 					...(options.builder && settings.runbook
 						? { runbook: settings.runbook }
 						: {}),
-					...(options.round ? { round: options.round } : {}),
+					...(options.round
+						? {
+								round: withAnswers(
+									options.round,
+									store.listOwnerQuestions(task.id),
+								),
+							}
+						: {}),
 				}),
 				worktreePath: target.worktreePath,
 				hostId,

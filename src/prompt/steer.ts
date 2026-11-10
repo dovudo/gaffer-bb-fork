@@ -43,3 +43,12 @@ export const reworkReason = (latestUserComment: string | undefined) =>
 
 export const rebuildReason = (previous: string | null | undefined) =>
 	`rebuild with context: ${previous ?? "none"}`;
+
+const MAX_SHOWN = 300;
+
+// Sent to the live builder thread when the owner answers one of its non-blocking questions (ADR 0057).
+export const ownerAnswerText = (
+	question: { id: number; question: string },
+	answer: string,
+) =>
+	`The owner answered your question #${question.id} (${question.question.length <= MAX_SHOWN ? question.question : `${question.question.slice(0, MAX_SHOWN)}...`}): ${answer}\nUse it for the work that depended on it and go on with your task.`;

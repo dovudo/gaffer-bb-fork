@@ -122,7 +122,30 @@ export const openMarks = (db: Database.Database) => {
 		).run();
 	};
 
-	return { get, put, pending, forget, baselined, baseline };
+	// Small facts of the plugin's own, kept by name: the question digest's times (ADR 0057).
+	const meta = (name: string): string | undefined => {
+		const row = db
+			.prepare("SELECT value FROM gaffer_notify_meta WHERE name = ?")
+			.get(name);
+
+		return row === undefined
+			? undefined
+			: z.object({ value: z.string() }).parse(row).value;
+	};
+
+	const setMeta = (name: string, value: string | undefined) => {
+		if (value === undefined) {
+			db.prepare("DELETE FROM gaffer_notify_meta WHERE name = ?").run(name);
+
+			return;
+		}
+
+		db.prepare(
+			"INSERT OR REPLACE INTO gaffer_notify_meta (name, value) VALUES (?, ?)",
+		).run(name, value);
+	};
+
+	return { get, put, pending, forget, baselined, baseline, meta, setMeta };
 };
 
 export type Marks = ReturnType<typeof openMarks>;

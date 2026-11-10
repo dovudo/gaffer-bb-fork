@@ -5,6 +5,7 @@ import { importContract } from "./contract-import.js";
 import { intakeContract } from "./contract-intake.js";
 import { linkContract } from "./contract-link.js";
 import { planContract } from "./contract-plan.js";
+import { questionContract } from "./contract-questions.js";
 import { taskContractContract } from "./contract-task.js";
 import * as input from "./inputs.js";
 import { runActionInput } from "./inputs-flow.js";
@@ -67,4 +68,5 @@ export const rpcContract = defineRpcContract({
 	...taskContractContract,
 	...linkContract,
 	...intakeContract,
+	...questionContract,
 });

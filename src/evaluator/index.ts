@@ -1,6 +1,10 @@
 export { type Decision, decide, nextWithRevert, type Route } from "./decide.js";
 export { mentions } from "./mentions.js";
 export { movedNothing, openIds, passedIds } from "./progress.js";
+export {
+	type OpenQuestion,
+	openQuestionProblems,
+} from "./questions.js";
 export { verdict } from "./schema.js";
 export {
 	contextText,

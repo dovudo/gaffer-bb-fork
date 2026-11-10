@@ -1,8 +1,13 @@
 import type Database from "better-sqlite3";
 import { type Mark, MarkState, openMarks } from "./marks.js";
 import { messageOf } from "./message.js";
+import {
+	DIGEST_EVERY_MS,
+	type OpenQuestionRef,
+	questionsMessage,
+} from "./questions.js";
 import { announces, type Notice, noticeOf } from "./stages.js";
-import type { NotifyMode, Pending, Send } from "./types.js";
+import { NotifyMode, type Pending, type Send } from "./types.js";
 
 export const WINDOW_MS = 60_000;
 export const MAX_ATTEMPTS = 3;
@@ -25,7 +30,13 @@ export type NotifierDeps = {
 	now: () => number;
 	warn: (message: string) => void;
 	windowMs?: number;
+	// The unanswered non-blocking questions to the owner, oldest first (ADR 0057); absent sends no digest.
+	questions?: () => OpenQuestionRef[];
 };
+
+const FIRST_SEEN = "questions_first_seen";
+const SENT_AT = "questions_sent_at";
+const RETRY_AT = "questions_retry_at";
 
 const noticeFor = (seen: Seen) => noticeOf(seen.stage, seen.attention);
 
@@ -137,6 +148,56 @@ export const createNotifier = (deps: NotifierDeps) => {
 		}
 	};
 
+	// The digest of the owner's open questions (ADR 0057): they accumulate for one window, go out as one message,
+	// and the next one goes no sooner than DIGEST_EVERY_MS after it. Tasks that are done or gone are left out.
+	// Times live in the marks' meta table, so a restart neither repeats nor loses the wait.
+	const digest = async (seen: Seen[], mode: NotifyMode) => {
+		const read = deps.questions;
+
+		if (!read || mode === NotifyMode.Off) {
+			return;
+		}
+
+		const live = new Map(
+			seen
+				.filter((item) => item.stage !== "done" && item.stage !== "canceled")
+				.map((item) => [item.taskId, item]),
+		);
+		const open = read().filter((ref) => live.has(ref.taskId));
+		const now = deps.now();
+
+		if (open.length === 0) {
+			marks.setMeta(FIRST_SEEN, undefined);
+
+			return;
+		}
+
+		const first = Number(marks.meta(FIRST_SEEN) ?? now);
+
+		marks.setMeta(FIRST_SEEN, String(first));
+
+		const last = marks.meta(SENT_AT);
+		const retry = Number(marks.meta(RETRY_AT) ?? 0);
+
+		if (
+			now - first < windowMs ||
+			retry > now ||
+			(last !== undefined && now - Number(last) < DIGEST_EVERY_MS)
+		) {
+			return;
+		}
+
+		try {
+			await deps.send(questionsMessage(open));
+			marks.setMeta(SENT_AT, String(now));
+			marks.setMeta(FIRST_SEEN, undefined);
+			marks.setMeta(RETRY_AT, undefined);
+		} catch (error) {
+			deps.warn(`notify: could not send the question digest: ${String(error)}`);
+			marks.setMeta(RETRY_AT, String(now + windowMs));
+		}
+	};
+
 	return {
 		// Called by the projection pass for every task, each pass.
 		task: (item: Seen) => {
@@ -181,6 +242,7 @@ export const createNotifier = (deps: NotifierDeps) => {
 
 			marks.forget(seen.map((item) => item.taskId));
 			await flush(seen, mode);
+			await digest(seen, mode);
 		},
 	};
 };

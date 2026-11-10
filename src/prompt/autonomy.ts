@@ -11,6 +11,10 @@ export const isTaskKey = (value: unknown): value is string =>
 export const askCommand = (taskKey: string) =>
 	`bb gaffer-bb ask ${taskKey} --question "<one clear question>"`;
 
+// A question the work does not wait for (ADR 0057): recorded in the owner's queue, the task goes on.
+export const askLaterCommand = (taskKey: string) =>
+	`bb gaffer-bb ask ${taskKey} --non-blocking --question "<one clear question>"`;
+
 export const autonomyRules = (taskKey: string) =>
 	[
 		`Autonomy rules for task ${taskKey}:`,
@@ -18,6 +22,7 @@ export const autonomyRules = (taskKey: string) =>
 		`- Record every non-trivial decision in ${DECISIONS_FILE} in your working directory (create it if missing; commit it with your work when the task uses git): what was decided, the options, the choice, why.`,
 		"- Escalate ONLY a blocker: missing access or secrets; an irreversible action outside the working copy (deleting data, production, money, messages to people); contradictory requirements.",
 		`- To escalate run: ${askCommand(taskKey)}. Then stop and end your turn: the task waits for the person and the answer arrives in this thread as a new message.`,
+		`- A question that does not stop the rest of the work (a preference, a detail only the person knows) is not a blocker: run ${askLaterCommand(taskKey)}, then keep working on everything that does not depend on the answer. The answer arrives as a message or in your next round's start prompt.`,
 	].join("\n");
 
 // Sent to the live thread when a person answers its question (the `answer` effect).
