@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { boardRow } from "../../test/fixtures/board-row.js";
+import { layoutOf } from "../board/layout.js";
+import { type BoardRow, Priority } from "../board/ui.js";
+import { KANBAN_SPEC } from "../spec/index.js";
+import { laneCollapsedPref, toggledCollapsed } from "./lane-collapsed.js";
+import { needsYouCount, needsYouTotal } from "./lane-count.js";
+import { listOrder } from "./lane-order.js";
+import { LaneId } from "./lane-table.js";
+import { groupByLane } from "./lanes.js";
+
+const card = (key: string, patch: Partial<BoardRow>): BoardRow => ({
+	...boardRow(key, "building", 1),
+	...patch,
+});
+
+describe("listOrder", () => {
+	it("puts attention first, then priority, then the latest update", () => {
+		const rows = [
+			card("A", { priority: Priority.Low, updatedAt: 9 }),
+			card("B", { priority: Priority.Urgent, updatedAt: 1 }),
+			card("C", { priority: Priority.Urgent, updatedAt: 5 }),
+			card("D", { priority: Priority.None, updatedAt: 1, attention: true }),
+			card("E", {
+				priority: Priority.None,
+				updatedAt: 1,
+				effectError: { effect: "x", message: "y" },
+			}),
+		];
+
+		expect(listOrder(rows).map((row) => row.key)).toEqual([
+			"D",
+			"E",
+			"C",
+			"B",
+			"A",
+		]);
+	});
+});
+
+describe("needsYouCount", () => {
+	const layout = layoutOf(KANBAN_SPEC);
+	const rows = [
+		boardRow("P-1", "review", 1),
+		boardRow("P-2", "needs_human", 2),
+		boardRow("P-3", "building", 3),
+		{
+			...boardRow("P-4", "building", 4),
+			effectError: { effect: "build", message: "x" },
+		},
+		{
+			...boardRow("P-5", "needs_human", 5),
+			effectError: { effect: "build", message: "x" },
+		},
+	];
+
+	it("is the lane's cards plus the effect-error cards of other lanes, once each", () => {
+		const groups = groupByLane(layout, rows);
+
+		expect(groups.find((g) => g.id === "needsYou")?.rows).toHaveLength(3);
+		expect(needsYouCount(groups, rows)).toBe(4);
+		expect(needsYouTotal(layout, rows)).toBe(4);
+		expect(needsYouTotal(null, rows)).toBe(2);
+	});
+});
+
+describe("collapsed keys", () => {
+	it("reads a lane key, then the old key of the same meaning, and ignores the rest", () => {
+		const old = {
+			todo: true,
+			building: true,
+			needsHuman: true,
+			backlog: false,
+		};
+
+		expect(laneCollapsedPref(old, LaneId.Start)).toBe(true);
+		expect(laneCollapsedPref(old, LaneId.NeedsYou)).toBe(true);
+		expect(laneCollapsedPref(old, LaneId.Backlog)).toBe(false);
+		expect(laneCollapsedPref(old, LaneId.Working)).toBeUndefined();
+		expect(laneCollapsedPref({ ...old, start: false }, LaneId.Start)).toBe(
+			false,
+		);
+		expect(laneCollapsedPref({}, LaneId.Done)).toBeUndefined();
+	});
+
+	it("stores lane keys only after a toggle, keeping the migrated choices", () => {
+		expect(
+			toggledCollapsed({ todo: true, building: true }, LaneId.Working, true),
+		).toEqual({ start: true, working: true });
+	});
+});

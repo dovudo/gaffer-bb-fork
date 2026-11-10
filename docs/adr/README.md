@@ -62,3 +62,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0056](0056-gates.md) | Gates and the human check mode | Proposed |
 | [0057](0057-owner-questions.md) | Owner question queue | Proposed |
 | [0058](0058-project-management.md) | Project management: health, archive, rename, delete, create | Proposed |
+| [0060](0060-board-lanes.md) | Board lanes: few canonical columns, one Needs you lane | Proposed |

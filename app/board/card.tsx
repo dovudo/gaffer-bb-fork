@@ -24,6 +24,8 @@ type CardProps = {
 	onStop: StopHandler;
 	danger: DangerFor;
 	onEpic: (key: string) => void;
+	// The title of the card's own stage, set in a lane that holds several stages.
+	stageChip?: string | null;
 } & Pick<SelectionProps, "onOpen">;
 
 const borderClass = (props: CardProps) => {
@@ -71,8 +73,17 @@ export const Card = memo(function Card(props: CardProps) {
 			<div className="absolute right-2 top-2">
 				<CardMenu row={row} onStop={props.onStop} danger={props.danger} />
 			</div>
-			{(row.labels.length > 0 || row.epic || row.progress || row.pr) && (
+			{(props.stageChip ||
+				row.labels.length > 0 ||
+				row.epic ||
+				row.progress ||
+				row.pr) && (
 				<div className="relative flex flex-wrap gap-1 self-start">
+					{props.stageChip && (
+						<span className="rounded bg-muted px-1.5 text-[11px] text-muted-foreground">
+							{props.stageChip}
+						</span>
+					)}
 					{row.pr && <PrChip pr={row.pr} />}
 					<EpicChip row={row} onEpic={props.onEpic} />
 					{row.labels.map((label) => (

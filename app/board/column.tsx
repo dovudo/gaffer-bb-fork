@@ -1,4 +1,4 @@
-import { moveRefusalIn } from "../../src/ui/index.js";
+import { LaneId, laneRefusalIn } from "../../src/ui/index.js";
 import { useBoardLayout } from "../shared/index.js";
 import { ColumnCards } from "./column-cards.js";
 import { dropHandlers } from "./column-drop.js";
@@ -7,40 +7,46 @@ import type { ColumnProps } from "./column-props.js";
 
 const surfaceClass = (props: ColumnProps, dimmed: boolean) => {
 	const width = props.collapsed ? "w-10" : "w-72";
-	const tone =
-		props.state.over === props.column.stage
-			? "bg-accent ring-1 ring-ring"
+	const frame =
+		props.lane.id === LaneId.NeedsYou
+			? "border-2 border-amber-400/60 bg-amber-400/5"
 			: "bg-muted/30";
+	const tone =
+		props.state.over === props.lane.id ? "bg-accent ring-1 ring-ring" : "";
 
-	return `flex shrink-0 flex-col rounded-lg transition-[opacity,width] ${width} ${dimmed ? "opacity-35" : ""} ${tone}`;
+	return `flex shrink-0 flex-col rounded-lg transition-[opacity,width] ${width} ${dimmed ? "opacity-35" : ""} ${frame} ${tone}`;
 };
 
-// One board column: a drop target that dims and explains itself while a refused drag hovers.
+// One board lane: a drop target that dims and explains itself while a refused drag hovers. "Needs you"
+// keeps its yellow frame and count.
 export const BoardColumn = (props: ColumnProps) => {
-	const { column, state } = props;
+	const { lane, state } = props;
 	const { drag } = state;
 	const layout = useBoardLayout();
-	const target = state.allowed(column.stage);
-	const dimmed = drag !== null && !target && column.stage !== drag.from;
-	const { title } = column;
+	const target = state.allowed(lane);
+	const own =
+		drag !== null && lane.columns.some((column) => column.stage === drag.from);
+	const dimmed = drag !== null && !target && !own;
 
 	return (
 		<section
-			aria-label={title}
+			aria-label={lane.title}
 			title={
 				dimmed && drag
-					? (moveRefusalIn(layout, drag.from, column.stage, drag) ?? undefined)
+					? (laneRefusalIn(layout, props.lanes, lane, drag.from, drag) ??
+						undefined)
 					: undefined
 			}
 			{...dropHandlers(props, target, layout)}
 			className={surfaceClass(props, dimmed)}
 		>
 			<ColumnHeader
-				icon={column.icon}
-				title={title}
+				icon={lane.icon}
+				title={lane.title}
 				count={props.rows.length}
 				collapsed={props.collapsed}
 				onToggle={props.onToggle}
+				tone={lane.id === LaneId.NeedsYou ? "amber" : undefined}
 			/>
 			{!props.collapsed && <ColumnCards {...props} />}
 		</section>

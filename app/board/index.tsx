@@ -1,8 +1,6 @@
 import type { BoardRow } from "../../src/board/ui.js";
-import { needsYouLane } from "../../src/ui/index.js";
-import { type SelectionProps, useProjects } from "../shared/index.js";
+import type { SelectionProps } from "../shared/index.js";
 import { BoardColumn } from "./column.js";
-import { NeedsYouLane } from "./needs-you-lane.js";
 import { Notice } from "./notice.js";
 import type { DangerFor, StopHandler } from "./types.js";
 import { useBoardColumns } from "./use-board-columns.js";
@@ -10,10 +8,10 @@ import { useDrag } from "./use-drag.js";
 
 export type { DangerFor, StopHandler } from "./types.js";
 
-// Board view: one column per column of the shown layout (useBoardLayout). A card may be dragged only to
-// a column `humanMoveIn` allows; other columns dim while the drag runs, and hovering one says why it is
-// refused. A column header click collapses the column to a narrow strip; the choice is kept
-// per column. `locked` keys (approved, waiting for the merge) cannot be dragged.
+// Board view: one column per lane of the shown layout (groupByLane, ADR 0060). A card may be dragged only
+// to a lane `laneMoveIn` allows (the lane's only stage that takes it); other lanes dim while the drag runs,
+// and hovering one says why it is refused. A lane header click collapses it to a narrow strip; the choice
+// is kept per lane. `locked` keys (approved, waiting for the merge) cannot be dragged.
 export const BoardView = (
 	props: {
 		rows: readonly BoardRow[];
@@ -28,41 +26,6 @@ export const BoardView = (
 	const state = useDrag();
 	const board = useBoardColumns(props.rows, props);
 	const notice = state.refused ?? state.dropNotice;
-	const projects = useProjects();
-	// On the "all projects" board review and needs-human sit side by side in one "Needs you" lane.
-	const { order, lane } = needsYouLane(
-		projects.all ? board.groups.map(({ column }) => column.stage) : [],
-	);
-	const groups = projects.all
-		? order.flatMap((stage) =>
-				board.groups.filter(({ column }) => column.stage === stage),
-			)
-		: board.groups;
-	const columnOf = ({ column }: (typeof groups)[number]) => (
-		<BoardColumn
-			key={column.stage}
-			column={column}
-			rows={board.rowsOf(column.stage)}
-			{...board.shownOf(column.stage)}
-			collapsed={board.isCollapsed(column.stage)}
-			state={state}
-			locked={props.locked}
-			highlighted={props.highlighted}
-			selected={props.selected}
-			onToggle={() => board.toggle(column.stage)}
-			onExpand={() => board.expand(column.stage)}
-			onMove={props.onMove}
-			onStop={props.onStop}
-			danger={props.danger}
-			onEpic={props.onEpic}
-			onOpen={props.onOpen}
-		/>
-	);
-	const inLane = groups.filter(({ column }) => lane.includes(column.stage));
-	const laneCount = inLane.reduce(
-		(sum, { column }) => sum + board.rowsOf(column.stage).length,
-		0,
-	);
 
 	return (
 		<div className="relative flex min-h-0 flex-1">
@@ -70,17 +33,27 @@ export const BoardView = (
 				ref={board.container}
 				className="flex min-h-0 flex-1 gap-2 overflow-x-auto p-3"
 			>
-				{groups.map((group) => {
-					if (!lane.includes(group.column.stage)) {
-						return columnOf(group);
-					}
-
-					return group.column.stage === lane[0] ? (
-						<NeedsYouLane key="needs-you" count={laneCount}>
-							{inLane.map(columnOf)}
-						</NeedsYouLane>
-					) : null;
-				})}
+				{board.lanes.map((lane) => (
+					<BoardColumn
+						key={lane.id}
+						lane={lane}
+						lanes={board.lanes}
+						rows={board.rowsOf(lane.id)}
+						{...board.shownOf(lane.id)}
+						collapsed={board.isCollapsed(lane.id)}
+						state={state}
+						locked={props.locked}
+						highlighted={props.highlighted}
+						selected={props.selected}
+						onToggle={() => board.toggle(lane.id)}
+						onExpand={() => board.expand(lane.id)}
+						onMove={props.onMove}
+						onStop={props.onStop}
+						danger={props.danger}
+						onEpic={props.onEpic}
+						onOpen={props.onOpen}
+					/>
+				))}
 			</div>
 			{notice && <Notice text={notice} />}
 		</div>

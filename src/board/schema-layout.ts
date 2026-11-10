@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Tone } from "../flow/index.js";
-import { DragRule } from "../spec/index.js";
+import { ColumnRole, DragRule } from "../spec/index.js";
 
 // One board column of the active spec, with its resolved drag and drop rules (ADR 0022).
 export const layoutColumn = z.object({
@@ -9,6 +9,8 @@ export const layoutColumn = z.object({
 	icon: z.string(),
 	drag: z.enum(DragRule),
 	drop: z.boolean(),
+	// What the stage is for, from the pinned spec(s) (columnRoleOf); the board groups columns into lanes by it.
+	role: z.enum(ColumnRole),
 });
 
 // One action of a task's pinned stage, in spec order (ADR 0024). `target` is set only for builtIn=false

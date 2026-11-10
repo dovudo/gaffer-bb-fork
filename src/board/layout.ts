@@ -2,6 +2,7 @@ import { ActionKind, actionKind } from "../engine/index.js";
 import { Tone } from "../flow/index.js";
 import {
 	actionTarget,
+	columnRoleOf,
 	columnRules,
 	type FlowSpec,
 	KANBAN_SPEC,
@@ -13,22 +14,25 @@ import type {
 	LayoutColumn,
 } from "./schema-layout.js";
 
-const layoutColumn = (column: FlowSpec["columns"][number]): LayoutColumn => ({
-	stage: column.stage,
-	title: column.title,
-	icon: column.icon,
-	...columnRules(column),
-});
+const layoutColumn =
+	(spec: FlowSpec) =>
+	(column: FlowSpec["columns"][number]): LayoutColumn => ({
+		stage: column.stage,
+		title: column.title,
+		icon: column.icon,
+		...columnRules(column),
+		role: columnRoleOf(spec, column.stage),
+	});
 
-// The spec's columns in board order with columnRules, plus the KANBAN_SPEC columns it lacks as fallback.
+// The spec's columns in board order with columnRules and the stage's role, plus the KANBAN_SPEC columns it lacks as fallback.
 export const layoutOf = (spec: FlowSpec): BoardLayout => {
 	const stages = new Set(spec.columns.map((column) => column.stage));
 
 	return {
-		columns: spec.columns.map(layoutColumn),
+		columns: spec.columns.map(layoutColumn(spec)),
 		fallback: KANBAN_SPEC.columns
 			.filter((column) => !stages.has(column.stage))
-			.map(layoutColumn),
+			.map(layoutColumn(KANBAN_SPEC)),
 	};
 };
 

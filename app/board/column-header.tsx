@@ -7,6 +7,8 @@ export const ColumnHeader = (props: {
 	count: number;
 	collapsed: boolean;
 	onToggle: () => void;
+	// "amber" draws the "Needs you" lane's yellow title and count.
+	tone?: "amber";
 }) => (
 	<button
 		type="button"
@@ -20,9 +22,19 @@ export const ColumnHeader = (props: {
 		}`}
 	>
 		<StatusIcon icon={props.icon} title={props.title} />
-		<span className={props.collapsed ? "[writing-mode:vertical-rl]" : ""}>
+		<span
+			className={`${props.collapsed ? "[writing-mode:vertical-rl]" : ""} ${props.tone ? "font-semibold text-amber-500" : ""}`}
+		>
 			{props.title}
 		</span>
-		<span className="text-muted-foreground">{props.count}</span>
+		<span
+			className={
+				props.tone
+					? "rounded-full bg-amber-400/20 px-1.5 text-[11px] text-amber-500"
+					: "text-muted-foreground"
+			}
+		>
+			{props.count}
+		</span>
 	</button>
 );

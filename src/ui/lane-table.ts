@@ -1,0 +1,71 @@
+import { ColumnRole } from "../board/ui.js";
+
+// The lanes of the board and the list, in order (ADR 0060). A lane's title does not depend on the flow.
+export enum LaneId {
+	Backlog = "backlog",
+	Start = "start",
+	Working = "working",
+	Waiting = "waiting",
+	NeedsYou = "needsYou",
+	Goals = "goals",
+	Done = "done",
+	Canceled = "canceled",
+}
+
+// Each lane's title, icon (a name iconColumn knows draws a glyph, any other a muted ring) and the roles it holds.
+export const LANES: readonly {
+	id: LaneId;
+	title: string;
+	icon: string;
+	role: ColumnRole;
+}[] = [
+	{
+		id: LaneId.Backlog,
+		title: "Backlog",
+		icon: "circle-dashed",
+		role: ColumnRole.Backlog,
+	},
+	{
+		id: LaneId.Start,
+		title: "To start",
+		icon: "circle",
+		role: ColumnRole.Queue,
+	},
+	{
+		id: LaneId.Working,
+		title: "Working",
+		icon: "hammer",
+		role: ColumnRole.Machine,
+	},
+	{
+		id: LaneId.Waiting,
+		title: "Waiting",
+		icon: "clock",
+		role: ColumnRole.Waiting,
+	},
+	{
+		id: LaneId.NeedsYou,
+		title: "Needs you",
+		icon: "alert-triangle",
+		role: ColumnRole.Attention,
+	},
+	{ id: LaneId.Goals, title: "Goals", icon: "target", role: ColumnRole.Goal },
+	{
+		id: LaneId.Done,
+		title: "Done",
+		icon: "check-circle",
+		role: ColumnRole.TerminalDone,
+	},
+	{
+		id: LaneId.Canceled,
+		title: "Canceled",
+		icon: "x-circle",
+		role: ColumnRole.TerminalCanceled,
+	},
+];
+
+// Lanes that are not drawn while they hold no card.
+export const HIDDEN_WHEN_EMPTY: ReadonlySet<LaneId> = new Set([
+	LaneId.Waiting,
+	LaneId.Goals,
+]);

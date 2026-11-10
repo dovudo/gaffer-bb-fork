@@ -1,35 +1,30 @@
 import {
 	type CollapsedMap,
-	collapsedPref,
-	collapseKey,
 	isCollapsedMap,
-	isMachineIn,
+	LaneId,
+	laneCollapsedPref,
+	toggledCollapsed,
 } from "../../src/ui/index.js";
-import { useBoardLayout, usePersistentState } from "../shared/index.js";
+import { usePersistentState } from "../shared/index.js";
 
-// Which stage columns are collapsed; the choice is kept per column under collapseKey(stage), read through
-// collapsedPref. Empty machine columns (isMachineIn over useBoardLayout) start collapsed until the user
-// picks otherwise.
+// Which lanes are collapsed; the choice is kept per lane id under 'collapsedColumns' (laneCollapsedPref reads
+// it, old stage keys are migrated or ignored). An empty Working lane starts collapsed until the user picks
+// otherwise.
 export const useCollapsed = (
-	isEmpty: (stage: string) => boolean,
+	isEmpty: (lane: LaneId) => boolean,
 ): {
-	isCollapsed: (stage: string) => boolean;
-	toggle: (stage: string) => void;
+	isCollapsed: (lane: LaneId) => boolean;
+	toggle: (lane: LaneId) => void;
 } => {
-	const layout = useBoardLayout();
 	const [pref, setPref] = usePersistentState<CollapsedMap>(
 		"collapsedColumns",
 		{},
 		isCollapsedMap,
 	);
-	const isCollapsed = (stage: string) =>
-		collapsedPref(pref, stage) ??
-		(isMachineIn(layout, stage) && isEmpty(stage));
-	const toggle = (stage: string) =>
-		setPref((current) => ({
-			...current,
-			[collapseKey(stage)]: !isCollapsed(stage),
-		}));
+	const isCollapsed = (lane: LaneId) =>
+		laneCollapsedPref(pref, lane) ?? (lane === LaneId.Working && isEmpty(lane));
+	const toggle = (lane: LaneId) =>
+		setPref((current) => toggledCollapsed(current, lane, !isCollapsed(lane)));
 
 	return { isCollapsed, toggle };
 };

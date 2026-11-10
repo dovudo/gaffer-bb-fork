@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SMALL } from "../../test/fixtures/layouts.js";
-import { DragRule } from "../board/ui.js";
+import { ColumnRole, DragRule } from "../board/ui.js";
 import { EMPTY_LAYOUT, lockedLayout, shownLayout } from "./layout-group.js";
 import { pageLayout } from "./layout-page.js";
 
@@ -10,6 +10,7 @@ const MERGING = {
 	icon: "git-merge",
 	drag: DragRule.Locked,
 	drop: false,
+	role: ColumnRole.Machine,
 };
 const WITH_FALLBACK = {
 	columns: SMALL.columns.filter((column) => column.stage !== "merging"),
@@ -33,6 +34,7 @@ describe("shownLayout", () => {
 			icon: "",
 			drag: DragRule.Free,
 			drop: false,
+			role: ColumnRole.Machine,
 		});
 		expect(shown.columns.at(-1)).toEqual(MERGING);
 		expect(shown.fallback).toEqual([]);
@@ -55,6 +57,7 @@ describe("shownLayout", () => {
 					icon: "",
 					drag: DragRule.Locked,
 					drop: false,
+					role: ColumnRole.Machine,
 				},
 			],
 			fallback: [],
@@ -92,5 +95,24 @@ describe("pageLayout", () => {
 		expect(
 			stagesOf(pageLayout(null, "Gaffer: broken", [{ stage: "todo" }])),
 		).toEqual(["todo"]);
+	});
+});
+
+describe("shownLayout roles", () => {
+	it("gives an unknown stage Attention only when a row there says a person is expected", () => {
+		const shown = shownLayout(
+			EMPTY_LAYOUT,
+			[
+				{ stage: "gate", attention: true },
+				{ stage: "gate" },
+				{ stage: "mystery" },
+			],
+			DragRule.Locked,
+		);
+
+		expect(shown.columns.map((column) => column.role)).toEqual([
+			ColumnRole.Attention,
+			ColumnRole.Machine,
+		]);
 	});
 });

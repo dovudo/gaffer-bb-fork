@@ -1,35 +1,40 @@
 import { useState } from "react";
-import { type BoardRow, Stage } from "../../src/board/ui.js";
-import { groupByStage, shownRows } from "../../src/ui/index.js";
+import type { BoardRow } from "../../src/board/ui.js";
+import {
+	groupByLane,
+	LaneId,
+	listLanes,
+	listOrder,
+	shownRows,
+} from "../../src/ui/index.js";
 import {
 	type SelectionProps,
 	useBoardLayout,
 	useSelectionKeys,
 } from "../shared/index.js";
 
-// The list's section state over groupByStage(useBoardLayout(), rows): the non-empty columns, which are
-// collapsed (done and canceled start so) or expanded past the row cap, and the selection keys over the
-// shown rows. Every function takes a stage id.
+// The list's section state over listLanes(groupByLane(useBoardLayout(), rows)): the non-empty lanes with
+// their rows in listOrder, which are collapsed (done and canceled start so) or expanded past the row cap,
+// and the selection keys over the shown rows. Every function takes a lane id.
 export const useListState = (
 	rows: readonly BoardRow[],
 	selection: SelectionProps,
 ) => {
-	const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(
-		new Set([Stage.Done, Stage.Canceled]),
+	const [collapsed, setCollapsed] = useState<ReadonlySet<LaneId>>(
+		new Set([LaneId.Done, LaneId.Canceled]),
 	);
-	const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-	const groups = groupByStage(useBoardLayout(), rows).filter(
-		(group) => group.rows.length > 0,
+	const [expanded, setExpanded] = useState<ReadonlySet<LaneId>>(new Set());
+	const visible = listLanes(groupByLane(useBoardLayout(), rows)).map(
+		(group) => ({ ...group, rows: listOrder(group.rows) }),
 	);
-	const rowsOf = (stage: string) =>
-		groups.find((group) => group.column.stage === stage)?.rows ?? [];
-	const shownOf = (stage: string) =>
-		shownRows(stage, rowsOf(stage), expanded.has(stage));
-	const visible = groups.map((group) => group.column);
+	const rowsOf = (lane: LaneId) =>
+		visible.find((group) => group.id === lane)?.rows ?? [];
+	const shownOf = (lane: LaneId) =>
+		shownRows(lane, rowsOf(lane), expanded.has(lane));
 
 	useSelectionKeys(
-		visible.flatMap(({ stage }) =>
-			collapsed.has(stage) ? [] : shownOf(stage).shown.map((row) => row.key),
+		visible.flatMap(({ id }) =>
+			collapsed.has(id) ? [] : shownOf(id).shown.map((row) => row.key),
 		),
 		selection,
 	);
@@ -38,18 +43,18 @@ export const useListState = (
 		visible,
 		shownOf,
 		rowsOf,
-		isOpen: (stage: string) => !collapsed.has(stage),
-		toggle: (stage: string) =>
+		isOpen: (lane: LaneId) => !collapsed.has(lane),
+		toggle: (lane: LaneId) =>
 			setCollapsed((current) => {
 				const next = new Set(current);
 
-				if (!next.delete(stage)) {
-					next.add(stage);
+				if (!next.delete(lane)) {
+					next.add(lane);
 				}
 
 				return next;
 			}),
-		expand: (stage: string) =>
-			setExpanded((current) => new Set(current).add(stage)),
+		expand: (lane: LaneId) =>
+			setExpanded((current) => new Set(current).add(lane)),
 	};
 };

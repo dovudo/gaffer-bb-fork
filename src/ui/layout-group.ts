@@ -1,4 +1,9 @@
-import { type BoardLayout, DragRule, type LayoutColumn } from "../board/ui.js";
+import {
+	type BoardLayout,
+	ColumnRole,
+	DragRule,
+	type LayoutColumn,
+} from "../board/ui.js";
 
 // The layout the app renders over when `layout` fails; every row's column is then appended.
 export const EMPTY_LAYOUT: BoardLayout = Object.freeze({
@@ -6,11 +11,13 @@ export const EMPTY_LAYOUT: BoardLayout = Object.freeze({
 	fallback: [],
 });
 
-// The column a row stage without one gets: its fallback entry, else the bare stage id.
+// The column a row stage without one gets: its fallback entry, else the bare stage id, a person's stage
+// (Attention) when a row there says so, else Machine.
 const appended = (
 	layout: BoardLayout,
 	stage: string,
 	unknownDrag: DragRule,
+	rows: readonly { stage: string; attention?: boolean }[],
 ): LayoutColumn =>
 	layout.fallback.find((column) => column.stage === stage) ?? {
 		stage,
@@ -18,6 +25,9 @@ const appended = (
 		icon: "",
 		drag: unknownDrag,
 		drop: false,
+		role: rows.some((row) => row.stage === stage && row.attention === true)
+			? ColumnRole.Attention
+			: ColumnRole.Machine,
 	};
 
 // The layout the board and list render and drag over: `{ columns, fallback: [] }`, where columns are
@@ -28,7 +38,7 @@ const appended = (
 // EMPTY_LAYOUT (unknownDrag Locked) drag by the rule they render with.
 export const shownLayout = (
 	layout: BoardLayout,
-	rows: readonly { stage: string }[],
+	rows: readonly { stage: string; attention?: boolean }[],
 	unknownDrag: DragRule,
 ): BoardLayout => {
 	const known = new Set(layout.columns.map((column) => column.stage));
@@ -39,7 +49,7 @@ export const shownLayout = (
 	return {
 		columns: [
 			...layout.columns,
-			...missing.map((stage) => appended(layout, stage, unknownDrag)),
+			...missing.map((stage) => appended(layout, stage, unknownDrag, rows)),
 		],
 		fallback: [],
 	};

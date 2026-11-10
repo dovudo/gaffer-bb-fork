@@ -6,7 +6,12 @@ import {
 	SECURITY_SPEC,
 } from "../../test/fixtures/version-specs.js";
 import { Tone } from "../flow/index.js";
-import { DragRule, type FlowSpec, KANBAN_SPEC } from "../spec/index.js";
+import {
+	ColumnRole,
+	DragRule,
+	type FlowSpec,
+	KANBAN_SPEC,
+} from "../spec/index.js";
 import { layoutActions, layoutOf } from "./layout.js";
 
 // SECURITY_SPEC without the merging column; its stages keep merging.
@@ -32,6 +37,7 @@ describe("layoutOf", () => {
 			icon: "shield",
 			drag: DragRule.Free,
 			drop: false,
+			role: ColumnRole.Machine,
 		});
 		expect(layout.fallback).toEqual([
 			{
@@ -40,6 +46,7 @@ describe("layoutOf", () => {
 				icon: "git-merge",
 				drag: DragRule.Locked,
 				drop: false,
+				role: ColumnRole.Machine,
 			},
 		]);
 	});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DragRule } from "../spec/index.js";
+import { ColumnRole, DragRule } from "../spec/index.js";
 import { mergeLayouts } from "./layout-merge.js";
 import type { BoardLayout, LayoutColumn } from "./schema-layout.js";
 
@@ -9,6 +9,7 @@ const column = (stage: string, title = stage): LayoutColumn => ({
 	icon: "",
 	drag: DragRule.Free,
 	drop: false,
+	role: ColumnRole.Machine,
 });
 const layout = (stages: string[], fallback: string[] = []): BoardLayout => ({
 	columns: stages.map((stage) => column(stage)),

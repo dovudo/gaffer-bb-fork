@@ -5,7 +5,7 @@ import { useListState } from "./use-list-state.js";
 
 export { useScrollIfSelected } from "./use-scroll-if-selected.js";
 
-// Dense Linear-style list: rows grouped by column under collapsible headers. The selection
+// Dense Linear-style list: rows grouped by lane (ADR 0060) under collapsible headers. The selection
 // keys (j/k, Enter) the list and the board share live in the shared hotkeys.
 export const ListView = (
 	props: {
@@ -22,17 +22,17 @@ export const ListView = (
 
 	return (
 		<div className="min-h-0 flex-1 overflow-y-auto">
-			{list.visible.map((column) => (
+			{list.visible.map((lane) => (
 				<Section
-					key={column.stage}
-					column={column}
-					rows={list.rowsOf(column.stage)}
-					{...list.shownOf(column.stage)}
-					open={list.isOpen(column.stage)}
+					key={lane.id}
+					lane={lane}
+					rows={list.rowsOf(lane.id)}
+					{...list.shownOf(lane.id)}
+					open={list.isOpen(lane.id)}
 					selected={props.selected}
 					highlighted={props.highlighted}
-					onToggle={() => list.toggle(column.stage)}
-					onExpand={() => list.expand(column.stage)}
+					onToggle={() => list.toggle(lane.id)}
+					onExpand={() => list.expand(lane.id)}
 					onEpic={props.onEpic}
 					onOpen={props.onOpen}
 				/>

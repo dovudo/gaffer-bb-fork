@@ -1,24 +1,26 @@
 import type { DragEvent } from "react";
 import type { BoardLayout } from "../../src/board/ui.js";
-import { dropRefusal, moveRefusalIn } from "../../src/ui/index.js";
+import { dropRefusal, laneRefusalIn } from "../../src/ui/index.js";
 import type { ColumnProps } from "./column-props.js";
 
-// The drag events of one column as a drop target; `target` says whether the drag may land here.
+// The drag events of one lane as a drop target; `target` says whether the drag may land here.
 // `layout` is the shown layout (useBoardLayout) the refusal reads.
 export const dropHandlers = (
 	props: ColumnProps,
 	target: boolean,
 	layout: BoardLayout,
 ) => {
-	const { stage } = props.column;
-	const { state } = props;
+	const { lane, lanes, state } = props;
 	const { drag } = state;
+	const own =
+		drag?.from !== undefined &&
+		lane.columns.some((column) => column.stage === drag.from);
 
 	return {
 		onDragOver: (event: DragEvent) => {
 			if (!target) {
-				if (drag && stage !== drag.from) {
-					state.setRefused(moveRefusalIn(layout, drag.from, stage, drag));
+				if (drag && !own) {
+					state.setRefused(laneRefusalIn(layout, lanes, lane, drag.from, drag));
 				}
 
 				return;
@@ -26,19 +28,21 @@ export const dropHandlers = (
 
 			event.preventDefault();
 			event.dataTransfer.dropEffect = "move";
-			state.setOver(stage);
+			state.setOver(lane.id);
 			state.setRefused(null);
 		},
 		onDragLeave: () => {
 			state.setOver((current: string | null) =>
-				current === stage ? null : current,
+				current === lane.id ? null : current,
 			);
 			state.setRefused(null);
 		},
 		onDrop: (event: DragEvent) => {
 			event.preventDefault();
 
-			if (drag && target) {
+			const stage = state.landing(lane);
+
+			if (drag && target && stage !== null) {
 				const reason = dropRefusal(drag.key, props.locked.has(drag.key));
 
 				if (reason === null) {

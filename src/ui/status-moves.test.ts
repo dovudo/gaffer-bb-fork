@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type BoardLayout, DragRule } from "../board/ui.js";
+import { type BoardLayout, ColumnRole, DragRule } from "../board/ui.js";
 import { statusMoves } from "./status-moves.js";
 
 const column = (stage: string, drag = DragRule.Free, drop = true) => ({
@@ -8,6 +8,7 @@ const column = (stage: string, drag = DragRule.Free, drop = true) => ({
 	icon: "",
 	drag,
 	drop,
+	role: ColumnRole.Machine,
 });
 const layout: BoardLayout = {
 	columns: [

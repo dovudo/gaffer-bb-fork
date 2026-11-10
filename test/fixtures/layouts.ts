@@ -1,16 +1,32 @@
 import {
 	type BoardLayout,
+	ColumnRole,
 	DragRule,
 	type LayoutColumn,
 } from "../../src/board/ui.js";
 
 // Hand-built layouts for the src/ui rule tests.
-const column = (
+const ROLES: Readonly<Record<string, ColumnRole>> = {
+	backlog: ColumnRole.Backlog,
+	todo: ColumnRole.Queue,
+	needs_human: ColumnRole.Attention,
+	done: ColumnRole.TerminalDone,
+	canceled: ColumnRole.TerminalCanceled,
+};
+
+export const column = (
 	stage: string,
 	title: string,
 	drag = DragRule.Free,
 	drop = false,
-): LayoutColumn => ({ stage, title, icon: "", drag, drop });
+): LayoutColumn => ({
+	stage,
+	title,
+	icon: "",
+	drag,
+	drop,
+	role: ROLES[stage] ?? ColumnRole.Machine,
+});
 
 // Kanban's shape in brief: drop columns, a stop column, the locked merging column, done and needs_human.
 export const SMALL: BoardLayout = {

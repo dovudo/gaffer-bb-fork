@@ -1,10 +1,13 @@
-import type { BoardRow, LayoutColumn } from "../../src/board/ui.js";
+import type { BoardRow } from "../../src/board/ui.js";
+import type { LaneGroup } from "../../src/ui/index.js";
 import type { SelectionProps } from "../shared/index.js";
 import type { DangerFor, StopHandler } from "./types.js";
 import type { DragState } from "./use-drag.js";
 
 export interface ColumnProps {
-	column: LayoutColumn;
+	lane: LaneGroup;
+	// Every lane of the board, for the refusal text that names the lanes that take a card.
+	lanes: readonly LaneGroup[];
 	rows: readonly BoardRow[];
 	shown: readonly BoardRow[];
 	hidden: number;
@@ -15,7 +18,7 @@ export interface ColumnProps {
 	selected: string | null;
 	onToggle: () => void;
 	onExpand: () => void;
-	// `to` is the target stage id.
+	// `to` is the stage the drop resolved to (laneMoveIn).
 	onMove: (key: string, to: string) => void;
 	onStop: StopHandler;
 	danger: DangerFor;

@@ -1,5 +1,9 @@
 import { type ReactNode, useMemo } from "react";
-import { needsYou, questionCount } from "../../src/ui/index.js";
+import {
+	needsYouTotal,
+	pageLayout,
+	questionCount,
+} from "../../src/ui/index.js";
 import { Header } from "./header.js";
 import type { PageHeaderProps } from "./types-header.js";
 
@@ -7,7 +11,15 @@ import type { PageHeaderProps } from "./types-header.js";
 export const PageHeader = (props: PageHeaderProps): ReactNode => {
 	const { page, data, taskKey } = props;
 	const { board, layout, activity, filters, rows } = data;
-	const waiting = useMemo(() => (rows ?? []).filter(needsYou).length, [rows]);
+	// The same number as the "Needs you" lane's count (needsYouCount) plus the effect-error cards.
+	const waiting = useMemo(
+		() =>
+			needsYouTotal(
+				pageLayout(layout.layout, layout.error, rows ?? []),
+				rows ?? [],
+			),
+		[layout.layout, layout.error, rows],
+	);
 
 	const questions = useMemo(() => questionCount(rows ?? []), [rows]);
 

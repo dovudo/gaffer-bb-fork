@@ -7,7 +7,7 @@ import {
 	NO_FILTERS,
 	toggleFilter,
 } from "./filters.js";
-import { NEEDS_YOU_STAGES, needsYou, needsYouLane } from "./needs-you.js";
+import { needsYou } from "./needs-you.js";
 import { newTaskProject } from "./project-pick.js";
 import { defaultTracker, realTrackers, trackerOfKey } from "./projects.js";
 import { parseRoute, pickTracker } from "./route.js";
@@ -103,7 +103,6 @@ describe("project and attention filters", () => {
 			"GDM2-1",
 			"GDM2-2",
 		]);
-		expect(NEEDS_YOU_STAGES).toEqual(["review", "pr_open", "needs_human"]);
 	});
 });
 
@@ -111,39 +110,5 @@ describe("pull request stage", () => {
 	it("counts a pr_open card as needing you although its stored column is stale", () => {
 		expect(needsYou({ attention: true })).toBe(true);
 		expect(needsYou({ attention: false })).toBe(false);
-	});
-
-	it("puts pr_open in the lane between review and needs_human", () => {
-		expect(
-			needsYouLane([
-				"backlog",
-				"review",
-				"pr_open",
-				"needs_human",
-				"merging",
-				"done",
-			]),
-		).toEqual({
-			order: ["backlog", "review", "pr_open", "needs_human", "merging", "done"],
-			lane: ["review", "pr_open", "needs_human"],
-		});
-	});
-});
-
-describe("needsYouLane", () => {
-	it("moves needs_human next to review so they form one lane", () => {
-		expect(
-			needsYouLane(["backlog", "review", "merging", "needs_human", "done"]),
-		).toEqual({
-			order: ["backlog", "review", "needs_human", "merging", "done"],
-			lane: ["review", "needs_human"],
-		});
-	});
-
-	it("keeps the order and forms no lane with fewer than two such stages", () => {
-		expect(needsYouLane(["backlog", "review", "done"])).toEqual({
-			order: ["backlog", "review", "done"],
-			lane: [],
-		});
 	});
 });

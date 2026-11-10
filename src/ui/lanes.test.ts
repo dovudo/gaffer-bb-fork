@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { boardRow } from "../../test/fixtures/board-row.js";
+import { proposedFlows } from "../../test/fixtures/proposed-flows.js";
+import { layoutOf } from "../board/layout.js";
+import { mergeLayouts } from "../board/layout-merge.js";
+import { ColumnRole } from "../board/ui.js";
+import { type FlowSpec, KANBAN_SPEC } from "../spec/index.js";
+import { LANES } from "./lane-table.js";
+import { boardLanes, groupByLane, listLanes, stageChip } from "./lanes.js";
+
+const flows: Record<string, FlowSpec> = {
+	kanban: KANBAN_SPEC,
+	...proposedFlows(),
+};
+const idsOf = (groups: { id: string }[]) => groups.map((group) => group.id);
+
+describe("groupByLane", () => {
+	it.each(Object.entries(flows))(
+		"%s: every column lands in exactly one lane, in lane order",
+		(_name, spec) => {
+			const layout = layoutOf(spec);
+			const groups = groupByLane(layout, []);
+			const stages = groups.flatMap((group) =>
+				group.columns.map((column) => column.stage),
+			);
+
+			expect([...stages].sort()).toEqual(
+				layout.columns.map((column) => column.stage).sort(),
+			);
+			expect(idsOf(groups)).toEqual(
+				LANES.map((lane) => lane.id).filter((id) => idsOf(groups).includes(id)),
+			);
+		},
+	);
+
+	it("gives every lane one English title whatever the flow's language", () => {
+		const russian = flows["claude-sol"];
+		const groups = groupByLane(layoutOf(russian ?? KANBAN_SPEC), []);
+
+		expect(groups.map((group) => group.title)).toEqual([
+			"Backlog",
+			"To start",
+			"Working",
+			"Needs you",
+			"Done",
+			"Canceled",
+		]);
+		expect(
+			groups
+				.find((group) => group.id === "working")
+				?.columns.map((c) => c.title),
+		).toContain("Пишет Claude");
+	});
+
+	it("shows a card's real stage as a chip only in a lane of several stages", () => {
+		const groups = groupByLane(
+			layoutOf(flows["claude-sol"] ?? KANBAN_SPEC),
+			[],
+		);
+		const working = groups.find((group) => group.id === "working");
+		const backlog = groups.find((group) => group.id === "backlog");
+
+		expect(working && stageChip(working, "building")).toBe("Пишет Claude");
+		expect(backlog && stageChip(backlog, "backlog")).toBeNull();
+	});
+
+	it("puts attention stages of any project into Needs you after the merge", () => {
+		const ops = layoutOf(flows["ops.v4"] ?? KANBAN_SPEC);
+		const plain = {
+			columns: ops.columns.map((column) =>
+				column.stage === "check"
+					? { ...column, role: ColumnRole.Machine }
+					: column,
+			),
+			fallback: [],
+		};
+		const needs = (layout: typeof ops) =>
+			groupByLane(layout, [])
+				.find((group) => group.id === "needsYou")
+				?.columns.map((column) => column.stage);
+
+		expect(needs(plain)).toEqual(["needs_human"]);
+		expect(needs(mergeLayouts([plain, ops]))).toEqual(["check", "needs_human"]);
+		expect(needs(mergeLayouts([ops, plain]))).toEqual(["check", "needs_human"]);
+	});
+
+	it("hides Waiting and Goals while empty on the board, and empty lanes in the list", () => {
+		const layout = layoutOf(flows["claude-sol.v8"] ?? KANBAN_SPEC);
+		const empty = groupByLane(layout, []);
+
+		expect(idsOf(empty)).toContain("waiting");
+		expect(idsOf(boardLanes(empty))).toEqual([
+			"backlog",
+			"start",
+			"working",
+			"needsYou",
+			"done",
+			"canceled",
+		]);
+		expect(idsOf(listLanes(empty))).toEqual([]);
+
+		const held = groupByLane(layout, [boardRow("P-1", "epic", 1)]);
+
+		expect(idsOf(boardLanes(held))).toContain("goals");
+		expect(idsOf(listLanes(held))).toEqual(["goals"]);
+	});
+});

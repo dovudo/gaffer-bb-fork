@@ -1,5 +1,7 @@
 export { actionTarget } from "./action-target.js";
 export { specActions } from "./actions.js";
+export { ColumnRole } from "./column-role.js";
+export { columnRoleOf } from "./column-roles.js";
 export { columnRules } from "./column-rules.js";
 export { DragRule } from "./drag.js";
 export { hasEffect, hasStage } from "./has.js";

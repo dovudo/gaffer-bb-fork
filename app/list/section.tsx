@@ -1,4 +1,5 @@
-import type { BoardRow, LayoutColumn } from "../../src/board/ui.js";
+import type { BoardRow } from "../../src/board/ui.js";
+import type { LaneGroup } from "../../src/ui/index.js";
 import {
 	type SelectionProps,
 	ShowMorePill,
@@ -6,9 +7,13 @@ import {
 } from "../shared/index.js";
 import { Row } from "./row.js";
 
-// One column of the list under its collapsible header.
+// A row's own stage column (icon and title, kept as is) in the lane; the lane's own when it has none.
+const stageOf = (lane: LaneGroup, stage: string) =>
+	lane.columns.find((column) => column.stage === stage) ?? lane;
+
+// One lane of the list under its collapsible header.
 export const Section = (props: {
-	column: LayoutColumn;
+	lane: LaneGroup;
 	rows: readonly BoardRow[];
 	shown: readonly BoardRow[];
 	hidden: number;
@@ -20,7 +25,7 @@ export const Section = (props: {
 	onEpic: (key: string) => void;
 	onOpen: SelectionProps["onOpen"];
 }) => (
-	<section>
+	<section aria-label={props.lane.title}>
 		<button
 			type="button"
 			aria-expanded={props.open}
@@ -32,8 +37,8 @@ export const Section = (props: {
 			>
 				▶
 			</span>
-			<StatusIcon icon={props.column.icon} title={props.column.title} />
-			<span>{props.column.title}</span>
+			<StatusIcon icon={props.lane.icon} title={props.lane.title} />
+			<span>{props.lane.title}</span>
 			<span className="text-muted-foreground">{props.rows.length}</span>
 		</button>
 		{props.open &&
@@ -41,8 +46,8 @@ export const Section = (props: {
 				<Row
 					key={row.key}
 					row={row}
-					stageIcon={props.column.icon}
-					stageTitle={props.column.title}
+					stageIcon={stageOf(props.lane, row.stage).icon}
+					stageTitle={stageOf(props.lane, row.stage).title}
 					selected={row.key === props.selected}
 					highlighted={props.highlighted.has(row.key)}
 					onEpic={props.onEpic}

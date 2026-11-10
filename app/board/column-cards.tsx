@@ -1,10 +1,10 @@
-import { canDragIn } from "../../src/ui/index.js";
+import { canDragIn, stageChip } from "../../src/ui/index.js";
 import { ShowMorePill, useBoardLayout } from "../shared/index.js";
 import { Card } from "./card.js";
 import type { ColumnProps } from "./column-props.js";
 
 export const ColumnCards = (props: ColumnProps) => {
-	const { column, state } = props;
+	const { lane, state } = props;
 	const layout = useBoardLayout();
 
 	return (
@@ -15,10 +15,11 @@ export const ColumnCards = (props: ColumnProps) => {
 					row={row}
 					highlighted={props.highlighted.has(row.key)}
 					selected={row.key === props.selected}
-					draggable={canDragIn(layout, column.stage, {
+					draggable={canDragIn(layout, row.stage, {
 						locked: props.locked.has(row.key),
 						stopping: row.stopping,
 					})}
+					stageChip={stageChip(lane, row.stage)}
 					onOpen={props.onOpen}
 					onStop={props.onStop}
 					danger={props.danger}

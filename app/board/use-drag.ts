@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { humanMoveIn } from "../../src/ui/index.js";
+import { type LaneGroup, laneMoveIn } from "../../src/ui/index.js";
 import { useBoardLayout } from "../shared/index.js";
 import type { Drag } from "./types.js";
 
 // How long the reason for a drop that did not move its card stays on screen.
 const DROP_NOTICE_MS = 4_000;
 
-// The drag in flight, the column under it, why a hovered column refuses it, and why the
+// The drag in flight, the lane under it, why a hovered lane refuses it, and why the
 // last drop did not move its card.
 export const useDrag = () => {
 	const layout = useBoardLayout();
@@ -31,9 +31,13 @@ export const useDrag = () => {
 		setRefused(null);
 	}, []);
 
-	// humanMoveIn(layout, drag.from, target, drag) over useBoardLayout (ADR 0022).
-	const allowed = (target: string): boolean =>
-		drag !== null && humanMoveIn(layout, drag.from, target, drag) !== null;
+	// The stage a drop on the lane moves the card to: laneMoveIn over useBoardLayout (ADR 0060); null when
+	// the lane does not take it.
+	const landing = (group: LaneGroup): string | null =>
+		drag === null
+			? null
+			: (laneMoveIn(layout, group, drag.from, drag)?.stage ?? null);
+	const allowed = (group: LaneGroup): boolean => landing(group) !== null;
 
 	return {
 		drag,
@@ -46,6 +50,7 @@ export const useDrag = () => {
 		setDropNotice,
 		endDrag,
 		allowed,
+		landing,
 	};
 };
 

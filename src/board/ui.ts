@@ -16,6 +16,7 @@ export type {
 	SettingsIssue,
 	SetupState,
 } from "../setup/types-rpc.js";
+export { ColumnRole } from "../spec/column-role.js";
 export { DragRule } from "../spec/drag.js";
 export { Priority, Stage } from "../store/types.js";
 // What the board UI may import. The app bundle runs in the browser, so it cannot use

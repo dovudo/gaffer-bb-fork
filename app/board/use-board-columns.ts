@@ -1,6 +1,11 @@
 import { useRef, useState } from "react";
 import type { BoardRow } from "../../src/board/ui.js";
-import { groupByStage, shownRows } from "../../src/ui/index.js";
+import {
+	boardLanes,
+	groupByLane,
+	type LaneId,
+	shownRows,
+} from "../../src/ui/index.js";
 import {
 	type SelectionProps,
 	useBoardLayout,
@@ -9,46 +14,46 @@ import {
 } from "../shared/index.js";
 import { useCollapsed } from "./use-collapsed.js";
 
-// The board's column state: groupByStage(useBoardLayout(), rows), which stages are shown, collapsed
+// The board's lane state: boardLanes(groupByLane(useBoardLayout(), rows)), which lanes are collapsed
 // (useCollapsed) or expanded past shownRows' cap, the selection keys over the shown cards, and the card
-// animation (useFlip keyed by stage). Every function takes a stage id.
+// animation (useFlip keyed by lane). Every function takes a lane id.
 export const useBoardColumns = (
 	rows: readonly BoardRow[],
 	selection: SelectionProps,
 ) => {
-	const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+	const [expanded, setExpanded] = useState<ReadonlySet<LaneId>>(new Set());
 	const container = useRef<HTMLDivElement>(null);
-	const groups = groupByStage(useBoardLayout(), rows);
-	const rowsOf = (stage: string) =>
-		groups.find((group) => group.column.stage === stage)?.rows ?? [];
-	const shownOf = (stage: string) =>
-		shownRows(stage, rowsOf(stage), expanded.has(stage));
-	const shownKeys = (stage: string) =>
-		shownOf(stage).shown.map((row) => row.key);
-	const stages = groups.map((group) => group.column.stage);
+	const all = groupByLane(useBoardLayout(), rows);
+	const lanes = boardLanes(all);
+	const rowsOf = (lane: LaneId) =>
+		lanes.find((group) => group.id === lane)?.rows ?? [];
+	const shownOf = (lane: LaneId) =>
+		shownRows(lane, rowsOf(lane), expanded.has(lane));
+	const shownKeys = (lane: LaneId) => shownOf(lane).shown.map((row) => row.key);
+	const ids = lanes.map((group) => group.id);
 
-	useSelectionKeys(stages.flatMap(shownKeys), selection);
+	useSelectionKeys(ids.flatMap(shownKeys), selection);
 
 	const { isCollapsed, toggle } = useCollapsed(
-		(stage) => rowsOf(stage).length === 0,
+		(lane) => rowsOf(lane).length === 0,
 	);
 
-	// Card places change only when a card changes column or order, or a column collapses.
+	// Card places change only when a card changes lane or order, or a lane collapses.
 	useFlip(
 		container,
-		stages
-			.map((stage) => (isCollapsed(stage) ? "-" : shownKeys(stage).join(",")))
+		ids
+			.map((lane) => (isCollapsed(lane) ? "-" : shownKeys(lane).join(",")))
 			.join("|"),
 	);
 
 	return {
 		container,
-		groups,
+		lanes,
 		rowsOf,
 		shownOf,
 		isCollapsed,
 		toggle,
-		expand: (stage: string) =>
-			setExpanded((current) => new Set(current).add(stage)),
+		expand: (lane: LaneId) =>
+			setExpanded((current) => new Set(current).add(lane)),
 	};
 };
