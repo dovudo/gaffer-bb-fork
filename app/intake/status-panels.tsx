@@ -27,22 +27,39 @@ export const Starting = () => (
 	</Panel>
 );
 
-// The model could not start (no model, no machine, a failed copy): try again or skip the interview.
+// What a person can act on: bb's raw "HTTP 404: Project not found" means the bb project of the Gaffer project
+// was deleted.
+const failureText = (reason: string | null) => {
+	if (reason === null) {
+		return "No reason was recorded.";
+	}
+
+	return /\b404\b.*not found/i.test(reason)
+		? `The bb project linked to this project no longer exists (${reason}). Start over and pick another project, or relink this one with: bb gaffer-bb project link --project <PREFIX> --bb-project <id>`
+		: reason;
+};
+
+// The model could not start (no model, no machine, a failed copy): start over, try again or skip the interview.
 export const StartFailed = (props: {
 	reason: string | null;
 	busy: boolean;
 	onRetry: () => void;
 	onSkip: () => void;
+	// Throws the dead session away and goes back to the form, to pick another project or text.
+	onStartOver: () => void;
 }) => (
 	<Panel tone="error">
 		<div>
 			<p className="font-medium">The interviewer could not start</p>
 			<p className="mt-1 break-words text-xs text-muted-foreground">
-				{props.reason ?? "No reason was recorded."}
+				{failureText(props.reason)}
 			</p>
 		</div>
-		<div className="flex gap-2">
-			<Button tone="primary" loading={props.busy} onClick={props.onRetry}>
+		<div className="flex flex-wrap gap-2">
+			<Button tone="primary" disabled={props.busy} onClick={props.onStartOver}>
+				Start over
+			</Button>
+			<Button loading={props.busy} onClick={props.onRetry}>
 				Try again
 			</Button>
 			<Button disabled={props.busy} onClick={props.onSkip}>

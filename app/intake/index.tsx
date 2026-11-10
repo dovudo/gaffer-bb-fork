@@ -74,6 +74,7 @@ export const IntakeWindow = (props: {
 					reason={view.error}
 					busy={intake.busy === "start" || skipping}
 					onRetry={() => void intake.retry(view)}
+					onStartOver={() => void intake.discard()}
 					onSkip={() => void skip(view.tracker, view.text, intake.discard)}
 				/>
 			);
@@ -100,7 +101,14 @@ export const IntakeWindow = (props: {
 				trackers={props.trackers}
 				busy={intake.busy !== null}
 				onDiscard={() => void intake.discard()}
-				onClose={props.onClose}
+				onClose={() => {
+					// A dead session is not worth coming back to: closing the window drops it.
+					if (step === Step.Failed) {
+						void intake.discard();
+					}
+
+					props.onClose();
+				}}
 			/>
 			{intake.error && step !== Step.Form && (
 				<p

@@ -35,6 +35,30 @@ const statusOf = (w: IntakeWorld, id: string) =>
 	w.store.getIntakeSession(id)?.status;
 
 describe("start", () => {
+	it("refuses at once, with the way out, when the linked bb project no longer exists; no session is left", async () => {
+		const w = intakeWorld();
+
+		w.state.fail.sourcePath = "HTTP 404: Project not found";
+
+		await expect(
+			w.service.start({ tracker: w.project.id, text: TEXT }),
+		).rejects.toThrow(
+			/the bb project linked to ABC \(bb-1\) no longer exists in bb.*project link --project ABC/s,
+		);
+		expect(w.store.listIntakeSessions()).toEqual([]);
+	});
+
+	it("does not mistake a bb outage for a deleted project: the interview starts and may fail later", async () => {
+		const w = intakeWorld();
+
+		w.state.fail.sourcePath = "connect ECONNREFUSED";
+
+		const { id } = await w.service.start({ tracker: w.project.id, text: TEXT });
+
+		await w.service.idle();
+		expect(w.store.getIntakeSession(id)).toBeDefined();
+	});
+
 	it("starts an interviewer thread in a private clone, on the project's machine, with the intake role", async () => {
 		const { w, id } = await started();
 		const row = w.store.getIntakeSession(id);

@@ -43,7 +43,11 @@ export const intakeWorld = (options: WorldOptions = {}) => {
 		sourcePath: options.repoPath === undefined ? "/repo" : options.repoPath,
 		ids: 0,
 		changes: 0,
-		fail: { spawn: null as string | null, removeThread: false },
+		fail: {
+			spawn: null as string | null,
+			removeThread: false,
+			sourcePath: null as string | null,
+		},
 	};
 	const removed: string[] = [];
 	const tasks: { tracker: string; title: string; description: string }[] = [];
@@ -74,7 +78,13 @@ export const intakeWorld = (options: WorldOptions = {}) => {
 			removed.push(threadId);
 		},
 		gitFor: () => git,
-		sourcePath: async () => state.sourcePath,
+		sourcePath: async () => {
+			if (state.fail.sourcePath) {
+				throw new Error(state.fail.sourcePath);
+			}
+
+			return state.sourcePath;
+		},
 		models: async () => state.models,
 		createTask: async (input) => {
 			tasks.push(input);

@@ -11,6 +11,33 @@ const LIVE = [IntakeStatus.Interviewing, IntakeStatus.Proposed];
 
 const refuse = (message: string) => new Error(`Gaffer: ${message}`);
 
+// bb answers 404 for a project that was deleted there.
+const isGone = (error: unknown) =>
+	/\b404\b|not found/i.test(
+		error instanceof Error ? error.message : String(error),
+	);
+
+// A project whose linked bb project is gone cannot host an interview: say so now and with the way out,
+// instead of creating a session that can only fail ("HTTP 404: Project not found").
+const refuseGoneProject = async (
+	deps: Pick<IntakeDeps, "sourcePath">,
+	project: { prefix: string; bbProjectId: string | null },
+) => {
+	if (!project.bbProjectId) {
+		return;
+	}
+
+	try {
+		await deps.sourcePath(project.bbProjectId, AbortSignal.timeout(10_000));
+	} catch (error) {
+		if (isGone(error)) {
+			throw refuse(
+				`the bb project linked to ${project.prefix} (${project.bbProjectId}) no longer exists in bb. Pick another project, or link ${project.prefix} to an existing one: bb gaffer-bb project link --project ${project.prefix} --bb-project <id>`,
+			);
+		}
+	}
+};
+
 // The New task window's interview (ADR 0051): sessions that live outside any task, each with its own model thread.
 export const intakeService = (deps: IntakeDeps) => {
 	const live = new Set<Promise<void>>();
@@ -76,9 +103,13 @@ export const intakeService = (deps: IntakeDeps) => {
 				throw refuse(`describe the task in 1 to ${MAX_TEXT} characters`);
 			}
 
-			if (!deps.store.getProject(input.tracker)) {
+			const project = deps.store.getProject(input.tracker);
+
+			if (!project) {
 				throw refuse(`project ${input.tracker} not found`);
 			}
+
+			await refuseGoneProject(deps, project);
 
 			const id = `int_${deps.newId()}`;
 
