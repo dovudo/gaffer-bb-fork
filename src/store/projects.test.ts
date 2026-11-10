@@ -102,7 +102,13 @@ describe("archived projects (ADR 0058)", () => {
 		store.createTask({ projectId: old.id, title: "o" });
 		store.setArchivedAt(old.id, "now");
 
-		expect(store.listTasks().map((task) => task.title)).toEqual(["k", "o"]);
+		// The order of two tasks made in the same millisecond is not specified: compare as a set.
+		expect(
+			store
+				.listTasks()
+				.map((task) => task.title)
+				.sort(),
+		).toEqual(["k", "o"]);
 		expect(
 			store.listTasks({ activeProjects: true }).map((task) => task.title),
 		).toEqual(["k"]);
