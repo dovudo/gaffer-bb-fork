@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { FilterBar } from "../filter-bar/index.js";
 import { ImportButton } from "./import-panel.js";
-import { NewGoal } from "./new-goal.js";
 import { NewTask } from "./new-task.js";
 import type { BoardControlsProps } from "./types-header.js";
 import { ViewToggle } from "./view-toggle.js";
@@ -22,18 +21,7 @@ export const BoardControls = (props: BoardControlsProps): ReactNode => (
 			needsYou={props.needsYou}
 		/>
 		{props.tracker !== null && (
-			<NewTask
-				tracker={props.tracker}
-				trackers={props.trackers ?? []}
-				onCreate={props.onCreate}
-			/>
-		)}
-		{props.tracker !== null && (
-			<NewGoal
-				tracker={props.tracker}
-				trackers={props.trackers ?? []}
-				onGoal={props.onGoal}
-			/>
+			<NewTask open={props.newTaskOpen} onToggle={props.onNewTask} />
 		)}
 		<ImportButton trackers={props.trackers ?? []} />
 	</>

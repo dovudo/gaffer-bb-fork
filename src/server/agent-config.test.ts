@@ -37,6 +37,30 @@ describe("agentConfiguration", () => {
 		}
 	});
 
+	it("gives an interviewer its two tools and its own skill instead of the plugin's", () => {
+		const config = agentConfiguration({ [ROLE_KEY]: "intake" });
+
+		expect(config).toEqual({
+			tools: ["gaffer_intake_ask", "gaffer_intake_propose"],
+			skills: ["gaffer-intake"],
+		});
+		expect(config.skills).not.toContain("gaffer-bb");
+	});
+
+	it("keeps the interview tools out of every other thread", () => {
+		for (const metadata of [
+			{ [ROLE_KEY]: "planner" },
+			{ [ROLE_KEY]: "evaluator" },
+			builder(Autonomy.Strict),
+			builder(Autonomy.Off),
+			{},
+		]) {
+			const tools = JSON.stringify(agentConfiguration(metadata).tools);
+
+			expect(tools).not.toContain("gaffer_intake");
+		}
+	});
+
 	it("gives a builder of a strict project the autonomy rules and the skill", () => {
 		const config = agentConfiguration(builder(Autonomy.Strict));
 
@@ -68,5 +92,26 @@ describe("the plugin's server", () => {
 			);
 
 		expect(calls).toHaveLength(1);
+	});
+});
+
+// The skill is packaged by package.json "skills" (a root folder of <name>/SKILL.md), and the name the
+// configuration lists must be the skill's frontmatter name, or bb rejects the whole selection.
+describe("the interview skill", () => {
+	it("is in a packaged skill root under the name the configuration lists", () => {
+		const root = new URL("../../", import.meta.url);
+		const manifest: { bb: { skills: string[] } } = JSON.parse(
+			readFileSync(new URL("package.json", root), "utf8"),
+		);
+		const skill = readFileSync(
+			new URL("skills/gaffer-intake/SKILL.md", root),
+			"utf8",
+		);
+
+		expect(manifest.bb.skills).toContain("skills");
+		expect(skill).toMatch(/^---\nname: gaffer-intake\n/);
+		expect(agentConfiguration({ [ROLE_KEY]: "intake" }).skills).toEqual([
+			"gaffer-intake",
+		]);
 	});
 });

@@ -197,6 +197,22 @@ moved nothing (after one forced "Different approach required") or `maxRounds` (6
 its token slice (a third of the budget, else the setting `roundTokenLimit`, 3 000 000) is stopped and still judged.
 Flows to apply: `flows-proposed/ops.v4.flow.json`, `claude-sol.v8.flow.json`.
 
+### Ветка feat/p2: окно интервью для New task (ADR 0051, фаза 2 `docs/plans/autonomy-loop.md`, `REPORT-p2.md`)
+
+`New task` opens one window over the whole work area (`app/intake/`) and replaces the old New task form and the
+New goal button. The person describes the task; a strong model (setting `intakeModels`, first available wins) is
+started in a thread outside any task, in a private read-only clone of the repository (`src/effects/planner-clone.ts`;
+a project without a repository: its own working directory), on the project's machine. It asks one question at a
+time through `gaffer_intake_ask` (the window draws the options as buttons above the answer box) and ends with
+`gaffer_intake_propose`, a brief whose `contract` is the contract module's own draft schema. The brief becomes
+editable on the right (60/40 columns, one column under 760 px); `Approve → backlog` creates the task with its
+contract and starts nothing (`size: "goal"` goes through `planCreate` with the brief as goal and notes), `Ask more`
+sends a comment back, `Discard` stops and deletes the thread and the clone. `Skip interview` creates a backlog task
+with no contract (the old creation code). Table `intake_sessions` (migration id 19, `src/intake/`), RPCs
+`intakeStart|State|Answer|Revise|Approve|Discard`, role `intake` in `agent-config.ts` (two tools and the skill
+`gaffer-intake` instead of `gaffer-bb`), a sweep at plugin start. The interview thread's tools are refused for any
+other thread, a session that is over, or one that waits for the person.
+
 ## Сборка и перезагрузка
 
 ```sh

@@ -4,6 +4,7 @@ import { specActionHandlers } from "./actions-flow.js";
 import { budgetActions } from "./budget-actions.js";
 import { closeActions } from "./close-actions.js";
 import { importHandlers } from "./import-handlers.js";
+import { intakeHandlers } from "./intake-handlers.js";
 import { linkHandlers } from "./link-handlers.js";
 import { planHandlers } from "./plan-handlers.js";
 import { readHandlers } from "./reads.js";
@@ -22,6 +23,7 @@ export const boardHandlers = (ports: BoardPorts) => {
 	const setup = setupHandlers(ports);
 	const plans = planHandlers(ports);
 	const link = linkHandlers(ports);
+	const intake = intakeHandlers(ports);
 
 	return {
 		...readHandlers(ports),
@@ -37,8 +39,10 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...plans,
 		...taskContractHandlers(ports),
 		...link,
+		...intake,
 		planCreate: realProject(plans.planCreate),
 		projectLink: realProject(link.projectLink),
+		intakeStart: realProject(intake.intakeStart),
 		configGet: realProject(stubs.configGet),
 		configSet: realProject(stubs.configSet),
 		configReset: realProject(stubs.configReset),

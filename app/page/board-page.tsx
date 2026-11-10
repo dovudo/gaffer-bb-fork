@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ProjectsProvider, usePanelRoute } from "../shared/index.js";
 import { loadMessage } from "./load-message.js";
 import { PageBody } from "./page-body.js";
@@ -20,6 +21,12 @@ export const BoardPage = (props: BoardPageProps) => {
 	const prefs = usePanelPrefs();
 	const { root, search } = usePageKeys(tracker, view, panel, go);
 	const { taskKey } = panel;
+	// The New task window covers the work area; closing it keeps a running interview.
+	const [newTaskOpen, setNewTaskOpen] = useState(false);
+	const newTask = {
+		open: newTaskOpen,
+		toggle: () => setNewTaskOpen(!newTaskOpen),
+	};
 
 	return (
 		<ProjectsProvider tracker={tracker} trackers={props.trackers}>
@@ -29,8 +36,8 @@ export const BoardPage = (props: BoardPageProps) => {
 					data={data}
 					search={search}
 					taskKey={taskKey}
-					openTask={panel.openTask}
 					screen={screen}
+					newTask={newTask}
 				/>
 				<PageBody
 					trackerId={tracker?.id ?? null}
@@ -48,6 +55,10 @@ export const BoardPage = (props: BoardPageProps) => {
 					onEpic={filters.filterEpic}
 					selection={panel.selection}
 					panel={{ ...prefs, ...panel }}
+					tracker={tracker}
+					trackers={props.trackers}
+					newTaskOpen={newTaskOpen}
+					closeNewTask={() => setNewTaskOpen(false)}
 				/>
 			</PageShell>
 		</ProjectsProvider>

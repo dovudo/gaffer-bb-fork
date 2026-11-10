@@ -1,6 +1,12 @@
 import type { PluginAgentConfiguration } from "@get-bb/plugin-sdk";
 import { autonomyConfiguration } from "../autonomy/index.js";
 import { EVALUATOR_PRESET, VERDICT_TOOL } from "../evaluator/index.js";
+import {
+	INTAKE_ASK_TOOL,
+	INTAKE_PROPOSE_TOOL,
+	INTAKE_ROLE,
+	INTAKE_SKILL,
+} from "../intake/index.js";
 import { PLANNER_PRESET, PROPOSE_TOOL } from "../plan/index.js";
 
 // The metadata key Gaffer seeds on a planner thread at spawn.
@@ -9,7 +15,8 @@ export const ROLE_KEY = "gafferRole";
 export const SKILLS = ["gaffer-bb"];
 
 // bb allows one agent configuration per plugin, so every per-thread rule lives in this one function:
-// the planner gets its plan tool and nothing else, the evaluator its verdict tool; a builder of a strict project gets the autonomy rules
+// the planner gets its plan tool and nothing else, the evaluator (ADR 0052) its verdict tool; an interviewer
+// (ADR 0051) its two tools and its own skill; a builder of a strict project gets the autonomy rules
 // (ADR 0045) and the skill; every other thread (reviewer, investigator, reference, a person's own) the skill.
 export const agentConfiguration = (metadata: {
 	readonly [key: string]: unknown;
@@ -18,9 +25,16 @@ export const agentConfiguration = (metadata: {
 		return { tools: [PROPOSE_TOOL], skills: [] };
 	}
 
-	// The evaluator (ADR 0052) gets its verdict tool and nothing else, not even the skill.
+	// The evaluator gets its verdict tool and nothing else, not even the skill.
 	if (metadata[ROLE_KEY] === EVALUATOR_PRESET) {
 		return { tools: [VERDICT_TOOL], skills: [] };
+	}
+
+	if (metadata[ROLE_KEY] === INTAKE_ROLE) {
+		return {
+			tools: [INTAKE_ASK_TOOL, INTAKE_PROPOSE_TOOL],
+			skills: [INTAKE_SKILL],
+		};
 	}
 
 	return { ...autonomyConfiguration(metadata), skills: SKILLS };

@@ -1,0 +1,125 @@
+import { saveDraft } from "../contract/index.js";
+import { goalNotes } from "./brief-text.js";
+import type { IntakeDeps } from "./deps.js";
+import { cleanup, stopThread } from "./finish.js";
+import { sessionOf } from "./session.js";
+import { type Brief, BriefSize, IntakeStatus, type Session } from "./types.js";
+import { validateBrief } from "./validate.js";
+
+const refuse = (message: string) => new Error(`Gaffer: ${message}`);
+
+// A task: created in the backlog, then its contract is saved as the owner's approved one. Nothing is started.
+// The key is recorded between the two writes, so a crash and a second approve reuse the task.
+const approveTask = async (
+	deps: IntakeDeps,
+	session: Session,
+	brief: Brief,
+) => {
+	const known = session.taskKey
+		? deps.store.getTaskByKey(session.taskKey)
+		: undefined;
+	const task =
+		known ??
+		(await deps.createTask({
+			tracker: session.projectId,
+			title: brief.title,
+			description: brief.description,
+		}));
+
+	deps.store.patchIntakeSession(session.id, { taskKey: task.key });
+
+	const saved = saveDraft(deps.store, task.id, brief.contract);
+
+	if (!saved.ok) {
+		throw refuse(`the contract was not saved: ${saved.errors.join("; ")}`);
+	}
+
+	return task.key;
+};
+
+// A goal: through the planner's own path, with the brief as its goal and notes.
+const approveGoal = async (
+	deps: IntakeDeps,
+	session: Session,
+	brief: Brief,
+) => {
+	if (session.taskKey) {
+		return session.taskKey;
+	}
+
+	const goal = await deps.createGoal({
+		tracker: session.projectId,
+		goal: brief.contract.goal,
+		notes: goalNotes(brief),
+		title: brief.title,
+	});
+
+	deps.store.patchIntakeSession(session.id, { taskKey: goal.key });
+
+	return goal.key;
+};
+
+// What the person approved is what is stored and created, not what the model proposed: the brief comes from the
+// window (edited), is validated like the model's, and replaces the stored one.
+export const approveSession = async (
+	deps: IntakeDeps,
+	id: string,
+	input: unknown,
+	approving: Set<string>,
+): Promise<{ key: string; size: BriefSize }> => {
+	const row = deps.store.getIntakeSession(id);
+
+	if (!row) {
+		throw refuse(`interview ${id} not found`);
+	}
+
+	const session = sessionOf(row);
+
+	if (session.status !== IntakeStatus.Proposed) {
+		throw refuse(
+			`this interview is ${session.status}, not waiting for approval`,
+		);
+	}
+
+	const checked = validateBrief(input);
+
+	if (!checked.ok) {
+		throw refuse(`invalid brief:\n- ${checked.errors.join("\n- ")}`);
+	}
+
+	if (approving.has(id)) {
+		throw refuse("this brief is already being approved");
+	}
+
+	approving.add(id);
+
+	try {
+		const brief = checked.value;
+		const key =
+			brief.size === BriefSize.Goal
+				? await approveGoal(deps, session, brief)
+				: await approveTask(deps, session, brief);
+
+		deps.store.patchIntakeSession(
+			id,
+			{
+				status: IntakeStatus.Approved,
+				brief: JSON.stringify(brief),
+				pending: null,
+				taskKey: key,
+			},
+			[IntakeStatus.Proposed],
+		);
+
+		if (session.threadId) {
+			await stopThread(deps, session.threadId);
+		}
+
+		await cleanup(deps, session);
+		deps.changed();
+
+		return { key, size: brief.size };
+	} finally {
+		approving.delete(id);
+	}
+};
