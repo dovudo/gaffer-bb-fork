@@ -60,6 +60,16 @@ describe("splitChips", () => {
 		expect(prefixes(split.more)).toEqual(["P02", "P03", "P04"]);
 	});
 
+	it("still shows five chips when the selected project is also one of the busiest", () => {
+		const split = splitChips(
+			many(8),
+			counts({ P08: 9, P07: 8, P06: 7, P05: 6, P04: 5 }),
+			["id-P08"],
+		);
+
+		expect(prefixes(split.shown)).toEqual(["P04", "P05", "P06", "P07", "P08"]);
+	});
+
 	it("shows every selected project even when they are more than five", () => {
 		const selected = many(8)
 			.slice(0, 7)
