@@ -1,5 +1,5 @@
 import type { Result } from "gaffer";
-import type { BoardData } from "../flow/index.js";
+import { type BoardData, resetEvaluation } from "../flow/index.js";
 import type { Settings } from "../settings/index.js";
 import type { Paths } from "./merge-attempt.js";
 import type { Ports } from "./ports.js";
@@ -25,7 +25,7 @@ export const mergeDone = async (
 
 	return {
 		data: (latest) => ({
-			...latest,
+			...resetEvaluation(latest),
 			baseSha,
 			mergedSha,
 			mergedBranch: settings.base,

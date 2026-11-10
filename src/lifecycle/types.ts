@@ -15,7 +15,7 @@ export type Lifecycle = {
 	>;
 	// Where bb's token totals come from; without it no tokens are counted and no budget is enforced.
 	// `output` reads the answer copied to the task after a person's comment (reply.ts).
-	agents?: Pick<Threads, "tokens"> & Partial<Pick<Threads, "output">>;
+	agents?: Pick<Threads, "tokens"> & Partial<Pick<Threads, "output" | "stop">>;
 	// Realtime publish: reloads open boards and announces the copied answer.
 	publish?: (channel: string, payload: unknown) => void;
 	engine: () => Engine | null;

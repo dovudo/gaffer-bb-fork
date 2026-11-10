@@ -19,6 +19,7 @@ const RUNNING: string[] = [
 	StageName.Building,
 	StageName.Verifying,
 	"ai_review",
+	"evaluating",
 	"preparing",
 	"working",
 	"planning",

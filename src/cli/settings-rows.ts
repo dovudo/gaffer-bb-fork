@@ -60,4 +60,5 @@ export const settingsRows = (
 	["Auto-approve", autoApproveText(settings)],
 	["Token budget", settings.tokenBudget ?? "- (no limit)"],
 	["Autonomy", settings.autonomy],
+	["Round token limit", settings.roundTokenLimit],
 ];

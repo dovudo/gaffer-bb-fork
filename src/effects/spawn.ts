@@ -1,5 +1,10 @@
 import { readContract } from "../contract/index.js";
-import { autonomyRules, BUILDER_ROLE, seedPrompt } from "../prompt/index.js";
+import {
+	autonomyRules,
+	BUILDER_ROLE,
+	type Round,
+	seedPrompt,
+} from "../prompt/index.js";
 import { Autonomy, type Settings } from "../settings/index.js";
 import { LiveStatus } from "../store/index.js";
 import type { Ports } from "./ports.js";
@@ -16,6 +21,8 @@ type Options = {
 	preset?: string;
 	// `builder`: the thread builds the task, so it gets the autonomy rules when the project asks for them.
 	builder?: boolean;
+	// A fresh round of the evaluator loop (ADR 0052): the seed names the round and carries the evaluator's instructions.
+	round?: Round;
 };
 
 // Spawns an agent in the task's worktree, then attaches the thread to the task.
@@ -58,6 +65,7 @@ export const spawnAgent = async (
 					extraInstructions: options.extra,
 					...(autonomous ? { autonomy: autonomyRules(task.key) } : {}),
 					...(contract ? { contract } : {}),
+					...(options.round ? { round: options.round } : {}),
 				}),
 				worktreePath: target.worktreePath,
 				hostId,

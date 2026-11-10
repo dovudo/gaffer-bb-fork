@@ -44,6 +44,23 @@ export type BoardData = {
 	tokenLimit?: number | null;
 	// The stage the task was in when the budget stopped it; set only while it waits in needs_human.
 	budgetStage?: string | null;
+	// The evaluator loop (ADR 0052). The number of rounds the evaluator has sent back to the builder so far.
+	evalRound?: number;
+	// The evaluator's instructions for the next builder round; the fresh build reads them, the next evaluation replaces them.
+	evalNext?: string | null;
+	// How many criteria were passed after each round, oldest first.
+	evalProgress?: number[];
+	// Rounds in a row that moved no criterion.
+	evalStalled?: number;
+	// Rounds in a row the evaluator judged as major drift.
+	evalMajorDrift?: number;
+	// A different approach was already demanded since the last progress.
+	evalPivoted?: boolean;
+	// The builder's last round was cut by the round token limit; the evaluator is told.
+	evalCut?: boolean;
+	// Set by a `wait` verdict: when and what to check; the waking belongs to the wait stage (phase 4).
+	waitUntil?: string | null;
+	waitFor?: string | null;
 	// An effect failed with an exception and the engine parked the task; cleared when the task leaves needs_human.
 	effectError?: EffectError | null;
 };

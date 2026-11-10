@@ -1,5 +1,5 @@
 import type { Effect } from "gaffer";
-import type { BoardData } from "../flow/index.js";
+import { type BoardData, resetEvaluation } from "../flow/index.js";
 import { reworkReason } from "../prompt/index.js";
 import { CommentKind } from "../store/index.js";
 import type { Ports } from "./ports.js";
@@ -18,7 +18,11 @@ export const reworkEffect = (
 
 		return {
 			// A human asked for changes: the AI review rounds start over for the new cycle.
-			data: (current) => ({ ...current, reason, aiReviewRound: null }),
+			data: (current) => ({
+				...resetEvaluation(current),
+				reason,
+				aiReviewRound: null,
+			}),
 			goto: stage,
 		};
 	},

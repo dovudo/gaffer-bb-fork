@@ -176,6 +176,21 @@ builder thread of the task is refused, and no input can carry `status` or `evide
 `anchorBlock` when the task has a contract; `approvePlan` turns each `acceptance` line into an `inspect` criterion.
 The task detail has a read-only `Contract` section. A task without a contract behaves exactly as before.
 
+### Ветка feat/p3: оценщик и цикл (ADR 0052, фаза 3 `docs/plans/autonomy-loop.md`, `REPORT-p3.md`)
+
+Evaluator loop. Block `evaluate` (`src/effects/evaluate*.ts`): after the builder a thread on another model checks every
+criterion of the task's contract on the real system and reports through the tool `gaffer_verdict` (`src/evaluator/`,
+`src/server/evaluator.ts`; only the evaluator thread the task waits on may answer, table `task_verdicts`, migration id
+19). Verdicts: `done` (all criteria passed; a gate or an unconfirmed owner criterion goes to a person), `continue` (a
+new builder round: `build` with `fresh: true` starts a new thread seeded with the contract anchor, the evaluator's
+`next` and the order to read `PROGRESS.md`/`DECISIONS.md`), `wait` (data `waitUntil`/`waitFor`, stage `waiting`; the
+waker is phase 4), `owner` (a question for the person). A task without a contract goes straight to the block's `plain`
+or `done` stage as before. Guard against drift in code: an immutable anchor in every round, narrow rounds (criteria by
+id, the plan's wording of the rule), minor drift is reverted first, a second major drift in a row, two rounds that
+moved nothing (after one forced "Different approach required") or `maxRounds` (6) end in `needs_human`; a round over
+its token slice (a third of the budget, else the setting `roundTokenLimit`, 3 000 000) is stopped and still judged.
+Flows to apply: `flows-proposed/ops.v4.flow.json`, `claude-sol.v8.flow.json`.
+
 ## Сборка и перезагрузка
 
 ```sh

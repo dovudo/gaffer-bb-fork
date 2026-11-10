@@ -1,5 +1,7 @@
 import { anchorBlock, type Contract } from "../contract/index.js";
 import type { Comment, Project, Task } from "../store/index.js";
+import { progressRules } from "./autonomy.js";
+import { type Round, roundSection } from "./round.js";
 
 export type SeedInput = {
 	task: Task;
@@ -11,6 +13,8 @@ export type SeedInput = {
 	autonomy?: string;
 	// The task's contract (ADR 0050): its anchor opens the prompt as the Definition of done. Absent: no section.
 	contract?: Contract;
+	// A fresh round of the evaluator loop (ADR 0052): its number and the evaluator's instructions.
+	round?: Round;
 };
 
 const RECENT_COMMENTS = 5;
@@ -33,7 +37,13 @@ export const seedPrompt = (input: SeedInput) => {
 	const sections = [
 		`# ${task.key} · ${task.title}`,
 		...(input.contract
-			? [section("Definition of done", anchorBlock(input.contract))]
+			? [
+					section("Definition of done", anchorBlock(input.contract)),
+					section("Rounds", progressRules(task.key)),
+				]
+			: []),
+		...(input.round
+			? [section("This round", roundSection(input.round, input.contract))]
 			: []),
 		section(
 			"Description",

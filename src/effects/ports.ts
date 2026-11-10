@@ -37,6 +37,10 @@ export type PortStore = Pick<
 	| "setAutostart"
 	| "getContractData"
 	| "addContractData"
+	| "saveContractData"
+	| "getVerdictData"
+	| "armVerdict"
+	| "clearVerdict"
 >;
 
 // What the planner needs from the plugin: its models in order of preference, what bb offers, the task limit.

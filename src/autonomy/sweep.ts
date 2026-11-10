@@ -10,6 +10,9 @@ export type SweepDeps = {
 	warn: (message: string) => void;
 	// Recovers a dropped idle event: called for a builder thread seen idle on two sweeps in a row.
 	finished?: (threadId: string) => Promise<unknown>;
+	// A builder thread that is still running is checked against its round's token slice (ADR 0052); true when
+	// the round was cut (the thread is stopped and the stage completed), so nothing else is done for it now.
+	overRound?: (threadId: string) => Promise<boolean>;
 	every?: number;
 };
 
@@ -55,6 +58,10 @@ export const createSweep = (deps: SweepDeps) => {
 					}
 
 					handled.delete(threadId);
+
+					if (deps.overRound && (await deps.overRound(threadId))) {
+						continue;
+					}
 
 					if (!deps.finished) {
 						continue;

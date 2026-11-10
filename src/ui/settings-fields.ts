@@ -42,4 +42,5 @@ export const settingsDraft = (settings: LoadedSettings): SettingsDraft => ({
 	autoApprove: settings.autoApprove,
 	tokenBudget:
 		settings.tokenBudget === null ? "" : String(settings.tokenBudget),
+	roundTokenLimit: String(settings.roundTokenLimit),
 });

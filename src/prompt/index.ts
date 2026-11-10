@@ -5,7 +5,14 @@ export {
 	BUILDER_ROLE,
 	DECISIONS_FILE,
 	isTaskKey,
+	NARROW_ROUND_RULE,
+	NEVER_POLL_RULE,
+	PROGRESS_FILE,
+	PROGRESS_SECTIONS,
+	progressRules,
 } from "./autonomy.js";
+export { type EvaluatorInput, evaluatorPrompt } from "./evaluator.js";
+export { type Round, roundSection } from "./round.js";
 export { plainRules, workspaceRules } from "./rules.js";
 export { type SeedInput, seedPrompt } from "./seed.js";
 export {

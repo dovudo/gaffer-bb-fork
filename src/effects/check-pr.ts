@@ -1,5 +1,5 @@
 import type { Effect } from "gaffer";
-import { type BoardData, StageName } from "../flow/index.js";
+import { type BoardData, resetEvaluation, StageName } from "../flow/index.js";
 import { findPr, type Pr } from "../pr/index.js";
 import type { Ports } from "./ports.js";
 import { removeWorktree } from "./retry-worktree.js";
@@ -30,7 +30,7 @@ const merged = async (ports: Ports, run: Run, pr: Pr, done: string) => {
 
 	return {
 		data: (latest: BoardData) => ({
-			...stateData(pr)(latest),
+			...resetEvaluation(stateData(pr)(latest)),
 			mergedSha: pr.mergeSha,
 			mergedBranch: pr.base,
 			baseSha: null,

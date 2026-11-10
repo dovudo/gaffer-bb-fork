@@ -1,6 +1,7 @@
 // The autonomy rules of a builder thread (ADR 0045). Shared by the seed prompt and bb.agents.configure.
 export const BUILDER_ROLE = "builder";
 export const DECISIONS_FILE = "DECISIONS.md";
+export const PROGRESS_FILE = "PROGRESS.md";
 
 const TASK_KEY = /^[A-Z][A-Z0-9]*-\d+$/;
 
@@ -21,3 +22,33 @@ export const autonomyRules = (taskKey: string) =>
 
 // Sent to the live thread when a person answers its question (the `answer` effect).
 export const ANSWER_PREFIX = "answer to your question: ";
+
+// The sections of PROGRESS.md (ADR 0052): the builder's state report, read by the next round and by the evaluator.
+export const PROGRESS_SECTIONS = [
+	"Done",
+	"Evidence",
+	"Not done",
+	"Next",
+	"Waiting for",
+	"Needs owner",
+	"Ideas (not done)",
+] as const;
+
+// The two rules that keep a round narrow, word for word from the plan (docs/plans/autonomy-loop.md, phase 3).
+export const NARROW_ROUND_RULE =
+	"Work only on the listed criteria. Do not start work that no criterion needs, however useful it looks. Ideas, cleanups and improvements you notice go to the `Ideas (not done)` section of PROGRESS.md, never into the code or the system. If you believe the goal or a criterion is wrong, do not redefine it: write it under `Needs owner` and keep working on the rest.";
+
+export const NEVER_POLL_RULE =
+	"never poll in a loop; write `Waiting for: <time or event>` in PROGRESS.md and end your turn";
+
+// The rules of a builder thread whose task has a contract: a loop of rounds judged by an evaluator.
+export const progressRules = (taskKey: string) =>
+	[
+		`Round rules for task ${taskKey} (its definition of done is fixed above):`,
+		`- Keep ${PROGRESS_FILE} in your working directory (commit it with your work when the task uses git). For every round add a new block at the end; the evaluator reads the last block, the earlier ones are history. The block starts with the line \`Round N: working on c2, c5\` (N is the round number, then the ids of the criteria you work on) and has the sections: ${PROGRESS_SECTIONS.join(", ")}.`,
+		`- You never declare the task finished. Describe the state in ${PROGRESS_FILE}; a separate evaluator on another model checks every criterion on the real system and decides. Saying "done" in chat changes nothing.`,
+		`- ${NARROW_ROUND_RULE}`,
+		`- For an operation that takes long or an event that comes later: ${NEVER_POLL_RULE}.`,
+		"- Never perform an action listed under Gates: prepare everything and write it under `Needs owner`.",
+		"- Do not edit the contract and do not set statuses: only the evaluator does.",
+	].join("\n");

@@ -61,7 +61,9 @@ export const buildEffect = (
 			return needsHuman(`build: ${read.error}`);
 		}
 
+		// A fresh round (ADR 0052) never continues the earlier thread: a new context, seeded from the contract.
 		if (
+			!targets.fresh &&
 			threadId &&
 			(await step("check thread", () => isAlive(ports, threadId)))
 		) {
@@ -74,11 +76,27 @@ export const buildEffect = (
 			return { data: (latest) => ({ ...latest, reason: null }) };
 		}
 
+		if (targets.fresh && threadId) {
+			await step("stop previous thread", async () => {
+				await ports.agents.stop(threadId).catch(() => {});
+
+				return true;
+			});
+		}
+
 		const previous = data.reason ? `Previous attempt: ${data.reason}. ` : "";
 		const spawned = await spawnAgent(ports, run, read.settings, {
 			extra: previous + rules,
 			...(targets.preset === undefined ? {} : { preset: targets.preset }),
 			builder: true,
+			...(targets.fresh
+				? {
+						round: {
+							number: (data.evalRound ?? 0) + 1,
+							next: data.evalNext ?? null,
+						},
+					}
+				: {}),
 		});
 
 		if ("error" in spawned) {

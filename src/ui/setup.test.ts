@@ -111,6 +111,7 @@ const loaded: LoadedSettings = {
 	remote: "origin",
 	autoApprove: AutoApprove.Off,
 	tokenBudget: null,
+	roundTokenLimit: 3_000_000,
 	autonomy: Autonomy.Strict,
 };
 
@@ -151,6 +152,14 @@ describe("settings form", () => {
 			],
 		});
 		expect(edit({ tokenBudget: "1e6" })).toHaveProperty("issues");
+	});
+
+	it("reads the round token limit: a number sets it, junk and zero are issues", () => {
+		expect(edit({ roundTokenLimit: "500000" })).toEqual({
+			patch: { roundTokenLimit: 500000 },
+		});
+		expect(edit({ roundTokenLimit: "0" })).toHaveProperty("issues");
+		expect(edit({ roundTokenLimit: "" })).toHaveProperty("issues");
 	});
 
 	it("gives an issue for an emptied non-nullable field", () => {

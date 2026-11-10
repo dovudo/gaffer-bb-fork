@@ -17,9 +17,12 @@ export const claimParams = z.strictObject({ next: stage });
 // A preset name for one stage (ADR 0043); whether it exists is checked when the flow is validated.
 const presetName = z.string().min(1);
 
+// `fresh`: every round starts a new thread with a seed prompt (the contract's anchor, the evaluator's
+// instructions, read PROGRESS.md first) instead of steering the live one (ADR 0052).
 export const buildParams = z.strictObject({
 	finished: stage,
 	preset: presetName.optional(),
+	fresh: z.boolean().optional(),
 });
 export const verifyParams = z.strictObject({ pass: stage, retry: stage });
 export const approveParams = z.strictObject({ merge: stage, reverify: stage });
@@ -148,3 +151,23 @@ export const approvePlanParams = z.strictObject({
 
 // Sends the plan back to the planner with the person's comment.
 export const rewritePlanParams = z.strictObject({ stage });
+
+// The evaluator (ADR 0052): a thread on another model checks the task against its contract and decides.
+// `done` is where a finished task goes, `human` where it goes when a person must act (a gate or an owner
+// criterion), `rework` back to the builder, `wait` to the waiting stage (a flow without one sends a wait verdict to
+// a person). `plain` is where a task without a contract goes; without it that is `done`, the old behavior.
+export const evaluateParams = z.strictObject({
+	done: stage,
+	rework: stage,
+	wait: stage.optional(),
+	human: stage,
+	plain: stage.optional(),
+	reviewers: z.array(reviewer).min(1).max(5).optional(),
+	fallback: z.boolean().default(true),
+	reasoning: reasoningLevel.default("high"),
+	permission: permissionMode.default("auto"),
+	maxRounds: z.number().int().min(1).max(20).default(6),
+	waitSeconds: z.number().int().min(10).max(7200).default(1800),
+	approvalGraceSeconds: z.number().int().min(0).max(3600).default(180),
+	author: z.string().min(1).max(80).default("Evaluator"),
+});

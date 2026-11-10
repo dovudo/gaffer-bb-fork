@@ -1,0 +1,221 @@
+import type { Effect, Result } from "gaffer";
+import { readContract, recordEvaluation } from "../contract/index.js";
+import { decide, type Route, VERDICT_TOOL } from "../evaluator/index.js";
+import type { BoardData } from "../flow/index.js";
+import { evaluatorPrompt } from "../prompt/index.js";
+import { substituteLine } from "./ai-review-run.js";
+import { reviewDirOf } from "./ai-review-steps.js";
+import { type Clock, realClock } from "./ai-review-wait.js";
+import { baseRefOf } from "./base-ref.js";
+import { stopIfOver } from "./budget.js";
+import { evaluationComment } from "./evaluate-comment.js";
+import { evaluatorsOf } from "./evaluate-reviewers.js";
+import { resultOf } from "./evaluate-route.js";
+import { evaluateWithFallback } from "./evaluate-run.js";
+import {
+	prepareCopy,
+	readChanges,
+	readProgress,
+	removeCopy,
+} from "./evaluate-steps.js";
+import type { Ports } from "./ports.js";
+import type { Run } from "./say.js";
+import { readSettings } from "./settings.js";
+import { goTo, needsHuman } from "./shared.js";
+import { spawnTarget } from "./target.js";
+import type { EvaluateParams } from "./types.js";
+
+const comment = (ports: Ports, run: Run, author: string, body: string) =>
+	run.step("evaluate: comment", async () => {
+		ports.comment(run.task.data.taskId, body, author);
+
+		return true;
+	});
+
+// The evaluation could not run. A person decides; the task is never passed on unchecked.
+const unavailable = async (
+	ports: Ports,
+	run: Run,
+	params: EvaluateParams,
+	reason: string,
+): Promise<Result<BoardData>> => {
+	await comment(
+		ports,
+		run,
+		params.author,
+		`**Evaluator did not run.** ${reason}. The task is unchecked and waits for your decision.`,
+	);
+
+	return needsHuman(`Evaluator did not run: ${reason}`);
+};
+
+// The evaluator loop's judge (ADR 0052). Steps: contract, settings, [changes, workspace], progress, per candidate
+// [model, spawn, attach, arm, wait, tokens, verdict], cleanup, [budget], record, close, comment.
+export const evaluateEffectWith =
+	(clock: Clock) =>
+	(ports: Ports, params: EvaluateParams): Effect<BoardData> => ({
+		run: async (run) => {
+			const { data } = run.task;
+			const before = await run.step(
+				"evaluate: contract",
+				async () => readContract(ports.store, data.taskId) ?? null,
+			);
+
+			// No contract: nothing to judge against, the task goes on as it did before the loop existed.
+			if (!before) {
+				return goTo(params.plain ?? params.done);
+			}
+
+			const read = await readSettings(ports, run);
+
+			if ("error" in read) {
+				return unavailable(ports, run, params, read.error);
+			}
+
+			const { settings } = read;
+			const target = spawnTarget(ports, data, settings);
+
+			if ("error" in target) {
+				return unavailable(ports, run, params, target.error);
+			}
+
+			const round = (data.evalRound ?? 0) + 1;
+			const { worktreePath } = target;
+			const withGit = Boolean(data.branch) && !data.noGit;
+			let files: string[] | null = null;
+			let directory = worktreePath;
+
+			if (withGit) {
+				const changes = await readChanges(
+					ports,
+					run,
+					worktreePath,
+					baseRefOf(settings),
+				);
+
+				if ("error" in changes) {
+					return unavailable(
+						ports,
+						run,
+						params,
+						`could not read the changes: ${changes.error}`,
+					);
+				}
+
+				const copy = await prepareCopy(ports, run, worktreePath, changes.sha);
+
+				if ("error" in copy) {
+					return unavailable(
+						ports,
+						run,
+						params,
+						`could not prepare the evaluator's checkout: ${copy.error}`,
+					);
+				}
+
+				files = changes.files;
+				directory = reviewDirOf(worktreePath);
+			}
+
+			const progress = await readProgress(ports, run, worktreePath);
+			const reply = await evaluateWithFallback(
+				ports,
+				run,
+				params,
+				evaluatorsOf(params),
+				clock,
+				{
+					target,
+					machineId: target.preset.machineId,
+					directory,
+					round,
+					pivoted: data.evalPivoted ?? false,
+					prompt: evaluatorPrompt({
+						key: target.task.key,
+						contract: before,
+						progress,
+						round,
+						maxRounds: params.maxRounds,
+						files,
+						directory,
+						cut: data.evalCut ?? false,
+						tool: VERDICT_TOOL,
+					}),
+				},
+			);
+
+			if (withGit) {
+				await removeCopy(ports, run, worktreePath);
+			}
+
+			if ("error" in reply) {
+				return unavailable(ports, run, params, reply.error);
+			}
+
+			// The evaluator's turn may have used up the task's budget: its report is kept as a comment, not applied.
+			const over = await stopIfOver(ports, run, settings, reply.threadId);
+
+			if (over) {
+				await comment(
+					ports,
+					run,
+					params.author,
+					`**Evaluator (${reply.reviewer.model}): ${reply.verdict.verdict}, not applied: the task's token budget is used up.**`,
+				);
+
+				return over;
+			}
+
+			const recorded = await run.step("evaluate: record", async () =>
+				recordEvaluation(ports.store, data.taskId, reply.verdict.criteria),
+			);
+
+			if (!recorded.ok) {
+				return unavailable(
+					ports,
+					run,
+					params,
+					`the verdict does not fit the contract any more: ${recorded.errors.join("; ")}`,
+				);
+			}
+
+			const decision = decide({
+				before,
+				after: recorded.contract,
+				verdict: reply.verdict,
+				data,
+				round,
+				maxRounds: params.maxRounds,
+			});
+			const route: Route =
+				decision.route.to === "wait" && params.wait === undefined
+					? { to: "human", reason: "wait is not supported by this flow" }
+					: decision.route;
+
+			await run.step("evaluate: close", async () => {
+				ports.store.clearVerdict(data.taskId);
+
+				return true;
+			});
+			await comment(
+				ports,
+				run,
+				params.author,
+				evaluationComment({
+					round,
+					maxRounds: params.maxRounds,
+					route,
+					verdict: reply.verdict,
+					after: recorded.contract,
+					substitute:
+						reply.replaced.length > 0
+							? substituteLine(reply.reviewer, reply.replaced)
+							: "",
+				}),
+			);
+
+			return resultOf({ ...decision, route }, params);
+		},
+	});
+
+export const evaluateEffect = evaluateEffectWith(realClock);

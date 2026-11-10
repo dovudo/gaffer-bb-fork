@@ -38,6 +38,15 @@ describe("who can change a criterion's status or evidence", () => {
 		expect(using(["board", "cli", "rpc", "autonomy"], RAW_WRITERS)).toEqual([]);
 	});
 
+	it("is called only by the evaluator's checks and the evaluate effect (ADR 0052)", () => {
+		expect(
+			using(
+				["effects", "evaluator", "server", "lifecycle", "engine"],
+				EVALUATOR_ONLY,
+			),
+		).toEqual(["effects/evaluate.ts", "evaluator/validate.ts"]);
+	});
+
 	it("finds a writer where it is expected, so the scan above is not blind", () => {
 		expect(using(["contract"], EVALUATOR_ONLY)).toEqual([
 			"contract/evaluate.ts",

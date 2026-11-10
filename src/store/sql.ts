@@ -4,6 +4,7 @@ import { contractMigrations } from "./sql-migrations-contracts.js";
 import { plannerMigrations } from "./sql-migrations-planner.js";
 import { replyMigrations } from "./sql-migrations-replies.js";
 import { usageMigrations } from "./sql-migrations-usage.js";
+import { verdictMigrations } from "./sql-migrations-verdicts.js";
 import { versionMigrations } from "./sql-migrations-versions.js";
 
 // Ordered migrations: the index of a statement is its migration id.
@@ -15,6 +16,7 @@ export const migrations: string[] = [
 	...plannerMigrations,
 	...replyMigrations,
 	...contractMigrations,
+	...verdictMigrations,
 ];
 
 export const projectColumns = `id, prefix, name, next_task_number AS nextTaskNumber,

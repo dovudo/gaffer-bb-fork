@@ -14,6 +14,7 @@ import { settingFunctions } from "./settings.js";
 import { taskPinFunctions } from "./task-pins.js";
 import { taskFunctions } from "./tasks.js";
 import { threadFunctions } from "./threads.js";
+import { verdictFunctions } from "./verdicts.js";
 
 export { isInvalidSettings } from "./settings-error.js";
 export { migrations } from "./sql.js";
@@ -45,6 +46,7 @@ export const createStore = (db: Database.Database) => {
 		...edgeFunctions(db),
 		...planFunctions(db, tasks.createTask),
 		...contractFunctions(db),
+		...verdictFunctions(db),
 		...labelFunctions(db),
 		...commentFunctions(db),
 		...presetFunctions(db),
