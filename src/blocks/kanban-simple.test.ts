@@ -52,7 +52,8 @@ describe("moves, recorded before the blocks refactor", () => {
 
 	it("stop", async () => {
 		expect(await record(EffectName.Stop)).toStrictEqual({
-			data: undefined,
+			// The person's stop is remembered as `held` (ADR 0059).
+			data: { ...RICH_BASE, held: true },
 			goto: "todo",
 			group: undefined,
 			limit: undefined,
@@ -62,7 +63,8 @@ describe("moves, recorded before the blocks refactor", () => {
 
 	it("backlog", async () => {
 		expect(await record(EffectName.Backlog)).toStrictEqual({
-			data: undefined,
+			// The person's stop is remembered as `held` (ADR 0059).
+			data: { ...RICH_BASE, held: true },
 			goto: "backlog",
 			group: undefined,
 			limit: undefined,
@@ -72,7 +74,8 @@ describe("moves, recorded before the blocks refactor", () => {
 
 	it("cancel", async () => {
 		expect(await record(EffectName.Cancel)).toStrictEqual({
-			data: undefined,
+			// The person's stop is remembered as `held` (ADR 0059).
+			data: { ...RICH_BASE, held: true },
 			goto: "canceled",
 			group: undefined,
 			limit: undefined,

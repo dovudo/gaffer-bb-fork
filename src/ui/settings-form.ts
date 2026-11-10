@@ -122,6 +122,19 @@ export const settingsPatchOf = (
 		}
 	}
 
+	if (changed("maxRunning")) {
+		const value = draft.maxRunning.trim();
+
+		if (WHOLE_NUMBER.test(value) && Number(value) <= 20) {
+			patch.maxRunning = Number(value);
+		} else {
+			issues.push({
+				field: "maxRunning",
+				message: "must be a whole number from 0 to 20",
+			});
+		}
+	}
+
 	const verify = verifyEdit(loaded.verify, draft.verify);
 
 	if (verify !== null && "issue" in verify) {

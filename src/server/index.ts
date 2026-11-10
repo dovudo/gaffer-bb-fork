@@ -16,6 +16,7 @@ import {
 } from "../notify/index.js";
 import { digestQuestions } from "../owner-questions/index.js";
 import { PR_WATCH_SETTINGS, prWatchConfig } from "../pr/index.js";
+import { QUEUE_SETTINGS, queueConfig } from "../queue/index.js";
 import { hostContract } from "../remote/contract.js";
 import { type HostCall, remoteMachines } from "../remote/index.js";
 import { registerRpc } from "../rpc/index.js";
@@ -62,7 +63,9 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		...IMPORT_SETTINGS,
 		...NOTIFY_SETTINGS,
 		...PR_WATCH_SETTINGS,
+		...QUEUE_SETTINGS,
 	});
+	const health = healthOf(bb, store);
 	const notifier = createNotifier({
 		db,
 		send: bbSend(bb.sdk.plugins),
@@ -98,6 +101,10 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		pluginObserver({ notifier, sweep, warn }),
 		plans,
 		{ config: async () => prWatchConfig(await settings.get()) },
+		{
+			config: async () => queueConfig(await settings.get()),
+			health: (project) => health.of(project),
+		},
 	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);
@@ -109,7 +116,6 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	});
 
 	registerRpc(bb, current);
-	const health = healthOf(bb, store);
 	const boardPorts: BoardPorts = {
 		store,
 		engine: current,
@@ -128,6 +134,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		sourceHosts: sourceHostsOf(bb),
 		bbProjects: bbProjectsOf(bb),
 		health,
+		queueLimits: async () => queueConfig(await settings.get()),
 		hostNames: async () =>
 			new Map(
 				(await bb.sdk.hosts.list()).map(

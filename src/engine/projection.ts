@@ -5,6 +5,8 @@ import { CHANGED_CHANNEL } from "./call.js";
 import { followStage } from "./follow.js";
 import { parkFailed } from "./park-failed.js";
 import { prWatchState, watchPrs } from "./pr-watch.js";
+import { watchQueue } from "./queue.js";
+import { queueState } from "./queue-state.js";
 import { scheduleDependencies } from "./schedule.js";
 import type { Engine } from "./types.js";
 import { wakeState, watchWakes } from "./wake.js";
@@ -32,6 +34,7 @@ export const createProjection = (engine: Engine) => {
 	const warned = new Set<string>();
 	const prWatch = prWatchState();
 	const wakes = wakeState();
+	const queue = queueState();
 
 	return async () => {
 		await backfill(engine);
@@ -103,6 +106,7 @@ export const createProjection = (engine: Engine) => {
 
 		// Dependencies first: a task they start shows up for the observer on the next pass.
 		await scheduleDependencies(engine, warned).catch(engine.onError);
+		await watchQueue(engine, queue, cores).catch(engine.onError);
 		await watchPrs(engine, prWatch, cores).catch(engine.onError);
 		await watchWakes(engine, wakes, cores).catch(engine.onError);
 		await engine.observer?.pass().catch(engine.onError);

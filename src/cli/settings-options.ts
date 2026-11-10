@@ -94,6 +94,13 @@ export const settingsFields = {
 		"Read the runbook from this file on the invoking machine",
 	),
 	"clear-runbook": flag("Remove the runbook"),
+	"max-running": {
+		type: "integer",
+		min: 0,
+		max: 20,
+		description:
+			"Tasks of this project that run at once; tasks in To start begin by themselves while fewer run (default 2); 0 keeps the queue manual",
+	} satisfies PluginCliIntegerOption,
 	"max-wait-hours": {
 		type: "integer",
 		min: 1,

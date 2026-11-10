@@ -51,5 +51,6 @@ export const settingsDraft = (settings: LoadedSettings): SettingsDraft => ({
 	roundTokenLimit: String(settings.roundTokenLimit),
 	runbook: settings.runbook ?? "",
 	maxWaitHours: String(settings.maxWaitHours),
+	maxRunning: String(settings.maxRunning),
 	humanCheck: settings.humanCheck,
 });

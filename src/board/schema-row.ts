@@ -3,6 +3,7 @@ import { HealthState } from "../project-health/state.js";
 import { Priority, Stage } from "../store/index.js";
 import { Column } from "./columns.js";
 import { prView } from "./pr.js";
+import { queueView } from "./queue-view.js";
 import { cycleBrief } from "./schema-cycle.js";
 import { ledgerSummary } from "./schema-ledger.js";
 import { rowStageFields } from "./schema-stage.js";
@@ -65,6 +66,8 @@ export const boardRow = taskRow.extend({
 	pr: prView.optional(),
 	// Set while the task waits for a time (ADR 0053); absent from an older server.
 	waiting: waitingView.optional(),
+	// Where the task waits in the queue of To start and why; null when it is not queued (ADR 0059).
+	queue: queueView.optional(),
 	stopping: z.boolean(),
 	// Questions to the owner that wait for an answer (ADR 0057); absent from an older server.
 	openQuestions: z.number().int().min(0).optional(),

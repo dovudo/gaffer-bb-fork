@@ -114,6 +114,7 @@ const loaded: LoadedSettings = {
 	tokenBudget: null,
 	roundTokenLimit: 3_000_000,
 	maxWaitHours: 24,
+	maxRunning: 2,
 	autonomy: Autonomy.Strict,
 	humanCheck: HumanCheck.Always,
 	runbook: null,
@@ -208,6 +209,15 @@ describe("settings form", () => {
 		expect(edit({ maxWaitHours: "25" })).toHaveProperty("issues");
 		expect(edit({ maxWaitHours: "" })).toHaveProperty("issues");
 		expect(edit({ maxWaitHours: "1.5" })).toHaveProperty("issues");
+	});
+
+	it("reads max running: 0 to 20, junk and out of range are issues", () => {
+		expect(edit({ maxRunning: "0" })).toEqual({ patch: { maxRunning: 0 } });
+		expect(edit({ maxRunning: "20" })).toEqual({ patch: { maxRunning: 20 } });
+		expect(edit({ maxRunning: "21" })).toHaveProperty("issues");
+		expect(edit({ maxRunning: "-1" })).toHaveProperty("issues");
+		expect(edit({ maxRunning: "" })).toHaveProperty("issues");
+		expect(edit({ maxRunning: "1.5" })).toHaveProperty("issues");
 	});
 
 	it("gives an issue for an emptied non-nullable field", () => {

@@ -6,7 +6,7 @@ import {
 	DragRule,
 	type TaskDetail,
 } from "../../../src/board/ui.js";
-import { statusMoves } from "../../../src/ui/index.js";
+import { queueLine, statusMoves } from "../../../src/ui/index.js";
 import { DangerMenu } from "../../actions/index.js";
 import {
 	Button,
@@ -75,6 +75,11 @@ export const TaskHeader = (props: {
 									: props.onMove(task.key, stage)
 							}
 						/>
+					)}
+					{props.detail.queue && (
+						<span className="text-xs text-muted-foreground">
+							{queueLine(props.detail.queue)}
+						</span>
 					)}
 					{locked ? (
 						<PriorityChip priority={task.priority} />
