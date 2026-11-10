@@ -53,4 +53,11 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0047](0047-task-dependencies.md) | Task dependencies are an engine rule | Proposed |
 | [0048](0048-exits-pr-watch-stage-roles.md) | Exits from every working stage, the PR self-check, stage roles from the spec | Proposed |
 | [0049](0049-project-link.md) | Project link and the machine guard | Proposed |
+| [0050](0050-task-contract.md) | Task contract: definition of done | Proposed |
+| [0051](0051-intake-interview.md) | Intake interview window | Proposed |
+| [0052](0052-evaluator-loop-and-drift.md) | Evaluator loop and drift guard | Proposed |
+| [0053](0053-waiting.md) | Waiting stage and the waker | Proposed |
+| [0054](0054-cycle-view.md) | Cycle view in the task panel | Proposed |
 | [0055](0055-project-runbook.md) | Project runbook | Proposed |
+| [0056](0056-gates.md) | Gates and the human check mode | Proposed |
+| [0057](0057-owner-questions.md) | Owner question queue | Proposed |
