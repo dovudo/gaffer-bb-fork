@@ -45,7 +45,8 @@ bb plugin install <path-to-this-repo>
 | Command | What it does |
 | --- | --- |
 | `status` | Engine state and task counts per stage. |
-| `project create\|list\|show` | Projects (`--name`, `--prefix`, `--bb-project`). |
+| `project create\|list\|show` | Projects (`--name`, `--prefix`, `--bb-project`); `list --all` includes archived ones and shows health and open tasks. |
+| `project archive\|unarchive\|rename\|delete <prefix>` | Hide a project (refused while a task is at work, `--force` overrides), restore it, rename it (`--name`), or delete an archived project that has no tasks ([ADR 0058](docs/adr/0058-project-management.md)). |
 | `create --title …` | New task in the backlog (`--project`, `--description[-file]`, `--priority`, `--label`, `--parent`). |
 | `list` | Tasks, filtered by `--project`, `--stage`, `--search`, `--limit`. |
 | `show <key>` | Task with engine state, allowed actions, threads and comments. |

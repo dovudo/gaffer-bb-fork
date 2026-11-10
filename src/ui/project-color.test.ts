@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { PROJECT_PALETTE, projectColor } from "./project-color.js";
+import {
+	PROJECT_PALETTE,
+	projectColor,
+	trackerColor,
+} from "./project-color.js";
 
 const hslToRgb = (hue: number, saturation: number, lightness: number) => {
 	const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
@@ -29,6 +33,27 @@ const rgbOf = (color: string): number[] => {
 
 const distance = (left: number[], right: number[]) =>
 	Math.hypot(...left.map((value, at) => value - (right[at] ?? 0)));
+
+describe("trackerColor", () => {
+	it("follows the colour index the server gives, not the position in the shown list", () => {
+		expect(trackerColor({ colorIndex: 3 }, 0)).toBe(projectColor(3));
+		expect(trackerColor({ colorIndex: 0 }, 5)).toBe(projectColor(0));
+	});
+
+	it("falls back to the position for a server that sends no index", () => {
+		expect(trackerColor({}, 2)).toBe(projectColor(2));
+	});
+
+	it("keeps a project's colour when another one is archived and leaves the list", () => {
+		const everyone = [{ colorIndex: 0 }, { colorIndex: 1 }, { colorIndex: 2 }];
+		const shown = everyone.filter((_, index) => index !== 1);
+
+		expect(shown.map((item, at) => trackerColor(item, at))).toEqual([
+			projectColor(0),
+			projectColor(2),
+		]);
+	});
+});
 
 describe("projectColor", () => {
 	it("starts with a palette of at least 16 colours", () => {

@@ -8,7 +8,7 @@ import { BoardPage } from "./board-page.js";
 // subPath, so it survives reloads and back/forward.
 export default function Page(props: PluginNavPanelProps) {
 	const rpc = useRpc<typeof rpcContract>();
-	const { trackers, error } = useTrackers(rpc);
+	const { trackers, error, reload } = useTrackers(rpc);
 	const { route, tracker, view, go } = useRoute(props.subPath, trackers);
 
 	return (
@@ -19,6 +19,7 @@ export default function Page(props: PluginNavPanelProps) {
 			tracker={tracker}
 			trackers={trackers}
 			loadError={error}
+			reloadTrackers={reload}
 			go={go}
 		/>
 	);

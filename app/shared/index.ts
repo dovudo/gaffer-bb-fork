@@ -10,6 +10,7 @@ export {
 	FilterMenu,
 	type FilterOption,
 } from "./filter-menu/index.js";
+export { useOutsideClose } from "./filter-menu/use-outside-close.js";
 export * from "./hotkeys/index.js";
 export {
 	LayoutContext,

@@ -41,3 +41,10 @@ export const projectColor = (index: number): string => {
 
 	return `hsl(${hue.toFixed(1)} ${saturation}% ${lightness}%)`;
 };
+
+// The colour of a project as `projects` lists it: by its colour index (its place among all projects, archived
+// ones too), so archiving another project never changes it; the list position for an older server.
+export const trackerColor = (
+	tracker: { colorIndex?: number | undefined },
+	position: number,
+): string => projectColor(tracker.colorIndex ?? position);

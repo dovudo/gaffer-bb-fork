@@ -34,7 +34,16 @@ export { parseInline } from "./markdown-inline.js";
 export * from "./needs-you.js";
 export { prChipText, prStateText, stageCaption } from "./pr-text.js";
 export { PRIORITIES } from "./priorities.js";
-export { PROJECT_PALETTE, projectColor } from "./project-color.js";
+export * from "./project-chips.js";
+export {
+	PROJECT_PALETTE,
+	projectColor,
+	trackerColor,
+} from "./project-color.js";
+export * from "./project-counts.js";
+export * from "./project-health.js";
+export * from "./project-manager.js";
+export * from "./project-pick.js";
 export * from "./projects.js";
 export * from "./questions.js";
 export { relativeTime } from "./relative-time.js";

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { HealthState } from "../board/ui.js";
 import { applyItems, importRows, stageLine, startLabel } from "./import.js";
 
 const proposal = (id: string, решение: string, проект: string | null) => ({
@@ -35,6 +36,35 @@ describe("import rows", () => {
 				["thr_d", false, ""],
 			],
 		);
+	});
+
+	it("does not pick a project that is archived or whose bb project is gone", () => {
+		const rows = importRows(
+			[
+				proposal("thr_a", "продолжить", "OLD"),
+				proposal("thr_b", "продолжить", "DEAD"),
+				proposal("thr_c", "продолжить", "OK"),
+			],
+			[
+				{ id: "o", prefix: "OLD", archived: true },
+				{
+					id: "d",
+					prefix: "DEAD",
+					health: { state: HealthState.BbMissing, detail: null },
+				},
+				{
+					id: "k",
+					prefix: "OK",
+					health: { state: HealthState.Ok, detail: null },
+				},
+			],
+		);
+
+		expect(rows.map((row) => [row.tracker, row.checked])).toEqual([
+			["", false],
+			["", false],
+			["k", true],
+		]);
 	});
 
 	it("refuses an empty choice and a row without a project", () => {

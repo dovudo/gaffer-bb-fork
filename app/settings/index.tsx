@@ -33,6 +33,7 @@ export const SettingsView = (props: SettingsViewProps): ReactNode => {
 	return (
 		<section className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-6 text-sm">
 			<SettingsHeader
+				trackerId={props.trackerId}
 				data={data}
 				error={state.settings.error}
 				issues={topIssues(issues)}

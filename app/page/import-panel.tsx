@@ -6,7 +6,9 @@ import {
 	applyItems,
 	type ImportRow,
 	importRows,
-	realTrackers,
+	PICKER_MISSING,
+	pickable,
+	pickerOption,
 	stageLine,
 	startLabel,
 } from "../../src/ui/index.js";
@@ -63,7 +65,7 @@ export const ImportPanel = (props: {
 	const [created, setCreated] = useState<string[]>([]);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState<string | null>(null);
-	const trackers = realTrackers(props.trackers);
+	const trackers = pickable(props.trackers);
 	const phase = run?.analysis?.phase;
 	const working =
 		run !== null && !run.stale && phase !== "done" && phase !== "failed";
@@ -245,11 +247,20 @@ export const ImportPanel = (props: {
 									className={CONTROL}
 								>
 									<option value="">Project…</option>
-									{trackers.map((item) => (
-										<option key={item.id} value={item.id}>
-											{item.prefix}
-										</option>
-									))}
+									{trackers.map((item) => {
+										const option = pickerOption(item);
+
+										return (
+											<option
+												key={item.id}
+												value={item.id}
+												disabled={option.disabled}
+											>
+												{item.prefix}
+												{option.disabled ? ` ${PICKER_MISSING}` : ""}
+											</option>
+										);
+									})}
 								</select>
 							</div>
 							<p className="text-muted-foreground">

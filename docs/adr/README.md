@@ -61,3 +61,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0055](0055-project-runbook.md) | Project runbook | Proposed |
 | [0056](0056-gates.md) | Gates and the human check mode | Proposed |
 | [0057](0057-owner-questions.md) | Owner question queue | Proposed |
+| [0058](0058-project-management.md) | Project management: health, archive, rename, delete, create | Proposed |

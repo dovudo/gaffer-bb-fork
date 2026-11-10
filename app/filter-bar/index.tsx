@@ -8,14 +8,14 @@ import {
 import { Button, CONTROL, FilterChip } from "../shared/index.js";
 import { FilterMenus } from "./menus.js";
 import { NeedsYouCount } from "./needs-you-count.js";
-import { ProjectToggles } from "./project-toggles.js";
+import { ProjectsBar } from "./projects-bar.js";
 import { QuestionsCount } from "./questions-count.js";
 import { SoundToggle } from "./sound-toggle.js";
 
 // The toolbar's filter controls: "Needs you: N" (only the cards that wait on a person), "Questions: N" (only the cards
 // with a question for the owner), the text box
 // (focused with /), the Priority and Label chips, the Epic chip while an epic is picked,
-// "Hide done/canceled", the project toggles on the "all projects" board, and Clear.
+// "Hide done/canceled", the project toggles on the "all projects" board with the Projects button, and Clear.
 export const FilterBar = (props: {
 	filters: Filters;
 	setFilters: (filters: Filters) => void;
@@ -69,7 +69,7 @@ export const FilterBar = (props: {
 				active={filters.hideClosed}
 				onClick={() => setFilters(toggleFilter(filters, "hideClosed"))}
 			/>
-			<ProjectToggles filters={filters} setFilters={setFilters} />
+			<ProjectsBar filters={filters} setFilters={setFilters} />
 			{isFiltered(filters) && (
 				<Button tone="ghost" onClick={() => setFilters(clearFilters())}>
 					Clear

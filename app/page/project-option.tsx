@@ -1,4 +1,5 @@
 import { isAllTracker, type Tracker } from "../../src/board/ui.js";
+import { isBbMissing, PICKER_MISSING } from "../../src/ui/index.js";
 import type { FilterOption, ProjectTag } from "../shared/index.js";
 
 const Dot = (props: { color: string }) => (
@@ -21,10 +22,11 @@ export const projectOption =
 		const tag = tags.find((item) => item.id === tracker.id);
 		const unset = tracker.configured === false ? " · not set up" : "";
 		const where = tracker.machine?.id ? ` · ${tracker.machine.name}` : "";
+		const missing = isBbMissing(tracker) ? ` ${PICKER_MISSING}` : "";
 
 		return {
 			value: tracker.id,
-			label: `${tracker.projectName} · ${tracker.prefix}`,
+			label: `${tracker.projectName} · ${tracker.prefix}${missing}`,
 			hint: `bb: ${tracker.projectId}${where}${unset}`,
 			...(tag ? { icon: <Dot color={tag.color} /> } : {}),
 		};

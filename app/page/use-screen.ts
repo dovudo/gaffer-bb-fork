@@ -7,6 +7,11 @@ import type { ScreenState } from "./types.js";
 // The page remounts BoardPage per tracker, so the map lives at module level for the page session.
 let session: OpenedScreens = new Map();
 
+// Marks `screen` as the one project `trackerId` opens with, before its page mounts (the Projects panel's Settings).
+export const rememberScreen = (trackerId: string, screen: Screen) => {
+	session = new Map(session).set(trackerId, screen);
+};
+
 // screenOf over useSetupState (from ../setup/index.js) and an OpenedScreens map kept for the page session:
 // open(next) and close() set the entry of tracker.id only. open(next) also closes an open side panel, task
 // and thread, with panel.openTask(null); needsFlow is false while loading or with a null tracker.

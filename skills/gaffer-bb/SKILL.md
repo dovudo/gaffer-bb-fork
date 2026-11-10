@@ -43,7 +43,7 @@ Do not run `move` or `action` on the task you work on. Run them on a task only w
 `move` and `action` change a task's stage: run them only when a person asks.
 
 ```sh
-bb gaffer-bb project list
+bb gaffer-bb project list            # --all adds archived projects; shows health and open tasks
 bb gaffer-bb create --project ABC --title "Fix login" --description-file ./spec.md --priority high --label bug
 bb gaffer-bb list --project ABC --stage review --search login --limit 20
 bb gaffer-bb update ABC-12 --priority urgent --add-label ui
@@ -55,6 +55,7 @@ bb gaffer-bb move ABC-12 todo
 - `move <key> <stage>` takes any stage of the task's flow. Between two built-in stages it runs the kanban effect for that pair when the current stage lists it unchanged from kanban; otherwise the current stage's first own action that goes to the target directly (goto, stopThen or notify). If neither exists, run the named action with `action`; an impossible move is refused. `show <key>` lists the actions; `flow show` the stages.
 - `list` knows only built-in stages: `--stage` cannot select a custom stage, and a task in a custom stage lists with the last built-in stage it was in. Read its stage with `show <key>`.
 - A builder agent (the thread Gaffer started for a task) does not ask the person. It decides inside the task, records each non-trivial decision in `DECISIONS.md`, and only for a blocker (no access or secrets, an irreversible action outside the working copy, contradictory requirements) runs `bb gaffer-bb ask <KEY> --question "..."`, then stops and waits for the answer in its thread. `ask` is refused for any other thread or task.
+- Projects: `project archive|unarchive <prefix>` (refused while a task is at work unless `--force`; an archived project refuses new tasks and starts nothing by itself), `project rename <prefix> --name <name>`, `project delete <prefix>` (only an archived project with no tasks; bb is never touched). Run them only when a person asks.
 - Presets say how agent threads start: `preset create|list|show|update|delete`.
 - Each project's pipeline settings (base, verify commands, preset, ...) are `settings show|set --project <PREFIX>`; a project's tasks park in `needs_human` until `settings set` has run once.
 - A project can live on another bb machine: `settings set --project <PREFIX> --machine <host-id>` (`bb machine list`; `--clear-machine` returns it here). Git, worktrees, verify/install commands, custom effects and the agents then run on that machine through Gaffer's host entry; `--worktree-root` must be a path there. `machine check --project <PREFIX>` shows whether the host entry answers and sees the repository and worktree root. A preset pinned to a different machine is refused.

@@ -1,4 +1,6 @@
+import type { Tracker } from "../board/ui.js";
 import { Decision, FlowKind } from "../import/types.js";
+import { isBbMissing } from "./project-health.js";
 
 // The proposal as the UI edits it before "Create in backlog".
 export type ImportRow = {
@@ -20,9 +22,14 @@ type Proposal = {
 	поток: string;
 };
 
-type TrackerLike = { id: string; prefix: string };
+type TrackerLike = {
+	id: string;
+	prefix: string;
+	archived?: boolean | undefined;
+	health?: Tracker["health"];
+};
 
-// One row per proposal: the analyst's project when it names a real one; only "продолжить" with a
+// One row per proposal: the analyst's project when it names a real, active one whose bb project exists; only "продолжить" with a
 // project starts checked, so nothing is created that the person did not look at.
 export const importRows = (
 	proposals: readonly Proposal[],
@@ -31,7 +38,11 @@ export const importRows = (
 	proposals.map((proposal) => {
 		const tracker =
 			trackers.find(
-				(item) => item.prefix === proposal.проект && item.id !== "all",
+				(item) =>
+					item.prefix === proposal.проект &&
+					item.id !== "all" &&
+					!item.archived &&
+					!isBbMissing({ health: item.health }),
 			)?.id ?? "";
 
 		return {

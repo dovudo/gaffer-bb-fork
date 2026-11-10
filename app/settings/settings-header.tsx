@@ -1,5 +1,6 @@
 import type { ProjectSettings, SettingsIssue } from "../../src/board/ui.js";
 import { Button } from "../shared/index.js";
+import { HealthLine } from "./health-line.js";
 
 const statusText = (data: ProjectSettings | null, error: string | null) => {
 	if (data === null) {
@@ -11,8 +12,9 @@ const statusText = (data: ProjectSettings | null, error: string | null) => {
 		: "Not saved yet: saving, even unchanged, configures this project.";
 };
 
-// The title, Close, the load status, and the invalid row's issue with the top issues.
+// The title, Close, the project's health with Relink, the load status, and the invalid row's issue with the top issues.
 export const SettingsHeader = (props: {
+	trackerId: string;
 	data: ProjectSettings | null;
 	error: string | null;
 	issues: readonly SettingsIssue[];
@@ -30,6 +32,7 @@ export const SettingsHeader = (props: {
 					Close
 				</Button>
 			</div>
+			<HealthLine trackerId={props.trackerId} />
 			<p className="text-xs text-muted-foreground">
 				{statusText(props.data, props.error)}
 			</p>

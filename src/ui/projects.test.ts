@@ -8,12 +8,8 @@ import {
 	toggleFilter,
 } from "./filters.js";
 import { NEEDS_YOU_STAGES, needsYou, needsYouLane } from "./needs-you.js";
-import {
-	defaultTracker,
-	newTaskProject,
-	realTrackers,
-	trackerOfKey,
-} from "./projects.js";
+import { newTaskProject } from "./project-pick.js";
+import { defaultTracker, realTrackers, trackerOfKey } from "./projects.js";
 import { parseRoute, pickTracker } from "./route.js";
 
 const tracker = (prefix: string, configured?: boolean): Tracker => ({

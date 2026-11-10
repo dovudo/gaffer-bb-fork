@@ -15,6 +15,8 @@ export interface BoardPageProps {
 	trackers: readonly Tracker[] | null;
 	loadError: string | null;
 	go: Go;
+	// Fetches the project list again (the Projects panel changed something).
+	reloadTrackers?: () => void;
 }
 
 export interface PanelState {

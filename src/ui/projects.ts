@@ -18,19 +18,3 @@ export const trackerOfKey = (trackers: readonly Tracker[], taskKey: string) => {
 
 	return realTrackers(trackers).find((tracker) => tracker.prefix === prefix);
 };
-
-// The project a new task goes to on the "all" board: the last one used while it is still listed, else the
-// first configured one, else the first.
-export const newTaskProject = (
-	trackers: readonly Tracker[],
-	lastUsed: string | null,
-) => {
-	const real = realTrackers(trackers);
-
-	return (
-		real.find((tracker) => tracker.id === lastUsed) ??
-		real.find((tracker) => tracker.configured === true) ??
-		real[0] ??
-		null
-	);
-};

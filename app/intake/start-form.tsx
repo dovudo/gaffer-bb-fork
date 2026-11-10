@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { isAllTracker, type Tracker } from "../../src/board/ui.js";
-import { newTaskProject, realTrackers } from "../../src/ui/index.js";
+import {
+	isBbMissing,
+	newTaskProject,
+	pickable,
+	pickerOption,
+} from "../../src/ui/index.js";
 import { LAST_PROJECT_KEY } from "../page/create-task.js";
 import {
 	Button,
@@ -31,8 +36,11 @@ export const StartForm = (props: {
 			: props.tracker.id,
 	);
 	const [text, setText] = useState("");
-	const ready = project !== "" && text.trim() !== "" && props.busy === null;
-	const machine = props.trackers.find((item) => item.id === project)?.machine;
+	const chosen = props.trackers.find((item) => item.id === project);
+	const blocked = chosen !== undefined && isBbMissing(chosen);
+	const ready =
+		project !== "" && text.trim() !== "" && props.busy === null && !blocked;
+	const machine = chosen?.machine;
 
 	const start = () => {
 		if (ready) {
@@ -69,13 +77,17 @@ export const StartForm = (props: {
 						<option value="" disabled>
 							Pick a project
 						</option>
-						{realTrackers(props.trackers).map((item) => (
-							<option key={item.id} value={item.id}>
-								{item.prefix} · {item.projectName}
-								{item.machine?.id ? ` · ${item.machine.name}` : ""}
-								{item.configured === false ? " (not set up)" : ""}
-							</option>
-						))}
+						{pickable(props.trackers)
+							.map(pickerOption)
+							.map((option) => (
+								<option
+									key={option.value}
+									value={option.value}
+									disabled={option.disabled}
+								>
+									{option.label}
+								</option>
+							))}
 					</select>
 				</label>
 			)}
@@ -101,6 +113,12 @@ export const StartForm = (props: {
 					className={`${CONTROL} h-auto resize-y py-2 text-sm`}
 				/>
 			</label>
+			{blocked && (
+				<p role="alert" className="text-xs text-destructive">
+					The bb project of {chosen?.prefix} no longer exists. Relink the
+					project (Projects, then Relink) or pick another one.
+				</p>
+			)}
 			{machine && (
 				<p className="text-xs text-muted-foreground">Runs on {machine.name}.</p>
 			)}

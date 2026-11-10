@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Screen } from "../../src/ui/index.js";
 import { ProjectsProvider, usePanelRoute } from "../shared/index.js";
 import { loadMessage } from "./load-message.js";
 import { PageBody } from "./page-body.js";
@@ -8,7 +9,7 @@ import type { BoardPageProps } from "./types.js";
 import { usePageData } from "./use-page-data.js";
 import { usePageKeys } from "./use-page-keys.js";
 import { usePanelPrefs } from "./use-panel-prefs.js";
-import { useScreen } from "./use-screen.js";
+import { rememberScreen, useScreen } from "./use-screen.js";
 
 // The board of one tracker. Composes usePageData (data, filters), usePanelRoute (side panel
 // and selection), useScreen (Setup and Settings) and usePageKeys (page keys).
@@ -28,8 +29,25 @@ export const BoardPage = (props: BoardPageProps) => {
 		toggle: () => setNewTaskOpen(!newTaskOpen),
 	};
 
+	const openSettings = (trackerId: string) => {
+		if (trackerId === tracker?.id) {
+			screen.open(Screen.Settings);
+
+			return;
+		}
+
+		rememberScreen(trackerId, Screen.Settings);
+		go(trackerId, view, null);
+	};
+
 	return (
-		<ProjectsProvider tracker={tracker} trackers={props.trackers}>
+		<ProjectsProvider
+			tracker={tracker}
+			trackers={props.trackers}
+			rows={rows}
+			reload={props.reloadTrackers}
+			openSettings={openSettings}
+		>
 			<PageShell root={root} nav={panel}>
 				<PageHeader
 					page={props}
