@@ -13,10 +13,12 @@ import type { EvaluateParams } from "./types.js";
 export const resultOf = (
 	decision: Decision,
 	params: EvaluateParams,
+	// The commit the evaluator judged; recorded with a `done` verdict (ADR 0056).
+	judged: string | null = null,
 ): Result<BoardData> => {
 	const { route } = decision;
 	const counted = (latest: BoardData): BoardData => {
-		const { evalCut: _cut, ...rest } = latest;
+		const { evalCut: _cut, judgedDone: _done, ...rest } = latest;
 
 		// A new round: the checks may fail again from the start (verify counts attempts per round).
 		return { ...rest, ...decision.data, attempts: 0, reason: null };
@@ -25,8 +27,12 @@ export const resultOf = (
 	switch (route.to) {
 		case "done":
 			return {
-				data: (latest) => ({ ...resetEvaluation(latest), reason: null }),
-				goto: route.human ? params.human : params.done,
+				data: (latest) => ({
+					...resetEvaluation(latest),
+					reason: null,
+					judgedDone: { sha: judged },
+				}),
+				goto: doneTarget(route.human, params),
 			};
 		case "rework":
 			return {
@@ -54,13 +60,35 @@ export const resultOf = (
 	}
 };
 
+// Where a task the evaluator passed goes (ADR 0056): a person's stage when a gate is open; otherwise, when the flow has
+// an `auto` stage, there if the task completes without a person and to `done` if a person checks first.
+export const doneTarget = (human: boolean, params: EvaluateParams): string => {
+	if (human) {
+		return params.human;
+	}
+
+	return params.auto !== undefined && params.autoComplete === true
+		? params.auto
+		: params.done;
+};
+
+// A task parked without a verdict (the evaluator did not run) no longer carries an earlier `done` one (ADR 0056).
+export const unjudged = (result: Result<BoardData>): Result<BoardData> => ({
+	...result,
+	data: (latest) => {
+		const { judgedDone: _done, ...rest } = latest;
+
+		return result.data ? result.data(rest) : rest;
+	},
+});
+
 const parked = (reason: string, decision: Decision): Result<BoardData> => {
 	const stopped = needsHuman(reason);
 
 	return {
 		...stopped,
 		data: (latest) => {
-			const { evalCut: _cut, ...rest } = latest;
+			const { evalCut: _cut, judgedDone: _done, ...rest } = latest;
 
 			return {
 				...(stopped.data ? stopped.data(rest) : rest),

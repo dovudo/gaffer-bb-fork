@@ -135,9 +135,12 @@ export const openPrParams = z.strictObject({
 export const checkPrParams = z.strictObject({ done: stage });
 
 // Decides after the AI review whether a person approves (`manual`) or the task is delivered at once (`auto`).
+// `evaluated` (ADR 0056): the flow runs the evaluator before this gate, so for a task with a contract an auto-approval
+// also needs the evaluator's last verdict `done`; a flow without an evaluator keeps its behavior.
 export const approvalGateParams = z.strictObject({
 	manual: stage,
 	auto: stage,
+	evaluated: z.boolean().default(false),
 });
 // The planner: a read-only thread decomposes the goal; `review` is the stage where a person checks the plan.
 export const planParams = z.strictObject({ review: stage });
@@ -159,12 +162,17 @@ export const wakeParams = z.strictObject({ stage });
 // `done` is where a finished task goes, `human` where it goes when a person must act (a gate or an owner
 // criterion), `rework` back to the builder, `wait` to the waiting stage (a flow without one sends a wait verdict to
 // a person). `plain` is where a task without a contract goes; without it that is `done`, the old behavior.
+// `auto` (ADR 0056) is where a task the evaluator passed with no gate goes when it completes without a person
+// (`autoComplete`, taken from the project's `humanCheck` when the flow does not fix it); then `done` is where it goes
+// when a person checks first. Without `auto` a clean `done` goes to `done` in either mode, as before.
 export const evaluateParams = z.strictObject({
 	done: stage,
 	rework: stage,
 	wait: stage.optional(),
 	human: stage,
 	plain: stage.optional(),
+	auto: stage.optional(),
+	autoComplete: z.boolean().optional(),
 	reviewers: z.array(reviewer).min(1).max(5).optional(),
 	fallback: z.boolean().default(true),
 	reasoning: reasoningLevel.default("high"),

@@ -29,6 +29,18 @@ describe("evaluate params", () => {
 		expect(params().plain).toBeUndefined();
 	});
 
+	it("take auto and autoComplete as optional: absent means the old route and the project's setting", () => {
+		expect(params().auto).toBeUndefined();
+		expect(params().autoComplete).toBeUndefined();
+		expect(params({ auto: "done", autoComplete: false })).toMatchObject({
+			auto: "done",
+			autoComplete: false,
+		});
+		expect(
+			evaluateParams.safeParse({ ...params(), autoComplete: "yes" }).success,
+		).toBe(false);
+	});
+
 	it("refuse unknown params and a silly number of rounds", () => {
 		expect(evaluateParams.safeParse({ ...params(), bogus: 1 }).success).toBe(
 			false,

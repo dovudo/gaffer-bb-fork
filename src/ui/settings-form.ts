@@ -1,5 +1,6 @@
 import type { SettingsIssue } from "../board/ui.js";
 import { AutoApprove, Delivery } from "../settings/delivery.js";
+import { HumanCheck } from "../settings/schema.js";
 import {
 	ATTEMPTS_FIELDS,
 	NULLABLE_FIELDS,
@@ -65,6 +66,19 @@ export const settingsPatchOf = (
 		patch.autoApprove = autoApprove;
 	} else if (changed("autoApprove")) {
 		issues.push({ field: "autoApprove", message: "must be off or when-green" });
+	}
+
+	const humanCheck = Object.values(HumanCheck).find(
+		(value) => value === draft.humanCheck.trim(),
+	);
+
+	if (changed("humanCheck") && humanCheck) {
+		patch.humanCheck = humanCheck;
+	} else if (changed("humanCheck")) {
+		issues.push({
+			field: "humanCheck",
+			message: "must be always or gated",
+		});
 	}
 
 	if (changed("tokenBudget")) {

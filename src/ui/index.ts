@@ -19,6 +19,7 @@ export { flowActions } from "./flow-actions.js";
 export { flowPick, flowSettled } from "./flow-form.js";
 export * from "./hotkeys-keys.js";
 export * from "./hotkeys-target.js";
+export { HUMAN_CHECK_HELP, HUMAN_CHECK_LABEL } from "./human-check.js";
 export { iconColumn } from "./icon-column.js";
 export * from "./import.js";
 export * from "./intake.js";

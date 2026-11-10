@@ -2,12 +2,14 @@ import type { Effect, Result } from "gaffer";
 import { readContract, recordEvaluation } from "../contract/index.js";
 import {
 	decide,
+	gateFound,
 	limitedWait,
 	type Route,
 	VERDICT_TOOL,
 } from "../evaluator/index.js";
 import type { BoardData } from "../flow/index.js";
 import { evaluatorPrompt } from "../prompt/index.js";
+import { HumanCheck } from "../settings/index.js";
 import { substituteLine } from "./ai-review-run.js";
 import { reviewDirOf } from "./ai-review-steps.js";
 import { type Clock, realClock } from "./ai-review-wait.js";
@@ -15,7 +17,7 @@ import { baseRefOf } from "./base-ref.js";
 import { stopIfOver } from "./budget.js";
 import { evaluationComment } from "./evaluate-comment.js";
 import { evaluatorsOf } from "./evaluate-reviewers.js";
-import { resultOf } from "./evaluate-route.js";
+import { doneTarget, resultOf, unjudged } from "./evaluate-route.js";
 import { evaluateWithFallback } from "./evaluate-run.js";
 import {
 	prepareCopy,
@@ -51,11 +53,11 @@ const unavailable = async (
 		`**Evaluator did not run.** ${reason}. The task is unchecked and waits for your decision.`,
 	);
 
-	return needsHuman(`Evaluator did not run: ${reason}`);
+	return unjudged(needsHuman(`Evaluator did not run: ${reason}`));
 };
 
 // The evaluator loop's judge (ADR 0052). Steps: contract, settings, [changes, workspace], progress, per candidate
-// [model, spawn, attach, arm, wait, tokens, verdict], cleanup, [budget], record, close, comment.
+// [model, spawn, attach, arm, wait, tokens, verdict], cleanup, [budget], record, [wait limits], close, comment, [wait note], [completed note].
 export const evaluateEffectWith =
 	(clock: Clock) =>
 	(ports: Ports, params: EvaluateParams): Effect<BoardData> => ({
@@ -78,6 +80,9 @@ export const evaluateEffectWith =
 			}
 
 			const { settings } = read;
+			// One flow serves both modes: the flow's own `autoComplete` wins, else the project's `humanCheck` (ADR 0056).
+			const autoComplete =
+				params.autoComplete ?? settings.humanCheck === HumanCheck.Gated;
 			const target = spawnTarget(ports, data, settings);
 
 			if ("error" in target) {
@@ -88,6 +93,7 @@ export const evaluateEffectWith =
 			const { worktreePath } = target;
 			const withGit = Boolean(data.branch) && !data.noGit;
 			let files: string[] | null = null;
+			let judged: string | null = null;
 			let directory = worktreePath;
 
 			if (withGit) {
@@ -119,6 +125,7 @@ export const evaluateEffectWith =
 				}
 
 				files = changes.files;
+				judged = changes.sha;
 				directory = reviewDirOf(worktreePath);
 			}
 
@@ -194,10 +201,18 @@ export const evaluateEffectWith =
 				round,
 				maxRounds: params.maxRounds,
 			});
+			// A task that completes without a person never does so with a gate open: besides the evaluator's own `gate`
+			// and owner criteria, a builder's `Needs owner` or a gated contract with no report stops it (ADR 0056).
+			const gate =
+				autoComplete && decision.route.to === "done" && !decision.route.human
+					? gateFound(before, progress)
+					: null;
 			const unsupported: Route =
 				decision.route.to === "wait" && params.wait === undefined
 					? { to: "human", reason: "wait is not supported by this flow" }
-					: decision.route;
+					: gate !== null
+						? { to: "done", human: true, why: gate }
+						: decision.route;
 			// A wait is kept inside the time and count limits (ADR 0053); the step fixes the time over a replay.
 			const { route, note } =
 				unsupported.to === "wait"
@@ -240,7 +255,27 @@ export const evaluateEffectWith =
 				});
 			}
 
-			return resultOf({ ...decision, route }, params);
+			const resolved = { ...params, autoComplete };
+
+			// Finished with no person: a person's check is skipped on purpose, so it is said on the task (ADR 0056).
+			if (
+				route.to === "done" &&
+				autoComplete &&
+				params.auto !== undefined &&
+				doneTarget(route.human, resolved) === params.auto
+			) {
+				await run.step("evaluate: completed note", async () => {
+					ports.comment(
+						data.taskId,
+						`Completed without a human check: all ${recorded.contract.criteria.length} criteria passed`,
+						params.author,
+					);
+
+					return true;
+				});
+			}
+
+			return resultOf({ ...decision, route }, resolved, judged);
 		},
 	});
 

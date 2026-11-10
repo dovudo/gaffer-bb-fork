@@ -9,7 +9,8 @@ import { Drift, Outcome, type Verdict } from "./types.js";
 
 // Where the task goes after the evaluator's verdict, and what its data keeps (ADR 0052).
 export type Route =
-	| { to: "done"; human: boolean }
+	// `why`: a gate the code found itself (ADR 0056), when the evaluator's own verdict did not name one.
+	| { to: "done"; human: boolean; why?: string }
 	| { to: "rework"; next: string }
 	| { to: "wait"; until: string; waitFor: string }
 	| { to: "human"; reason: string };

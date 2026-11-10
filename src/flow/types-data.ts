@@ -58,6 +58,9 @@ export type BoardData = {
 	evalPivoted?: boolean;
 	// The builder's last round was cut by the round token limit; the evaluator is told.
 	evalCut?: boolean;
+	// The evaluator's last verdict was `done`, for this commit of the branch (null for a task without git). The
+	// approval gate's auto-approve needs it for a task with a contract; any other outcome removes it (ADR 0056).
+	judgedDone?: { sha: string | null };
 	// Set by a `wait` verdict: when and what to check; the engine wakes the task when the time has passed (ADR 0053).
 	waitUntil?: string | null;
 	waitFor?: string | null;

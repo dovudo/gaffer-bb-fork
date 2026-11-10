@@ -25,6 +25,16 @@ describe("resolveSettings", () => {
 		});
 	});
 
+	it("reads a stored row without humanCheck as always and validates a stored one", () => {
+		expect(resolveSettings({}).humanCheck).toBe("always");
+		expect(defaultSettings.humanCheck).toBe("always");
+		expect(resolveSettings({ humanCheck: "gated" }).humanCheck).toBe("gated");
+		expect(() => resolveSettings({ humanCheck: "never" })).toThrow(ZodError);
+		expect(firstPath(() => resolveSettings({ humanCheck: 1 }))).toEqual([
+			"humanCheck",
+		]);
+	});
+
 	it("reads a stored row without a runbook as none, and validates a stored one", () => {
 		expect(resolveSettings({}).runbook).toBeNull();
 		expect(defaultSettings.runbook).toBeNull();

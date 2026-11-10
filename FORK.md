@@ -219,6 +219,23 @@ task (`waitCount`, the sixth goes to a person; reset on done and on back to the 
 `Waiting until <time> · <waitFor>` (row and detail carry `waiting`). Touches the flows `ops.v4`/`claude-sol.v8`
 (`wakeNow` is a `wake` block), `src/settings/*`, `src/cli/settings-*.ts`, `src/ui/*settings*`, `app/settings/field-list.ts`.
 
+### Ветка feat/p5: ворота вместо общей проверки (ADR 0056, фаза 5 `docs/plans/autonomy-loop.md`, `REPORT-p5.md`)
+
+New project setting `humanCheck` (`always` default | `gated`; `settings set --human-check`, `settings show` row "Human
+check", a select in the settings form with the helper text "gated: a person checks only when the evaluator found a gate;
+always: every finished task waits for you"). Block `evaluate` gains `auto` (stage) and `autoComplete` (optional bool;
+absent: the project's `humanCheck` is read when the task runs, so one flow serves both modes). A clean `done` goes to
+`auto` when the task completes without a person and to `done` when a person checks first; a gate always goes to `human`.
+A gate is: the verdict's `gate`, an unconfirmed `owner` criterion, anything the builder left under `Needs owner` in the
+last round of PROGRESS.md (not "none"), or a contract with gates and no PROGRESS.md (`src/evaluator/gates.ts`). Every
+completion without a person writes "Completed without a human check: all N criteria passed" (the notifier has no digest
+hook; the `done` stage entry is already batched under notify=all). `approvalGate` gets `evaluated` (v8 sets it): its
+auto-approve then also needs `data.judgedDone` = the evaluator's `done` for the very commit when the task has a contract.
+Builder rule in `src/prompt/autonomy.ts`. Flows: `ops.v4` (`done: check`, `auto: done`) and `claude-sol.v8` (`auto: merging`,
+gate `evaluated: true`). Touches `src/settings/*`, `src/cli/settings-*.ts`, `src/ui/*settings*`, `app/settings/*`,
+`src/effects/evaluate*.ts`, `src/effects/approval-gate.ts`, `flows-proposed/*`. Conflicts to expect with phase 6: the same
+settings files and `evaluate*.ts` (additive both sides).
+
 ### Ветка feat/p2: окно интервью для New task (ADR 0051, фаза 2 `docs/plans/autonomy-loop.md`, `REPORT-p2.md`)
 
 `New task` opens one window over the whole work area (`app/intake/`) and replaces the old New task form and the

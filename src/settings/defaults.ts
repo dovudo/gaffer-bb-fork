@@ -1,7 +1,7 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AutoApprove, Delivery } from "./delivery.js";
-import { Autonomy } from "./schema.js";
+import { Autonomy, HumanCheck } from "./schema.js";
 import type { Settings } from "./types.js";
 
 // No machine or demo values: a project sets its own repo path, preset and checks.
@@ -30,6 +30,8 @@ export const defaultSettings: Settings = {
 	maxWaitHours: 24,
 	// Stored settings without it read as strict, so old rows need no migration.
 	autonomy: Autonomy.Strict,
+	// Stored settings without it read as always, so old rows need no migration (ADR 0056).
+	humanCheck: HumanCheck.Always,
 	// Stored settings without it read as none, so old rows need no migration (ADR 0055).
 	runbook: null,
 };

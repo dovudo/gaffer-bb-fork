@@ -152,7 +152,8 @@
 		"evaluate": {
 			"block": "evaluate",
 			"params": {
-				"done": "done",
+				"done": "check",
+				"auto": "done",
 				"rework": "working",
 				"wait": "waiting",
 				"human": "check",

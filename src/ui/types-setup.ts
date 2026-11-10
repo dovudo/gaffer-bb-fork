@@ -29,4 +29,6 @@ export interface SettingsDraft {
 	// Multi-line text; emptied is null (ADR 0055).
 	runbook: string;
 	maxWaitHours: string;
+	// always or gated (ADR 0056).
+	humanCheck: string;
 }

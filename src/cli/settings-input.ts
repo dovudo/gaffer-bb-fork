@@ -47,6 +47,7 @@ export const settingsPatchOf = (
 		roundTokenLimit: options["round-token-limit"],
 		runbook: options["clear-runbook"] ? null : (runbookFile ?? options.runbook),
 		maxWaitHours: options["max-wait-hours"],
+		humanCheck: options["human-check"],
 	};
 
 	return Object.fromEntries(

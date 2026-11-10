@@ -75,4 +75,5 @@ export const settingsRows = (
 	["Round token limit", settings.roundTokenLimit],
 	["Runbook", runbookText(settings.runbook)],
 	["Max wait hours", settings.maxWaitHours],
+	["Human check", settings.humanCheck],
 ];

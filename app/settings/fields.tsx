@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import type { SettingsDraft } from "../../src/ui/index.js";
+import { HUMAN_CHECK_LABEL, type SettingsDraft } from "../../src/ui/index.js";
 import { CONTROL } from "../shared/index.js";
 import { INPUT_FIELDS, issuesOf } from "./field-list.js";
 import { FieldRow } from "./field-row.js";
+import { HumanCheckField } from "./human-check-field.js";
 import { PresetField } from "./preset-field.js";
 import { RunbookField } from "./runbook-field.js";
 import type { FieldsProps } from "./types.js";
@@ -37,6 +38,15 @@ export const Fields = (props: FieldsProps): ReactNode => {
 					/>
 				</FieldRow>
 			))}
+			<FieldRow
+				label={HUMAN_CHECK_LABEL}
+				issues={issuesOf(issues, "humanCheck")}
+			>
+				<HumanCheckField
+					value={draft.humanCheck}
+					onChange={set("humanCheck")}
+				/>
+			</FieldRow>
 			<FieldRow
 				label="Verify commands (one name=run per line)"
 				issues={issuesOf(issues, "verify")}

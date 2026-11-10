@@ -17,7 +17,7 @@ const finishing = (
 	result: Result<BoardData>,
 ): Result<BoardData> =>
 	(stage === StageName.Done || stage === StageName.Backlog) &&
-	hasEvaluation(data)
+	(hasEvaluation(data) || data.judgedDone !== undefined)
 		? { ...result, data: resetEvaluation }
 		: result;
 

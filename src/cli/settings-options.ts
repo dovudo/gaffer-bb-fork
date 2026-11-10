@@ -5,7 +5,7 @@ import type {
 	PluginCliIntegerOption,
 	PluginCliStringOption,
 } from "@get-bb/plugin-sdk";
-import { AutoApprove, Delivery } from "../settings/index.js";
+import { AutoApprove, Delivery, HumanCheck } from "../settings/index.js";
 
 const text = (placeholder: string, description: string) =>
 	({
@@ -98,6 +98,12 @@ export const settingsFields = {
 		description:
 			"The longest one wait of the evaluator loop may last, in hours (default 24); a longer wait is cut to it",
 	} satisfies PluginCliIntegerOption,
+	"human-check": {
+		type: "enum",
+		values: Object.values(HumanCheck),
+		description:
+			"gated: a person checks only when the evaluator found a gate; always: every finished task waits for you (default)",
+	} satisfies PluginCliEnumOption,
 	autonomy: {
 		type: "enum",
 		values: ["strict", "off"],

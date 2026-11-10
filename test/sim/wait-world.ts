@@ -1,3 +1,5 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { draftOf } from "../../src/contract/fixtures.js";
 import { saveDraft } from "../../src/contract/index.js";
 import { reportOf } from "../../src/evaluator/fixtures.js";
@@ -51,6 +53,21 @@ export const waitReport = (
 	});
 
 export const doneReport = () => reportOf(["passed", "passed"]);
+
+// The builder's PROGRESS.md in the task's working directory, as the evaluator's effect reads it (ADR 0056).
+export const writeProgress = (w: E2e, key: string, text: string) => {
+	const directory = w.dataOf(key).worktreePath;
+
+	if (!directory) {
+		throw new Error(`${key} has no working directory`);
+	}
+
+	mkdirSync(directory, { recursive: true });
+	writeFileSync(join(directory, "PROGRESS.md"), text);
+};
+
+export const CLEAN_PROGRESS =
+	"Round 1: working on c1, c2\n\n## Done\nwrote ready.txt\n\n## Needs owner\nnone\n";
 
 // The operations flow v4 over the whole engine (store, projection, effects, lifecycle) with a fake core and
 // fake bb threads; the evaluator threads answer with the scripted reports through the real tool. The waker

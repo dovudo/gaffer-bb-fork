@@ -10,6 +10,7 @@ export const resetEvaluation = (data: BoardData): BoardData => {
 		evalMajorDrift: _drift,
 		evalPivoted: _pivoted,
 		evalCut: _cut,
+		judgedDone: _done,
 		waitUntil: _until,
 		waitFor: _for,
 		waitCount: _count,

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { DraftState, type FlowDraft } from "../board/ui.js";
 import { AutoApprove, Delivery } from "../settings/delivery.js";
-import { Autonomy } from "../settings/index.js";
+import { Autonomy, HumanCheck } from "../settings/index.js";
 import {
 	boardControlsShown,
 	canRecheck,
+	HUMAN_CHECK_HELP,
 	keepPolling,
 	type LoadedSettings,
 	mainHidden,
@@ -114,6 +115,7 @@ const loaded: LoadedSettings = {
 	roundTokenLimit: 3_000_000,
 	maxWaitHours: 24,
 	autonomy: Autonomy.Strict,
+	humanCheck: HumanCheck.Always,
 	runbook: null,
 };
 
@@ -154,6 +156,24 @@ describe("settings form", () => {
 			],
 		});
 		expect(edit({ tokenBudget: "1e6" })).toHaveProperty("issues");
+	});
+
+	it("reads the human check: always or gated, anything else is an issue, an unchanged draft sends nothing", () => {
+		expect(settingsDraft(loaded).humanCheck).toBe("always");
+		expect(edit({ humanCheck: "gated" })).toEqual({
+			patch: { humanCheck: "gated" },
+		});
+		expect(edit({ humanCheck: "never" })).toEqual({
+			issues: [{ field: "humanCheck", message: "must be always or gated" }],
+		});
+		expect(edit({ humanCheck: "" })).toHaveProperty("issues");
+		expect(edit({})).toEqual({ patch: {} });
+	});
+
+	it("explains the human check in the words of the owner", () => {
+		expect(HUMAN_CHECK_HELP).toBe(
+			"gated: a person checks only when the evaluator found a gate; always: every finished task waits for you",
+		);
 	});
 
 	it("reads the round token limit: a number sets it, junk and zero are issues", () => {
