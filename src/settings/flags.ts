@@ -18,6 +18,7 @@ export const settingFlags: Record<keyof Settings, string> = {
 	tokenBudget: "--token-budget",
 	roundTokenLimit: "--round-token-limit",
 	maxWaitHours: "--max-wait-hours",
+	maxRunning: "--max-running",
 	autonomy: "--autonomy",
 	humanCheck: "--human-check",
 	runbook: "--runbook",

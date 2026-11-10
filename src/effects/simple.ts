@@ -21,11 +21,31 @@ const finishing = (
 		? { ...result, data: resetEvaluation }
 		: result;
 
+// A move forgets that a person stopped the task and that the queue gave up on it (ADR 0059): moving it again,
+// or Start, is the person's word. The data function is added only when there is something to forget.
+const released = (data: BoardData, result: Result<BoardData>) => {
+	if (data.held === undefined && data.queueError === undefined) {
+		return result;
+	}
+
+	const before = result.data;
+
+	return {
+		...result,
+		data: (latest: BoardData) => {
+			const { held: _held, queueError: _error, ...rest } = latest;
+
+			return typeof before === "function" ? before(rest) : rest;
+		},
+	};
+};
+
 export const gotoEffect = (
 	_ports: Ports,
 	{ stage }: GotoParams,
 ): Effect<BoardData> => ({
-	run: async ({ task }) => finishing(task.data, stage, goTo(stage)),
+	run: async ({ task }) =>
+		released(task.data, finishing(task.data, stage, goTo(stage))),
 });
 
 // Stops the task's threads in a durable `stop threads` step, then goes to the stage.
@@ -55,8 +75,20 @@ export const stopThenEffect = (
 		});
 
 		// Handing the task to a person by hand: the card says why it is in needs_human.
-		return stage === StageName.NeedsHuman
-			? needsHuman("Handed to a person manually: agents stopped")
-			: finishing(task.data, stage, goTo(stage));
+		if (stage === StageName.NeedsHuman) {
+			return needsHuman("Handed to a person manually: agents stopped");
+		}
+
+		// The person stopped the work: the queue must not start it again until a person says so (ADR 0059).
+		const result = finishing(task.data, stage, goTo(stage));
+		const before = result.data;
+
+		return {
+			...result,
+			data: (latest: BoardData) => ({
+				...(typeof before === "function" ? before(latest) : latest),
+				held: true,
+			}),
+		};
 	},
 });

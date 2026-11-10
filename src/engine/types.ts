@@ -9,9 +9,11 @@ import type { Plans } from "../effects/index.js";
 import type { BoardData } from "../flow/index.js";
 import type { Git } from "../git/index.js";
 import type { PrWatchConfig } from "../pr/index.js";
+import type { Health } from "../project-health/index.js";
+import type { QueueConfig } from "../queue/index.js";
 import type { HostCall } from "../remote/index.js";
 import type { StageRoles } from "../spec/index.js";
-import type { Task as StoreTask } from "../store/index.js";
+import type { Project, Task as StoreTask } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
 import type { Versions } from "../versions/index.js";
 import type { EngineStore } from "./types-store.js";
@@ -57,6 +59,14 @@ export type PrWatch = {
 // What the waker needs: the clock (ADR 0053). The wait itself lives in the task's data.
 export type Wake = { now: () => number };
 
+// What the queue needs from the plugin (ADR 0059): the global limit, the clock, and the project's health (the
+// 60 s cache of ADR 0058; absent skips the check and leaves it to the link guard).
+export type Queue = {
+	config: () => Promise<QueueConfig>;
+	health?: (project: Project) => Promise<Health>;
+	now: () => number;
+};
+
 export type Engine = {
 	core: EngineCore;
 	flow: Flow<BoardData>;
@@ -67,6 +77,8 @@ export type Engine = {
 	observer?: Observer;
 	prWatch?: PrWatch;
 	wake?: Wake;
+	// Absent turns the queue's auto-start off.
+	queue?: Queue;
 };
 
 // What the plugin host gives the engine; moved here from plugin.ts.
@@ -89,6 +101,12 @@ export type Host = {
 	prWatch?: {
 		config: PrWatch["config"];
 		now?: PrWatch["now"];
+	};
+	// The queue's global limit and health lookup; absent turns the queue's auto-start off.
+	queue?: {
+		config: Queue["config"];
+		health?: Queue["health"];
+		now?: Queue["now"];
 	};
 	// The planner's models, catalog and limit; absent means no model is available.
 	plans?: Plans;

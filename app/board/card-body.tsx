@@ -2,6 +2,7 @@ import type { BoardRow } from "../../src/board/ui.js";
 import {
 	effectErrorLine,
 	formatTokens,
+	queueLine,
 	waitingLine,
 } from "../../src/ui/index.js";
 import {
@@ -83,6 +84,11 @@ export const CardBody = (
 			{row.waiting && (
 				<span className="line-clamp-2 text-[12px] text-muted-foreground">
 					{waitingLine(row.waiting, localTime)}
+				</span>
+			)}
+			{row.queue && (
+				<span className="line-clamp-2 text-[12px] text-muted-foreground">
+					{queueLine(row.queue)}
 				</span>
 			)}
 			{row.blockedOn && (

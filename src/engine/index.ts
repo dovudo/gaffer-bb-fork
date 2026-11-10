@@ -21,6 +21,8 @@ export { engineCoreOf } from "./port.js";
 export { prWatchState, watchPrs } from "./pr-watch.js";
 export { routedGit } from "./pr-watch-git.js";
 export { createProjection } from "./projection.js";
+export { watchQueue } from "./queue.js";
+export { MAX_QUEUE_ERRORS, QUEUE_RETRY_MS, queueState } from "./queue-state.js";
 export { coreTaskOf, readState } from "./read.js";
 export { pinnedActions } from "./read-names.js";
 export { EPIC_DONE, scheduleDependencies } from "./schedule.js";
@@ -32,6 +34,7 @@ export type {
 	Host,
 	Observer,
 	PrWatch,
+	Queue,
 	Wake,
 } from "./types.js";
 export {

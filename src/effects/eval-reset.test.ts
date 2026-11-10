@@ -64,7 +64,8 @@ describe("the loop's counters start over", () => {
 			stage: StageName.Todo,
 		}).run(fakeContext(looped));
 
-		expect(result.data).toBeUndefined();
+		// Only the person's stop is remembered, so the queue does not start it again (ADR 0059).
+		expect(result.data?.(looped)).toEqual({ ...looped, held: true });
 	});
 
 	it("when a person restarts it: claim, workdir, retry, rebuild, request changes", async () => {
@@ -147,7 +148,8 @@ describe("a task that never ran the loop is left exactly as it was", () => {
 			);
 
 			expect(goto.data).toBeUndefined();
-			expect(stop.data).toBeUndefined();
+			// No loop data to reset; only the person's stop is remembered (ADR 0059).
+			expect(stop.data?.(plain)).toEqual({ ...plain, held: true });
 		}
 	});
 });

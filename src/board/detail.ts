@@ -9,6 +9,7 @@ import { engineTaskOf, stageFor, stageOf } from "./engine-tasks.js";
 import { historyOf } from "./history.js";
 import { ledgerRowOf } from "./ledger-row.js";
 import { prOf } from "./pr.js";
+import { queueViewOf } from "./queue.js";
 import { reviewOf } from "./review.js";
 import { taskRowOf } from "./rows.js";
 import type { TaskDetail } from "./schema-detail.js";
@@ -64,6 +65,7 @@ export const detailOf = async (
 		thread: threadOf(store, task, core),
 		stopping: false,
 		waiting: pinned ? waitingOf(pinned, core) : null,
+		queue: await queueViewOf(ports, task, core, pinned),
 		tokenUsage: tokenUsageOf(ports, task, core),
 		...(cycle ? { cycle } : {}),
 		children: store

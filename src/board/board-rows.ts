@@ -7,6 +7,7 @@ import { engineTasks, stageFor, stageIdFor } from "./engine-tasks.js";
 import { ledgerOf } from "./ledger.js";
 import { prOf } from "./pr.js";
 import { questionCounts, questionFields } from "./question-counts.js";
+import { queueViews } from "./queue.js";
 import { taskRowOf } from "./rows.js";
 import type { BoardRow } from "./schema-row.js";
 import { tokenFields } from "./token-fields.js";
@@ -22,6 +23,7 @@ export const boardRows = async (
 	const keyOf = new Map(tasks.map((task) => [task.id, task.key]));
 	const resolver = pinResolver(ports.store, ports.engine());
 	const questions = questionCounts(ports.store.listOpenQuestions());
+	const queues = await queueViews(ports, cores);
 
 	return tasks.map((task) => {
 		const core = cores.get(task.id);
@@ -48,6 +50,7 @@ export const boardRows = async (
 			ledger: ledgerOf(core),
 			pr: prOf(core),
 			waiting: waitingOf(pinned, core),
+			queue: queues.get(task.id) ?? null,
 			effectError: core ? shownFailure(pinned, core) : null,
 			stopping: false,
 			...tokenFields(ports, task, core),

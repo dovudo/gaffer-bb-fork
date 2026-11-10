@@ -66,6 +66,12 @@ export type BoardData = {
 	waitFor?: string | null;
 	// The waits the task has had since it started (or was last done or put back in the backlog); capped (ADR 0053).
 	waitCount?: number;
+	// A person stopped the task back into the queue: the queue leaves it until Start or another move (ADR 0059).
+	held?: boolean;
+	// The engine gave up starting the task from the queue after repeated errors: what the last one said.
+	queueError?: string | null;
+	// When the task entered the queue stage, tied to the core counter it was stamped at (ADR 0059).
+	queuedAt?: { counter: number; at: number };
 	// An effect failed with an exception and the engine parked the task; cleared when the task leaves needs_human.
 	effectError?: EffectError | null;
 };

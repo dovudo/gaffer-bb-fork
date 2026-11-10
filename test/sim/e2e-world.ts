@@ -120,6 +120,8 @@ export const createE2e = (
 		// The bb hosts that hold a source of each bb project (ADR 0049); given, it wires the machine guard and
 		// the lookups of `project link`. A bb project missing here is one bb cannot read. Absent leaves it off.
 		sources?: Record<string, string[]>;
+		// Turns the queue's auto-start on (ADR 0059) with this global limit (default 4); absent leaves it out.
+		queue?: { maxTotal?: number };
 	} = {},
 ) => {
 	const dir = mkdtempSync(join(tmpdir(), "gaffer-e2e-"));
@@ -248,6 +250,8 @@ export const createE2e = (
 			...options.prWatch,
 		} as PrWatchConfig,
 		watchGit: null as null | ((taskId: string) => Git),
+		// The queue's global limit, read on every pass.
+		queueTotal: options.queue?.maxTotal ?? 4,
 		// The sources by bb project id, edited by tests; the lookups read it on every call.
 		sources: { ...options.sources } as Record<string, string[]>,
 		// A failure for every lookup of sources, as a bb outage (not a deleted project): the message it throws.
@@ -372,6 +376,14 @@ export const createE2e = (
 
 	addVersion(v, parsed.spec);
 
+	// Project health (ADR 0058) reads the same sources as the machine guard, on the world's clock.
+	const health = sourceHosts
+		? projectHealth({
+				sourceHosts,
+				machineOf: (projectId) => v.store.getSettings(projectId).machineId,
+				now: () => world.now,
+			})
+		: undefined;
 	// Notifications: the real notifier on a fake clock with a recording sender.
 	const pushed: Message[] = [];
 	const warn = (message: string) => warns.push(message);
@@ -407,6 +419,14 @@ export const createE2e = (
 
 		v.engine.observer = observer;
 
+		if (options.queue) {
+			v.engine.queue = {
+				config: async () => ({ maxTotal: world.queueTotal }),
+				...(health ? { health: (project) => health.of(project) } : {}),
+				now: () => world.now,
+			};
+		}
+
 		if (options.prWatch) {
 			v.engine.prWatch = {
 				config: async () => world.prWatch,
@@ -425,14 +445,6 @@ export const createE2e = (
 		agents,
 		warn,
 	});
-	// Project health (ADR 0058) reads the same sources as the machine guard, on the world's clock.
-	const health = sourceHosts
-		? projectHealth({
-				sourceHosts,
-				machineOf: (projectId) => v.store.getSettings(projectId).machineId,
-				now: () => world.now,
-			})
-		: undefined;
 	const cli = cliSpec({
 		...(health ? { health } : {}),
 		store: v.store,
@@ -465,6 +477,7 @@ export const createE2e = (
 		sourcePath: async () => repo,
 		...(sourceHosts ? { sourceHosts } : {}),
 		...(health ? { health } : {}),
+		queueLimits: async () => ({ maxTotal: world.queueTotal }),
 		bbProjects: async () => world.bbProjects,
 		now: () => world.now,
 	};

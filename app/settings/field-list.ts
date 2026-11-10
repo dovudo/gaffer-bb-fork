@@ -39,6 +39,11 @@ export const INPUT_FIELDS: readonly { field: InputField; label: string }[] = [
 			"Token limit of one builder round (used when there is no task budget)",
 	},
 	{
+		field: "maxRunning",
+		label:
+			"Max running (0 to 20): Tasks in To start begin by themselves while fewer than this many run; 0 keeps the queue manual",
+	},
+	{
 		field: "maxWaitHours",
 		label: "Longest one wait of the evaluator, in hours (1 to 24)",
 	},

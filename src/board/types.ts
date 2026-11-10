@@ -3,6 +3,7 @@ import type { Git } from "../git/index.js";
 import type { ImportService } from "../import/service.js";
 import type { IntakeService } from "../intake/service.js";
 import type { ProjectHealth } from "../project-health/index.js";
+import type { QueueConfig } from "../queue/index.js";
 import type { SetupPorts } from "../setup/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
@@ -32,6 +33,8 @@ export type BoardPorts = {
 	bbProjects?: () => Promise<BbProjectSource[]>;
 	// Project health with bb (ADR 0058); absent leaves `health` off the `projects` list.
 	health?: ProjectHealth;
+	// The queue's global limit from the plugin settings (ADR 0059); absent reads as the default.
+	queueLimits?: () => Promise<QueueConfig>;
 	// The clock of the 30 s bb project list cache; absent is Date.now.
 	now?: () => number;
 	// "Triage unfinished threads" (ADR 0041); absent refuses the import RPCs.

@@ -203,6 +203,21 @@ describe("settings", () => {
 		expect((await cli.run(set("--max-wait-hours", "25"))).exitCode).not.toBe(0);
 	});
 
+	it("sets max running 0 to 20, reads 2 for old rows and refuses out of range", async () => {
+		const cli = createTestCli();
+
+		await cli.run(set("--base", "dev"));
+		expect((await cli.json(show)).body.settings.maxRunning).toBe(2);
+
+		await cli.run(set("--max-running", "0"));
+		expect((await cli.json(show)).body.settings.maxRunning).toBe(0);
+		await cli.run(set("--max-running", "20"));
+		expect((await cli.json(show)).body.settings.maxRunning).toBe(20);
+		expect((await cli.run(set("--max-running", "21"))).exitCode).not.toBe(0);
+		expect((await cli.run(set("--max-running", "-1"))).exitCode).not.toBe(0);
+		expect((await cli.json(show)).body.settings.maxRunning).toBe(20);
+	});
+
 	it("maps every value option to its field", async () => {
 		const cli = createTestCli();
 		await cli.run(
@@ -255,6 +270,7 @@ describe("settings", () => {
 			tokenBudget: null,
 			roundTokenLimit: 3_000_000,
 			maxWaitHours: 24,
+			maxRunning: 2,
 			humanCheck: "always",
 			autonomy: "off",
 			runbook: null,

@@ -53,6 +53,7 @@ export * from "./project-manager.js";
 export * from "./project-pick.js";
 export * from "./projects.js";
 export * from "./questions.js";
+export { queueLine } from "./queue-text.js";
 export { relativeTime } from "./relative-time.js";
 export * from "./route.js";
 export { flipDeltas, mergeRows, statusChanges } from "./row-diff.js";

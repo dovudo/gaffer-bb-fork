@@ -29,6 +29,8 @@ export interface SettingsDraft {
 	// Multi-line text; emptied is null (ADR 0055).
 	runbook: string;
 	maxWaitHours: string;
+	// Tasks of the project that run at once; 0 keeps the To start queue manual (ADR 0059).
+	maxRunning: string;
 	// always or gated (ADR 0056).
 	humanCheck: string;
 }

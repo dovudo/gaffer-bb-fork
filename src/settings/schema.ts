@@ -60,6 +60,8 @@ export const settingsSchema = z.strictObject({
 	// The longest one wait of the evaluator loop may last, in hours; a longer wait is cut to it (ADR 0053). The
 	// evaluator's tool never asks for more than 24.
 	maxWaitHours: z.number().int().min(1).max(24),
+	// Tasks of the project that may run at once before the queue stops starting more; 0 keeps the queue manual (ADR 0059).
+	maxRunning: z.number().int().min(0).max(20),
 	autonomy: z.enum(Autonomy),
 	// `gated`: a task the evaluator passed with no gate finishes without a person (ADR 0056).
 	humanCheck: z.enum(HumanCheck),

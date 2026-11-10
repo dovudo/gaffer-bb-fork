@@ -39,11 +39,15 @@ describe("stopThen into needs_human (the hand-over exit)", () => {
 		});
 	});
 
-	it("goes to any other stage without touching the data", async () => {
+	it("goes to any other stage and only remembers the person's stop (ADR 0059)", async () => {
 		const result = await stopThenEffect(fakePorts(), { stage: "todo" }).run(
 			fakeContext({ taskId: "t1" }),
 		);
 
-		expect(result).toEqual({ goto: "todo" });
+		expect(result.goto).toBe("todo");
+		expect(result.data?.({ taskId: "t1" })).toEqual({
+			taskId: "t1",
+			held: true,
+		});
 	});
 });
