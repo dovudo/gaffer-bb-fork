@@ -93,9 +93,10 @@ describe("ops.v4 differs from ops.v3 where the loop needs it", () => {
 		expect(actionTarget(spec, "worked")).toBe("evaluating");
 	});
 
-	it("the evaluator's routes: done, back to working, waiting, check for a person", () => {
+	it("the evaluator's routes: a person's check, or done by itself with `auto`; back to working, waiting", () => {
 		expect(spec.effects.evaluate?.params).toMatchObject({
-			done: "done",
+			done: "check",
+			auto: "done",
 			rework: "working",
 			wait: "waiting",
 			human: "check",
@@ -122,6 +123,7 @@ describe("claude-sol.v8 differs from claude-sol.v7 where the loop needs it", () 
 		});
 		expect(spec.effects.evaluate?.params).toMatchObject({
 			done: "approval",
+			auto: "merging",
 			rework: "building",
 			wait: "waiting",
 			human: "review",
@@ -136,8 +138,14 @@ describe("claude-sol.v8 differs from claude-sol.v7 where the loop needs it", () 
 			}
 		}
 
-		for (const id of ["merge", "openPr", "gate", "verify"]) {
+		for (const id of ["merge", "openPr", "verify"]) {
 			expect(spec.effects[id]).toEqual(old.effects[id]);
 		}
+
+		// The approval gate only learns that an evaluator ran before it (ADR 0056).
+		expect(spec.effects.gate).toEqual({
+			...old.effects.gate,
+			params: { ...old.effects.gate?.params, evaluated: true },
+		});
 	});
 });

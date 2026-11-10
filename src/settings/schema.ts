@@ -8,6 +8,12 @@ export enum Autonomy {
 	Off = "off",
 }
 
+// When a finished task waits for a person (ADR 0056): `always` is every task, `gated` only one with a gate.
+export enum HumanCheck {
+	Always = "always",
+	Gated = "gated",
+}
+
 // The longest project runbook, in characters; the prompts cut at it too.
 export const RUNBOOK_LIMIT = 8000;
 
@@ -56,6 +62,8 @@ export const settingsSchema = z.strictObject({
 	// evaluator's tool never asks for more than 24.
 	maxWaitHours: z.number().int().min(1).max(24),
 	autonomy: z.enum(Autonomy),
+	// `gated`: a task the evaluator passed with no gate finishes without a person (ADR 0056).
+	humanCheck: z.enum(HumanCheck),
 	// How to run and verify the project (ADR 0055): builders, evaluators and the interviewer read it; null is none.
 	runbook: z.string().min(1).max(RUNBOOK_LIMIT).nullable(),
 });

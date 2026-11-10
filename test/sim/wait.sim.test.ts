@@ -3,11 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { InterruptAt, MINUTE } from "./e2e-world.js";
 import {
 	CLAIM_V8,
+	CLEAN_PROGRESS,
 	doneReport,
 	later,
 	type WaitWorld,
 	waitReport,
 	waitWorld,
+	writeProgress,
 } from "./wait-world.js";
 
 // The wait stage of the evaluator loop (ADR 0053) over the whole engine: the real store, projection, effects,
@@ -48,7 +50,7 @@ const waitFor = async (x: WaitWorld, ms: number, what?: string) => {
 
 describe("1. a wait, the wake, the evaluation, done", () => {
 	it("waits until the time, wakes once with a new round, and the evaluator finishes it", async () => {
-		const x = await open();
+		const x = await open({ settings: { humanCheck: "gated" } });
 		const { w, key } = x;
 
 		expect(w.stageOf(key)).toBe("working");
@@ -92,6 +94,7 @@ describe("1. a wait, the wake, the evaluation, done", () => {
 		expect(woken(x)).toBe(1);
 
 		// -- the round goes through the evaluator as any other and ends the task
+		writeProgress(w, key, CLEAN_PROGRESS);
 		x.verdicts.push(doneReport());
 		await x.built();
 		expect(w.stageOf(key)).toBe("done");
@@ -338,11 +341,12 @@ describe("4. the limits of one wait", () => {
 	});
 
 	it("the count starts over after done", async () => {
-		const x = await open();
+		const x = await open({ settings: { humanCheck: "gated" } });
 		const { w: world, key } = x;
 
 		await waitFor(x, MINUTE);
 		await world.time(MINUTE);
+		writeProgress(world, key, CLEAN_PROGRESS);
 		x.verdicts.push(doneReport());
 		await x.built();
 		expect(world.stageOf(key)).toBe("done");

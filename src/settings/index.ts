@@ -6,6 +6,7 @@ export { mergePatch, resolveSettings } from "./resolve.js";
 export {
 	Autonomy,
 	checkedSettingsSchema,
+	HumanCheck,
 	RUNBOOK_LIMIT,
 	settingsPatch,
 	settingsSchema,

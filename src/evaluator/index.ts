@@ -1,4 +1,5 @@
 export { type Decision, decide, nextWithRevert, type Route } from "./decide.js";
+export { gateFound, neededFromOwner } from "./gates.js";
 export { mentions } from "./mentions.js";
 export { movedNothing, openIds, passedIds } from "./progress.js";
 export {

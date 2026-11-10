@@ -3,7 +3,7 @@ import type { SettingsDraft } from "../../src/ui/index.js";
 
 type InputField = Exclude<
 	keyof SettingsDraft,
-	"verify" | "presetName" | "runbook"
+	"verify" | "presetName" | "runbook" | "humanCheck"
 >;
 
 // The plain text inputs, in form order.
@@ -49,6 +49,7 @@ const FORM_FIELDS: ReadonlySet<string> = new Set([
 	"presetName",
 	"verify",
 	"runbook",
+	"humanCheck",
 ]);
 
 // The form field an issue belongs to: its path's first segment (ADR 0028).

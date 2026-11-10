@@ -73,6 +73,9 @@ describe("the round rules", () => {
 		expect(rules).toContain("`Round N: working on c2, c5`");
 		expect(rules).toContain("You never declare the task finished");
 		expect(rules).toContain("Never perform an action listed under Gates");
+		expect(rules).toContain(
+			"write exactly what is left under `Needs owner` in PROGRESS.md",
+		);
 	});
 });
 

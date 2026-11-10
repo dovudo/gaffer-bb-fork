@@ -54,6 +54,6 @@ export const progressRules = (taskKey: string) =>
 		`- You never declare the task finished. Describe the state in ${PROGRESS_FILE}; a separate evaluator on another model checks every criterion on the real system and decides. Saying "done" in chat changes nothing.`,
 		`- ${NARROW_ROUND_RULE}`,
 		`- For an operation that takes long or an event that comes later: ${NEVER_POLL_RULE}.`,
-		"- Never perform an action listed under Gates: prepare everything and write it under `Needs owner`.",
+		"- Never perform an action listed under Gates: prepare everything and write exactly what is left under `Needs owner` in PROGRESS.md (what the person must do, with the command or the link). Under `Needs owner` write nothing else, and write `none` when nothing is left: whatever stands there stops the task for a person.",
 		"- Do not edit the contract and do not set statuses: only the evaluator does.",
 	].join("\n");

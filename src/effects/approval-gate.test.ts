@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { characterize } from "../../test/fakes/characterize.js";
 import { fakeGit } from "../../test/fakes/git.js";
 import { fakePorts, fakeSettings } from "../../test/fakes/ports.js";
+import { draftOf } from "../contract/fixtures.js";
+import { saveDraft } from "../contract/index.js";
+import { contractWorld } from "../contract/world.js";
 import type { BoardData } from "../flow/index.js";
 import { AutoApprove, Delivery, type Settings } from "../settings/index.js";
 import { approvalGateEffect } from "./approval-gate.js";
@@ -24,8 +27,12 @@ const auto: Settings = {
 	delivery: Delivery.Pr,
 	autoApprove: AutoApprove.WhenGreen,
 };
-const gate = (ports: Ports) =>
-	approvalGateEffect(ports, { manual: "review", auto: "pr_opening" });
+const gate = (ports: Ports, evaluated = false) =>
+	approvalGateEffect(ports, {
+		manual: "review",
+		auto: "pr_opening",
+		evaluated,
+	});
 
 describe("approvalGate", () => {
 	it("with autoApprove off goes to the person after reading settings only", async () => {
@@ -115,5 +122,61 @@ describe("approvalGate", () => {
 			"t1",
 			expect.stringContaining("settings could not be read"),
 		);
+	});
+
+	describe("a task with a contract (ADR 0056)", () => {
+		const withContract = () => {
+			const world = contractWorld();
+			const task = world.task();
+
+			expect(saveDraft(world.store, task.id, draftOf())).toMatchObject({
+				ok: true,
+			});
+
+			return {
+				data: { ...green, taskId: task.id },
+				ports: fakePorts({
+					settings: () => auto,
+					store: world.store as unknown as Ports["store"],
+				}),
+			};
+		};
+
+		it("auto-approves only after the evaluator passed this very commit", async () => {
+			const { data, ports } = withContract();
+			const result = await characterize(gate(ports, true), {
+				...data,
+				judgedDone: { sha: "abc1234567" },
+			});
+
+			expect(result.goto).toBe("pr_opening");
+		});
+
+		it("a flow without an evaluator keeps auto-approving a task that has a contract", async () => {
+			const { data, ports } = withContract();
+			const result = await characterize(gate(ports), data);
+
+			expect(result.goto).toBe("pr_opening");
+		});
+
+		it.each([
+			["no evaluator verdict", undefined],
+			["a verdict for another commit", { sha: "zzz" }],
+			["a verdict of a task without git", { sha: null }],
+		])("%s waits for the person with a reason", async (_name, judgedDone) => {
+			const { data, ports } = withContract();
+			const result = await characterize(gate(ports, true), {
+				...data,
+				...(judgedDone ? { judgedDone } : {}),
+			});
+
+			expect(result.goto).toBe("review");
+			expect(ports.comment).toHaveBeenCalledWith(
+				data.taskId,
+				expect.stringContaining(
+					"Auto-approval skipped: the evaluator has not passed this version of the branch",
+				),
+			);
+		});
 	});
 });

@@ -257,7 +257,8 @@
 			"block": "approvalGate",
 			"params": {
 				"manual": "review",
-				"auto": "pr_opening"
+				"auto": "pr_opening",
+				"evaluated": true
 			},
 			"label": "Approval decision"
 		},
@@ -380,6 +381,7 @@
 			"block": "evaluate",
 			"params": {
 				"done": "approval",
+				"auto": "merging",
 				"rework": "building",
 				"wait": "waiting",
 				"human": "review",

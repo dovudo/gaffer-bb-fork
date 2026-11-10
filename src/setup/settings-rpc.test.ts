@@ -77,6 +77,21 @@ describe("projectSettings and saveSettings", () => {
 		});
 	});
 
+	it("round-trips the human check and refuses a value that is neither always nor gated", () => {
+		const test = board();
+
+		expect(test.save({ humanCheck: "gated" })).toMatchObject({
+			ok: true,
+			settings: { humanCheck: "gated" },
+		});
+		expect(test.load().settings?.humanCheck).toBe("gated");
+
+		const bad = test.save({ humanCheck: "never" });
+
+		expect(bad.ok === false && bad.issues[0]?.field).toBe("humanCheck");
+		expect(test.load().settings?.humanCheck).toBe("gated");
+	});
+
 	it("round-trips verify, configures with {} and resets to the defaults", () => {
 		const test = board();
 		const verify = [{ name: "a", run: "b" }];

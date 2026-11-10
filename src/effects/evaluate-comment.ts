@@ -18,7 +18,7 @@ const headline = (route: Route): string => {
 	switch (route.to) {
 		case "done":
 			return route.human
-				? "all criteria are checked; a person must act before it is finished"
+				? `all criteria are checked; a person must act before it is finished${route.why ? ` (${route.why})` : ""}`
 				: "all criteria passed";
 		case "rework":
 			return "criteria are still open, the builder goes on";

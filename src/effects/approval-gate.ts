@@ -1,4 +1,5 @@
 import type { Effect } from "gaffer";
+import { readContract } from "../contract/index.js";
 import type { BoardData } from "../flow/index.js";
 import { AutoApprove, Delivery } from "../settings/index.js";
 import type { Ports } from "./ports.js";
@@ -8,7 +9,11 @@ import { goTo } from "./shared.js";
 import type { ApprovalGateParams } from "./types.js";
 
 // Why the task may not skip the person, or null when it may. The review must be of the branch as it is now.
-const refusal = async (ports: Ports, run: Run): Promise<string | null> => {
+const refusal = async (
+	ports: Ports,
+	run: Run,
+	evaluated: boolean,
+): Promise<string | null> => {
 	const { review, aiVerdict, repoPath, branch } = run.task.data;
 
 	if (!review) {
@@ -25,6 +30,16 @@ const refusal = async (ports: Ports, run: Run): Promise<string | null> => {
 
 	if (!repoPath || !branch) {
 		return "the task has no repository or branch";
+	}
+
+	// A task with a contract is judged by its evaluator first (ADR 0056): its last verdict must be `done`, for this very
+	// commit. Without a contract the AI review is the only judge there is, as before.
+	if (
+		evaluated &&
+		readContract(ports.store, run.task.data.taskId) &&
+		run.task.data.judgedDone?.sha !== review.reviewedSha
+	) {
+		return "the evaluator has not passed this version of the branch";
 	}
 
 	const head = await run.step("branch head", (signal) =>
@@ -46,7 +61,7 @@ const approved = (verdict: "passed" | "skipped_docs") =>
 // `manual`. A local merge is never reached from here (ADR 0042). Steps: settings, [branch head, note].
 export const approvalGateEffect = (
 	ports: Ports,
-	{ manual, auto }: ApprovalGateParams,
+	{ manual, auto, evaluated }: ApprovalGateParams,
 ): Effect<BoardData> => ({
 	run: async (run) => {
 		const read = await readSettings(ports, run);
@@ -67,7 +82,7 @@ export const approvalGateEffect = (
 			return goTo(manual);
 		}
 
-		const why = await refusal(ports, run);
+		const why = await refusal(ports, run, evaluated);
 
 		if (why !== null) {
 			await say(

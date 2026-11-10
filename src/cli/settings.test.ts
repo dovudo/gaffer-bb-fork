@@ -255,9 +255,31 @@ describe("settings", () => {
 			tokenBudget: null,
 			roundTokenLimit: 3_000_000,
 			maxWaitHours: 24,
+			humanCheck: "always",
 			autonomy: "off",
 			runbook: null,
 		});
+	});
+
+	it("sets the human check, reads old rows as always and refuses other values", async () => {
+		const cli = createTestCli();
+
+		await cli.run(set("--base", "dev"));
+		expect((await cli.json(show)).body.settings.humanCheck).toBe("always");
+
+		await cli.run(set("--human-check", "gated"));
+		expect((await cli.json(show)).body.settings.humanCheck).toBe("gated");
+
+		const rows = await cli.run(show);
+
+		expect(rows.stdout).toContain("Human check");
+		expect(rows.stdout).toContain("gated");
+
+		expect((await cli.run(set("--human-check", "never"))).exitCode).not.toBe(0);
+		expect((await cli.json(show)).body.settings.humanCheck).toBe("gated");
+
+		await cli.run(set("--human-check", "always"));
+		expect((await cli.json(show)).body.settings.humanCheck).toBe("always");
 	});
 
 	it("reads settings stored before the autonomy field as strict", async () => {
