@@ -19,6 +19,8 @@ import {
 	reworkParams,
 	rewritePlanEffect,
 	rewritePlanParams,
+	wakeEffect,
+	wakeParams,
 } from "../effects/index.js";
 import { block } from "./block.js";
 import { BlockKind } from "./types.js";
@@ -31,6 +33,7 @@ export const agentBlocks = {
 	[BlockKind.Investigate]: block(investigateParams, investigateEffect),
 	[BlockKind.AiReview]: block(aiReviewParams, aiReviewEffect),
 	[BlockKind.Evaluate]: block(evaluateParams, evaluateEffect),
+	[BlockKind.Wake]: block(wakeParams, wakeEffect),
 	[BlockKind.Plan]: block(planParams, planEffect),
 	[BlockKind.ApprovePlan]: block(approvePlanParams, approvePlanEffect),
 	[BlockKind.RewritePlan]: block(rewritePlanParams, rewritePlanEffect),

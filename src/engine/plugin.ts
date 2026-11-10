@@ -52,6 +52,7 @@ export const enginePlugin = (
 			versions: engineVersions(pinned),
 			publish: host.publish,
 			onError: (error) => host.warn(`engine: ${String(error)}`),
+			wake: { now: Date.now },
 			...(host.observer ? { observer: host.observer } : {}),
 			...(host.prWatch
 				? {

@@ -112,6 +112,7 @@ const loaded: LoadedSettings = {
 	autoApprove: AutoApprove.Off,
 	tokenBudget: null,
 	roundTokenLimit: 3_000_000,
+	maxWaitHours: 24,
 	autonomy: Autonomy.Strict,
 };
 
@@ -160,6 +161,16 @@ describe("settings form", () => {
 		});
 		expect(edit({ roundTokenLimit: "0" })).toHaveProperty("issues");
 		expect(edit({ roundTokenLimit: "" })).toHaveProperty("issues");
+	});
+
+	it("reads the longest wait: 1 to 24 hours, junk and out of range are issues", () => {
+		expect(edit({ maxWaitHours: "6" })).toEqual({
+			patch: { maxWaitHours: 6 },
+		});
+		expect(edit({ maxWaitHours: "0" })).toHaveProperty("issues");
+		expect(edit({ maxWaitHours: "25" })).toHaveProperty("issues");
+		expect(edit({ maxWaitHours: "" })).toHaveProperty("issues");
+		expect(edit({ maxWaitHours: "1.5" })).toHaveProperty("issues");
 	});
 
 	it("gives an issue for an emptied non-nullable field", () => {

@@ -82,6 +82,13 @@ export const settingsFields = {
 		description:
 			"Tokens one builder round may use when the task has no token budget (with a budget a round gets a third of it); over it the round stops and is still evaluated",
 	} satisfies PluginCliIntegerOption,
+	"max-wait-hours": {
+		type: "integer",
+		min: 1,
+		max: 24,
+		description:
+			"The longest one wait of the evaluator loop may last, in hours (default 24); a longer wait is cut to it",
+	} satisfies PluginCliIntegerOption,
 	autonomy: {
 		type: "enum",
 		values: ["strict", "off"],

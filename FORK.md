@@ -197,6 +197,19 @@ moved nothing (after one forced "Different approach required") or `maxRounds` (6
 its token slice (a third of the budget, else the setting `roundTokenLimit`, 3 000 000) is stopped and still judged.
 Flows to apply: `flows-proposed/ops.v4.flow.json`, `claude-sol.v8.flow.json`.
 
+### Ветка feat/p4: ожидание и будильник (ADR 0053, фаза 4 `docs/plans/autonomy-loop.md`, `REPORT-p4.md`)
+
+Wait stage with a waker. Block `wake` (`src/effects/wake.ts`): clears `waitUntil`/`waitFor`, tells the builder "The wait
+is over: check <waitFor>, update PROGRESS.md." and goes to the build stage, a new thread. The engine's waker
+(`src/engine/wake*.ts`, on the projection pass like the PR self-check, no bb schedules) wakes a task whose pinned
+stage has an action of block `wake` (by spec, not by name) once its `waitUntil` has passed, through the normal call
+under the project's key; it re-reads the task first, so a cancel, a backlog move or a newer verdict wins; five
+failed wakes in a row park the task. Limits (`src/evaluator/wait.ts`): a past time becomes now + 1 minute, a time
+beyond the new project setting `maxWaitHours` (default 24) is cut to it, both with a comment; at most 5 waits per
+task (`waitCount`, the sixth goes to a person; reset on done and on back to the backlog). The card shows
+`Waiting until <time> · <waitFor>` (row and detail carry `waiting`). Touches the flows `ops.v4`/`claude-sol.v8`
+(`wakeNow` is a `wake` block), `src/settings/*`, `src/cli/settings-*.ts`, `src/ui/*settings*`, `app/settings/field-list.ts`.
+
 ### Ветка feat/p2: окно интервью для New task (ADR 0051, фаза 2 `docs/plans/autonomy-loop.md`, `REPORT-p2.md`)
 
 `New task` opens one window over the whole work area (`app/intake/`) and replaces the old New task form and the

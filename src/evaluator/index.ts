@@ -19,3 +19,4 @@ export {
 	type Verdict,
 } from "./types.js";
 export { type Judged, judge } from "./validate.js";
+export { limitedWait, MAX_WAITS, PAST_WAIT_MS } from "./wait.js";

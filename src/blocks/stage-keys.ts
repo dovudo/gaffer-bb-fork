@@ -24,6 +24,7 @@ export const stageKeys = {
 	[BlockKind.AiReview]: ["pass", "fail"],
 	// Optional wait (a flow without a waiting stage) and plain (where a task without a contract goes).
 	[BlockKind.Evaluate]: ["done", "rework", "wait", "human", "plain"],
+	[BlockKind.Wake]: ["stage"],
 	[BlockKind.Workdir]: ["next"],
 	[BlockKind.OpenPr]: ["open"],
 	[BlockKind.CheckPr]: ["done"],

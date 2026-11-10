@@ -4,6 +4,7 @@ import { Column } from "./columns.js";
 import { prView } from "./pr.js";
 import { ledgerSummary } from "./schema-ledger.js";
 import { rowStageFields } from "./schema-stage.js";
+import { waitingView } from "./waiting-view.js";
 
 // Split by responsibility; re-exported so importers stay unchanged.
 export * from "./schema-activity.js";
@@ -49,6 +50,8 @@ export const boardRow = taskRow.extend({
 	...rowStageFields.shape,
 	ledger: ledgerSummary.nullable(),
 	pr: prView.optional(),
+	// Set while the task waits for a time (ADR 0053); absent from an older server.
+	waiting: waitingView.optional(),
 	stopping: z.boolean(),
 	// Tokens the task's Gaffer-launched threads used, and the limit that applies; null before any report.
 	tokens: z.number().nullable().optional(),

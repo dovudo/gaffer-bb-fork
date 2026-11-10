@@ -1,5 +1,5 @@
 export { defineFlow } from "./define.js";
-export { hasEvaluation, resetEvaluation } from "./eval-data.js";
+export { hasEvaluation, resetEvaluation, waitOverText } from "./eval-data.js";
 export { kanbanMove } from "./moves.js";
 export { refreshFlow } from "./refresh.js";
 export { isEffectName, isStageName } from "./rules.js";

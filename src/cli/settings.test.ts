@@ -137,6 +137,17 @@ describe("settings", () => {
 		expect((await cli.json(show)).body.settings.roundTokenLimit).toBe(900_000);
 	});
 
+	it("sets the longest wait, reads the default for old rows and refuses over 24", async () => {
+		const cli = createTestCli();
+
+		await cli.run(set("--base", "dev"));
+		expect((await cli.json(show)).body.settings.maxWaitHours).toBe(24);
+
+		await cli.run(set("--max-wait-hours", "6"));
+		expect((await cli.json(show)).body.settings.maxWaitHours).toBe(6);
+		expect((await cli.run(set("--max-wait-hours", "25"))).exitCode).not.toBe(0);
+	});
+
 	it("maps every value option to its field", async () => {
 		const cli = createTestCli();
 		await cli.run(
@@ -188,6 +199,7 @@ describe("settings", () => {
 			autoApprove: "when-green",
 			tokenBudget: null,
 			roundTokenLimit: 3_000_000,
+			maxWaitHours: 24,
 			autonomy: "off",
 		});
 	});

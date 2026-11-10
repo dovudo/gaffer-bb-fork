@@ -30,6 +30,8 @@ export enum BlockKind {
 	AiReview = "aiReview",
 	// A thread on another model checks the task against its contract and decides: done, more work, wait, owner (ADR 0052).
 	Evaluate = "evaluate",
+	// The wait is over (a person pressed "check now", or the engine saw `waitUntil` pass): a new builder round (ADR 0053).
+	Wake = "wake",
 	// A plain per-task directory, no git (operations flows).
 	Workdir = "workdir",
 	// Push the branch and open or reuse the task's pull request (ADR 0042).

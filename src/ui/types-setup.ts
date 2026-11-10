@@ -26,4 +26,5 @@ export interface SettingsDraft {
 	autoApprove: string;
 	tokenBudget: string;
 	roundTokenLimit: string;
+	maxWaitHours: string;
 }

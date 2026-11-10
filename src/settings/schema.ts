@@ -49,6 +49,9 @@ export const settingsSchema = z.strictObject({
 	tokenBudget: z.number().int().min(1).nullable(),
 	// Tokens one builder round may use when the task has no budget to take a third of (ADR 0052).
 	roundTokenLimit: z.number().int().min(1),
+	// The longest one wait of the evaluator loop may last, in hours; a longer wait is cut to it (ADR 0053). The
+	// evaluator's tool never asks for more than 24.
+	maxWaitHours: z.number().int().min(1).max(24),
 	autonomy: z.enum(Autonomy),
 });
 

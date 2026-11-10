@@ -1,6 +1,11 @@
 import type { Effect, Result } from "gaffer";
 import { readContract, recordEvaluation } from "../contract/index.js";
-import { decide, type Route, VERDICT_TOOL } from "../evaluator/index.js";
+import {
+	decide,
+	limitedWait,
+	type Route,
+	VERDICT_TOOL,
+} from "../evaluator/index.js";
 import type { BoardData } from "../flow/index.js";
 import { evaluatorPrompt } from "../prompt/index.js";
 import { substituteLine } from "./ai-review-run.js";
@@ -188,10 +193,21 @@ export const evaluateEffectWith =
 				round,
 				maxRounds: params.maxRounds,
 			});
-			const route: Route =
+			const unsupported: Route =
 				decision.route.to === "wait" && params.wait === undefined
 					? { to: "human", reason: "wait is not supported by this flow" }
 					: decision.route;
+			// A wait is kept inside the time and count limits (ADR 0053); the step fixes the time over a replay.
+			const { route, note } =
+				unsupported.to === "wait"
+					? await run.step("evaluate: wait limits", async () =>
+							limitedWait(unsupported, {
+								count: data.waitCount ?? 0,
+								now: (ports.now ?? Date.now)(),
+								maxHours: settings.maxWaitHours,
+							}),
+						)
+					: { route: unsupported, note: null };
 
 			await run.step("evaluate: close", async () => {
 				ports.store.clearVerdict(data.taskId);
@@ -214,6 +230,14 @@ export const evaluateEffectWith =
 							: "",
 				}),
 			);
+
+			if (note) {
+				await run.step("evaluate: wait note", async () => {
+					ports.comment(data.taskId, `Gaffer: ${note}`);
+
+					return true;
+				});
+			}
 
 			return resultOf({ ...decision, route }, params);
 		},

@@ -35,6 +35,10 @@ export const INPUT_FIELDS: readonly { field: InputField; label: string }[] = [
 		label:
 			"Token limit of one builder round (used when there is no task budget)",
 	},
+	{
+		field: "maxWaitHours",
+		label: "Longest one wait of the evaluator, in hours (1 to 24)",
+	},
 ];
 
 const FORM_FIELDS: ReadonlySet<string> = new Set([

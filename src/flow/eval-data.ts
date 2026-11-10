@@ -12,6 +12,7 @@ export const resetEvaluation = (data: BoardData): BoardData => {
 		evalCut: _cut,
 		waitUntil: _until,
 		waitFor: _for,
+		waitCount: _count,
 		...rest
 	} = data;
 
@@ -21,5 +22,13 @@ export const resetEvaluation = (data: BoardData): BoardData => {
 // Whether the task carries any of the loop's data (a task that never ran the loop has none).
 export const hasEvaluation = (data: BoardData): boolean =>
 	Object.keys(data).some(
-		(key) => key.startsWith("eval") || key === "waitUntil" || key === "waitFor",
+		(key) =>
+			key.startsWith("eval") ||
+			key === "waitUntil" ||
+			key === "waitFor" ||
+			key === "waitCount",
 	);
+
+// What the builder is told when a wait is over (ADR 0053); a wait always has `waitFor`, a stale one may not.
+export const waitOverText = (waitFor: string | null | undefined): string =>
+	`The wait is over: check ${waitFor || "the criteria still open"}, update PROGRESS.md.`;

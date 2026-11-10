@@ -73,6 +73,8 @@ export type Ports = {
 	// Settings of the task's project, by plugin store task id; throws when not configured or invalid.
 	settings: (taskId: string) => Settings;
 	plans: Plans;
+	// The wall clock in milliseconds; absent is Date.now (tests fix it).
+	now?: () => number;
 	// The ports of one task, on its project's machine (git, scripts, agents); absent means these ports.
 	route?: (taskId: string) => Ports;
 };

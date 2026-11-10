@@ -58,9 +58,11 @@ export type BoardData = {
 	evalPivoted?: boolean;
 	// The builder's last round was cut by the round token limit; the evaluator is told.
 	evalCut?: boolean;
-	// Set by a `wait` verdict: when and what to check; the waking belongs to the wait stage (phase 4).
+	// Set by a `wait` verdict: when and what to check; the engine wakes the task when the time has passed (ADR 0053).
 	waitUntil?: string | null;
 	waitFor?: string | null;
+	// The waits the task has had since it started (or was last done or put back in the backlog); capped (ADR 0053).
+	waitCount?: number;
 	// An effect failed with an exception and the engine parked the task; cleared when the task leaves needs_human.
 	effectError?: EffectError | null;
 };

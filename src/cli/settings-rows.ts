@@ -61,4 +61,5 @@ export const settingsRows = (
 	["Token budget", settings.tokenBudget ?? "- (no limit)"],
 	["Autonomy", settings.autonomy],
 	["Round token limit", settings.roundTokenLimit],
+	["Max wait hours", settings.maxWaitHours],
 ];

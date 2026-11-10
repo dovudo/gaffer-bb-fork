@@ -1,6 +1,10 @@
 import type { Result } from "gaffer";
 import type { Decision } from "../evaluator/index.js";
-import { type BoardData, resetEvaluation } from "../flow/index.js";
+import {
+	type BoardData,
+	resetEvaluation,
+	waitOverText,
+} from "../flow/index.js";
 import { needsHuman } from "./shared.js";
 import type { EvaluateParams } from "./types.js";
 
@@ -40,7 +44,8 @@ export const resultOf = (
 					...counted(latest),
 					waitUntil: route.until,
 					waitFor: route.waitFor,
-					evalNext: `The wait is over: check ${route.waitFor}, update PROGRESS.md.`,
+					waitCount: (latest.waitCount ?? 0) + 1,
+					evalNext: waitOverText(route.waitFor),
 				}),
 				goto: params.wait,
 			};

@@ -29,6 +29,7 @@ export const base: {
 		pass: "x",
 		fail: "x",
 	},
+	[BlockKind.Wake]: { stage: "x" },
 	[BlockKind.Workdir]: { next: "x" },
 	[BlockKind.OpenPr]: { open: "x", reviewAuthor: "Sol · AI review" },
 	[BlockKind.CheckPr]: { done: "x" },

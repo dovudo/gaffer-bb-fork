@@ -43,4 +43,5 @@ export const settingsDraft = (settings: LoadedSettings): SettingsDraft => ({
 	tokenBudget:
 		settings.tokenBudget === null ? "" : String(settings.tokenBudget),
 	roundTokenLimit: String(settings.roundTokenLimit),
+	maxWaitHours: String(settings.maxWaitHours),
 });

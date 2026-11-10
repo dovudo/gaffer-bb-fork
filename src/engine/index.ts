@@ -32,6 +32,7 @@ export type {
 	Host,
 	Observer,
 	PrWatch,
+	Wake,
 } from "./types.js";
 export {
 	ActionKind,
@@ -44,4 +45,6 @@ export type {
 	ExpectedLatest,
 } from "./types-state.js";
 export type { EngineStore } from "./types-store.js";
+export { MAX_WAKE_ERRORS, RETRY_MS, wakeState, watchWakes } from "./wake.js";
+export { wakeActionOf } from "./wake-action.js";
 export { type Watch, watchEngine } from "./watch.js";

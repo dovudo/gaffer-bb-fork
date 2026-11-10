@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { versionedClis } from "../../test/fakes/versioned-cli.js";
+import { wakeActionOf } from "../engine/index.js";
 import { actionTarget, type FlowSpec } from "../spec/index.js";
 
 // The flows that run the evaluator loop (ADR 0052): ops.v4 from ops.v3, claude-sol.v8 from claude-sol.v7.
@@ -58,7 +59,12 @@ describe.each([
 			expect.arrayContaining(["wakeNow", "backlog", "cancel"]),
 		);
 		expect(spec.stages.waiting?.onEnter).toBeUndefined();
-		expect(spec.effects.wakeNow?.block).toBe("goto");
+		expect(spec.effects.wakeNow?.block).toBe("wake");
+		expect(wakeActionOf(spec, "waiting")).toBe("wakeNow");
+		expect(spec.effects.wakeNow?.params.stage).toBe(
+			name.startsWith("ops") ? "working" : "building",
+		);
+		expect(spec.stages.waiting?.attention).toBe(false);
 		expect(spec.stages.needs_human?.actions).toContain("evalRetry");
 		expect(actionTarget(spec, "evalRetry")).toBe("evaluating");
 	});

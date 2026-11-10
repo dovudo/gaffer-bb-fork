@@ -43,6 +43,7 @@ export const settingsPatchOf = (
 		tokenBudget: options["clear-token-budget"] ? null : options["token-budget"],
 		autonomy: options.autonomy,
 		roundTokenLimit: options["round-token-limit"],
+		maxWaitHours: options["max-wait-hours"],
 	};
 
 	return Object.fromEntries(

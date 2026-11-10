@@ -55,3 +55,4 @@ export type * from "./types.js";
 export type * from "./types-layout.js";
 export type * from "./types-setup.js";
 export * from "./visible-buttons.js";
+export { utcText, waitingLine } from "./wait-text.js";
