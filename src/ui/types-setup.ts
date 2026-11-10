@@ -26,4 +26,6 @@ export interface SettingsDraft {
 	autoApprove: string;
 	tokenBudget: string;
 	roundTokenLimit: string;
+	// Multi-line text; emptied is null (ADR 0055).
+	runbook: string;
 }

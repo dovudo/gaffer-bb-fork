@@ -113,6 +113,7 @@ const loaded: LoadedSettings = {
 	tokenBudget: null,
 	roundTokenLimit: 3_000_000,
 	autonomy: Autonomy.Strict,
+	runbook: null,
 };
 
 const edit = (fields: Partial<SettingsDraft>, from = loaded) =>
@@ -160,6 +161,22 @@ describe("settings form", () => {
 		});
 		expect(edit({ roundTokenLimit: "0" })).toHaveProperty("issues");
 		expect(edit({ roundTokenLimit: "" })).toHaveProperty("issues");
+	});
+
+	it("reads the runbook: text sets it as typed, emptying it clears it, an unchanged draft sends nothing", () => {
+		const text = "Run make dev\n\nLogs in /var/log\n";
+
+		expect(settingsDraft({ ...loaded, runbook: text }).runbook).toBe(text);
+		expect(settingsDraft(loaded).runbook).toBe("");
+		expect(edit({ runbook: text }, { ...loaded, runbook: text })).toEqual({
+			patch: {},
+		});
+		expect(edit({ runbook: "Run make dev\n\nLogs" })).toEqual({
+			patch: { runbook: "Run make dev\n\nLogs" },
+		});
+		expect(edit({ runbook: " \n" }, { ...loaded, runbook: "old" })).toEqual({
+			patch: { runbook: null },
+		});
 	});
 
 	it("gives an issue for an emptied non-nullable field", () => {

@@ -213,6 +213,16 @@ with no contract (the old creation code). Table `intake_sessions` (migration id 
 `gaffer-intake` instead of `gaffer-bb`), a sweep at plugin start. The interview thread's tools are refused for any
 other thread, a session that is over, or one that waits for the person.
 
+### Ветка feat/p7: запись «как проверить» для проекта (ADR 0055, фаза 7 `docs/plans/autonomy-loop.md`, `REPORT-p7.md`)
+
+New project setting `runbook` (text up to 8000 characters, default none; `settings set --runbook|--runbook-file|
+--clear-runbook`, `settings show`, the settings form's multi-line field). It goes into the interviewer's first
+message, into the builder's seed (`## Project runbook`, builders of `build` only) and into the evaluator prompt as a
+fallback when the contract has no runbook of its own. A project without a runbook gets byte-identical prompts.
+`intakeApprove` takes `acceptRunbook: true` (the Brief card's checkbox "Add this to the project runbook", unchecked by
+default) and then appends the brief's `contract.runbook` under `## Added by interview <KEY> <date>` when the project
+runbook does not already contain it.
+
 ## Сборка и перезагрузка
 
 ```sh

@@ -53,3 +53,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0047](0047-task-dependencies.md) | Task dependencies are an engine rule | Proposed |
 | [0048](0048-exits-pr-watch-stage-roles.md) | Exits from every working stage, the PR self-check, stage roles from the spec | Proposed |
 | [0049](0049-project-link.md) | Project link and the machine guard | Proposed |
+| [0055](0055-project-runbook.md) | Project runbook | Proposed |

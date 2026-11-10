@@ -141,6 +141,7 @@ export const evaluateEffectWith =
 						cut: data.evalCut ?? false,
 						tool: VERDICT_TOOL,
 						now: new Date().toISOString(),
+						projectRunbook: settings.runbook,
 					}),
 				},
 			);

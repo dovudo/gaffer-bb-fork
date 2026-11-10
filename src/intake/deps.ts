@@ -9,6 +9,7 @@ export type IntakeStore = ContractStore &
 		Store,
 		| "getProject"
 		| "getSettings"
+		| "updateSettings"
 		| "settingsConfigured"
 		| "getTaskByKey"
 		| "getIntakeSession"

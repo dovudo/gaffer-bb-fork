@@ -6,6 +6,7 @@ import { pickProject } from "./resolve.js";
 import { settingsPatchOf } from "./settings-input.js";
 import { machineWarning } from "./settings-machine.js";
 import { settingsConstraints, settingsFields } from "./settings-options.js";
+import { textOf } from "./text.js";
 import type { CliDeps } from "./types.js";
 
 // The store validates the resulting overrides, not the stored row, so `--reset` or a
@@ -31,7 +32,13 @@ export const settingsSet = (deps: CliDeps) => {
 			guarded(async () => {
 				const { options } = input;
 				const project = pickProject(store, options.project, ctx);
-				const patch = settingsPatchOf(options);
+				const runbookFile = await textOf(
+					deps,
+					ctx,
+					undefined,
+					options["runbook-file"],
+				);
+				const patch = settingsPatchOf(options, runbookFile);
 				const settings = settingsCall(() =>
 					store.updateSettings(project.id, patch, options.reset),
 				);

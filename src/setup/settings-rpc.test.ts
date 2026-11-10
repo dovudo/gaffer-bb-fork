@@ -57,6 +57,26 @@ describe("projectSettings and saveSettings", () => {
 		expect(test.changes()).toBe(0);
 	});
 
+	it("round-trips a multi-line runbook, clears it with null and refuses one over 8000 characters", () => {
+		const test = board();
+		const runbook = "Run make dev\n\nLogs: /var/log/app.log\nDo not touch prod";
+
+		expect(test.save({ runbook })).toMatchObject({
+			ok: true,
+			settings: { runbook },
+		});
+		expect(test.load().settings?.runbook).toBe(runbook);
+
+		const over = test.save({ runbook: "x".repeat(8001) });
+
+		expect(over.ok === false && over.issues[0]?.field).toBe("runbook");
+		expect(test.load().settings?.runbook).toBe(runbook);
+		expect(test.save({ runbook: null })).toMatchObject({
+			ok: true,
+			settings: { runbook: null },
+		});
+	});
+
 	it("round-trips verify, configures with {} and resets to the defaults", () => {
 		const test = board();
 		const verify = [{ name: "a", run: "b" }];

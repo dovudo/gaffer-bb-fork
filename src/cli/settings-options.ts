@@ -82,6 +82,15 @@ export const settingsFields = {
 		description:
 			"Tokens one builder round may use when the task has no token budget (with a budget a round gets a third of it); over it the round stops and is still evaluated",
 	} satisfies PluginCliIntegerOption,
+	runbook: text(
+		"text",
+		"How to run and verify the project: commands, logs, what must not be touched (up to 8000 characters); builders, evaluators and the interviewer read it",
+	),
+	"runbook-file": text(
+		"path",
+		"Read the runbook from this file on the invoking machine",
+	),
+	"clear-runbook": flag("Remove the runbook"),
 	autonomy: {
 		type: "enum",
 		values: ["strict", "off"],
@@ -97,5 +106,9 @@ export const settingsConstraints: PluginCliConstraint[] = [
 	{ kind: "at-most-one", options: ["preset", "clear-preset"] },
 	{ kind: "at-most-one", options: ["machine", "clear-machine"] },
 	{ kind: "at-most-one", options: ["token-budget", "clear-token-budget"] },
+	{
+		kind: "at-most-one",
+		options: ["runbook", "runbook-file", "clear-runbook"],
+	},
 	{ kind: "at-least-one", options: ["reset", ...Object.keys(settingsFields)] },
 ];

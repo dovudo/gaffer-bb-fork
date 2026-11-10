@@ -1,7 +1,10 @@
 import type { SettingsIssue } from "../../src/board/ui.js";
 import type { SettingsDraft } from "../../src/ui/index.js";
 
-type InputField = Exclude<keyof SettingsDraft, "verify" | "presetName">;
+type InputField = Exclude<
+	keyof SettingsDraft,
+	"verify" | "presetName" | "runbook"
+>;
 
 // The plain text inputs, in form order.
 export const INPUT_FIELDS: readonly { field: InputField; label: string }[] = [
@@ -41,6 +44,7 @@ const FORM_FIELDS: ReadonlySet<string> = new Set([
 	...INPUT_FIELDS.map((input) => input.field),
 	"presetName",
 	"verify",
+	"runbook",
 ]);
 
 // The form field an issue belongs to: its path's first segment (ADR 0028).

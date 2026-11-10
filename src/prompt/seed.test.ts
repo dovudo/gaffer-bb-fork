@@ -60,4 +60,42 @@ describe("seedPrompt", () => {
 
 		expect(prompt).toBe(`${expected}\n`);
 	});
+
+	it("has a Project runbook section after the project context when the project has one, with or without a contract", () => {
+		const runbook = "Run make dev.\nLogs: /var/log/app.log";
+
+		for (const prompt of [
+			seedPrompt({ ...base, runbook }),
+			seedPrompt({ ...base, runbook, contract: contractOf() }),
+		]) {
+			expect(prompt).toContain(
+				`## Project runbook\n\n${runbook}\n\n## Recent comments`,
+			);
+			expect(prompt.indexOf("## Project context")).toBeLessThan(
+				prompt.indexOf("## Project runbook"),
+			);
+		}
+	});
+
+	it("is exactly the old prompt without a runbook: null, empty and blank leave nothing behind", () => {
+		const old = seedPrompt(base);
+
+		expect(seedPrompt({ ...base, runbook: null })).toBe(old);
+		expect(seedPrompt({ ...base, runbook: "" })).toBe(old);
+		expect(seedPrompt({ ...base, runbook: " \n " })).toBe(old);
+		expect(old).not.toContain("runbook");
+
+		const withContract = seedPrompt({ ...base, contract: contractOf() });
+
+		expect(seedPrompt({ ...base, contract: contractOf(), runbook: null })).toBe(
+			withContract,
+		);
+	});
+
+	it("cuts the runbook at 8000 characters", () => {
+		const prompt = seedPrompt({ ...base, runbook: "z".repeat(9000) });
+
+		expect(prompt).toContain(`\n\n${"z".repeat(8000)}\n\n`);
+		expect(prompt).not.toContain("z".repeat(8001));
+	});
 });

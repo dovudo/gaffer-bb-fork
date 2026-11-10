@@ -29,6 +29,18 @@ const autoApproveText = ({ autoApprove }: Settings) =>
 		? "when-green (checks green and AI review passed go straight to a pull request)"
 		: "off (a person approves)";
 
+// A runbook is long and multi-line; show its size and first line, `--json` has all of it.
+const runbookText = (runbook: string | null) => {
+	if (runbook === null) {
+		return "- (none)";
+	}
+
+	const first = runbook.split("\n")[0] ?? "";
+	const head = first.length > 60 ? `${first.slice(0, 60)}...` : first;
+
+	return `${runbook.length} chars: ${head}`;
+};
+
 // The `settings show` rows.
 export const settingsRows = (
 	store: Store,
@@ -61,4 +73,5 @@ export const settingsRows = (
 	["Token budget", settings.tokenBudget ?? "- (no limit)"],
 	["Autonomy", settings.autonomy],
 	["Round token limit", settings.roundTokenLimit],
+	["Runbook", runbookText(settings.runbook)],
 ];

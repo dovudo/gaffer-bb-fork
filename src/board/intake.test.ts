@@ -116,6 +116,14 @@ describe("the interview RPC inputs", () => {
 		expect(approve.safeParse({ id: "i", brief: briefInput() }).success).toBe(
 			true,
 		);
+		expect(
+			approve.safeParse({ id: "i", brief: briefInput(), acceptRunbook: true })
+				.success,
+		).toBe(true);
+		expect(
+			approve.safeParse({ id: "i", brief: briefInput(), acceptRunbook: "yes" })
+				.success,
+		).toBe(false);
 
 		const marked = briefInput().contract.criteria.map((item) => ({
 			...item,

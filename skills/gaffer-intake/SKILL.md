@@ -53,7 +53,7 @@ When the remaining questions would not change the brief, call `gaffer_intake_pro
 - `contract.gates`: every irreversible or outward action, with a note. The pipeline prepares gated actions and never performs them.
 - `contract.outOfScope`: what the person ruled out, plus what you judge tempting but off-goal.
 - `contract.assumptions`: each decision you made for the person.
-- `contract.runbook`: only if you learned how to run or verify this project and the project has no runbook yet; otherwise null.
+- `contract.runbook`: only what you learned about running or verifying this project that the project runbook (when your first message shows one) does not already say; otherwise null. The person may add it to the project runbook with a checkbox.
 
 If the tool refuses the brief it lists what to fix. Fix every item and call it again.
 

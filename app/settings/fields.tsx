@@ -4,6 +4,7 @@ import { CONTROL } from "../shared/index.js";
 import { INPUT_FIELDS, issuesOf } from "./field-list.js";
 import { FieldRow } from "./field-row.js";
 import { PresetField } from "./preset-field.js";
+import { RunbookField } from "./runbook-field.js";
 import type { FieldsProps } from "./types.js";
 import { VerifyField } from "./verify-field.js";
 
@@ -45,6 +46,9 @@ export const Fields = (props: FieldsProps): ReactNode => {
 					locked={props.verifyLocked}
 					onChange={set("verify")}
 				/>
+			</FieldRow>
+			<FieldRow label="Runbook" issues={issuesOf(issues, "runbook")}>
+				<RunbookField value={draft.runbook} onChange={set("runbook")} />
 			</FieldRow>
 		</div>
 	);

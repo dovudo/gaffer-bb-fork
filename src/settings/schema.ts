@@ -8,6 +8,9 @@ export enum Autonomy {
 	Off = "off",
 }
 
+// The longest project runbook, in characters; the prompts cut at it too.
+export const RUNBOOK_LIMIT = 8000;
+
 const text = z.string().min(1);
 const absolutePath = text.refine(isAbsolute, "must be an absolute path");
 const attempts = z.number().int().min(1).max(20);
@@ -50,6 +53,8 @@ export const settingsSchema = z.strictObject({
 	// Tokens one builder round may use when the task has no budget to take a third of (ADR 0052).
 	roundTokenLimit: z.number().int().min(1),
 	autonomy: z.enum(Autonomy),
+	// How to run and verify the project (ADR 0055): builders, evaluators and the interviewer read it; null is none.
+	runbook: z.string().min(1).max(RUNBOOK_LIMIT).nullable(),
 });
 
 // Fails the combination that would merge locally with no person in the loop; the path names the

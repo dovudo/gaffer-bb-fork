@@ -23,8 +23,12 @@ export const intakeHandlers = (ports: BoardPorts) => ({
 
 		return { ok: true as const };
 	},
-	intakeApprove: async (input: { id: string; brief: unknown }) =>
-		need(ports).approve(input.id, input.brief),
+	intakeApprove: async (input: {
+		id: string;
+		brief: unknown;
+		acceptRunbook?: boolean;
+	}) =>
+		need(ports).approve(input.id, input.brief, input.acceptRunbook === true),
 	intakeDiscard: async (input: { id: string }) => {
 		await need(ports).discard(input.id);
 

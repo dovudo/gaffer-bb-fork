@@ -25,6 +25,23 @@ describe("resolveSettings", () => {
 		});
 	});
 
+	it("reads a stored row without a runbook as none, and validates a stored one", () => {
+		expect(resolveSettings({}).runbook).toBeNull();
+		expect(defaultSettings.runbook).toBeNull();
+		expect(resolveSettings({ runbook: "Run it" }).runbook).toBe("Run it");
+		expect(resolveSettings({ runbook: "x".repeat(8000) }).runbook).toHaveLength(
+			8000,
+		);
+		expect(() => resolveSettings({ runbook: "x".repeat(8001) })).toThrow(
+			ZodError,
+		);
+		expect(() => resolveSettings({ runbook: "" })).toThrow(ZodError);
+		expect(() => resolveSettings({ runbook: 5 })).toThrow(ZodError);
+		expect(
+			firstPath(() => resolveSettings({ runbook: "x".repeat(8001) })),
+		).toEqual(["runbook"]);
+	});
+
 	it("rejects unknown keys, bad values and values that are not objects", () => {
 		expect(() => resolveSettings({ bogus: 1 })).toThrow(ZodError);
 		expect(firstPath(() => resolveSettings([]))).toEqual([]);

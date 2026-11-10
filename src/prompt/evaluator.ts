@@ -3,6 +3,7 @@ import {
 	type Criterion,
 	CriterionStatus,
 } from "../contract/index.js";
+import { RUNBOOK_LIMIT } from "../settings/schema.js";
 import { PROGRESS_FILE } from "./autonomy.js";
 
 export type EvaluatorInput = {
@@ -21,6 +22,8 @@ export type EvaluatorInput = {
 	tool: string;
 	// The time now as an ISO string: a wait is set relative to it.
 	now: string;
+	// The project's runbook (ADR 0055): shown when the contract has none of its own.
+	projectRunbook?: string | null;
 };
 
 const MAX_PROGRESS = 12_000;
@@ -39,6 +42,11 @@ const criterionLine = (item: Criterion) => {
 	return `${item.id} [previous status: ${item.status}] ${item.text} (check: ${item.check.kind}: ${item.check.how})${earlier}`;
 };
 
+// The contract's own runbook wins; without one the project's, cut at the setting's limit.
+const runbookOf = ({ contract, projectRunbook }: EvaluatorInput) =>
+	contract.runbook ??
+	(projectRunbook?.trim().slice(0, RUNBOOK_LIMIT) || "none");
+
 const changes = (input: EvaluatorInput) =>
 	input.files === null
 		? "This task has no git repository. Compare the actions listed in PROGRESS.md and DECISIONS.md and the state of the system with the goal."
@@ -56,7 +64,7 @@ export const evaluatorPrompt = (input: EvaluatorInput): string => {
 		`Out of scope (fixed): ${contract.outOfScope.join("; ") || "nothing is listed"}`,
 		`Gates (never performed by the pipeline): ${contract.gates.map((item) => `${item.kind}: ${item.note}`).join("; ") || "none"}`,
 		`Criteria:\n${list(contract.criteria.map(criterionLine))}`,
-		`Project runbook: ${contract.runbook ?? "none"}`,
+		`Project runbook: ${runbookOf(input)}`,
 		`Builder's ${PROGRESS_FILE}:\n${input.progress === null ? "(the file does not exist: the builder did not report)" : input.progress.slice(-MAX_PROGRESS)}`,
 		changes(input),
 		...(input.cut
