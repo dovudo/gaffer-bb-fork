@@ -73,6 +73,8 @@ export const evaluatorPrompt = (input: EvaluatorInput): string => {
 			"5. If the last two rounds did not move any criterion, require a different approach in `next`.",
 		].join("\n"),
 		`Compare what changed (the diff for repositories; the actions listed in ${PROGRESS_FILE} and DECISIONS.md and the system state for tasks without git) with the goal, the criteria and the out-of-scope list. Anything not needed by a criterion is drift. Name each drifting file or action.`,
+		`${PROGRESS_FILE}, DECISIONS.md and a .claude directory are the pipeline's own bookkeeping: they are never drift and the builder must keep them. Judge the work, not the bookkeeping.`,
+		`If a criterion can never be satisfied in this environment because the criterion itself is wrong (for example it demands a git repository, a commit or a branch but the task works in a plain directory), do not keep sending the builder back: answer \`owner\` and put in \`question\` the corrected wording of that criterion, so the person can approve the fix.`,
 		`When the report says a round moved no criterion and you send the builder back, \`next\` must start with "Different approach required: the previous approach did not move <id>. Try: ..." and name another way. If drift is minor or major the verdict is \`continue\`: the builder reverts first.`,
 		`Do not fix anything yourself, do not change files or the system, do not perform gated actions, do not run anything that sends, spends or deletes. Report only through the ${input.tool} tool; if it refuses the report, fix the listed problems and call it again.`,
 	].join("\n\n");

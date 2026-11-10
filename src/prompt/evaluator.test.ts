@@ -62,6 +62,17 @@ describe("evaluatorPrompt", () => {
 		}
 	});
 
+	it("never counts the pipeline's bookkeeping as drift and sends a wrong criterion to the person", () => {
+		const text = evaluatorPrompt(input());
+
+		expect(text).toContain(
+			"PROGRESS.md, DECISIONS.md and a .claude directory are the pipeline's own bookkeeping: they are never drift",
+		);
+		expect(text).toContain(
+			"answer `owner` and put in `question` the corrected wording of that criterion",
+		);
+	});
+
 	it("shows earlier evidence and the previous status of a judged criterion", () => {
 		const contract = contractOf();
 		const judged = {
