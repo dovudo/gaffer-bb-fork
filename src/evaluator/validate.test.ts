@@ -119,11 +119,12 @@ describe("judge: continue", () => {
 			expect.stringContaining(
 				'next must start with "Different approach required:',
 			),
+			expect.stringContaining("TRIZ template"),
 		]);
 		expect(
 			problems({
 				...flat,
-				next: "Different approach required: the previous approach did not move c1. Try: read the log first (c1)",
+				next: "Different approach required: the previous approach did not move c1. Contradiction: more retries hide the failure but slow every run. Ideal final result: the failure shows itself without extra retries. Try: inversion, make the job report its own failure (c1)",
 			}),
 		).toEqual([]);
 		// Once it was demanded, a second flat round needs no repeat: the loop stops it.

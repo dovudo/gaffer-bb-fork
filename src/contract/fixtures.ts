@@ -3,6 +3,7 @@ import {
 	type Contract,
 	CriterionStatus,
 	GateKind,
+	Priority,
 } from "./types.js";
 
 // A valid draft in the shape an owner writes; tests change a copy.
@@ -12,11 +13,13 @@ export const draftOf = () => ({
 		{
 			id: "c1",
 			text: "The report job is scheduled for 09:00",
+			priority: Priority.Must,
 			check: { kind: CheckKind.Inspect, how: "read the scheduler config" },
 		},
 		{
 			id: "c2",
 			text: "The report renders without errors",
+			priority: Priority.Must,
 			check: { kind: CheckKind.Command, how: "npm run report -- --dry" },
 		},
 	],

@@ -12,6 +12,7 @@ describe("validateBrief", () => {
 			id: item.id === "c1" ? "c1" : "later",
 		}));
 		input.proposedCriteria = ["later", "later"];
+		input.risks = [];
 
 		const checked = validateBrief(input);
 

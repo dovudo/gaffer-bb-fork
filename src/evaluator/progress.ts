@@ -1,12 +1,13 @@
-import { type Contract, CriterionStatus } from "../contract/index.js";
+import { type Contract, CriterionStatus, mustsOf } from "../contract/index.js";
 
+// The stall rule looks at the musts only (ADR 0062): a want never counts as progress or as a standstill.
 export const passedIds = (value: Contract): string[] =>
-	value.criteria
+	mustsOf(value)
 		.filter((item) => item.status === CriterionStatus.Passed)
 		.map((item) => item.id);
 
 export const openIds = (value: Contract): string[] =>
-	value.criteria
+	mustsOf(value)
 		.filter((item) => item.status !== CriterionStatus.Passed)
 		.map((item) => item.id);
 

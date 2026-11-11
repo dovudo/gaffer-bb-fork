@@ -137,12 +137,13 @@ describe("owner with blocking false", () => {
 
 		expect(problems(flat, [])).toEqual([
 			expect.stringContaining("this round moved no criterion"),
+			expect.stringContaining("TRIZ template"),
 		]);
 		expect(
 			problems(
 				{
 					...flat,
-					next: "Different approach required: the previous approach did not move c1. Try: x (c1)",
+					next: "Different approach required: the previous approach did not move c1. Contradiction: more retries hide the failure but slow every run. Ideal final result: the failure shows itself without extra retries. Try: inversion, make the job report its own failure (c1)",
 				},
 				[],
 			),

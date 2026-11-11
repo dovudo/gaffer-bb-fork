@@ -27,6 +27,9 @@ type Input = {
 	prompt: string;
 	round: number;
 	pivoted: boolean;
+	stalled: number;
+	majorDrift: number;
+	maxRounds: number;
 };
 
 const suffixOf = (index: number) => (index === 0 ? "" : ` #${index + 1}`);
@@ -89,7 +92,13 @@ export const evaluateWithFallback = async (
 			ports.store.armVerdict(
 				run.task.data.taskId,
 				threadId,
-				contextText({ round: input.round, pivoted: input.pivoted }),
+				contextText({
+					round: input.round,
+					pivoted: input.pivoted,
+					stalled: input.stalled,
+					majorDrift: input.majorDrift,
+					maxRounds: input.maxRounds,
+				}),
 			);
 
 			return true;

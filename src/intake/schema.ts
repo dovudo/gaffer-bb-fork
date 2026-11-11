@@ -26,6 +26,11 @@ export const question = z.strictObject({
 
 // The brief as the model hands it over and the person edits it. `contract` is the contract module's own
 // draft schema, not a copy of it.
+export const risk = z.strictObject({
+	risk: text(500, "risk"),
+	handledBy: text(20, "handledBy"),
+});
+
 export const brief = z.strictObject({
 	title: text(200, "title"),
 	description: text(20_000, "description"),
@@ -33,6 +38,7 @@ export const brief = z.strictObject({
 	flow: z.enum(PlanFlow),
 	contract: draft,
 	proposedCriteria: z.array(z.string().max(20)).max(20).default([]),
+	risks: z.array(risk).max(10).default([]),
 	questionsAsked: z.number().int().min(0).max(50),
 });
 

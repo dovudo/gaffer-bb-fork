@@ -22,10 +22,11 @@ const parsedJson = (text: string): unknown => {
 // The editable part of a contract: what `contract set` takes back (no status, no evidence).
 const editable = (stored: NonNullable<ReturnType<typeof readStored>>) => ({
 	...stored.contract,
-	criteria: stored.contract.criteria.map(({ id, text, check }) => ({
+	criteria: stored.contract.criteria.map(({ id, text, check, priority }) => ({
 		id,
 		text,
 		check,
+		priority,
 	})),
 });
 
@@ -65,7 +66,7 @@ export const contractCommands = (deps: CliDeps) => ({
 	"contract set": cliCommand({
 		summary: "Create or replace a task's contract from a JSON file (owner)",
 		description:
-			"JSON: {goal, criteria:[{id?, text, check:{kind: command|inspect|owner, how}}], gates?, assumptions?, outOfScope?, runbook?}. A criterion you did not change keeps its status and evidence; an edited or new one is pending. A file with status or evidence is refused. Agent threads of the task cannot use this command.",
+			"JSON: {goal, criteria:[{id?, text, check:{kind: command|inspect|owner, how}, priority?: must|want}], gates?, assumptions?, outOfScope?, runbook?}. priority defaults to must; done needs every must passed, a want never blocks it. A criterion you did not change keeps its status and evidence; an edited or new one is pending. A file with status or evidence is refused. Agent threads of the task cannot use this command.",
 		positionals: [{ name: "key", description: KEY_HELP, required: true }],
 		options: {
 			file: {

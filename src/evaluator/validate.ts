@@ -3,11 +3,14 @@ import {
 	CheckKind,
 	type Contract,
 	CriterionStatus,
+	isWant,
 } from "../contract/index.js";
+import { trizProblems, trizReference } from "../prompt/triz.js";
 import { mentions } from "./mentions.js";
 import { movedNothing, openIds } from "./progress.js";
 import { type OpenQuestion, openQuestionProblems } from "./questions.js";
 import { verdict } from "./schema.js";
+import { StopCause, stopOf } from "./stop.js";
 import {
 	Drift,
 	MAX_WAIT_HOURS,
@@ -58,6 +61,7 @@ const doneProblems = (
 	open: readonly OpenQuestion[],
 ): string[] => [
 	...after.criteria
+		.filter((item) => !isWant(item))
 		.filter((item) =>
 			item.check.kind === CheckKind.Owner
 				? item.status === CriterionStatus.Failed
@@ -65,7 +69,7 @@ const doneProblems = (
 		)
 		.map(
 			(item) =>
-				`done is refused: ${item.id} is ${item.status}. done needs every criterion passed; use continue and name ${item.id} in next`,
+				`done is refused: ${item.id} is ${item.status}. done needs every must criterion passed (a want never blocks it); use continue and name ${item.id} in next`,
 		),
 	...openQuestionProblems(after, open),
 ];
@@ -98,11 +102,50 @@ const continueProblems = (
 		!input.next.toLowerCase().startsWith(PIVOT_PREFIX.toLowerCase())
 	) {
 		problems.push(
-			`this round moved no criterion: next must start with "${PIVOT_PREFIX} the previous approach did not move <id>. Try: ..." and name another way`,
+			`this round moved no criterion: next must start with "${PIVOT_PREFIX} the previous approach did not move <id>." and name another way`,
 		);
 	}
 
+	if (stuck && !context.pivoted) {
+		const template = trizProblems(input.next);
+
+		if (template.length > 0) {
+			problems.push(
+				`a different approach follows the TRIZ template: "${PIVOT_PREFIX} the previous approach did not move <id>. Contradiction: improving X worsens Y (or: we need X and not-X). Ideal final result: the result arrives by itself, without <cost>. Try: <one or two TRIZ principles named and applied concretely>". ${template.join("; ")}.\n${trizReference()}`,
+			);
+		}
+	}
+
 	return problems;
+};
+
+const STOP_WHY: Record<StopCause, string> = {
+	[StopCause.Stalled]: "the last two rounds moved no criterion",
+	[StopCause.Rounds]: "the rounds are used up",
+	[StopCause.Drift]: "this is the second major drift in a row",
+};
+
+// A report that sends the builder back and so stops the task for a person needs the Kepner-Tregoe analysis (ADR 0062).
+const analysisProblems = (
+	input: Verdict,
+	before: Contract,
+	after: Contract,
+	context: RoundContext,
+): string[] => {
+	const major = input.drift === Drift.Major;
+	const stuck = movedNothing(before, after) || major;
+	const stop = stopOf({
+		stalled: stuck ? (context.stalled ?? 0) + 1 : 0,
+		majorDrift: major ? (context.majorDrift ?? 0) + 1 : 0,
+		round: context.round,
+		maxRounds: context.maxRounds,
+	});
+
+	return stop && !input.analysis
+		? [
+				`analysis is required: this report stops the task for a person (${STOP_WHY[stop]}). Give an IS / IS NOT table for What (what fails / what works), Where (which criteria, files or parts / which not), When (since which round / before), Extent (how many criteria, how much), then cause (the most likely cause) and test (the cheapest test to confirm it)`,
+			]
+		: [];
 };
 
 // What the evaluator's report must satisfy before it is stored (ADR 0052). Every problem is returned at once,
@@ -157,6 +200,7 @@ export const judge = (
 
 	if (report.verdict === Outcome.Continue) {
 		errors.push(...continueProblems(report, before, applied.contract, context));
+		errors.push(...analysisProblems(report, before, applied.contract, context));
 	}
 
 	if (report.verdict === Outcome.Wait) {
@@ -171,7 +215,10 @@ export const judge = (
 	if (report.verdict === Outcome.Owner && !report.blocking) {
 		errors.push(
 			...(report.next
-				? continueProblems(report, before, applied.contract, context)
+				? [
+						...continueProblems(report, before, applied.contract, context),
+						...analysisProblems(report, before, applied.contract, context),
+					]
 				: [
 						"owner with blocking false needs next: the builder goes on with the other criteria, name the ids still to do (or set blocking true to stop the task)",
 					]),

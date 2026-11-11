@@ -30,3 +30,10 @@ export {
 	reworkReason,
 	steerText,
 } from "./steer.js";
+export {
+	TRIZ_PRINCIPLES,
+	trizParts,
+	trizProblems,
+	trizReference,
+	trizTemplate,
+} from "./triz.js";

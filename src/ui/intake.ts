@@ -1,4 +1,9 @@
-import { CheckKind, type Draft, GateKind } from "../contract/index.js";
+import {
+	CheckKind,
+	type Draft,
+	GateKind,
+	Priority,
+} from "../contract/index.js";
 import { type Brief, IntakeStatus } from "../intake/types.js";
 import type { IntakeView } from "../intake/view.js";
 
@@ -82,6 +87,7 @@ export const addCriterion = (brief: Brief): Brief =>
 			{
 				id: nextCriterionId(brief),
 				text: "",
+				priority: Priority.Must,
 				check: { kind: CheckKind.Inspect, how: "" },
 			},
 		],

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { evaluation, MAX_CRITERIA } from "../contract/index.js";
+import { analysis } from "./analysis.js";
 import { Drift, Outcome } from "./types.js";
 
 const note = (max: number) => z.string().trim().min(1).max(max);
@@ -54,6 +55,12 @@ export const verdict = z.strictObject({
 		.enum(Drift)
 		.describe(
 			"none, minor (a few unrelated changes) or major (out-of-scope list or a gate touched, or large unrelated work)",
+		),
+	analysis: analysis
+		.nullable()
+		.default(null)
+		.describe(
+			"Required when this report stops the task for a person (the last two rounds moved no criterion, the rounds are used up, or a second major drift): an IS / IS NOT table for What, Where, When and Extent, the most likely cause and the cheapest test to confirm it",
 		),
 	driftNote: note(2000)
 		.nullable()

@@ -38,6 +38,7 @@ export { moveRefusalIn } from "./layout-refusal.js";
 export { type LinkView, linkView } from "./link-view.js";
 export { parseMarkdown } from "./markdown.js";
 export { parseInline } from "./markdown-inline.js";
+export * from "./methods.js";
 export * from "./needs-you.js";
 export { prChipText, prStateText, stageCaption } from "./pr-text.js";
 export { PRIORITIES } from "./priorities.js";

@@ -1,3 +1,4 @@
+import { Priority } from "../contract/index.js";
 import type { Brief } from "./types.js";
 
 const list = (title: string, items: readonly string[]) =>
@@ -17,7 +18,8 @@ export const goalNotes = (brief: Brief): string => {
 		...list(
 			"Done when (agreed with the owner)",
 			contract.criteria.map(
-				(item) => `${item.text} (check, ${item.check.kind}: ${item.check.how})`,
+				(item) =>
+					`${item.text}${item.priority === Priority.Want ? " (want)" : ""} (check, ${item.check.kind}: ${item.check.how})`,
 			),
 		),
 		...list(
@@ -26,6 +28,10 @@ export const goalNotes = (brief: Brief): string => {
 		),
 		...list("Out of scope", contract.outOfScope),
 		...list("Assumptions made for the owner", contract.assumptions),
+		...list(
+			"Risks considered (and what handles them)",
+			brief.risks.map((item) => `${item.risk} (handled by: ${item.handledBy})`),
+		),
 		...(contract.runbook ? ["## How to run and verify", contract.runbook] : []),
 	]
 		.join("\n")

@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { type ContractReader, readContract } from "../contract/index.js";
 import type { Store } from "../store/index.js";
-import { EVALUATOR_PRESET, VERDICT_TOOL, type Verdict } from "./types.js";
+import {
+	EVALUATOR_PRESET,
+	type RoundContext,
+	VERDICT_TOOL,
+	type Verdict,
+} from "./types.js";
 import { judge } from "./validate.js";
 
 export type VerdictStore = ContractReader &
@@ -17,9 +22,12 @@ export type Submitted =
 const roundContext = z.strictObject({
 	round: z.number().int().min(1),
 	pivoted: z.boolean(),
+	stalled: z.number().int().min(0).optional(),
+	majorDrift: z.number().int().min(0).optional(),
+	maxRounds: z.number().int().min(1).optional(),
 });
 
-export const contextText = (context: z.infer<typeof roundContext>): string =>
+export const contextText = (context: RoundContext): string =>
 	JSON.stringify(context);
 
 const refused = (error: string): Submitted => ({ ok: false, error });

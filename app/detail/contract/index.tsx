@@ -3,6 +3,7 @@
 import type { ContractViewData } from "../../../src/board/contract-task.js";
 import {
 	CriterionStatus,
+	isWant,
 	progressLine,
 	statusMark,
 } from "../../../src/contract/index.js";
@@ -64,6 +65,9 @@ export const ContractSection = (props: { taskKey: string }) => {
 								{item.id}
 							</code>{" "}
 							{item.text}
+							{isWant(item) && (
+								<span className="text-muted-foreground"> (want)</span>
+							)}
 							<p className="ml-6 text-muted-foreground">
 								check ({item.check.kind}): {item.check.how}
 							</p>

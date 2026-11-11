@@ -192,3 +192,17 @@ export const startBuild = async (world: World) => {
 
 export const evaluatorComments = (world: Pick<World, "comments">) =>
 	world.comments.filter((comment) => comment.author === "Evaluator");
+
+// The `next` of a round that moves nothing must follow the TRIZ template (ADR 0062).
+export const pivotNext = (id: string, principle = "inversion") =>
+	`Different approach required: the previous approach did not move ${id}. Contradiction: more retries hide the failure but slow every run. Ideal final result: the failure reports itself without extra retries. Try: ${principle}, let the job report its own failure (${id})`;
+
+// The Kepner-Tregoe analysis a report needs when it stops the task (ADR 0062).
+export const stopAnalysis = () => ({
+	what: { is: "c2 stays failed", isNot: "c1 passes" },
+	where: { is: "the report job", isNot: "the scheduler config" },
+	when: { is: "since round 1", isNot: "before the first build" },
+	extent: { is: "1 of 2 criteria", isNot: "all of them" },
+	cause: "the dry run needs a missing environment variable",
+	test: "run npm run report -- --dry with the variable set",
+});

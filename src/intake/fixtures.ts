@@ -11,6 +11,11 @@ export const briefInput = () => ({
 	flow: PlanFlow.Code,
 	contract: draftOf(),
 	proposedCriteria: ["c2"],
+	risks: [
+		{ risk: "The report is sent to the wrong channel", handledBy: "gate" },
+		{ risk: "The job runs in another timezone", handledBy: "assumption" },
+		{ risk: "The dry run passes but the real run fails", handledBy: "c2" },
+	],
 	questionsAsked: 3,
 });
 

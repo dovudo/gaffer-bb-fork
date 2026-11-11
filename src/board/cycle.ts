@@ -2,6 +2,7 @@ import { BlockKind } from "../blocks/index.js";
 import {
 	type Contract,
 	CriterionStatus,
+	mustsOf,
 	readContract,
 } from "../contract/index.js";
 import { evaluateParams } from "../effects/index.js";
@@ -37,8 +38,9 @@ const evaluateOf = (spec: FlowSpec) => {
 		: { maxRounds: DEFAULT_ROUNDS, wait: undefined };
 };
 
+// The cycle counts the musts, as the stall rule does (ADR 0062): a want never moves it.
 const passedCount = (contract: Contract) =>
-	contract.criteria.filter((item) => item.status === CriterionStatus.Passed)
+	mustsOf(contract).filter((item) => item.status === CriterionStatus.Passed)
 		.length;
 
 export type CycleInput = {
@@ -71,7 +73,7 @@ export const buildCycle = (input: CycleInput): CycleView | null => {
 		maxRounds: loop.maxRounds,
 		progress: {
 			passed: passedCount(contract),
-			total: contract.criteria.length,
+			total: mustsOf(contract).length,
 		},
 		history: data.evalProgress ?? [],
 		stalled: data.evalStalled ?? 0,

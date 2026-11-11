@@ -1,4 +1,4 @@
-import { CheckKind, type Draft } from "./types.js";
+import { CheckKind, type Draft, Priority } from "./types.js";
 
 const GOAL_MAX = 5000;
 
@@ -15,6 +15,7 @@ export const draftFromPlanTask = (task: Planned): Draft => ({
 	criteria: task.acceptance.map((line, index) => ({
 		id: `c${index + 1}`,
 		text: line,
+		priority: Priority.Must,
 		check: { kind: CheckKind.Inspect, how: line },
 	})),
 	gates: [],

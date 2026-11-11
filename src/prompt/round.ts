@@ -1,9 +1,15 @@
-import { type Contract, CriterionStatus } from "../contract/index.js";
+import {
+	type Contract,
+	CriterionStatus,
+	isWant,
+	WANT_MARK,
+} from "../contract/index.js";
 import {
 	DECISIONS_FILE,
 	NARROW_ROUND_RULE,
 	PROGRESS_FILE,
 } from "./autonomy.js";
+import { trizParts } from "./triz.js";
 
 // An answer the owner gave to a question of this task (ADR 0057).
 export type OwnerAnswer = { id: number; question: string; answer: string };
@@ -55,13 +61,26 @@ export const answersText = (answers: readonly OwnerAnswer[] | undefined) =>
 const todo = (value: Contract) =>
 	value.criteria
 		.filter((item) => item.status !== CriterionStatus.Passed)
-		.map((item) => `- ${item.id}: ${item.text}`)
+		.map((item) => `- ${item.id}: ${item.text}${isWant(item) ? WANT_MARK : ""}`)
 		.join("\n");
+
+// The contradiction and the ideal final result of a round that must take a different approach (ADR 0062), or
+// nothing when the evaluator's instructions do not carry them.
+const pivotTop = (next: string | null): string[] => {
+	const parts = next ? trizParts(next) : null;
+
+	return parts
+		? [
+				`A different approach is required this round.\nContradiction: ${parts.contradiction}\nIdeal final result: ${parts.ideal}`,
+			]
+		: [];
+};
 
 // The part of a round's start prompt after the anchor: read the files, the criteria still to do by id, the
 // evaluator's instructions and the narrow-round rule. Built by code from the contract.
 export const roundSection = (round: Round, value: Contract | undefined) =>
 	[
+		...pivotTop(round.next),
 		`This is round ${round.number}. You start with a fresh context: first read ${PROGRESS_FILE} and ${DECISIONS_FILE} in your working directory, they hold what earlier rounds did and decided.`,
 		...(value
 			? [`Criteria still to do:\n${todo(value) || "- none, check the state"}`]

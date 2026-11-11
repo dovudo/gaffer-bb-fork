@@ -2,9 +2,13 @@ import {
 	type Contract,
 	type Criterion,
 	CriterionStatus,
+	hasWants,
+	isWant,
+	WANT_MARK,
 } from "../contract/index.js";
 import { RUNBOOK_LIMIT } from "../settings/schema.js";
 import { PROGRESS_FILE } from "./autonomy.js";
+import { trizReference, trizTemplate } from "./triz.js";
 
 export type EvaluatorInput = {
 	key: string;
@@ -24,6 +28,13 @@ export type EvaluatorInput = {
 	now: string;
 	// The project's runbook (ADR 0055): shown when the contract has none of its own.
 	projectRunbook?: string | null;
+	// The loop's counters (ADR 0062): rounds in a row that moved nothing, and major drifts in a row. Absent or 0
+	// (and not the last round): no analysis paragraph, the prompt is as before.
+	stalled?: number;
+	majorDrift?: number;
+	// The last round already moved nothing, so the builder was told to take a different approach (TRIZ): the
+	// reference list is shown. Absent or false: no list, the prompt is as before.
+	differentApproach?: boolean;
 	// Questions to the owner so far (ADR 0057), answered or not; absent or empty: no section, the prompt is as before.
 	questions?: readonly {
 		id: number;
@@ -49,7 +60,7 @@ const criterionLine = (item: Criterion) => {
 			? ""
 			: ` Earlier evidence: ${item.evidence.slice(0, MAX_EVIDENCE)}`;
 
-	return `${item.id} [previous status: ${item.status}] ${item.text} (check: ${item.check.kind}: ${item.check.how})${earlier}`;
+	return `${item.id} [previous status: ${item.status}] ${item.text}${isWant(item) ? WANT_MARK : ""} (check: ${item.check.kind}: ${item.check.how})${earlier}`;
 };
 
 // The contract's own runbook wins; without one the project's, cut at the setting's limit.
@@ -61,6 +72,20 @@ const changes = (input: EvaluatorInput) =>
 	input.files === null
 		? "This task has no git repository. Compare the actions listed in PROGRESS.md and DECISIONS.md and the state of the system with the goal."
 		: `Files changed since the base (${input.files.length}):\n${list(input.files.slice(0, MAX_FILES))}${input.files.length > MAX_FILES ? `\n(${input.files.length - MAX_FILES} more not listed)` : ""}\nYou work in a read-only copy of the repository at ${input.directory}; the builder's own working copy is elsewhere.`;
+
+const WANT_RULE =
+	"Criteria marked (want) are judged and reported like the others, but they never block `done`: `done` needs every criterion without that mark passed. They do not count when you decide whether a round moved a criterion.";
+
+const stopRisk = (input: EvaluatorInput) =>
+	(input.stalled ?? 0) >= 1 ||
+	(input.majorDrift ?? 0) >= 1 ||
+	input.round >= input.maxRounds;
+
+const ANALYSIS_RULE =
+	"This task may be stopped for a person by your report (the next round that moves no criterion, a second major drift in a row, or the last round). When your report would do that, set `analysis`: an IS / IS NOT table for What (what fails / what works), Where (which criteria, files or system parts / which not), When (since which round / before that) and Extent (how many criteria, how much), then the most likely cause and the cheapest test to confirm it. The tool refuses such a report without it.";
+
+const pivotBlock = () =>
+	`The last round moved no criterion, so the builder was told to take a different approach. Judge whether it applied the principle named after "Try:". If this round moved nothing again, the task stops for a person: give \`analysis\`. A \`next\` that must demand a different approach follows this template: "${trizTemplate}"\n${trizReference()}`;
 
 // The evaluator's start prompt (ADR 0052). The numbered rules are the plan's text; the lines around them only
 // give the facts. Do not weaken a rule here: an evaluator that agrees too easily defeats the loop.
@@ -101,6 +126,9 @@ export const evaluatorPrompt = (input: EvaluatorInput): string => {
 		`${PROGRESS_FILE}, DECISIONS.md and a .claude directory are the pipeline's own bookkeeping: they are never drift and the builder must keep them. Judge the work, not the bookkeeping.`,
 		`If a criterion can never be satisfied in this environment because the criterion itself is wrong (for example it demands a git repository, a commit or a branch but the task works in a plain directory), do not keep sending the builder back: answer \`owner\` and put in \`question\` the corrected wording of that criterion, so the person can approve the fix.`,
 		`When the report says a round moved no criterion and you send the builder back, \`next\` must start with "Different approach required: the previous approach did not move <id>. Try: ..." and name another way. If drift is minor or major the verdict is \`continue\`: the builder reverts first.`,
+		...(hasWants(contract) ? [WANT_RULE] : []),
+		...(stopRisk(input) ? [ANALYSIS_RULE] : []),
+		...(input.differentApproach ? [pivotBlock()] : []),
 		`Do not fix anything yourself, do not change files or the system, do not perform gated actions, do not run anything that sends, spends or deletes. Report only through the ${input.tool} tool; if it refuses the report, fix the listed problems and call it again.`,
 	].join("\n\n");
 };

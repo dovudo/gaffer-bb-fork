@@ -1,3 +1,4 @@
+import { isWant, WANT_MARK } from "./priority.js";
 import type { Stored } from "./record.js";
 import { type Contract, CriterionStatus } from "./types.js";
 
@@ -31,7 +32,7 @@ export const contractText = (key: string, stored: Stored): string => {
 		"",
 		"Criteria:",
 		...value.criteria.flatMap((item) => [
-			`  ${statusMark(item.status)} ${item.id} ${item.text}`,
+			`  ${statusMark(item.status)} ${item.id} ${item.text}${isWant(item) ? WANT_MARK : ""}`,
 			`      check (${item.check.kind}): ${item.check.how}`,
 			...(item.evidence ? [`      evidence: ${item.evidence}`] : []),
 		]),

@@ -8,6 +8,13 @@ export enum CheckKind {
 	Owner = "owner",
 }
 
+// Kepner-Tregoe decision analysis (ADR 0062): a MUST is required for done and a WANT is judged and reported
+// but never blocks done and never counts for the stall rule.
+export enum Priority {
+	Must = "must",
+	Want = "want",
+}
+
 // Set only by the evaluator (ADR 0050); a new or edited criterion is pending.
 export enum CriterionStatus {
 	Pending = "pending",

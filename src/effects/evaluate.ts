@@ -17,7 +17,7 @@ import { reviewDirOf } from "./ai-review-steps.js";
 import { type Clock, realClock } from "./ai-review-wait.js";
 import { baseRefOf } from "./base-ref.js";
 import { stopIfOver } from "./budget.js";
-import { evaluationComment } from "./evaluate-comment.js";
+import { evaluationComment, unmetWants } from "./evaluate-comment.js";
 import { evaluatorsOf } from "./evaluate-reviewers.js";
 import { doneTarget, resultOf, unjudged } from "./evaluate-route.js";
 import { evaluateWithFallback } from "./evaluate-run.js";
@@ -144,6 +144,9 @@ export const evaluateEffectWith =
 					directory,
 					round,
 					pivoted: data.evalPivoted ?? false,
+					stalled: data.evalStalled ?? 0,
+					majorDrift: data.evalMajorDrift ?? 0,
+					maxRounds: params.maxRounds,
 					prompt: evaluatorPrompt({
 						key: target.task.key,
 						contract: before,
@@ -157,6 +160,9 @@ export const evaluateEffectWith =
 						now: new Date().toISOString(),
 						projectRunbook: settings.runbook,
 						questions: ports.store.listOwnerQuestions(data.taskId),
+						stalled: data.evalStalled ?? 0,
+						majorDrift: data.evalMajorDrift ?? 0,
+						differentApproach: data.evalPivoted ?? false,
 					}),
 				},
 			);
@@ -286,7 +292,9 @@ export const evaluateEffectWith =
 				await run.step("evaluate: completed note", async () => {
 					ports.comment(
 						data.taskId,
-						`Completed without a human check: all ${recorded.contract.criteria.length} criteria passed`,
+						unmetWants(recorded.contract).length === 0
+							? `Completed without a human check: all ${recorded.contract.criteria.length} criteria passed`
+							: `Completed without a human check: all must criteria passed; wants not met: ${unmetWants(recorded.contract).join(", ")}`,
 						params.author,
 					);
 
