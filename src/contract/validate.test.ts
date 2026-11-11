@@ -22,7 +22,12 @@ describe("validateDraft", () => {
 			value: {
 				goal: "Do it",
 				criteria: [
-					{ id: "c1", text: "It works", check: { kind: "owner", how: "ask" } },
+					{
+						id: "c1",
+						text: "It works",
+						check: { kind: "owner", how: "ask" },
+						priority: "must",
+					},
 				],
 				gates: [],
 				assumptions: [],

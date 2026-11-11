@@ -4,7 +4,7 @@ import {
 	intakeWorld,
 	type WorldOptions,
 } from "../../test/fakes/intake-world.js";
-import { CheckKind, readContract } from "../contract/index.js";
+import { CheckKind, Priority, readContract } from "../contract/index.js";
 import { Stage } from "../store/index.js";
 import { briefInput, questionInput } from "./fixtures.js";
 import { askQuestion, proposeBrief } from "./tools.js";
@@ -312,10 +312,12 @@ describe("approve", () => {
 			{
 				id: "c9",
 				text: "Added by the person",
+				priority: Priority.Must,
 				check: { kind: CheckKind.Inspect, how: "read it" },
 			},
 		];
 		edited.proposedCriteria = [];
+		edited.risks = [];
 
 		const { key } = await w.service.approve(id, edited);
 		const task = w.store.getTaskByKey(key);

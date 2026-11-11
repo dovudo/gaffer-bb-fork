@@ -1,6 +1,7 @@
 export { anchorBlock } from "./anchor.js";
 export { type Applied, applyEvaluation, recordEvaluation } from "./evaluate.js";
 export { draftFromPlanTask } from "./from-plan.js";
+export { hasWants, isWant, mustsOf, WANT_MARK, wantsOf } from "./priority.js";
 export {
 	addContract,
 	type ContractAdder,
@@ -32,6 +33,7 @@ export {
 	type Gate,
 	GateKind,
 	MAX_CRITERIA,
+	Priority,
 } from "./types.js";
 export { validateContract, validateDraft } from "./validate.js";
 export { contractText, progressLine, statusMark } from "./view.js";

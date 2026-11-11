@@ -65,3 +65,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0059](0059-queue-and-wip-limit.md) | The queue starts tasks by itself, within a WIP limit | Proposed |
 | [0060](0060-board-lanes.md) | Board lanes: few canonical columns, one Needs you lane | Proposed |
 | [0061](0061-flow-metrics.md) | Flow metrics and the bottleneck hint | Proposed |
+| [0062](0062-problem-solving-methods.md) | Problem-solving methods: Kepner-Tregoe, TRIZ, IDEF0 | Proposed |

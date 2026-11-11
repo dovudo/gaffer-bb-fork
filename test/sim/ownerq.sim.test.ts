@@ -15,6 +15,7 @@ import {
 	evaluatorComments,
 	evalWorld,
 	giveContract,
+	pivotNext,
 	startBuild,
 } from "./evaluate-world.js";
 import type { World } from "./review-world.js";
@@ -104,7 +105,7 @@ describe("a question that does not block", () => {
 			{
 				calls: [
 					owner({
-						next: "Different approach required: the previous approach did not move c2. Try: x (c2)",
+						next: pivotNext("c2"),
 					}),
 				],
 			},

@@ -15,11 +15,13 @@ describe("draftFromPlanTask", () => {
 			{
 				id: "c1",
 				text: "CSV has a header row",
+				priority: "must",
 				check: { kind: "inspect", how: "CSV has a header row" },
 			},
 			{
 				id: "c2",
 				text: "Large tables stream",
+				priority: "must",
 				check: { kind: "inspect", how: "Large tables stream" },
 			},
 		]);

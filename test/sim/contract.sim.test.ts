@@ -215,6 +215,7 @@ describe("contract: plan approval", () => {
 					id: "c1",
 					text: `${ref} works`,
 					check: { kind: "inspect", how: `${ref} works` },
+					priority: "must",
 					status: "pending",
 					evidence: null,
 				},

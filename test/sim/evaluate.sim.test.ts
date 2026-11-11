@@ -15,8 +15,10 @@ import {
 	evalWorld,
 	giveContract,
 	PARAMS,
+	pivotNext,
 	type Script,
 	startBuild,
+	stopAnalysis,
 } from "./evaluate-world.js";
 import type { World } from "./review-world.js";
 
@@ -303,12 +305,16 @@ describe("continue: the loop", () => {
 		};
 
 		const { result, data } = await evaluate(w, [
-			{ calls: [more(["passed", "failed"], "still c2")] },
+			{
+				calls: [
+					more(["passed", "failed"], "still c2", { analysis: stopAnalysis() }),
+				],
+			},
 		]);
 
 		expect(result.goto).toBe(StageName.NeedsHuman);
 		expect(data.reason).toBe(
-			"Evaluator: rounds exhausted (6 of 6). Not passed: c2 The report renders without errors",
+			"Evaluator: rounds exhausted (6 of 6). Not passed: c2 The report renders without errors Analysis (IS / IS NOT table in the evaluator's comment): most likely cause: the dry run needs a missing environment variable. Cheapest test: run npm run report -- --dry with the variable set",
 		);
 		expect(evaluatorComments(w)[0]?.body).toContain(
 			"round 6/6: rounds exhausted",
@@ -321,7 +327,15 @@ describe("continue: the loop", () => {
 
 		const { result, data } = await evaluate(
 			w,
-			[{ calls: [more(["passed", "failed"], "c2 again")] }],
+			[
+				{
+					calls: [
+						more(["passed", "failed"], "c2 again", {
+							analysis: stopAnalysis(),
+						}),
+					],
+				},
+			],
 			{ maxRounds: 1 },
 		);
 
@@ -398,14 +412,10 @@ describe("drift", () => {
 		const one = await evaluate(w, [
 			{
 				calls: [
-					more(
-						["passed", "pending"],
-						"Different approach required: the previous approach did not move c2. Try: dry run (c2)",
-						{
-							drift: "major",
-							driftNote: "src/billing/charge.ts: out of scope",
-						},
-					),
+					more(["passed", "pending"], pivotNext("c2"), {
+						drift: "major",
+						driftNote: "src/billing/charge.ts: out of scope",
+					}),
 				],
 			},
 		]);
@@ -428,6 +438,7 @@ describe("drift", () => {
 					more(["passed", "pending"], "do c2", {
 						drift: "major",
 						driftNote: "src/billing/charge.ts again and the send gate",
+						analysis: stopAnalysis(),
 					}),
 				],
 			},
@@ -445,8 +456,7 @@ describe("drift", () => {
 		await startBuild(w);
 		const major = (note: string, next: string) =>
 			more(["passed", "failed"], next, { drift: "major", driftNote: note });
-		const pivot =
-			"Different approach required: the previous approach did not move c2. Try: x (c2)";
+		const pivot = pivotNext("c2");
 
 		await evaluate(w, [{ calls: [major("first", pivot)] }]);
 		expect(w.core.data.evalMajorDrift).toBe(1);
@@ -473,8 +483,7 @@ describe("drift", () => {
 
 describe("progress and stalling", () => {
 	const flat = (next: string) => more(["failed", "failed"], next);
-	const PIVOT =
-		"Different approach required: the previous approach did not move c1. Try: read the log first (c1)";
+	const PIVOT = pivotNext("c1");
 
 	it("a round that moved nothing needs a different approach once; the second flat round stops the task", async () => {
 		const w = await world();
@@ -499,11 +508,19 @@ describe("progress and stalling", () => {
 		await startBuild(w);
 		expect(w.spawned.at(-1)?.prompt).toContain(PIVOT);
 
-		const two = await evaluate(w, [{ calls: [flat("once more c1")] }]);
+		const two = await evaluate(w, [
+			{
+				calls: [
+					more(["failed", "failed"], "once more c1", {
+						analysis: stopAnalysis(),
+					}),
+				],
+			},
+		]);
 
 		expect(two.result.goto).toBe(StageName.NeedsHuman);
 		expect(two.data.reason).toMatch(
-			/^Evaluator: stalled, the last two rounds moved no criterion\. Not passed: c1 .*c2 .*\. Last instructions: once more c1$/,
+			/^Evaluator: stalled, the last two rounds moved no criterion\. Not passed: c1 .*c2 .*\. Last instructions: once more c1 Analysis \(IS \/ IS NOT table in the evaluator's comment\): most likely cause: the dry run needs a missing environment variable\. Cheapest test: run npm run report -- --dry with the variable set$/,
 		);
 		expect(two.data.evalRound).toBe(2);
 		expect(evaluatorThreads(w)).toHaveLength(2);

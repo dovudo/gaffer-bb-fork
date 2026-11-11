@@ -2,9 +2,11 @@ import {
 	CheckKind,
 	type Contract,
 	CriterionStatus,
+	isWant,
 } from "../contract/index.js";
 import type { BoardData } from "../flow/index.js";
 import { movedNothing, openIds, passedIds } from "./progress.js";
+import { StopCause, stopOf } from "./stop.js";
 import { Drift, Outcome, type Verdict } from "./types.js";
 
 // Where the task goes after the evaluator's verdict, and what its data keeps (ADR 0052).
@@ -75,6 +77,12 @@ const counters = (input: Input, stuck: boolean, major: boolean) => {
 	};
 };
 
+// Points a stop reason at the Kepner-Tregoe analysis the stop comment carries (ADR 0062).
+const analysed = (verdict: Verdict): string =>
+	verdict.analysis
+		? ` Analysis (IS / IS NOT table in the evaluator's comment): most likely cause: ${verdict.analysis.cause}. Cheapest test: ${verdict.analysis.test}`
+		: "";
+
 const sendBack = (input: Input): Decision => {
 	const { verdict, after, round, maxRounds } = input;
 	const major = verdict.drift === Drift.Major;
@@ -85,21 +93,28 @@ const sendBack = (input: Input): Decision => {
 		data: next,
 	});
 
-	if (next.evalMajorDrift >= 2) {
+	const stop = stopOf({
+		stalled: next.evalStalled,
+		majorDrift: next.evalMajorDrift,
+		round,
+		maxRounds,
+	});
+
+	if (stop === StopCause.Drift) {
 		return route(
-			`Evaluator: the builder went out of scope two rounds in a row: ${verdict.driftNote ?? "see the last comment"}. Not passed: ${open(after) || "none"}`,
+			`Evaluator: the builder went out of scope two rounds in a row: ${verdict.driftNote ?? "see the last comment"}. Not passed: ${open(after) || "none"}${analysed(verdict)}`,
 		);
 	}
 
-	if (next.evalStalled >= 2) {
+	if (stop === StopCause.Stalled) {
 		return route(
-			`Evaluator: stalled, the last two rounds moved no criterion. Not passed: ${open(after)}. Last instructions: ${verdict.next ?? "none"}`,
+			`Evaluator: stalled, the last two rounds moved no criterion. Not passed: ${open(after)}. Last instructions: ${verdict.next ?? "none"}${analysed(verdict)}`,
 		);
 	}
 
-	if (round >= maxRounds) {
+	if (stop === StopCause.Rounds) {
 		return route(
-			`Evaluator: rounds exhausted (${round} of ${maxRounds}). Not passed: ${open(after) || "none"}`,
+			`Evaluator: rounds exhausted (${round} of ${maxRounds}). Not passed: ${open(after) || "none"}${analysed(verdict)}`,
 		);
 	}
 
@@ -132,6 +147,7 @@ export const decide = (input: Input): Decision => {
 	if (verdict.verdict === Outcome.Done) {
 		const unconfirmed = after.criteria.some(
 			(item) =>
+				!isWant(item) &&
 				item.check.kind === CheckKind.Owner &&
 				item.status !== CriterionStatus.Passed,
 		);

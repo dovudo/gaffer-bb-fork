@@ -40,6 +40,7 @@ describe("contract set and show", () => {
 			"id",
 			"text",
 			"check",
+			"priority",
 		]);
 	});
 

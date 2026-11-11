@@ -1,3 +1,4 @@
+export { type Analysis, analysis, analysisText } from "./analysis.js";
 export { type Decision, decide, nextWithRevert, type Route } from "./decide.js";
 export { gateFound, neededFromOwner } from "./gates.js";
 export { mentions } from "./mentions.js";
@@ -7,6 +8,7 @@ export {
 	openQuestionProblems,
 } from "./questions.js";
 export { verdict } from "./schema.js";
+export { StopCause, stopOf } from "./stop.js";
 export {
 	contextText,
 	type Submitted,

@@ -8,6 +8,7 @@ import { BriefRunbook } from "./brief-runbook.js";
 import { CriteriaEditor } from "./criteria-editor.js";
 import { AREA, Block, Field, LinesField } from "./fields.js";
 import { GatesEditor } from "./gates-editor.js";
+import { IcomSummary } from "./icom-summary.js";
 import type { IntakeState } from "./use-intake.js";
 
 const SIZE_HINT: Record<BriefSize, string> = {
@@ -130,6 +131,7 @@ export const BriefEditor = (props: { brief: Brief; intake: IntakeState }) => {
 						className={AREA}
 					/>
 				</Field>
+				<IcomSummary brief={brief} />
 				<Block title="Done when">
 					<CriteriaEditor brief={brief} onChange={setBrief} />
 				</Block>

@@ -29,4 +29,11 @@ export const MAX_WAIT_HOURS = 24;
 export const PIVOT_PREFIX = "Different approach required:";
 
 // What the effect tells the tool when it arms a round; the tool cannot see the task's engine data.
-export type RoundContext = { round: number; pivoted: boolean };
+// `stalled`, `majorDrift` and `maxRounds` let the tool tell a report that stops the task (ADR 0062).
+export type RoundContext = {
+	round: number;
+	pivoted: boolean;
+	stalled?: number | undefined;
+	majorDrift?: number | undefined;
+	maxRounds?: number | undefined;
+};

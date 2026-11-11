@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { CheckKind, CriterionStatus, GateKind, MAX_CRITERIA } from "./types.js";
+import {
+	CheckKind,
+	CriterionStatus,
+	GateKind,
+	MAX_CRITERIA,
+	Priority,
+} from "./types.js";
 
 const text = (max: number, what: string) =>
 	z
@@ -18,9 +24,11 @@ export const check = z.strictObject({
 	how: text(2000, "check.how (how it is verified)"),
 });
 
+// A stored criterion without a priority (written before ADR 0062) reads as a must.
 const body = {
 	text: text(1000, "text"),
 	check,
+	priority: z.enum(Priority).default(Priority.Must),
 };
 
 // A criterion as the owner writes it: the id may be left out. There is no status and no evidence: those
@@ -42,13 +50,23 @@ export const gate = z.strictObject({
 	note: text(1000, "note"),
 });
 
-const criteriaOf = <Item extends z.ZodType>(item: Item) =>
+const criteriaOf = <Item extends z.ZodType<{ priority: Priority }>>(
+	item: Item,
+) =>
 	z
 		.array(item)
 		.min(1, { message: "at least one criterion is required" })
 		.max(MAX_CRITERIA, {
 			message: `at most ${MAX_CRITERIA} criteria are allowed`,
-		});
+		})
+		.refine(
+			(list) =>
+				list.length === 0 ||
+				list.some((item) => item.priority === Priority.Must),
+			{
+				message: `at least one criterion must have priority "${Priority.Must}": done needs every must passed`,
+			},
+		);
 
 const fields = {
 	goal: text(5000, "goal"),

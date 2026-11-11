@@ -25,6 +25,7 @@ export const investigateEffect = (
 		const extra =
 			`Investigate why task ${key} is stuck: ${data.reason ?? "unknown reason"}. ` +
 			`Read ${data.worktreePath ?? "the repository"}. Do not change files. ` +
+			`Structure the findings as a Kepner-Tregoe IS / IS NOT table: What (what fails / what works), Where (which criteria, files or system parts / which not), When (since which round or change / before that), Extent (how many criteria, how much); then the most likely cause and the cheapest test to confirm it. ` +
 			`Comment findings with: bb gaffer-bb comment ${key} --body "..."`;
 		const spawned = await spawnAgent(ports, run, read.settings, {
 			extra,

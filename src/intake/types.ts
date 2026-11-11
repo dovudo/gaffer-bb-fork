@@ -22,6 +22,15 @@ export const INTAKE_ASK_TOOL = "gaffer_intake_ask";
 export const INTAKE_PROPOSE_TOOL = "gaffer_intake_propose";
 export const INTAKE_SKILL = "gaffer-intake";
 
+// What handles a risk the pre-mortem found (ADR 0062); besides these words, a criterion id.
+export enum HandledBy {
+	Gate = "gate",
+	Assumption = "assumption",
+	OutOfScope = "outOfScope",
+}
+
+export type Risk = { risk: string; handledBy: string };
+
 export type Option = { label: string; consequence: string };
 
 export type Question = {
@@ -39,6 +48,8 @@ export type Brief = {
 	contract: Draft;
 	// Ids of the criteria the model added on its own initiative; the person approves or strikes them.
 	proposedCriteria: string[];
+	// Kepner-Tregoe potential problem analysis (ADR 0062): the likely reasons the task fails, each handled somewhere.
+	risks: Risk[];
 	questionsAsked: number;
 };
 

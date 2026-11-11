@@ -1,9 +1,11 @@
-import { CheckKind } from "../../src/contract/index.js";
+import { CheckKind, isWant } from "../../src/contract/index.js";
 import type { Brief } from "../../src/intake/types.js";
 import {
 	addCriterion,
 	editCriterion,
+	priorityLabel,
 	removeCriterion,
+	togglePriority,
 } from "../../src/ui/index.js";
 import { Button, CONTROL } from "../shared/index.js";
 import { AREA } from "./fields.js";
@@ -46,6 +48,15 @@ export const CriteriaEditor = (props: {
 								<Button
 									tone="ghost"
 									className="ml-auto"
+									aria-pressed={isWant(item)}
+									title="Must: done needs it. Want: judged and reported, never blocks done."
+									aria-label={`Priority of ${item.id}: ${priorityLabel(item)}. Click to change`}
+									onClick={() => onChange(togglePriority(brief, index))}
+								>
+									{priorityLabel(item)}
+								</Button>
+								<Button
+									tone="ghost"
 									aria-label={`Remove criterion ${item.id}`}
 									onClick={() => onChange(removeCriterion(brief, index))}
 								>

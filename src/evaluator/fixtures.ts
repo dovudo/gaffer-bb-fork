@@ -3,6 +3,7 @@ import {
 	CheckKind,
 	type Contract,
 	CriterionStatus,
+	Priority,
 } from "../contract/index.js";
 import { Drift, Outcome } from "./types.js";
 
@@ -34,6 +35,7 @@ export const withOwnerCriterion = (value: Contract): Contract => ({
 			id: "c3",
 			text: "The owner confirms the wording",
 			check: { kind: CheckKind.Owner, how: "ask the owner" },
+			priority: Priority.Must,
 			status: CriterionStatus.Pending,
 			evidence: null,
 		},
