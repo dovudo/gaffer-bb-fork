@@ -1,5 +1,6 @@
 import { ActivityView } from "../activity/index.js";
 import { BoardView } from "../board/index.js";
+import { FlowBanner } from "../flow/index.js";
 import { ListView } from "../list/index.js";
 import { useLayoutReady } from "../shared/index.js";
 import type { MainViewProps } from "./main-props.js";
@@ -34,27 +35,37 @@ export const MainContent = (props: MainViewProps) => {
 		return <Note text="Loading…" />;
 	}
 
+	const banner = (
+		<FlowBanner attentionOn={props.attentionOn} onShow={props.showAttention} />
+	);
+
 	if (props.view === "board") {
 		return (
-			<BoardView
-				rows={props.visible}
-				locked={props.locked}
-				highlighted={props.highlighted}
-				onMove={props.store.move}
-				onStop={props.store.stop}
-				danger={props.store.dangerFor}
-				onEpic={props.onEpic}
-				{...props.selection}
-			/>
+			<>
+				{banner}
+				<BoardView
+					rows={props.visible}
+					locked={props.locked}
+					highlighted={props.highlighted}
+					onMove={props.store.move}
+					onStop={props.store.stop}
+					danger={props.store.dangerFor}
+					onEpic={props.onEpic}
+					{...props.selection}
+				/>
+			</>
 		);
 	}
 
 	return (
-		<ListView
-			rows={props.visible}
-			highlighted={props.highlighted}
-			onEpic={props.onEpic}
-			{...props.selection}
-		/>
+		<>
+			{banner}
+			<ListView
+				rows={props.visible}
+				highlighted={props.highlighted}
+				onEpic={props.onEpic}
+				{...props.selection}
+			/>
+		</>
 	);
 };

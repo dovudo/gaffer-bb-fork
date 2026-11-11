@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { StatusIcon } from "../shared/index.js";
 
 // The column's title button; it collapses the column to a narrow strip and back.
@@ -9,6 +10,8 @@ export const ColumnHeader = (props: {
 	onToggle: () => void;
 	// "amber" draws the "Needs you" lane's yellow title and count.
 	tone?: "amber";
+	// The muted "avg 2 h" beside the count (ADR 0061).
+	extra?: ReactNode;
 }) => (
 	<button
 		type="button"
@@ -36,5 +39,6 @@ export const ColumnHeader = (props: {
 		>
 			{props.count}
 		</span>
+		{!props.collapsed && props.extra}
 	</button>
 );

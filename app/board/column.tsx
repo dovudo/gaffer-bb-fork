@@ -1,4 +1,5 @@
 import { LaneId, laneRefusalIn } from "../../src/ui/index.js";
+import { LaneAvg } from "../flow/index.js";
 import { useBoardLayout } from "../shared/index.js";
 import { ColumnCards } from "./column-cards.js";
 import { dropHandlers } from "./column-drop.js";
@@ -47,6 +48,7 @@ export const BoardColumn = (props: ColumnProps) => {
 				collapsed={props.collapsed}
 				onToggle={props.onToggle}
 				tone={lane.id === LaneId.NeedsYou ? "amber" : undefined}
+				extra={<LaneAvg lane={lane.id} />}
 			/>
 			{!props.collapsed && <ColumnCards {...props} />}
 		</section>

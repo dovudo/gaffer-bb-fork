@@ -33,4 +33,5 @@ export type EngineStore = Pick<
 	| "autostartTasks"
 	| "setAutostart"
 	| "strandedBlocks"
+	| "recordStageVisit"
 >;

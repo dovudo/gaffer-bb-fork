@@ -23,6 +23,8 @@ export const PageBody = (props: {
 	store: BoardStore;
 	approval: Approval | undefined;
 	onEpic: (key: string) => void;
+	attentionOn: boolean;
+	showAttention: () => void;
 	selection: SelectionProps;
 	panel: PanelState;
 	tracker: Tracker | null;

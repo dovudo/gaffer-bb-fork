@@ -13,6 +13,7 @@ import { presetFunctions } from "./presets.js";
 import { projectFunctions } from "./projects.js";
 import { replyFunctions } from "./replies.js";
 import { settingFunctions } from "./settings.js";
+import { stageVisitFunctions } from "./stage-visits.js";
 import { taskPinFunctions } from "./task-pins.js";
 import { taskFunctions } from "./tasks.js";
 import { threadFunctions } from "./threads.js";
@@ -27,6 +28,7 @@ export {
 } from "./owner-questions.js";
 export { isInvalidSettings } from "./settings-error.js";
 export { migrations } from "./sql.js";
+export type { StageVisit } from "./stage-visits.js";
 export {
 	type Comment,
 	CommentKind,
@@ -68,6 +70,7 @@ export const createStore = (db: Database.Database) => {
 		...flowVersionFunctions(db),
 		...taskPinFunctions(db),
 		...flowMigrationFunctions(db),
+		...stageVisitFunctions(db),
 	};
 };
 

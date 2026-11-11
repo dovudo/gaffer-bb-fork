@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import type * as input from "./inputs.js";
 import type { runActionInput } from "./inputs-flow.js";
+import type { flowStatsInput } from "./schema-flow.js";
 
 export type KeyInput = z.infer<typeof input.keyInput>;
 export type VersionInput = z.infer<typeof input.versionInput>;
@@ -18,3 +19,4 @@ export type RequestChangesInput = z.infer<typeof input.requestChangesInput>;
 export type RevertInput = z.infer<typeof input.revertInput>;
 export type ContinueBudgetInput = z.infer<typeof input.continueBudgetInput>;
 export type RunActionInput = z.infer<typeof runActionInput>;
+export type FlowStatsInput = z.infer<typeof flowStatsInput>;

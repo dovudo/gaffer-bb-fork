@@ -11,8 +11,11 @@ export const failedText = (message: string) =>
 export const blockedText = (keys: readonly string[]) =>
 	`waits for ${keys.join(", ")}`;
 
+// The start of both full-queue reasons: the task waits for a slot, not for a blocker or a person.
+export const WAITS_FOR_SLOT = "waits for a free slot";
+
 export const projectFullText = (running: number, max: number, prefix: string) =>
-	`waits for a free slot (${running} of ${max} running in ${prefix})`;
+	`${WAITS_FOR_SLOT} (${running} of ${max} running in ${prefix})`;
 
 export const totalFullText = (running: number, max: number) =>
-	`waits for a free slot (${running} of ${max} running in total)`;
+	`${WAITS_FOR_SLOT} (${running} of ${max} running in total)`;

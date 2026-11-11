@@ -11,6 +11,7 @@ export {
 	type FilterOption,
 } from "./filter-menu/index.js";
 export { useOutsideClose } from "./filter-menu/use-outside-close.js";
+export { FlowProvider, useFlowStats } from "./flow-context.js";
 export * from "./hotkeys/index.js";
 export {
 	LayoutContext,
@@ -54,7 +55,7 @@ export type {
 	SelectionProps,
 } from "./types/index.js";
 export { useBoard } from "./use-board.js";
-export { useActivity, useAttention } from "./use-feeds.js";
+export { useActivity, useAttention, useFlowQuery } from "./use-feeds.js";
 export { useFilters } from "./use-filters.js";
 export { useFlip } from "./use-flip/index.js";
 export { useLatestRef } from "./use-latest-ref.js";

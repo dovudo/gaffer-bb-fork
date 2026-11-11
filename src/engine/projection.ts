@@ -9,6 +9,7 @@ import { watchQueue } from "./queue.js";
 import { queueState } from "./queue-state.js";
 import { scheduleDependencies } from "./schedule.js";
 import type { Engine } from "./types.js";
+import { recordVisit } from "./visits.js";
 import { wakeState, watchWakes } from "./wake.js";
 
 const STATUS_CHANNEL = "gaffer-task-status";
@@ -80,6 +81,8 @@ export const createProjection = (engine: Engine) => {
 
 			prints.set(core.id, print);
 			engine.publish(CHANGED_CHANNEL, {});
+
+			observe(engine, () => recordVisit(engine, task.id, core));
 
 			const before = stages.get(core.id);
 			stages.set(core.id, core.stageName);

@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 import type { ActivityEvent } from "../../src/board/ui.js";
 import { type ActivityRow, activityRows } from "../../src/ui/index.js";
+import { FlowTable } from "../flow/index.js";
 import { type SelectionProps, useSelectionKeys } from "../shared/index.js";
 import { Row } from "./row.js";
 
@@ -32,12 +33,16 @@ export const ActivityView = (
 
 	if (rows.length === 0) {
 		return (
-			<div className="p-6 text-sm text-muted-foreground">No activity yet</div>
+			<div className="min-h-0 flex-1 overflow-y-auto">
+				<FlowTable />
+				<div className="p-6 text-sm text-muted-foreground">No activity yet</div>
+			</div>
 		);
 	}
 
 	return (
 		<div className="min-h-0 flex-1 overflow-y-auto">
+			<FlowTable />
 			{rows.map((row, index) => {
 				const id = rowId(row, index);
 

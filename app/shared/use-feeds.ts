@@ -1,4 +1,8 @@
-import type { ActivityEvent, Attention } from "../../src/board/ui.js";
+import type {
+	ActivityEvent,
+	Attention,
+	FlowStats,
+} from "../../src/board/ui.js";
 import { createQueryStore } from "./query-store/index.js";
 import type { Rpc } from "./types/index.js";
 import { useQuery } from "./use-query.js";
@@ -10,6 +14,9 @@ const activityStore = createQueryStore<Rpc, ActivityEvent[]>({
 });
 const attentionStore = createQueryStore<Rpc, Attention>({
 	fetch: (rpc) => rpc.call("attention", {}),
+});
+const flowStore = createQueryStore<Rpc, FlowStats>({
+	fetch: (rpc, trackerId) => rpc.call("flowStats", { trackerId }),
 });
 const ALL = "all";
 
@@ -26,3 +33,7 @@ export const useAttention = () => {
 
 	return { attention: value, error };
 };
+
+// Flow numbers of one tracker over the default window (ADR 0061); a read that fails shows nothing.
+export const useFlowQuery = (trackerId: string | null) =>
+	useQuery(flowStore, trackerId).value;

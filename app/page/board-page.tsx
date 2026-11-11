@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { Screen } from "../../src/ui/index.js";
-import { ProjectsProvider, usePanelRoute } from "../shared/index.js";
+import {
+	FlowProvider,
+	ProjectsProvider,
+	useFlowQuery,
+	usePanelRoute,
+} from "../shared/index.js";
 import { loadMessage } from "./load-message.js";
 import { PageBody } from "./page-body.js";
 import { PageHeader } from "./page-header.js";
@@ -17,6 +22,7 @@ export const BoardPage = (props: BoardPageProps) => {
 	const { route, view, tracker, go } = props;
 	const data = usePageData(tracker?.id ?? null, view);
 	const { board, layout, rows, locked, activity, filters } = data;
+	const flow = useFlowQuery(tracker?.id ?? null);
 	const panel = usePanelRoute(route, tracker, view, go);
 	const screen = useScreen(tracker, panel);
 	const prefs = usePanelPrefs();
@@ -48,37 +54,43 @@ export const BoardPage = (props: BoardPageProps) => {
 			reload={props.reloadTrackers}
 			openSettings={openSettings}
 		>
-			<PageShell root={root} nav={panel}>
-				<PageHeader
-					page={props}
-					data={data}
-					search={search}
-					taskKey={taskKey}
-					screen={screen}
-					newTask={newTask}
-				/>
-				<PageBody
-					trackerId={tracker?.id ?? null}
-					screen={screen}
-					view={view}
-					message={loadMessage(props)}
-					rows={rows}
-					layout={layout}
-					visible={filters.visible}
-					events={activity.events}
-					locked={locked}
-					highlighted={board.highlighted}
-					store={board.store}
-					approval={taskKey === null ? undefined : board.approvals[taskKey]}
-					onEpic={filters.filterEpic}
-					selection={panel.selection}
-					panel={{ ...prefs, ...panel }}
-					tracker={tracker}
-					trackers={props.trackers}
-					newTaskOpen={newTaskOpen}
-					closeNewTask={() => setNewTaskOpen(false)}
-				/>
-			</PageShell>
+			<FlowProvider stats={flow}>
+				<PageShell root={root} nav={panel}>
+					<PageHeader
+						page={props}
+						data={data}
+						search={search}
+						taskKey={taskKey}
+						screen={screen}
+						newTask={newTask}
+					/>
+					<PageBody
+						trackerId={tracker?.id ?? null}
+						screen={screen}
+						view={view}
+						message={loadMessage(props)}
+						rows={rows}
+						layout={layout}
+						visible={filters.visible}
+						events={activity.events}
+						locked={locked}
+						highlighted={board.highlighted}
+						store={board.store}
+						approval={taskKey === null ? undefined : board.approvals[taskKey]}
+						onEpic={filters.filterEpic}
+						attentionOn={filters.filters.attention}
+						showAttention={() =>
+							filters.setFilters({ ...filters.filters, attention: true })
+						}
+						selection={panel.selection}
+						panel={{ ...prefs, ...panel }}
+						tracker={tracker}
+						trackers={props.trackers}
+						newTaskOpen={newTaskOpen}
+						closeNewTask={() => setNewTaskOpen(false)}
+					/>
+				</PageShell>
+			</FlowProvider>
 		</ProjectsProvider>
 	);
 };

@@ -24,5 +24,8 @@ export interface MainViewProps {
 	highlighted: ReadonlySet<string>;
 	store: BoardStore;
 	onEpic: (key: string) => void;
+	// The bottleneck line's "Show them": the attention filter is on, and turns on (ADR 0061).
+	attentionOn: boolean;
+	showAttention: () => void;
 	selection: SelectionProps;
 }

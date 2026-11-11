@@ -1,5 +1,6 @@
 import type { BoardRow } from "../../src/board/ui.js";
 import type { LaneGroup } from "../../src/ui/index.js";
+import { LaneAvg } from "../flow/index.js";
 import {
 	type SelectionProps,
 	ShowMorePill,
@@ -40,6 +41,7 @@ export const Section = (props: {
 			<StatusIcon icon={props.lane.icon} title={props.lane.title} />
 			<span>{props.lane.title}</span>
 			<span className="text-muted-foreground">{props.rows.length}</span>
+			<LaneAvg lane={props.lane.id} />
 		</button>
 		{props.open &&
 			props.shown.map((row) => (

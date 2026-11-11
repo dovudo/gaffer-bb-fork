@@ -79,6 +79,8 @@ export type Engine = {
 	wake?: Wake;
 	// Absent turns the queue's auto-start off.
 	queue?: Queue;
+	// The clock of the stage visits (ADR 0061); absent is Date.now.
+	now?: () => number;
 };
 
 // What the plugin host gives the engine; moved here from plugin.ts.

@@ -16,6 +16,7 @@ import {
 	taskDetail,
 	writeResult,
 } from "./schema-detail.js";
+import { flowStats, flowStatsInput } from "./schema-flow.js";
 import { boardLayout } from "./schema-layout.js";
 import { activityEvent, attention, boardRow, tracker } from "./schema-row.js";
 import * as stub from "./schema-stubs.js";
@@ -30,6 +31,7 @@ export const rpcContract = defineRpcContract({
 	task: { input: input.keyInput, output: taskDetail },
 	activity: { input: input.trackerInput, output: z.array(activityEvent) },
 	attention: { input: input.emptyInput, output: attention },
+	flowStats: { input: flowStatsInput, output: flowStats },
 	steps: { input: input.keyInput, output: taskSteps },
 	create: { input: input.createInput, output: taskDetail },
 	update: { input: input.updateInput, output: writeResult },

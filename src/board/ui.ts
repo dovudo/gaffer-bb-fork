@@ -34,6 +34,7 @@ export { BUTTON_EFFECTS, ButtonId } from "./button-effects.js";
 export { Column, columnOfStageId } from "./column.js";
 export type { CycleBrief, CycleView } from "./schema-cycle.js";
 export type { TaskDetail, WriteResult } from "./schema-detail.js";
+export type { Bottleneck, FlowStats, LaneFlow } from "./schema-flow.js";
 export type {
 	BoardLayout,
 	LayoutAction,

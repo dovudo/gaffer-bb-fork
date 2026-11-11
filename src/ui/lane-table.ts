@@ -1,4 +1,4 @@
-import { ColumnRole } from "../board/ui.js";
+import { ColumnRole } from "../spec/column-role.js";
 
 // The lanes of the board and the list, in order (ADR 0060). A lane's title does not depend on the flow.
 export enum LaneId {
@@ -69,3 +69,7 @@ export const HIDDEN_WHEN_EMPTY: ReadonlySet<LaneId> = new Set([
 	LaneId.Waiting,
 	LaneId.Goals,
 ]);
+
+// The lane that holds stages of a role (ADR 0060); the one place the role to lane mapping lives.
+export const laneOfRole = (role: ColumnRole): LaneId | undefined =>
+	LANES.find((lane) => lane.role === role)?.id;

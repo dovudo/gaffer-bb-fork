@@ -53,6 +53,7 @@ export const enginePlugin = (
 			publish: host.publish,
 			onError: (error) => host.warn(`engine: ${String(error)}`),
 			wake: { now: Date.now },
+			now: host.queue?.now ?? Date.now,
 			...(host.observer ? { observer: host.observer } : {}),
 			...(host.queue
 				? {

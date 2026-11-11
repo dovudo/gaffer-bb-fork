@@ -3,7 +3,8 @@ import { boardOf, layoutOfTracker } from "./all-reads.js";
 import { ALL_TRACKER } from "./all-tracker.js";
 import { attentionOf } from "./attention.js";
 import { detailByKey } from "./detail.js";
-import type { KeyInput, TrackerInput } from "./input-types.js";
+import { flowStatsRead } from "./flow-reads.js";
+import type { FlowStatsInput, KeyInput, TrackerInput } from "./input-types.js";
 import { stepsOf } from "./steps.js";
 import type { BoardPorts } from "./types.js";
 import type { Tracker } from "./ui.js";
@@ -91,5 +92,6 @@ export const readHandlers = (ports: BoardPorts) => ({
 	task: (input: KeyInput) => detailByKey(ports, input.key),
 	activity: (input: TrackerInput) => activityOf(ports, input.trackerId),
 	attention: () => attentionOf(ports),
+	flowStats: (input: FlowStatsInput) => flowStatsRead(ports, input),
 	steps: (input: KeyInput) => stepsOf(ports, input.key),
 });
