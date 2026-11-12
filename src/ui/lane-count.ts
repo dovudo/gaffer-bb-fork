@@ -5,7 +5,7 @@ import { needsYou } from "./needs-you.js";
 import type { LaneGroup } from "./types-lanes.js";
 
 // The cards under "Needs you": the lane's own cards plus the cards of other lanes whose effect threw (they
-// wait on a person in whatever stage they stopped, src/engine/failed.ts). The board's lane frame, the
+// wait on a person in whatever stage they stopped, src/engine/failed.ts) or that hold a triage proposal. The board's lane frame, the
 // header counter and the filter chip read this one number.
 export const needsYouCount = (
 	groups: readonly LaneGroup[],
@@ -16,7 +16,9 @@ export const needsYouCount = (
 
 	return (
 		inLane.size +
-		rows.filter((row) => row.effectError && !inLane.has(row.key)).length
+		rows.filter(
+			(row) => (row.effectError || row.proposal) && !inLane.has(row.key),
+		).length
 	);
 };
 

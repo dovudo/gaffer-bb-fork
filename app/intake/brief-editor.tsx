@@ -9,7 +9,31 @@ import { CriteriaEditor } from "./criteria-editor.js";
 import { AREA, Block, Field, LinesField } from "./fields.js";
 import { GatesEditor } from "./gates-editor.js";
 import { IcomSummary } from "./icom-summary.js";
-import type { IntakeState } from "./use-intake.js";
+
+// What the editor needs from its host: the interview's state (New task window) or a triage proposal (task panel).
+export type EditorHost = {
+	busy: string | null;
+	approve: (brief: Brief, acceptRunbook: boolean) => unknown;
+	// Absent hides "Ask more" (a proposal has no interviewer to go back to).
+	revise?: (comment: string) => unknown;
+	discard: () => unknown;
+};
+
+export type EditorLabels = {
+	approve: string;
+	approveHint: string;
+	discard: string;
+	confirmDiscard: boolean;
+	runbook: boolean;
+};
+
+const INTERVIEW_LABELS: EditorLabels = {
+	approve: "Approve → backlog",
+	approveHint: "Create the task in the backlog. Nothing starts.",
+	discard: "Discard",
+	confirmDiscard: true,
+	runbook: true,
+};
 
 const SIZE_HINT: Record<BriefSize, string> = {
 	[BriefSize.Task]: "One agent builds it in a few hours.",
@@ -31,8 +55,13 @@ const pick = <Value extends string>(
 
 // The brief, editable once the interviewer has proposed it. What is approved is what is shown here, not what the
 // model wrote: every edit is checked with the same rules as the model's call, and Approve waits for a valid brief.
-export const BriefEditor = (props: { brief: Brief; intake: IntakeState }) => {
+export const BriefEditor = (props: {
+	brief: Brief;
+	intake: EditorHost;
+	labels?: EditorLabels;
+}) => {
 	const { intake } = props;
+	const labels = props.labels ?? INTERVIEW_LABELS;
 	const [brief, setBrief] = useState(props.brief);
 	const [accept, setAccept] = useState(false);
 	const [asking, setAsking] = useState(false);
@@ -138,12 +167,14 @@ export const BriefEditor = (props: { brief: Brief; intake: IntakeState }) => {
 				<Block title="Stays with you (gates)">
 					<GatesEditor brief={brief} onChange={setBrief} />
 				</Block>
-				<BriefRunbook
-					brief={brief}
-					onChange={setBrief}
-					accept={accept}
-					onAccept={setAccept}
-				/>
+				{labels.runbook && (
+					<BriefRunbook
+						brief={brief}
+						onChange={setBrief}
+						accept={accept}
+						onAccept={setAccept}
+					/>
+				)}
 				<Block title="Boundaries">
 					<LinesField
 						label="Out of scope"
@@ -201,7 +232,7 @@ export const BriefEditor = (props: { brief: Brief; intake: IntakeState }) => {
 								tone="primary"
 								loading={intake.busy === "revise"}
 								disabled={comment.trim() === "" || !idle}
-								onClick={() => void intake.revise(comment.trim())}
+								onClick={() => void intake.revise?.(comment.trim())}
 							>
 								Send to the interviewer
 							</Button>
@@ -213,17 +244,19 @@ export const BriefEditor = (props: { brief: Brief; intake: IntakeState }) => {
 						tone="primary"
 						loading={saving}
 						disabled={problems.length > 0 || !idle}
-						title="Create the task in the backlog. Nothing starts."
+						title={labels.approveHint}
 						onClick={() => void intake.approve(brief, accept)}
 					>
-						Approve → backlog
+						{labels.approve}
 					</Button>
-					<Button disabled={!idle || asking} onClick={() => setAsking(true)}>
-						Ask more
-					</Button>
+					{intake.revise && (
+						<Button disabled={!idle || asking} onClick={() => setAsking(true)}>
+							Ask more
+						</Button>
+					)}
 					<ConfirmButton
-						confirm
-						label="Discard"
+						confirm={labels.confirmDiscard}
+						label={labels.discard}
 						tone="ghost"
 						className="ml-auto"
 						disabled={!idle}

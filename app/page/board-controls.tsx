@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { FilterBar } from "../filter-bar/index.js";
-import { ImportButton } from "./import-panel.js";
 import { NewTask } from "./new-task.js";
+import { TriageButton } from "./triage-panel.js";
 import type { BoardControlsProps } from "./types-header.js";
 import { ViewToggle } from "./view-toggle.js";
 
@@ -24,6 +24,6 @@ export const BoardControls = (props: BoardControlsProps): ReactNode => (
 		{props.tracker !== null && (
 			<NewTask open={props.newTaskOpen} onToggle={props.onNewTask} />
 		)}
-		<ImportButton trackers={props.trackers ?? []} />
+		<TriageButton />
 	</>
 );

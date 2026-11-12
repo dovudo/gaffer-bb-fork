@@ -1,9 +1,8 @@
 import {
 	addContract,
-	type Contract,
 	mergeProposed,
 	readContract,
-	writeContract,
+	saveDraft,
 } from "../contract/index.js";
 import { validateBrief } from "../intake/index.js";
 import {
@@ -124,12 +123,16 @@ export const acceptProposal = async (
 		);
 	}
 
-	const merged: Contract = mergeProposed(
-		readContract(ports.store, task.id),
-		brief.contract,
+	const saved = saveDraft(
+		ports.store,
+		task.id,
+		mergeProposed(readContract(ports.store, task.id), brief.contract),
 	);
 
-	writeContract(ports.store, task.id, merged, true);
+	if (!saved.ok) {
+		throw refuse(`the contract was not saved: ${saved.errors.join("; ")}`);
+	}
+
 	await runRestart(ports, task, restart, planText(body.summary, body.plan));
 	ports.store.decideProposal(row.id, ProposalStatus.Accepted, Date.now());
 	ports.changed();

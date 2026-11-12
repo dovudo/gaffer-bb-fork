@@ -69,7 +69,7 @@ const Panel = (props: { close: () => void }): ReactNode => {
 };
 
 // The toolbar's "Projects" button and the panel it opens: Escape or a click outside closes it.
-export const ProjectsButton = (): ReactNode => {
+export const ProjectsButton = (props: { label?: string }): ReactNode => {
 	const [open, setOpen] = useState(false);
 	const root = useRef<HTMLDivElement>(null);
 	const close = useCallback(() => setOpen(false), []);
@@ -80,7 +80,7 @@ export const ProjectsButton = (): ReactNode => {
 	return (
 		<div ref={root} className="relative">
 			<Button aria-expanded={open} onClick={() => setOpen(!open)}>
-				Projects
+				{props.label ?? "Projects"}
 			</Button>
 			{open && <Panel close={close} />}
 		</div>

@@ -7,7 +7,7 @@ import { identifier } from "./inputs.js";
 const storedBrief = z.custom<Brief>((value) => validateBrief(value).ok);
 const key = z.object({ key: identifier }).strict();
 
-const run = z
+export const triageRunView = z
 	.object({
 		runId: z.string(),
 		startedAt: z.number(),
@@ -60,7 +60,7 @@ const run = z
 	})
 	.nullable();
 
-const preview = z.object({
+export const triagePreviewView = z.object({
 	days: z.number(),
 	total: z.number(),
 	inGaffer: z.number(),
@@ -73,7 +73,7 @@ const preview = z.object({
 	problem: z.string().nullable(),
 });
 
-const view = z.object({
+export const proposalSchema = z.object({
 	id: z.string(),
 	kind: z.enum(ProposalKind),
 	taskKey: z.string(),
@@ -87,13 +87,13 @@ const view = z.object({
 
 // One-click triage (ADR 0063). Only triageStart spawns threads (the analysts); a proposal is decided by its task.
 export const triageContract = {
-	triagePreview: { input: z.object({}).strict(), output: preview },
+	triagePreview: { input: z.object({}).strict(), output: triagePreviewView },
 	triageStart: {
 		input: z.object({}).strict(),
 		output: z.object({ runId: z.string() }),
 	},
-	triageRun: { input: z.object({}).strict(), output: run },
-	proposalGet: { input: key, output: view.nullable() },
+	triageRun: { input: z.object({}).strict(), output: triageRunView },
+	proposalGet: { input: key, output: proposalSchema.nullable() },
 	// `brief`: the edited brief (Edit then Approve); absent accepts the proposal as it is.
 	proposalAccept: {
 		input: z.object({ key: identifier, brief: brief.optional() }).strict(),
@@ -104,3 +104,7 @@ export const triageContract = {
 		output: z.object({ key: z.string(), did: z.string() }),
 	},
 };
+
+export type TriageRunData = NonNullable<z.infer<typeof triageRunView>>;
+export type TriagePreviewData = z.infer<typeof triagePreviewView>;
+export type ProposalViewData = z.infer<typeof proposalSchema>;

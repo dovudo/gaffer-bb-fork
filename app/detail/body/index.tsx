@@ -14,6 +14,7 @@ import { CycleSection } from "../cycle/index.js";
 import { Description } from "../description/index.js";
 import { TaskHeader } from "../editors/index.js";
 import { PlanSection } from "../plan/index.js";
+import { ProposalSection } from "../proposal/index.js";
 import { QuestionsSection } from "../questions/index.js";
 import { Section } from "../section/index.js";
 import { StepsSection } from "../steps/index.js";
@@ -42,6 +43,7 @@ export const DetailBody = (props: {
 	return (
 		<TaskPrefixesContext.Provider value={props.taskPrefixes}>
 			<TaskHeader detail={detail} layout={props.layout} onMove={props.onMove} />
+			<ProposalSection taskKey={task.key} />
 			<Description
 				key={task.key}
 				description={task.description}
