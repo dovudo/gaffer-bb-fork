@@ -8,6 +8,7 @@ export type IntakeStore = ContractStore &
 	Pick<
 		Store,
 		| "getProject"
+		| "listProjects"
 		| "assertNotArchived"
 		| "getSettings"
 		| "updateSettings"
@@ -50,6 +51,10 @@ export type IntakeDeps = {
 		notes: string;
 		title: string;
 	}) => Promise<{ key: string }>;
+	// What a project's flow can do (planning, git); absent or undefined means "unknown": nothing is refused.
+	capabilities?: (
+		projectId: string,
+	) => { planning: boolean; git: boolean } | undefined;
 	changed: () => void;
 	warn: (message: string) => void;
 	newId: () => string;

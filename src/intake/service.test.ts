@@ -276,6 +276,88 @@ describe("revise", () => {
 	});
 });
 
+describe("approve: where the work is created", () => {
+	const other = (w: IntakeWorld) =>
+		w.store.createProject({ prefix: "CODE", name: "Code project" });
+
+	it("refuses a goal for a project whose flow has no planning, names the projects that can, creates nothing", async () => {
+		const { w, id } = await proposed();
+		const can = other(w);
+
+		w.state.capabilities[w.project.id] = { planning: false, git: true };
+		w.state.capabilities[can.id] = { planning: true, git: true };
+
+		await expect(
+			w.service.approve(id, { ...briefInput(), size: "goal" }),
+		).rejects.toThrow(
+			/cannot take this brief: its flow has no planning.*Projects that can: CODE.*"Create in"/s,
+		);
+		expect(w.goals).toHaveLength(0);
+		expect(statusOf(w, id)).toBe(IntakeStatus.Proposed);
+	});
+
+	it("refuses a code task for a plain-directory flow", async () => {
+		const { w, id } = await proposed();
+
+		w.state.capabilities[w.project.id] = { planning: false, git: false };
+
+		await expect(w.service.approve(id, briefInput())).rejects.toThrow(
+			/plain directory without git/,
+		);
+		expect(w.tasks).toHaveLength(0);
+	});
+
+	it("creates the work in the project chosen under Create in, not the interview's", async () => {
+		const { w, id } = await proposed();
+		const can = other(w);
+
+		w.state.capabilities[w.project.id] = { planning: false, git: false };
+		w.state.capabilities[can.id] = { planning: true, git: true };
+
+		const { key } = await w.service.approve(
+			id,
+			{ ...briefInput(), size: "goal" },
+			false,
+			can.id,
+		);
+
+		expect(w.goals).toMatchObject([{ tracker: can.id }]);
+		expect(key).toBe("ABC-99");
+		expect(statusOf(w, id)).toBe(IntakeStatus.Approved);
+	});
+
+	it("puts a task in the chosen project", async () => {
+		const { w, id } = await proposed();
+		const can = other(w);
+		const { key } = await w.service.approve(id, briefInput(), false, can.id);
+
+		expect(w.tasks).toMatchObject([{ tracker: can.id }]);
+		expect(w.store.getTaskByKey(key)?.projectId).toBe(can.id);
+	});
+
+	it("refuses an archived or unknown project", async () => {
+		const { w, id } = await proposed();
+		const gone = other(w);
+
+		w.store.setArchivedAt(gone.id, "now");
+
+		await expect(
+			w.service.approve(id, briefInput(), false, gone.id),
+		).rejects.toThrow(/is archived/);
+		await expect(
+			w.service.approve(id, briefInput(), false, "missing"),
+		).rejects.toThrow(/not found/);
+	});
+
+	it("does not refuse when the project's capabilities are unknown", async () => {
+		const { w, id } = await proposed();
+
+		await expect(
+			w.service.approve(id, { ...briefInput(), size: "goal" }),
+		).resolves.toMatchObject({ size: "goal" });
+	});
+});
+
 describe("approve", () => {
 	it("creates a backlog task with the approved contract and starts nothing", async () => {
 		const { w, id } = await proposed();

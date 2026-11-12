@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
+import { projectCapabilities } from "../board/capabilities.js";
 import { createTask } from "../board/create.js";
 import { planHandlers } from "../board/plan-handlers.js";
 import type { BoardPorts } from "../board/types.js";
@@ -65,6 +66,7 @@ export const intakeWiring = (
 			return { id: task.id, key: task.key };
 		},
 		createGoal: (input) => planHandlers(board).planCreate(input),
+		capabilities: (projectId) => projectCapabilities(board, projectId),
 		changed: board.changed,
 		warn: (message) => bb.log.warn(message),
 		newId: () => randomUUID().replaceAll("-", "").slice(0, 12),

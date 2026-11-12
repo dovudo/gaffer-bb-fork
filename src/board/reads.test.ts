@@ -25,6 +25,7 @@ describe("reads and stubs", () => {
 				archived: false,
 				colorIndex: 0,
 				taskCount: 0,
+				capabilities: { planning: false, git: true },
 			},
 		]);
 	});

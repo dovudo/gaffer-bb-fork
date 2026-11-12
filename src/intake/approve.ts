@@ -1,4 +1,5 @@
 import { saveDraft } from "../contract/index.js";
+import { PlanFlow } from "../plan/index.js";
 import { RUNBOOK_LIMIT } from "../settings/index.js";
 import { goalNotes } from "./brief-text.js";
 import type { IntakeDeps } from "./deps.js";
@@ -121,6 +122,61 @@ const addToRunbook = (
 	}
 };
 
+// The project the work is created in must exist, be active and have a flow that can run it: a goal needs
+// planning, a code task needs git. The refusal is made before anything exists and names the projects that can.
+const checkProject = (deps: IntakeDeps, projectId: string, brief: Brief) => {
+	const project = deps.store.getProject(projectId);
+
+	if (!project) {
+		throw refuse(`project ${projectId} not found`);
+	}
+
+	if (project.archivedAt) {
+		throw refuse(
+			`project ${project.prefix} is archived: restore it or choose another`,
+		);
+	}
+
+	const can = (id: string) => {
+		const found = deps.capabilities?.(id);
+
+		if (!found) {
+			return { ok: true, problems: [] as string[] };
+		}
+
+		const problems = [
+			...(brief.size === BriefSize.Goal && !found.planning
+				? ["its flow has no planning, which a goal needs"]
+				: []),
+			...(brief.flow === PlanFlow.Code && !found.git
+				? [
+						"its flow works in a plain directory without git, which a code task needs",
+					]
+				: []),
+		];
+
+		return { ok: problems.length === 0, problems };
+	};
+	const verdict = can(project.id);
+
+	if (verdict.ok) {
+		return;
+	}
+
+	const fits = deps.store
+		.listProjects()
+		.filter((item) => !item.archivedAt && can(item.id).ok)
+		.map((item) => item.prefix);
+
+	throw refuse(
+		`project ${project.prefix} cannot take this brief: ${verdict.problems.join(" and ")}. ${
+			fits.length > 0
+				? `Projects that can: ${fits.join(", ")}. Choose one under "Create in".`
+				: "No project can take it yet: apply flows-proposed/claude-sol.v8.flow.json to a project that has a repository."
+		}`,
+	);
+};
+
 // What the person approved is what is stored and created, not what the model proposed: the brief comes from the
 // window (edited), is validated like the model's, and replaces the stored one.
 export const approveSession = async (
@@ -129,6 +185,7 @@ export const approveSession = async (
 	input: unknown,
 	approving: Set<string>,
 	acceptRunbook = false,
+	tracker?: string,
 ): Promise<{ key: string; size: BriefSize }> => {
 	const row = deps.store.getIntakeSession(id);
 
@@ -136,7 +193,11 @@ export const approveSession = async (
 		throw refuse(`interview ${id} not found`);
 	}
 
-	const session = sessionOf(row);
+	// The window can send the brief to another project than the interview ran in ("Create in").
+	const session = {
+		...sessionOf(row),
+		...(tracker ? { projectId: tracker } : {}),
+	};
 
 	if (session.status !== IntakeStatus.Proposed) {
 		throw refuse(
@@ -159,6 +220,7 @@ export const approveSession = async (
 	try {
 		const brief = checked.value;
 
+		checkProject(deps, session.projectId, brief);
 		checkRunbookFits(deps, session, brief, acceptRunbook);
 
 		const key =

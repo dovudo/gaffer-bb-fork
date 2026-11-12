@@ -121,13 +121,14 @@ export const useIntake = () => {
 					await refresh();
 				}
 			}),
-		approve: (brief: Brief, acceptRunbook = false) =>
+		approve: (brief: Brief, acceptRunbook = false, tracker?: string) =>
 			guard("approve", async () => {
 				if (id !== null) {
 					const done = await rpc.call("intakeApprove", {
 						id,
 						brief,
 						...(acceptRunbook ? { acceptRunbook } : {}),
+						...(tracker ? { tracker } : {}),
 					});
 
 					await refresh();

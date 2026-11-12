@@ -163,7 +163,12 @@ export const IntakeWindow = (props: {
 							narrow ? "flex shrink-0 flex-col" : "flex min-h-0 flex-col"
 						}
 					>
-						<BriefPane step={step} view={view} intake={intake} />
+						<BriefPane
+							step={step}
+							view={view}
+							intake={intake}
+							trackers={props.trackers}
+						/>
 					</div>
 				</div>
 			)}

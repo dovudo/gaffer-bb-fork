@@ -34,6 +34,10 @@ export const tracker = z.object({
 	// The index of the project's colour: its place among all projects, archived ones too, so archiving
 	// another project never recolours it.
 	colorIndex: z.number().int().optional(),
+	// What the project's flow can do: `planning` (goals go to the planner) and `git` (branches and worktrees).
+	capabilities: z
+		.object({ planning: z.boolean(), git: z.boolean() })
+		.optional(),
 	// Every task of the project, closed ones too (a project is deletable only at 0).
 	taskCount: z.number().int().optional(),
 });

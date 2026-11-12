@@ -43,6 +43,8 @@ export const intakeWorld = (options: WorldOptions = {}) => {
 		sourcePath: options.repoPath === undefined ? "/repo" : options.repoPath,
 		ids: 0,
 		changes: 0,
+		// What each project's flow can do; a project not listed is "unknown" and refuses nothing.
+		capabilities: {} as Record<string, { planning: boolean; git: boolean }>,
 		fail: {
 			spawn: null as string | null,
 			removeThread: false,
@@ -78,6 +80,7 @@ export const intakeWorld = (options: WorldOptions = {}) => {
 			removed.push(threadId);
 		},
 		gitFor: () => git,
+		capabilities: (projectId) => state.capabilities[projectId],
 		sourcePath: async () => {
 			if (state.fail.sourcePath) {
 				throw new Error(state.fail.sourcePath);

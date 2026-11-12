@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Tracker } from "../../src/board/ui.js";
 import type { Brief } from "../../src/intake/types.js";
 import type { IntakeView } from "../../src/intake/view.js";
 import { MAX_QUESTIONS, Step } from "../../src/ui/index.js";
@@ -73,6 +74,7 @@ export const BriefPane = (props: {
 	step: Step;
 	view: IntakeView | null;
 	intake: IntakeState;
+	trackers: readonly Tracker[];
 }) => {
 	const { view } = props;
 
@@ -83,6 +85,8 @@ export const BriefPane = (props: {
 					key={JSON.stringify(view.brief)}
 					brief={view.brief}
 					intake={props.intake}
+					trackers={props.trackers}
+					interviewProject={view.tracker}
 				/>
 			</Shell>
 		);

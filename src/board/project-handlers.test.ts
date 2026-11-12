@@ -75,6 +75,8 @@ describe("projects: health, archive and colours", () => {
 			(item) => item.prefix === "ABC",
 		)?.colorIndex;
 
+		// A real project is made seconds later; the clock has millisecond steps, so wait one.
+		await new Promise((resolve) => setTimeout(resolve, 5));
 		// Later and alphabetically first: it takes the next colour, ABC keeps its own.
 		test.store.createProject({ prefix: "AAA", name: "Newer" });
 		const after = await test.handlers.projects({});

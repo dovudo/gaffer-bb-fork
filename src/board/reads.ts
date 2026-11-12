@@ -2,6 +2,7 @@ import { activityOf } from "./activity.js";
 import { boardOf, layoutOfTracker } from "./all-reads.js";
 import { ALL_TRACKER } from "./all-tracker.js";
 import { attentionOf } from "./attention.js";
+import { projectCapabilities } from "./capabilities.js";
 import { detailByKey } from "./detail.js";
 import { flowStatsRead } from "./flow-reads.js";
 import type { FlowStatsInput, KeyInput, TrackerInput } from "./input-types.js";
@@ -10,6 +11,12 @@ import type { BoardPorts } from "./types.js";
 import type { Tracker } from "./ui.js";
 
 const LOCAL = "local";
+
+const capabilitiesOf = (ports: BoardPorts, projectId: string) => {
+	const capabilities = projectCapabilities(ports, projectId);
+
+	return capabilities ? { capabilities } : {};
+};
 
 const machineNames = (ports: BoardPorts) =>
 	ports.hostNames
@@ -80,6 +87,7 @@ export const readHandlers = (ports: BoardPorts) => ({
 					archived,
 					colorIndex: byCreation.indexOf(project),
 					taskCount: counts.get(project.id) ?? 0,
+					...capabilitiesOf(ports, project.id),
 					...health,
 				};
 			}),

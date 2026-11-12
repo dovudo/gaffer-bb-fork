@@ -1,8 +1,13 @@
 import { useMemo, useState } from "react";
+import type { Tracker } from "../../src/board/ui.js";
 import { type Brief, BriefSize } from "../../src/intake/types.js";
 import { validateBrief } from "../../src/intake/validate.js";
 import { PlanFlow } from "../../src/plan/types.js";
-import { proposedCount } from "../../src/ui/index.js";
+import {
+	createInOptions,
+	defaultCreateIn,
+	proposedCount,
+} from "../../src/ui/index.js";
 import { Button, CONTROL, ConfirmButton } from "../shared/index.js";
 import { BriefRunbook } from "./brief-runbook.js";
 import { CriteriaEditor } from "./criteria-editor.js";
@@ -31,10 +36,16 @@ const pick = <Value extends string>(
 
 // The brief, editable once the interviewer has proposed it. What is approved is what is shown here, not what the
 // model wrote: every edit is checked with the same rules as the model's call, and Approve waits for a valid brief.
-export const BriefEditor = (props: { brief: Brief; intake: IntakeState }) => {
+export const BriefEditor = (props: {
+	brief: Brief;
+	intake: IntakeState;
+	trackers: readonly Tracker[];
+	interviewProject: string | null;
+}) => {
 	const { intake } = props;
 	const [brief, setBrief] = useState(props.brief);
 	const [accept, setAccept] = useState(false);
+	const [createIn, setCreateIn] = useState<string | null>(null);
 	const [asking, setAsking] = useState(false);
 	const [comment, setComment] = useState("");
 	const problems = useMemo(() => {
@@ -42,6 +53,18 @@ export const BriefEditor = (props: { brief: Brief; intake: IntakeState }) => {
 
 		return checked.ok ? [] : checked.errors;
 	}, [brief]);
+	// "Create in": every active project, those whose flow cannot take this brief disabled with the reason.
+	const options = useMemo(
+		() =>
+			createInOptions(props.trackers, {
+				goal: brief.size === BriefSize.Goal,
+				code: brief.flow === PlanFlow.Code,
+			}),
+		[props.trackers, brief.size, brief.flow],
+	);
+	const target =
+		options.find((item) => item.value === createIn && !item.disabled)?.value ??
+		defaultCreateIn(options, props.interviewProject);
 	const saving = intake.busy === "approve";
 	const idle = intake.busy === null;
 	const added = proposedCount(brief);
@@ -208,13 +231,49 @@ export const BriefEditor = (props: { brief: Brief; intake: IntakeState }) => {
 						</div>
 					</div>
 				)}
+				<label className="flex items-center gap-2 text-xs">
+					<span className="text-muted-foreground">Create in</span>
+					<select
+						aria-label="Create in project"
+						value={target ?? ""}
+						disabled={!idle}
+						onChange={(event) => setCreateIn(event.target.value)}
+						className="min-w-0 flex-1 rounded-md border border-border bg-transparent px-2 py-1 text-xs"
+					>
+						{target === null && (
+							<option value="">No project can take it</option>
+						)}
+						{options.map((item) => (
+							<option
+								key={item.value}
+								value={item.value}
+								disabled={item.disabled}
+								title={item.reason ?? undefined}
+							>
+								{item.label}
+							</option>
+						))}
+					</select>
+				</label>
 				<div className="flex flex-wrap items-center gap-2">
 					<Button
 						tone="primary"
 						loading={saving}
-						disabled={problems.length > 0 || !idle}
-						title="Create the task in the backlog. Nothing starts."
-						onClick={() => void intake.approve(brief, accept)}
+						disabled={problems.length > 0 || !idle || target === null}
+						title={
+							target === null
+								? "No project can take this brief: its flow needs planning or git"
+								: "Create the task in the backlog. Nothing starts."
+						}
+						onClick={() =>
+							void intake.approve(
+								brief,
+								accept,
+								target !== props.interviewProject
+									? (target ?? undefined)
+									: undefined,
+							)
+						}
 					>
 						Approve → backlog
 					</Button>

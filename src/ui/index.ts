@@ -5,6 +5,12 @@ export { applyMove, rollbackMove } from "./board-move.js";
 export { buttonFace, SPEC_BUTTON_TONE } from "./button-face.js";
 export * from "./collapsed.js";
 export * from "./confirm.js";
+export {
+	type BriefNeeds,
+	type CreateInOption,
+	createInOptions,
+	defaultCreateIn,
+} from "./create-in.js";
 export * from "./cycle.js";
 export * from "./cycle-stop.js";
 export * from "./draft-poll.js";
