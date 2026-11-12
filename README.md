@@ -1,6 +1,92 @@
-# gaffer-bb
+# gaffer-bb (autonomous fork)
 
-Wrapper for [Gaffer](https://github.com/offcall/gaffer) in bb.
+A task pipeline for [bb](https://getbb.app) that takes a task from a one-paragraph description to a verified result with as little of your time as possible. You describe what you want and approve what "done" means; agents build it, a second model checks it against the real system, and you are called only for decisions and irreversible actions.
+
+This is a fork of [offcall/gaffer-bb](https://github.com/offcall/gaffer-bb) (the bb wrapper of [Gaffer](https://github.com/offcall/gaffer)). Everything upstream is still here; the fork adds the autonomy loop, an all-projects board, projects on remote machines and the tooling around them. What changed, wave by wave, is in [FORK.md](FORK.md); every decision has an ADR in [docs/adr](docs/adr/README.md).
+
+## How it works
+
+```text
+ New task ──► Interview ──► Contract ──► Backlog ──► To start ──(queue, WIP limit)──► Working
+ (one field)  (strong model   (goal, MUST/WANT   (you press      (starts by itself when      │
+              asks ≤ 8 Qs)     criteria, gates,   Start or drag)   a slot is free)             ▼
+                               risks)                                                   builder round
+                                                                                    (fresh thread, anchor)
+                                                                                              │
+                     ┌──────────────── continue: next round, narrowed to failed criteria ◄────┤
+                     │                                                                         ▼
+                     │                                   evaluator (another model, checks the REAL system)
+                     │                                          │        │          │          │
+                     └──────────────────────────────────────────┘        │          │          │
+                                                       wait ≤ 24 h ◄─────┘          │          │
+                                              (engine wakes the task)        done ◄─┘   owner / gate / stall
+                                                                       (auto, or your check)   ▼
+                                                                                          Needs you (yellow)
+```
+
+1. **Interview.** `New task` opens one window: you write what you want and pick a project. A strong model reads the project first (repository, runbook), then asks at most eight questions, one at a time, each with 2–4 options and a recommended one. It proposes the definition of done itself, including the checks you did not think of, and runs a short pre-mortem ("a week later this failed — why?"). You edit and approve the brief; the task lands in the backlog. Nothing starts until you say so. `Skip interview` creates a plain task for small things. A goal that is really several results goes to the planner, which splits it into dependent tasks.
+2. **Contract.** The approved brief is stored as the task's contract: one goal paragraph (the anchor every round is held to), 1–20 criteria (each MUST or WANT, each with an exact way to check it: a command, an inspection, or the owner), gates (deploy, sending messages to people, spending, deleting — never performed by the pipeline), assumptions, what is out of scope, risks and the project runbook. The brief is checked for the four IDEF0 parts: inputs, controls, outputs, mechanisms.
+3. **Queue.** Dragging a task into **To start** is enough: the engine starts it as soon as the project has a free slot (`maxRunning`, default 2 per project, 4 in total), by priority and then arrival. The card says why it waits ("waits for a free slot", "waits for TPOPS-3").
+4. **Builder rounds.** Each round is a fresh agent thread. Its prompt begins with the contract's anchor block (built by code, not paraphrased), the criteria still open, the evaluator's last instructions, and the owner's answers. The builder keeps `PROGRESS.md` (Done, Evidence, Not done, Next, Waiting for, Needs owner, Ideas) and `DECISIONS.md`; it works only on the listed criteria and writes anything else under Ideas. It never declares the task done.
+5. **Evaluator.** A different model (by default Sol, then Opus as fallback) checks every criterion itself on the real system — runs the command, reads the log — and marks it passed only with evidence. It looks for drift (changes nobody asked for), and decides: `done`, `continue` (with instructions naming criteria), `wait` (until a time within 24 hours), or `owner` (one concrete question, blocking or not).
+6. **Wait.** A task that can only be checked later (a scheduled run, a reply) goes to **Waiting**; the engine wakes it by itself and runs a new round. At most 24 hours per wait, 5 waits per task.
+7. **Done or Needs you.** With `humanCheck: gated`, a task whose evaluator found no gate finishes by itself ("Completed without a human check: all N criteria passed"). Anything that needs you — a gate, a blocking question, a stalled loop, a review, a failed effect — lands in the one yellow **Needs you** lane, with a push notification and a quiet chime.
+8. **Limits and guards.** 6 rounds per task, a third of the token budget per round, two rounds without progress stop the task (after one forced "different approach" round that must state the TRIZ contradiction and ideal result), and a stop comes with a Kepner–Tregoe IS / IS NOT analysis of what went wrong.
+
+You see the loop on the task panel (round 2 of 6, criteria passed, what the evaluator asked for, until when it waits) and the flow on the board (time per lane, and a banner naming the bottleneck when work piles up somewhere).
+
+## Quick start
+
+```sh
+# once: build the core and the plugin, install it in bb
+npm --prefix ../gaffer ci && npm --prefix ../gaffer run build
+npm ci && npm run check
+bb plugin install .
+
+# a project = a bb project (folder) + settings
+bb gaffer-bb project create --name "My service" --prefix SVC --bb-project proj_xxxxxxxx
+bb gaffer-bb settings set --project SVC --reset --preset claude-builder --verify 'tests=npm test'
+bb gaffer-bb flow apply flows-proposed/claude-sol.v8.flow.json --project SVC --base builtin   # code projects
+# or flows-proposed/ops.v4.flow.json for work without a repository (servers, research, chores)
+```
+
+Then open Gaffer in bb, press **New task**, answer the interview, approve, and drag the card to **To start**. Or from the panel: **Projects** → New project, pick an existing bb project.
+
+## Daily use
+
+- **Board.** Eight lanes on every board: Backlog → To start → Working → Waiting → Needs you → Goals → Done → Canceled. All machine stages (claim, build, verify, AI review, evaluation, merge, planning) share Working, with the real stage as a chip on the card; everything waiting on you is in the yellow Needs you lane. `All projects` shows every project at once with a coloured tag; up to six project chips filter it, more go under `+N` with search.
+- **Task panel.** Title, a status menu (the columns this task may go to), priority, labels, `⋯` for release/set status/delete, the stage's actions right under the chips, the Cycle block, the Contract with evidence per criterion, Questions, and collapsed Run/Steps/Agent thread. `Thread ↗` opens the agent's thread; your comment goes to the live agent and its answer comes back as a comment.
+- **Questions.** An agent can ask without stopping (`ask --non-blocking`); you answer in the panel or via `Questions: N` in the header. Non-blocking questions arrive as one digest at most every 6 hours.
+- **Projects.** The Projects panel shows each project's bb link and machine with a health badge (ok, bb project missing, no folder on that machine), and lets you rename, relink, archive, restore and delete (only archived and empty), and create projects.
+- **Machines.** A project can run on another bb machine (`settings set --machine`): worktrees, checks and agents run there. The command refuses a machine the linked bb project has no folder on (`--force` overrides).
+- **Runbook.** `settings set --runbook-file RUNBOOK.md` stores how to run and verify the project; the interviewer, builders and the evaluator all read it.
+- **Triage unfinished.** Scans your bb threads that ended without finishing, has a cheap model sort them and a strong one propose tasks; you tick what to create.
+
+## Methods built into the loop
+
+| Method | Where it lives |
+| --- | --- |
+| **Theory of Constraints** | The queue's WIP limit (pull, not push), time per lane on every lane header, and a bottleneck banner ("Needs you — 3 cards wait 9 h on average"). |
+| **Kepner–Tregoe** | MUST/WANT criteria (decision analysis), the interview's pre-mortem (potential problem analysis), and an IS / IS NOT analysis whenever the loop stops a task (problem analysis). |
+| **TRIZ** | The forced "different approach" round must name the contradiction, the ideal final result and the principles it tries. |
+| **IDEF0** | The brief must cover inputs, controls, outputs and mechanisms; the brief card groups its fields that way. |
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `src/engine` | Projection pass, queue, waker, PR self-check, dependency scheduler |
+| `src/effects`, `src/blocks` | Building blocks of flows: claim, build, verify, aiReview, evaluate, wake, merge, openPr, … |
+| `src/contract`, `src/evaluator`, `src/intake` | The contract, the evaluator's tool and rules, the interview |
+| `src/prompt` | Seed prompts, autonomy rules, round and evaluator prompts |
+| `src/board`, `src/ui`, `app/` | RPCs and the board, panel and windows |
+| `flows-proposed/` | Ready flows: `claude-sol.v8` (code) and `ops.v4` (no repository), planner |
+| `skills/` | The agent skills shipped with the plugin (`gaffer-bb`, `gaffer-intake`) |
+| `docs/adr/`, `docs/plans/` | Decisions and the autonomy plan |
+
+---
+
+# Reference
 
 ## Develop
 
@@ -63,6 +149,9 @@ bb plugin install <path-to-this-repo>
 File options are read on the invoking thread's machine. The agent skill is in [skills/gaffer-bb](skills/gaffer-bb/SKILL.md).
 
 ## Pipeline
+
+This section describes the built-in kanban flow the plugin started from. The autonomy loop (interview, contract, evaluator, waiting, gates) is described in [How it works](#how-it-works) and lives in the flows `flows-proposed/claude-sol.v8.flow.json` and `flows-proposed/ops.v4.flow.json`.
+
 
 A task moves through stages. Entry effects run on their own; a person calls the others (`bb gaffer-bb action <key> <effect>` or the board).
 
@@ -236,6 +325,12 @@ Each project has its own settings in the plugin database ([ADR 0013](docs/adr/00
 | `investigateModel` | `--investigate-model` | Model of the investigate thread. | `claude-opus-5-5` |
 | `tokenBudget` | `--token-budget`, `--clear-token-budget` | Tokens one task may use across its Gaffer-launched threads; over it the task goes to needs_human until a person continues with a higher limit ([ADR 0044](docs/adr/0044-token-accounting-and-budget.md)). | none |
 | `autonomy` | `--autonomy strict\|off` | `strict`: builder threads ask no questions, record decisions in `DECISIONS.md` and escalate only blockers with `ask`; `off`: as before ([ADR 0045](docs/adr/0045-agent-autonomy-and-attention.md)). | `strict` |
+| `machineId` | `--machine`, `--clear-machine`, `--force` | bb machine the repository, worktrees, checks and agents run on; refused when the linked bb project has no folder there unless `--force` ([ADR 0040](docs/adr/0040-projects-on-another-machine.md), [0049](docs/adr/0049-project-link.md)). | this machine |
+| `humanCheck` | `--human-check always\|gated` | `gated`: a task the evaluator found clean finishes by itself; anything with a gate, an owner criterion or a builder note under Needs owner stops at a person ([ADR 0056](docs/adr/0056-gates.md)). | `always` |
+| `maxRunning` | `--max-running` | Tasks of this project that may work at once; To start starts the next one when a slot frees; 0 keeps the queue manual ([ADR 0059](docs/adr/0059-queue-and-wip-limit.md)). Plugin setting `maxRunningTotal` caps all projects (default 4). | 2 |
+| `maxWaitHours` | `--max-wait-hours` | Longest single wait of the evaluator loop, 1–24 ([ADR 0053](docs/adr/0053-waiting.md)). | 24 |
+| `roundTokenLimit` | `--round-token-limit` | Tokens one builder round may use when the task has no budget; with a budget a round gets a third of it ([ADR 0052](docs/adr/0052-evaluator-loop-and-drift.md)). | 3 000 000 |
+| `runbook` | `--runbook`, `--runbook-file`, `--clear-runbook` | How to run and verify the project; the interviewer, builders and the evaluator read it ([ADR 0055](docs/adr/0055-project-runbook.md)). | none |
 
 - A project must be configured before its effects run. Until `settings set` has run once for it, claim, build, verify and merge park its tasks in `needs_human` with the command to run; `--reset` alone accepts the defaults.
 - An empty verify list means verify and the re-check before the merge run no commands.
