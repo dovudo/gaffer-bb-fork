@@ -33,6 +33,7 @@ describe("reviewOf", () => {
 			proposedCriteria: ["c2"],
 		});
 
+		expect(review.addedCount).toBe(1);
 		expect(review.wants).toBe(1);
 		expect(review.musts).toBe(criteria.length - 1);
 		expect(review.criteria.find((item) => item.id === "c2")?.added).toBe(true);

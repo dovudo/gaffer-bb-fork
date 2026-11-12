@@ -147,17 +147,25 @@ export const IntakeWindow = (props: {
 				</div>
 			) : (
 				<div
-					className={`min-h-0 flex-1 gap-4 p-4 ${narrow ? "flex flex-col overflow-y-auto" : "grid grid-cols-[3fr_2fr]"}`}
+					className={`min-h-0 flex-1 gap-4 p-4 ${
+						step === Step.Review
+							? "mx-auto flex w-full max-w-3xl flex-col"
+							: narrow
+								? "flex flex-col overflow-y-auto"
+								: "grid grid-cols-[3fr_2fr]"
+					}`}
 				>
-					<div
-						className={
-							narrow
-								? "flex h-[32rem] shrink-0 flex-col"
-								: "flex min-h-0 flex-col"
-						}
-					>
-						{left()}
-					</div>
+					{step !== Step.Review && (
+						<div
+							className={
+								narrow
+									? "flex h-[32rem] shrink-0 flex-col"
+									: "flex min-h-0 flex-col"
+							}
+						>
+							{left()}
+						</div>
+					)}
 					<div
 						className={
 							narrow ? "flex shrink-0 flex-col" : "flex min-h-0 flex-col"

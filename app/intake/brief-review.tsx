@@ -31,6 +31,13 @@ export const BriefReview = (props: { brief: Brief }) => {
 					{" · "}
 					{review.gates.length} thing{review.gates.length === 1 ? "" : "s"} the
 					pipeline will not do
+					{review.addedCount > 0 && (
+						<>
+							{" · "}
+							<span className="text-amber-400">✦</span> {review.addedCount}{" "}
+							added by the interviewer
+						</>
+					)}
 				</p>
 			</header>
 
@@ -58,10 +65,12 @@ export const BriefReview = (props: { brief: Brief }) => {
 									)}
 									{item.added && (
 										<span
-											className="mr-1.5 rounded bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-400"
+											role="img"
+											className="mr-1.5 text-amber-400"
 											title="The interviewer added this on its own: keep, edit or remove it"
+											aria-label="added by the interviewer"
 										>
-											added by the interviewer
+											✦
 										</span>
 									)}
 									{item.text}

@@ -16,6 +16,8 @@ export type BriefReview = {
 	goal: string;
 	criteria: ReviewCriterion[];
 	musts: number;
+	// Criteria the interviewer added on its own, marked in the list.
+	addedCount: number;
 	wants: number;
 	gates: { kind: string; note: string }[];
 	outOfScope: string[];
@@ -58,6 +60,7 @@ export const reviewOf = (brief: Brief): BriefReview => {
 		goal: contract.goal,
 		criteria,
 		musts: criteria.filter((item) => !item.want).length,
+		addedCount: criteria.filter((item) => item.added).length,
 		wants: criteria.filter((item) => item.want).length,
 		gates: contract.gates.map((item) => ({ kind: item.kind, note: item.note })),
 		outOfScope: contract.outOfScope,
