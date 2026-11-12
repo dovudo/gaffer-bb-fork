@@ -53,7 +53,18 @@ describe("the checklist", () => {
 	it("is a compact text of 400 to 600 words with the ten moves in order", () => {
 		expect(words(EVAL_DESIGN)).toBeGreaterThanOrEqual(400);
 		expect(words(EVAL_DESIGN)).toBeLessThanOrEqual(600);
-		expect(EVAL_MOVES).toHaveLength(10);
+		expect(EVAL_MOVES.map((move) => move.name)).toEqual([
+			"Case matrix",
+			"Hold-out",
+			"Per-item scoring",
+			"Judge for taste only",
+			"Record once, replay offline",
+			"Cost caps and isolation",
+			"Ownership and authority",
+			"Evidence discipline",
+			"Honest scope",
+			"Earlier work",
+		]);
 
 		const positions = EVAL_MOVES.map((move) => EVAL_DESIGN.indexOf(move.name));
 
