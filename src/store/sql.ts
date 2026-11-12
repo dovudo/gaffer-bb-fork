@@ -7,6 +7,7 @@ import { plannerMigrations } from "./sql-migrations-planner.js";
 import { projectMigrations } from "./sql-migrations-projects.js";
 import { questionMigrations } from "./sql-migrations-questions.js";
 import { replyMigrations } from "./sql-migrations-replies.js";
+import { triageMigrations } from "./sql-migrations-triage.js";
 import { usageMigrations } from "./sql-migrations-usage.js";
 import { verdictMigrations } from "./sql-migrations-verdicts.js";
 import { versionMigrations } from "./sql-migrations-versions.js";
@@ -25,6 +26,7 @@ export const migrations: string[] = [
 	...questionMigrations,
 	...projectMigrations,
 	...flowMigrations,
+	...triageMigrations,
 ];
 
 export const projectColumns = `id, prefix, name, next_task_number AS nextTaskNumber,
