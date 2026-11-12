@@ -159,6 +159,7 @@ export const runTriage = async (
 	await save(run);
 
 	const chosen = wanted.slice(0, MAX_PROPOSALS);
+	const order = new Map<string, number>();
 	const projects = ports.projects();
 
 	await each(
@@ -211,6 +212,7 @@ export const runTriage = async (
 					pickProject(linked, proposed.answer.project),
 				);
 
+				order.set(written.proposalId, chosen.indexOf(source));
 				run.proposals.push({
 					proposalId: written.proposalId,
 					taskKey: written.taskKey,
@@ -230,6 +232,10 @@ export const runTriage = async (
 		PROPOSAL_WIDTH,
 	);
 
+	run.proposals.sort(
+		(left, right) =>
+			(order.get(left.proposalId) ?? 0) - (order.get(right.proposalId) ?? 0),
+	);
 	run.phase = Phase.Done;
 	run.finishedAt = deps.now();
 	await save(run);

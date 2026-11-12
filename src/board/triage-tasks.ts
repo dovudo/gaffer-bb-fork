@@ -1,5 +1,7 @@
 import { readContract } from "../contract/index.js";
 import { pinResolver, taskPinned } from "../engine/index.js";
+import { EVALUATOR_PRESET } from "../evaluator/index.js";
+import { PLANNER_PRESET } from "../plan/index.js";
 import { ColumnRole, columnRoleOf } from "../spec/index.js";
 import { LiveStatus, REFERENCE_PRESET } from "../store/index.js";
 import type { ProjectRef, TaskSource } from "../triage/index.js";
@@ -14,6 +16,8 @@ const ELIGIBLE: ReadonlySet<ColumnRole> = new Set([
 ]);
 
 const LIVE = new Set([LiveStatus.Starting, LiveStatus.Working]);
+// Threads that are not the task's own agent: a reference session, the evaluator, the planner.
+const NOT_AGENT = new Set([REFERENCE_PRESET, EVALUATOR_PRESET, PLANNER_PRESET]);
 
 const contractOf = (ports: BoardPorts, taskId: string) => {
 	try {
@@ -39,7 +43,7 @@ export const triageTaskSources = async (
 		const project = names.get(task.projectId);
 		const threads = ports.store
 			.listTaskThreads(task.id)
-			.filter((thread) => thread.presetName !== REFERENCE_PRESET);
+			.filter((thread) => !NOT_AGENT.has(thread.presetName));
 		const latest = threads.at(-1);
 
 		if (

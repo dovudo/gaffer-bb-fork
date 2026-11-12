@@ -8,10 +8,14 @@ import { layoutActions } from "./layout.js";
 import { pinnedStage } from "./pinned-stage.js";
 import type { BoardPorts } from "./types.js";
 
+// The ops flow's needs_human stage names it `restart`.
+const RESTART = "restart";
+
 // The stage actions that carry a task's work on, in the order a proposal prefers them: a change request that
 // can hold the plan, then the plain restarts.
 const PREFERRED = [
 	EffectName.Rework,
+	RESTART,
 	EffectName.Retry,
 	EffectName.Rebuild,
 	EffectName.Start,

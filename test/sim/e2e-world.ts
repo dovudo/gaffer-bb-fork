@@ -937,6 +937,8 @@ export const createE2e = (
 		store: v.store,
 		project,
 		board,
+		// The ports the board handlers read, for a test that wires one more service into them.
+		boardPorts,
 		cli,
 		lifecycle,
 		calls,
