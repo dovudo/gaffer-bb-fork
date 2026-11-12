@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { EVAL_DESIGN, EVAL_DESIGN_TITLE } from "../prompt/eval-design.js";
 import { intakePrompt } from "./prompt.js";
 
 const input = {
@@ -42,5 +43,54 @@ describe("intakePrompt", () => {
 		expect(old).toContain(
 			"You change nothing: no file edits, no commits, no commands that write.\n\nThe person wrote:",
 		);
+	});
+});
+
+describe("intakePrompt: evaluation requests", () => {
+	const evalInput = {
+		...input,
+		text: "Audit the benchmark of the mail reply module",
+	};
+
+	it("adds the checklist before the request, with the order to propose it, for a request about evaluation", () => {
+		const prompt = intakePrompt(evalInput);
+
+		expect(prompt).toContain(`## ${EVAL_DESIGN_TITLE}`);
+		expect(prompt).toContain(EVAL_DESIGN);
+		expect(prompt).toContain('section "Tasks that must be evaluated"');
+		expect(prompt).toContain("PROPOSE these moves as options");
+		expect(prompt.indexOf(EVAL_DESIGN_TITLE)).toBeLessThan(
+			prompt.indexOf("The person wrote:"),
+		);
+	});
+
+	it("sits after the runbook when there is one, and reads Russian requests", () => {
+		const prompt = intakePrompt({ ...evalInput, runbook: "Run make dev" });
+
+		expect(prompt.indexOf("## Project runbook")).toBeLessThan(
+			prompt.indexOf(EVAL_DESIGN_TITLE),
+		);
+		expect(
+			intakePrompt({ ...input, text: "Нужен бенчмарк для классификатора" }),
+		).toContain(EVAL_DESIGN_TITLE);
+	});
+
+	it("is byte for byte the old prompt for a request that is not about evaluation", () => {
+		const prompt = intakePrompt(input);
+
+		expect(prompt).not.toContain(EVAL_DESIGN_TITLE);
+		expect(prompt).not.toContain("Tasks that must be evaluated");
+		expect(prompt).toContain(
+			"You change nothing: no file edits, no commits, no commands that write.\n\nThe person wrote:",
+		);
+		// The same prompt with the request swapped for an evaluation one differs only by the block.
+		const swapped = intakePrompt({ ...input, text: "Build a benchmark" });
+
+		expect(
+			swapped.replace(
+				/\n\n## How to design[\s\S]*?(?=\n\nThe person wrote:)/,
+				"",
+			),
+		).toBe(prompt.replace("Send a daily report", "Build a benchmark"));
 	});
 });

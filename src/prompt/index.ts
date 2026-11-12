@@ -12,6 +12,13 @@ export {
 	PROGRESS_SECTIONS,
 	progressRules,
 } from "./autonomy.js";
+export {
+	EVAL_DESIGN,
+	EVAL_DESIGN_TITLE,
+	EVAL_MOVES,
+	evalDesignSection,
+	involvesEvaluation,
+} from "./eval-design.js";
 export { type EvaluatorInput, evaluatorPrompt } from "./evaluator.js";
 export {
 	answersText,

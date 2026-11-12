@@ -18,12 +18,12 @@ const good = {
 	],
 };
 
-const setup = () => {
+const setup = (goal = "goal") => {
 	const store = openStore();
 	const project = store.createProject({ prefix: "ABC", name: "Demo" });
 	const epic = store.createTask({ projectId: project.id, title: "goal" });
 
-	store.savePlanData(epic.id, JSON.stringify(newRecord("goal", "")));
+	store.savePlanData(epic.id, JSON.stringify(newRecord(goal, "")));
 	store.attachThread({
 		taskId: epic.id,
 		threadId: "thr-1",
@@ -82,5 +82,31 @@ describe("proposePlan", () => {
 
 		expect(!late.ok && late.error).toContain("already over");
 		expect(readRecord(store, epic.id)?.draft).toBeNull();
+	});
+
+	it("accepts a thin plan for an evaluation goal and attaches a hint, once the draft is stored", () => {
+		const { store, epic } = setup("Build a benchmark for the reply module");
+		const result = proposePlan(store, "thr-1", good, 15);
+
+		expect(result.ok && result.hint).toMatch(/^Consider: /);
+		expect(readRecord(store, epic.id)?.draft?.tasks).toHaveLength(1);
+	});
+
+	it("has no hint for a plain goal or a complete evaluation plan", () => {
+		const plain = setup("Ship the importer");
+		const full = setup("Build a benchmark for the reply module");
+		const complete = {
+			...good,
+			summary: "Freeze a hold-out, run the baseline, replay recorded answers",
+		};
+
+		expect(proposePlan(plain.store, "thr-1", good, 15)).toMatchObject({
+			ok: true,
+			hint: null,
+		});
+		expect(proposePlan(full.store, "thr-1", complete, 15)).toMatchObject({
+			ok: true,
+			hint: null,
+		});
 	});
 });
