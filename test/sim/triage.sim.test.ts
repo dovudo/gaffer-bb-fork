@@ -222,6 +222,24 @@ describe("2. unchanged work is not checked again", () => {
 		expect(h.prompts.cheap.at(-1)).not.toContain("thr_c");
 	});
 
+	it("does not propose again for a task whose proposal still waits, even if the task changed", async () => {
+		const x = await inCheck();
+		const h = triageHarness(x.w);
+
+		h.script.verdicts = unfinished(x.key);
+		await h.run();
+
+		const builder = x.w.threadsOf(x.key)[0]?.threadId ?? "";
+
+		h.gafferThreadTime.set(builder, Date.now() + 60_000);
+
+		const again = await h.run();
+
+		expect(again?.total).toBe(0);
+		expect(again?.counts.skipped).toBe(1);
+		expect(x.w.store.listPendingProposals()).toHaveLength(1);
+	});
+
 	it("counts a dismissed proposal's source as finished until it changes", async () => {
 		const x = await inCheck();
 		const h = triageHarness(x.w);
@@ -491,7 +509,8 @@ describe("7. Accept", () => {
 					contract: {
 						...brief.contract,
 						criteria: [
-							...brief.contract.criteria,
+							// c1 says what the contract already has; c2 is not in the proposal at all
+							...brief.contract.criteria.slice(0, 1),
 							{
 								id: "c3",
 								text: "The deploy check passes",
@@ -501,6 +520,7 @@ describe("7. Accept", () => {
 						],
 					},
 					proposedCriteria: ["c3"],
+					risks: [{ risk: "The deploy fails", handledBy: "c3" }],
 				},
 			});
 		};
