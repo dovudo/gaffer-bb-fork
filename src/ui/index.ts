@@ -2,6 +2,12 @@ export { activityRows } from "./activity-rows.js";
 export { isInlineImageRef } from "./attachment-ref.js";
 export { isImageAttachment } from "./attachments.js";
 export { applyMove, rollbackMove } from "./board-move.js";
+export {
+	type BriefReview,
+	howCheckedWord,
+	type ReviewCriterion,
+	reviewOf,
+} from "./brief-review.js";
 export { buttonFace, SPEC_BUTTON_TONE } from "./button-face.js";
 export * from "./collapsed.js";
 export * from "./confirm.js";

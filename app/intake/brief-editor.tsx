@@ -9,11 +9,11 @@ import {
 	proposedCount,
 } from "../../src/ui/index.js";
 import { Button, CONTROL, ConfirmButton } from "../shared/index.js";
+import { BriefReview } from "./brief-review.js";
 import { BriefRunbook } from "./brief-runbook.js";
 import { CriteriaEditor } from "./criteria-editor.js";
 import { AREA, Block, Field, LinesField } from "./fields.js";
 import { GatesEditor } from "./gates-editor.js";
-import { IcomSummary } from "./icom-summary.js";
 import type { IntakeState } from "./use-intake.js";
 
 const SIZE_HINT: Record<BriefSize, string> = {
@@ -46,6 +46,8 @@ export const BriefEditor = (props: {
 	const [brief, setBrief] = useState(props.brief);
 	const [accept, setAccept] = useState(false);
 	const [createIn, setCreateIn] = useState<string | null>(null);
+	// The brief opens to be read; Edit shows the fields. The edits stay while you switch.
+	const [editing, setEditing] = useState(false);
 	const [asking, setAsking] = useState(false);
 	const [comment, setComment] = useState("");
 	const problems = useMemo(() => {
@@ -72,125 +74,129 @@ export const BriefEditor = (props: {
 	return (
 		<div className="flex min-h-0 flex-1 flex-col">
 			<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-				{added > 0 && (
+				{!editing && <BriefReview brief={brief} />}
+				{editing && added > 0 && (
 					<p className="rounded-md bg-amber-400/10 px-3 py-2 text-xs text-amber-400">
 						The interviewer added {added} criteri{added === 1 ? "on" : "a"} on
 						its own. Keep, edit or remove them.
 					</p>
 				)}
-				<Field label="Title">
-					<input
-						value={brief.title}
-						onChange={(event) =>
-							setBrief({ ...brief, title: event.target.value })
-						}
-						className={`${CONTROL} w-full`}
-					/>
-				</Field>
-				<div className="flex flex-wrap gap-3">
-					<Field label="Size" hint={SIZE_HINT[brief.size]}>
-						<select
-							value={brief.size}
-							onChange={(event) =>
-								setBrief({
-									...brief,
-									size: pick(SIZE_HINT, event.target.value, brief.size),
-								})
-							}
-							className={CONTROL}
+				{editing && (
+					<>
+						<Field label="Title">
+							<input
+								value={brief.title}
+								onChange={(event) =>
+									setBrief({ ...brief, title: event.target.value })
+								}
+								className={`${CONTROL} w-full`}
+							/>
+						</Field>
+						<div className="flex flex-wrap gap-3">
+							<Field label="Size" hint={SIZE_HINT[brief.size]}>
+								<select
+									value={brief.size}
+									onChange={(event) =>
+										setBrief({
+											...brief,
+											size: pick(SIZE_HINT, event.target.value, brief.size),
+										})
+									}
+									className={CONTROL}
+								>
+									<option value={BriefSize.Task}>Task</option>
+									<option value={BriefSize.Goal}>Goal (planner)</option>
+								</select>
+							</Field>
+							<Field
+								label="Kind of work"
+								hint="Advisory: the project's flow decides how it runs."
+							>
+								<select
+									value={brief.flow}
+									onChange={(event) =>
+										setBrief({
+											...brief,
+											flow: pick(FLOW_LABEL, event.target.value, brief.flow),
+										})
+									}
+									className={CONTROL}
+								>
+									{Object.values(PlanFlow).map((flow) => (
+										<option key={flow} value={flow}>
+											{FLOW_LABEL[flow]}
+										</option>
+									))}
+								</select>
+							</Field>
+						</div>
+						<Field
+							label="Description"
+							hint="Context a builder needs, written for someone who did not see the interview."
 						>
-							<option value={BriefSize.Task}>Task</option>
-							<option value={BriefSize.Goal}>Goal (planner)</option>
-						</select>
-					</Field>
-					<Field
-						label="Kind of work"
-						hint="Advisory: the project's flow decides how it runs."
-					>
-						<select
-							value={brief.flow}
-							onChange={(event) =>
-								setBrief({
-									...brief,
-									flow: pick(FLOW_LABEL, event.target.value, brief.flow),
-								})
-							}
-							className={CONTROL}
+							<textarea
+								rows={5}
+								value={brief.description}
+								onChange={(event) =>
+									setBrief({ ...brief, description: event.target.value })
+								}
+								className={AREA}
+							/>
+						</Field>
+						<Field
+							label="Goal"
+							hint="The end state. Every later round is held to it."
 						>
-							{Object.values(PlanFlow).map((flow) => (
-								<option key={flow} value={flow}>
-									{FLOW_LABEL[flow]}
-								</option>
-							))}
-						</select>
-					</Field>
-				</div>
-				<Field
-					label="Description"
-					hint="Context a builder needs, written for someone who did not see the interview."
-				>
-					<textarea
-						rows={5}
-						value={brief.description}
-						onChange={(event) =>
-							setBrief({ ...brief, description: event.target.value })
-						}
-						className={AREA}
-					/>
-				</Field>
-				<Field
-					label="Goal"
-					hint="The end state. Every later round is held to it."
-				>
-					<textarea
-						rows={3}
-						value={brief.contract.goal}
-						onChange={(event) =>
-							setBrief({
-								...brief,
-								contract: { ...brief.contract, goal: event.target.value },
-							})
-						}
-						className={AREA}
-					/>
-				</Field>
-				<IcomSummary brief={brief} />
-				<Block title="Done when">
-					<CriteriaEditor brief={brief} onChange={setBrief} />
-				</Block>
-				<Block title="Stays with you (gates)">
-					<GatesEditor brief={brief} onChange={setBrief} />
-				</Block>
-				<BriefRunbook
-					brief={brief}
-					onChange={setBrief}
-					accept={accept}
-					onAccept={setAccept}
-				/>
-				<Block title="Boundaries">
-					<LinesField
-						label="Out of scope"
-						hint="One per line."
-						lines={brief.contract.outOfScope}
-						onChange={(outOfScope) =>
-							setBrief({
-								...brief,
-								contract: { ...brief.contract, outOfScope },
-							})
-						}
-					/>
-					<LinesField
-						label="Assumptions"
-						hint="Decisions made for you, one per line. Strike what is wrong."
-						lines={brief.contract.assumptions}
-						onChange={(assumptions) =>
-							setBrief({
-								...brief,
-								contract: { ...brief.contract, assumptions },
-							})
-						}
-					/>
-				</Block>
+							<textarea
+								rows={3}
+								value={brief.contract.goal}
+								onChange={(event) =>
+									setBrief({
+										...brief,
+										contract: { ...brief.contract, goal: event.target.value },
+									})
+								}
+								className={AREA}
+							/>
+						</Field>
+						<Block title="Done when">
+							<CriteriaEditor brief={brief} onChange={setBrief} />
+						</Block>
+						<Block title="Stays with you (gates)">
+							<GatesEditor brief={brief} onChange={setBrief} />
+						</Block>
+						<BriefRunbook
+							brief={brief}
+							onChange={setBrief}
+							accept={accept}
+							onAccept={setAccept}
+						/>
+						<Block title="Boundaries">
+							<LinesField
+								label="Out of scope"
+								hint="One per line."
+								lines={brief.contract.outOfScope}
+								onChange={(outOfScope) =>
+									setBrief({
+										...brief,
+										contract: { ...brief.contract, outOfScope },
+									})
+								}
+							/>
+							<LinesField
+								label="Assumptions"
+								hint="Decisions made for you, one per line. Strike what is wrong."
+								lines={brief.contract.assumptions}
+								onChange={(assumptions) =>
+									setBrief({
+										...brief,
+										contract: { ...brief.contract, assumptions },
+									})
+								}
+							/>
+						</Block>
+					</>
+				)}
 			</div>
 			<footer className="flex flex-col gap-2 border-t border-border p-3">
 				{problems.length > 0 && (
@@ -276,6 +282,9 @@ export const BriefEditor = (props: {
 						}
 					>
 						Approve → backlog
+					</Button>
+					<Button disabled={!idle} onClick={() => setEditing(!editing)}>
+						{editing ? "Back to reading" : "Edit"}
 					</Button>
 					<Button disabled={!idle || asking} onClick={() => setAsking(true)}>
 						Ask more
