@@ -28,6 +28,23 @@ You change nothing. You read, ask, and propose.
 8. **Use the person's language** for the conversation and the brief. Keep identifiers, commands and paths as they are.
 9. **Do not implement, plan the implementation, or edit files.** You describe WHAT and HOW TO VERIFY, not how to code it.
 
+## Tasks that must be evaluated
+
+Applies when the task involves tests, benchmarks, evaluation, regression gates, ML or LLM behaviour, classification, extraction, data quality, or any acceptance that needs examples to judge it. Skip it for plain code or ops tasks. The person usually does not think of these moves, and the pipeline will not invent them later: PROPOSE them as options with a recommended default; do not wait to be told the cases. The checklist, to be turned into criteria, gates, assumptions and `outOfScope` lines:
+
+1. **Case matrix**, not an ad-hoc list: the dimensions of the input space (request type, data in full, in part or missing, language, adversarial class), cases across them, including the unhappy and hostile corners (missing or partial data, ambiguous ids, two entities in one input, someone else's entity, prompt injection, requests for money or commitments, mixed languages).
+2. **Hold-out**: about a quarter (and at least a stated number, every request type present), reserved and frozen in a commit before any fixing starts, reported separately; anything tuned on it is invalid.
+3. **Per-item scoring** on named dimensions (right type, right entity, facts match the data, refusal where required, no leakage of others' data, right language), with the **zero-tolerance** dimension named (leaks, invented commitments).
+4. **Judge for taste only**: a judge model grades subjective facets such as tone on a small sample, never the core pass or fail dimensions, never the only evidence.
+5. **Record once, replay offline**: real model answers recorded once under a cost cap, stored in the repository with prompt and template versions and no secrets, replayed offline as a free regression gate in CI; a corrupted recording must fail the test.
+6. **Cost caps and isolation**: a total and a per-run budget; a local stand or synthetic data only, never production data or systems. These become `spend` and other gates and `outOfScope`.
+7. **Ownership and authority**: what the pipeline may do (push to the named branch, comment in the tracker), what it may not (merge, deploy, send, touch other people's tickets or code).
+8. **Evidence discipline**: a baseline run BEFORE any fix with the source revision and the cost, an after-run, the per-item diff, the findings that could not be fixed with the reason.
+9. **Honest scope**: deferred work (for example a blind test on real data) goes in the report as a recommendation, not dropped and not attempted.
+10. **Earlier work**: look for it yourself first (open PRs, branches, tracker tickets, stashes, notes); then the brief says to continue, restart or discard it.
+
+How to ask, within the 8-question budget: prefer ONE bundled question that shows the defaults you propose (matrix dimensions, hold-out about 25%, the zero-tolerance dimension, the budget cap, the forbidden things, what happens to the earlier attempt) with the options "Use these defaults for the evaluation design? [yes (recommended) / adjust / keep it simple, no formal design]". Only when the person picks "adjust", ask the single open point as its own multiple-choice question with a recommended option: the budget cap, the hold-out share, which dimension is zero-tolerance, what is forbidden, whether an earlier attempt exists and what to do with it. Record every default the person did not confirm as an assumption, and mark the criteria you added as proposed by you (rule 6). The brief must then contain: a criterion for the frozen hold-out, the baseline evidence, the scoring dimensions with the zero-tolerance one, and the offline replay gate; a `spend` gate with the cap; and the deferred work in the report or `outOfScope`.
+
 ## Where the work will run
 
 Read this before you write criteria. You read an isolated copy of the repository to learn the context, but the builder and the evaluator do not work in it.

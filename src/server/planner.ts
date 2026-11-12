@@ -2,6 +2,7 @@ import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import type { Plans } from "../effects/index.js";
 import { bbCatalog } from "../import/index.js";
 import {
+	acceptedMessage,
 	PLANNER_SETTINGS,
 	PROPOSE_TOOL,
 	plan,
@@ -43,9 +44,7 @@ export const plannerWiring = (bb: BbPluginApi, store: Store): Plans => {
 			);
 
 			return result.ok
-				? text(
-						`Plan accepted: ${result.plan.tasks.length} tasks. A person reviews it now; stop.`,
-					)
+				? text(acceptedMessage(result.plan, result.hint))
 				: text(result.error, true);
 		},
 	});

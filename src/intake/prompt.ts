@@ -1,4 +1,9 @@
 import { PlanFlow } from "../plan/types.js";
+import {
+	EVAL_DESIGN,
+	EVAL_DESIGN_TITLE,
+	involvesEvaluation,
+} from "../prompt/eval-design.js";
 import { RUNBOOK_LIMIT } from "../settings/index.js";
 import { INTAKE_ASK_TOOL, INTAKE_PROPOSE_TOOL, INTAKE_SKILL } from "./types.js";
 
@@ -22,12 +27,18 @@ const runbookBlock = (runbook: string | null | undefined) =>
 		? `\n\n## Project runbook\n\nThe owner wrote this about running and verifying the project. Do not ask what it answers. Put in contract.runbook only what you learned that it does not already say; otherwise null.\n\n${runbook.trim().slice(0, RUNBOOK_LIMIT)}`
 		: "";
 
+// For a request about tests, benchmarks or evaluation (ADR 0064): the checklist, and the order to propose it.
+const evalBlock = (text: string) =>
+	involvesEvaluation(text)
+		? `\n\n## ${EVAL_DESIGN_TITLE}\n\nThis request is about checking something. Follow the section "Tasks that must be evaluated" of the skill: PROPOSE these moves as options with a recommended default (one bundled question is best, within the 8-question budget) instead of waiting for the person to think of them.\n\n${EVAL_DESIGN}`
+		: "";
+
 // The first message of an interview thread. The rules of the interview are the skill's; this names the
 // tools, the person's request and the few rules that must hold even if the skill is not loaded.
 export const intakePrompt = (input: PromptInput) =>
 	`You are the interviewer of a Gaffer intake for the project "${input.projectName}". Use the skill "${INTAKE_SKILL}" (load it first): it says how to interview and what the brief must contain.
 
-${where(input)} You change nothing: no file edits, no commits, no commands that write.${runbookBlock(input.runbook)}
+${where(input)} You change nothing: no file edits, no commits, no commands that write.${runbookBlock(input.runbook)}${evalBlock(input.text)}
 
 The person wrote:
 

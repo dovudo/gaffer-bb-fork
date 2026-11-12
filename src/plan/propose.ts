@@ -1,3 +1,4 @@
+import { evalHint } from "./eval-hint.js";
 import { type RecordStore, readRecord, updateRecord } from "./record.js";
 import { type Plan, PlanStatus } from "./types.js";
 import { validatePlan } from "./validate.js";
@@ -11,7 +12,10 @@ export type ProposeStore = RecordStore & {
 	) => { taskId: string; presetName: string } | undefined;
 };
 
-export type Proposed = { ok: true; plan: Plan } | { ok: false; error: string };
+// `hint` is a soft suggestion that rides with an accepted plan; it never refuses it.
+export type Proposed =
+	| { ok: true; plan: Plan; hint: string | null }
+	| { ok: false; error: string };
 
 // The planner's tool call. Only the thread the epic is waiting on may answer, and only while it is planning;
 // anything else (a spoofed thread, a stale round) is refused. A bad plan is refused with every problem listed,
@@ -50,5 +54,9 @@ export const proposePlan = (
 		draft: checked.plan,
 	}));
 
-	return { ok: true, plan: checked.plan };
+	return {
+		ok: true,
+		plan: checked.plan,
+		hint: evalHint(record.goal, record.notes, checked.plan),
+	};
 };
