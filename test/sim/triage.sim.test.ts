@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { triageTaskSources } from "../../src/board/triage-tasks.js";
 import { readContract } from "../../src/contract/index.js";
 import { briefInput } from "../../src/intake/fixtures.js";
 import {
@@ -711,5 +712,58 @@ describe("11. the run needs both models", () => {
 		expect(run?.phase).toBe("failed");
 		expect(run?.error).toContain("cheap model");
 		expect(h.spawnedCount()).toBe(0);
+	});
+});
+
+describe("12. which Gaffer tasks are looked at", () => {
+	it("takes stopped tasks outside the Working lane and leaves running, finished and thread-less ones", async () => {
+		const x = await waitWorld();
+
+		cleanup = () => x.w.cleanup();
+
+		const h = triageHarness(x.w);
+		const eligible = async () =>
+			(await triageTaskSources(x.w.boardPorts)).map((item) => item.key).sort();
+
+		// working with a live builder: not looked at
+		await x.click("start");
+		expect(x.w.stageOf(x.key)).toBe("working");
+		expect(await eligible()).toEqual([]);
+
+		// the evaluator says done: waiting on a person with the builder idle
+		x.verdicts.push(doneReport());
+		await x.built();
+		expect(await eligible()).toEqual([x.key]);
+
+		// a backlog task that never ran, and one that has only a reference session
+		const idle = x.w.task("never ran").key;
+		const referenced = x.w.task("only a reference").key;
+
+		x.w.attachReference(referenced);
+		await x.w.settle();
+		expect(await eligible()).toEqual([x.key]);
+
+		// a backlog task whose agent stopped, and one whose agent still works
+		const stopped = await stoppedTask(x.w, "stopped");
+		const live = await stoppedTask(x.w, "live");
+
+		x.w.store.setLiveStatus(live.threadId, LiveStatus.Working);
+		expect(await eligible()).toEqual([x.key, stopped.key].sort());
+		expect([idle, referenced]).not.toContain(stopped.key);
+
+		// bb says the builder thread is active again: the task is counted as running, not checked
+		const builder = x.w.threadsOf(x.key)[0]?.threadId ?? "";
+
+		x.w.fake.infos.set(builder, { status: "active", deleted: false });
+
+		const preview = await h.service.preview();
+
+		expect(preview.running).toBe(1);
+		expect(preview.inGaffer).toBe(1);
+
+		// done: closed work is not looked at
+		x.w.fake.infos.set(builder, { status: "idle", deleted: false });
+		await x.w.act(x.key, "accept");
+		expect(await eligible()).toEqual([stopped.key]);
 	});
 });
