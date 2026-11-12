@@ -29,13 +29,13 @@ import { engineHost } from "./engine-host.js";
 import { engineRef } from "./engine-ref.js";
 import { evaluatorWiring } from "./evaluator.js";
 import { registerEvents } from "./events.js";
-import { importWiring } from "./imports.js";
 import { intakeWiring } from "./intake.js";
 import { pluginObserver } from "./observer.js";
 import { plannerWiring } from "./planner.js";
 import { healthOf } from "./project-health.js";
 import { PASS_INTERVAL_MS, registerService } from "./service.js";
 import { sourceHostsOf, sourcePathOf } from "./source-path.js";
+import { triageWiring } from "./triage.js";
 
 const sleepFor = (ms: number) =>
 	new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -143,13 +143,14 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			),
 	};
 
-	boardPorts.imports = importWiring(
+	boardPorts.triage = triageWiring(
 		bb,
 		store,
 		threads,
 		boardPorts,
 		path.join(path.dirname(db.name), "import-analyst"),
 		settings,
+		bbSend(bb.sdk.plugins),
 	);
 	boardPorts.intake = intakeWiring(bb, store, threads, boardPorts);
 	void boardPorts.intake
