@@ -12,6 +12,7 @@ const STOP_TITLES: [RegExp[], string][] = [
 	[[/attempts failed/], "Every attempt failed"],
 	[[/asked for changes \d+ times/], "Too many change requests"],
 	[[/^verify failed after rebasing/], "Checks failed after updating from main"],
+	[[/^verify failed/], "The project's checks failed"],
 	[[/^push to/], "Push to main was rejected"],
 	[[/branch moved after review/], "The branch changed after your review"],
 ];
@@ -24,6 +25,11 @@ export const explainStop = (stored: string) => {
 
 	return { title: found?.[1] ?? "Gaffer stopped and needs you", body };
 };
+
+// The reason as the banner's paragraphs: its "; "-joined parts, or the whole text when it carries several
+// lines (a check's output in a code block must stay in one piece).
+export const reasonParts = (body: string): string[] =>
+	body.includes("\n") ? [body] : body.split("; ");
 
 export const showsConflictActions = (
 	ledger: { conflictStop?: number | null } | null | undefined,

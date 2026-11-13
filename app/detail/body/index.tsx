@@ -3,10 +3,11 @@
 // and one activity feed of comments and events.
 import {
 	type BoardLayout,
+	Column,
 	DragRule,
 	type TaskDetail,
 } from "../../../src/board/ui.js";
-import { buildFeed } from "../../../src/ui/index.js";
+import { buildFeed, kanbanColumnOf } from "../../../src/ui/index.js";
 import { type Approval, TaskPrefixesContext } from "../../shared/index.js";
 import { ActivityFeed, CommentForm } from "../comments/index.js";
 import { ContractSection } from "../contract/index.js";
@@ -58,7 +59,12 @@ export const DetailBody = (props: {
 			{detail.thread && <ThreadSection thread={detail.thread} />}
 			{detail.tokenUsage && <TokensSection usage={detail.tokenUsage} />}
 			<StepsSection taskKey={task.key} />
-			{reviewPacket && <PacketSections packet={reviewPacket} />}
+			{reviewPacket && (
+				<PacketSections
+					packet={reviewPacket}
+					open={kanbanColumnOf(detail) === Column.Review}
+				/>
+			)}
 			<Section title="Activity">
 				<ActivityFeed items={feed} />
 			</Section>

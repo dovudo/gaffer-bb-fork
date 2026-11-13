@@ -22,7 +22,11 @@ export * from "./cycle-stop.js";
 export * from "./draft-poll.js";
 export { dropRefusal } from "./drop-refusal.js";
 export { effectErrorLine } from "./effect-error.js";
-export { explainStop, showsConflictActions } from "./explain.js";
+export {
+	explainStop,
+	reasonParts,
+	showsConflictActions,
+} from "./explain.js";
 export { FaceTone } from "./face-tone.js";
 export { buildFeed, type FeedInput } from "./feed.js";
 export { isFiltered, labelsOf, newestFirst } from "./filter-rows.js";
@@ -49,10 +53,12 @@ export * from "./layout-group.js";
 export * from "./layout-page.js";
 export { moveRefusalIn } from "./layout-refusal.js";
 export { type LinkView, linkView } from "./link-view.js";
+export * from "./long-text.js";
 export { parseMarkdown } from "./markdown.js";
 export { parseInline } from "./markdown-inline.js";
 export * from "./methods.js";
 export * from "./needs-you.js";
+export * from "./now-line.js";
 export { prChipText, prStateText, stageCaption } from "./pr-text.js";
 export { PRIORITIES } from "./priorities.js";
 export * from "./project-chips.js";

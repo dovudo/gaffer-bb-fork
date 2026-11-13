@@ -37,10 +37,14 @@ describe("failureOf", () => {
 			{ name: "convex", ok: false, output },
 		]);
 
-		expect(failure).toMatch(/^convex:\n/);
+		expect(failure).toMatch(/^convex:\n```\n/);
+		expect(failure).toMatch(/\n```$/);
 		expect(failure).toContain(" FAIL  tests/a.test.ts\nTest Files  1 failed");
 		expect(failure).not.toContain(ESC);
 		expect(failure?.length).toBeLessThan(1600);
 		expect(failureOf([{ name: "lint", ok: true, output: "" }])).toBeNull();
+		expect(failureOf([{ name: "lint", ok: false, output: "1 failed\n" }])).toBe(
+			"lint: 1 failed",
+		);
 	});
 });

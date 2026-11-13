@@ -19,6 +19,7 @@ import {
 import { FlowActions } from "../body/flow-actions.js";
 import { useTaskActions } from "../task-actions/index.js";
 import { LabelEditor } from "./labels.js";
+import { NowBanner } from "./now.js";
 import { PriorityPicker } from "./priority-picker.js";
 import { StatusPicker } from "./status-picker.js";
 import { EditableTitle } from "./title.js";
@@ -53,6 +54,7 @@ export const TaskHeader = (props: {
 					locked={locked}
 					onSave={(title) => actions.update({ title })}
 				/>
+				<NowBanner detail={props.detail} layout={props.layout} />
 				<div className="flex flex-wrap items-center gap-1.5">
 					{tracker && (
 						<ProjectChip

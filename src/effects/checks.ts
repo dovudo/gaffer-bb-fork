@@ -61,9 +61,10 @@ export const buildReview = (
 
 // How much of a failed check's output a comment, the stop reason and the builder's retry prompt carry.
 const FAILURE_TAIL = 1500;
+const FENCE = "```";
 
-// The first failed check: its name, then the last whole lines of its output without terminal escapes (on
-// their own lines when there are several).
+// The first failed check: its name, then the last whole lines of its output without terminal escapes; several
+// lines go in a code block, so every Markdown view (comment, stop reason) keeps them as lines.
 export const failureOf = (verify: VerifyResult[]) => {
 	const failed = verify.find((result) => !result.ok);
 
@@ -73,5 +74,7 @@ export const failureOf = (verify: VerifyResult[]) => {
 
 	const tail = tailLines(plainOutput(failed.output), FAILURE_TAIL);
 
-	return `${failed.name}:${tail.includes("\n") ? "\n" : " "}${tail}`;
+	return tail.includes("\n")
+		? `${failed.name}:\n${FENCE}\n${tail.replaceAll(FENCE, "~~~")}\n${FENCE}`
+		: `${failed.name}: ${tail}`;
 };

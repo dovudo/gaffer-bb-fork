@@ -1,5 +1,5 @@
 // The Needs-human banner: why gaffer stopped, and the fixes as buttons.
-import { explainStop } from "../../../src/ui/index.js";
+import { explainStop, reasonParts } from "../../../src/ui/index.js";
 import { MarkdownBody, StatusIcon, ThreadLink } from "../../shared/index.js";
 import { BannerButtons } from "./buttons.js";
 import { Explanation } from "./explanation.js";
@@ -28,7 +28,7 @@ export const NeedsHumanBanner = (
 			</div>
 			{stop ? (
 				<div className="space-y-1">
-					{stop.body.split("; ").map((line) => (
+					{reasonParts(stop.body).map((line) => (
 						<MarkdownBody key={line} source={line} />
 					))}
 				</div>

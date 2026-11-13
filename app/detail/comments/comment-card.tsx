@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { isLongText } from "../../../src/ui/index.js";
 import {
 	Avatar,
 	MarkdownBody,
@@ -22,6 +24,43 @@ const Author = (props: { comment: Comment }) => {
 	);
 };
 
+// A long comment (an agent's report, a check's output) starts cut to a few lines; the whole text is one
+// click away, and the agent's own thread a second one.
+const Body = (props: { comment: Comment }) => {
+	const { comment } = props;
+	const long = isLongText(comment.body);
+	const [open, setOpen] = useState(false);
+
+	if (!long) {
+		return <MarkdownBody source={comment.body} />;
+	}
+
+	return (
+		<div>
+			<div className={open ? "" : "relative max-h-40 overflow-hidden"}>
+				<MarkdownBody source={comment.body} />
+				{!open && (
+					<div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-background to-transparent" />
+				)}
+			</div>
+			<div className="mt-1 flex flex-wrap items-center gap-x-3 text-[11px]">
+				<button
+					type="button"
+					className="text-muted-foreground hover:text-foreground"
+					onClick={() => setOpen(!open)}
+				>
+					{open ? "Show less" : "Show all"}
+				</button>
+				{comment.actor === "agent" && comment.threadId && (
+					<ThreadLink threadId={comment.threadId}>
+						Read in the thread
+					</ThreadLink>
+				)}
+			</div>
+		</div>
+	);
+};
+
 export const CommentCard = (props: { comment: Comment }) => {
 	const { comment } = props;
 
@@ -36,7 +75,7 @@ export const CommentCard = (props: { comment: Comment }) => {
 					<RelativeTime at={comment.createdAt} />
 				</span>
 			</div>
-			<MarkdownBody source={comment.body} />
+			<Body comment={comment} />
 		</div>
 	);
 };
