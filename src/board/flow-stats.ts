@@ -13,7 +13,10 @@ const CANDIDATES: readonly LaneId[] = [
 	LaneId.NeedsYou,
 	LaneId.Start,
 	LaneId.Waiting,
+	LaneId.Pr,
+	LaneId.Checking,
 	LaneId.Working,
+	LaneId.Planning,
 ];
 
 const mean = (values: readonly number[]) =>

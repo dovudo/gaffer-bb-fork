@@ -41,6 +41,8 @@ describe("groupByLane", () => {
 			"Backlog",
 			"To start",
 			"Working",
+			"Checking",
+			"PR / merge",
 			"Needs you",
 			"Done",
 			"Canceled",
@@ -84,15 +86,18 @@ describe("groupByLane", () => {
 		expect(needs(mergeLayouts([ops, plain]))).toEqual(["check", "needs_human"]);
 	});
 
-	it("hides Waiting and Goals while empty on the board, and empty lanes in the list", () => {
+	it("hides Planning, Waiting and Goals while empty on the board, and empty lanes in the list", () => {
 		const layout = layoutOf(flows["claude-sol.v8"] ?? KANBAN_SPEC);
 		const empty = groupByLane(layout, []);
 
 		expect(idsOf(empty)).toContain("waiting");
+		expect(idsOf(empty)).toContain("planning");
 		expect(idsOf(boardLanes(empty))).toEqual([
 			"backlog",
 			"start",
 			"working",
+			"checking",
+			"pr",
 			"needsYou",
 			"done",
 			"canceled",

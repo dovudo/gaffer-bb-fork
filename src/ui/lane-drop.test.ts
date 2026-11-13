@@ -66,6 +66,18 @@ describe("laneMoveIn", () => {
 	});
 });
 
+describe("lanes gaffer drives", () => {
+	it("take no drop: Checking and PR / merge refuse a card an action would send there", () => {
+		expect(
+			laneMoveIn(layout, lane("checking"), "todo", row("verifying")),
+		).toBeNull();
+		expect(laneMoveIn(layout, lane("pr"), "review", row("merging"))).toBeNull();
+		expect(
+			laneRefusalIn(layout, groups, lane("checking"), "todo", row("verifying")),
+		).toContain("Checking is driven by gaffer");
+	});
+});
+
 describe("laneRefusalIn", () => {
 	it("is silent for an accepted drop and for the card's own lane", () => {
 		expect(

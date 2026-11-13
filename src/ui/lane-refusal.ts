@@ -1,6 +1,6 @@
 import { type BoardLayout, DragRule, Stage } from "../board/ui.js";
 import { laneMoveIn, takerCount } from "./lane-drop.js";
-import { LaneId } from "./lane-table.js";
+import { DRIVEN_BY_GAFFER, LaneId } from "./lane-table.js";
 import { dragIn } from "./layout.js";
 import { moveRefusalIn } from "./layout-refusal.js";
 import type { LaneGroup } from "./types-lanes.js";
@@ -30,7 +30,7 @@ const instead = (
 // Why a drop on a lane is refused, over a shownLayout result; null when it moves the task, the card's own
 // lane, or a stop column (as moveRefusalIn). A locked `from` keeps moveRefusalIn's text; several taker
 // stages ask for the card's own buttons; no taker: the done and needs-human texts, else `<lane> is driven
-// by gaffer` (Working) or `does not accept this task`, each naming the lanes that take it.
+// by gaffer` (a lane gaffer drives) or `does not accept this task`, each naming the lanes that take it.
 export const laneRefusalIn = (
 	layout: BoardLayout,
 	groups: readonly LaneGroup[],
@@ -61,10 +61,9 @@ export const laneRefusalIn = (
 		return "Gaffer flags tasks that need a person; you cannot drop one here.";
 	}
 
-	const why =
-		group.id === LaneId.Working
-			? "is driven by gaffer"
-			: "does not accept this task";
+	const why = DRIVEN_BY_GAFFER.has(group.id)
+		? "is driven by gaffer"
+		: "does not accept this task";
 
 	return `${group.title} ${why}; ${instead(layout, groups, from, row)}`;
 };

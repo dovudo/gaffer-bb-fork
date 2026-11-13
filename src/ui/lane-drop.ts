@@ -1,5 +1,5 @@
 import type { BoardLayout } from "../board/ui.js";
-import { LaneId } from "./lane-table.js";
+import { DRIVEN_BY_GAFFER } from "./lane-table.js";
 import { humanMoveIn } from "./layout-drop.js";
 import type { LaneGroup } from "./types-lanes.js";
 import type { DropRow } from "./types-layout.js";
@@ -8,22 +8,22 @@ const isIn = (group: LaneGroup, stage: string) =>
 	group.columns.some((column) => column.stage === stage);
 
 // The stages of the lane that take the dragged task, by humanMoveIn per stage (the same rules a column drop
-// had). The card's own lane takes nothing: its panel offers the moves between its stages. Working takes
-// nothing: gaffer drives it.
+// had). The card's own lane takes nothing: its panel offers the moves between its stages. The lanes gaffer
+// drives (Planning, Working, Checking, PR / merge) take nothing.
 const takers = (
 	layout: BoardLayout,
 	group: LaneGroup,
 	from: string,
 	row: DropRow,
 ): string[] =>
-	group.id === LaneId.Working || isIn(group, from)
+	DRIVEN_BY_GAFFER.has(group.id) || isIn(group, from)
 		? []
 		: group.columns
 				.filter((column) => humanMoveIn(layout, from, column.stage, row))
 				.map((column) => column.stage);
 
 // Where a drop on the lane moves the task: its only taker stage; null when none or several stages take it,
-// and always for Working and the card's own lane.
+// and always for a lane gaffer drives and the card's own lane.
 export const laneMoveIn = (
 	layout: BoardLayout,
 	group: LaneGroup,

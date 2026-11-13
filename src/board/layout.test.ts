@@ -46,7 +46,7 @@ describe("layoutOf", () => {
 				icon: "git-merge",
 				drag: DragRule.Locked,
 				drop: false,
-				role: ColumnRole.Machine,
+				role: ColumnRole.Pr,
 			},
 		]);
 	});

@@ -20,9 +20,9 @@ describe("columnRoleOf", () => {
 			todo: ColumnRole.Queue,
 			claiming: ColumnRole.Machine,
 			building: ColumnRole.Machine,
-			verifying: ColumnRole.Machine,
+			verifying: ColumnRole.Checking,
 			review: ColumnRole.Attention,
-			merging: ColumnRole.Machine,
+			merging: ColumnRole.Pr,
 			needs_human: ColumnRole.Attention,
 			done: ColumnRole.TerminalDone,
 			canceled: ColumnRole.TerminalCanceled,
@@ -35,7 +35,7 @@ describe("columnRoleOf", () => {
 			todo: ColumnRole.Queue,
 			preparing: ColumnRole.Machine,
 			working: ColumnRole.Machine,
-			evaluating: ColumnRole.Machine,
+			evaluating: ColumnRole.Checking,
 			waiting: ColumnRole.Waiting,
 			check: ColumnRole.Attention,
 			needs_human: ColumnRole.Attention,
@@ -44,18 +44,36 @@ describe("columnRoleOf", () => {
 		});
 	});
 
-	it("reads claude-sol.v8: plan_review and pr_open are attention, epic is a goal", () => {
+	it("reads claude-sol.v8: plan_review is attention, the pull request stages deliver, epic is a goal", () => {
 		const roles = rolesOfFlow(flows["claude-sol.v8"] ?? KANBAN_SPEC);
 
 		expect(roles.plan_review).toBe(ColumnRole.Attention);
-		expect(roles.pr_open).toBe(ColumnRole.Attention);
 		expect(roles.review).toBe(ColumnRole.Attention);
 		expect(roles.epic).toBe(ColumnRole.Goal);
 		expect(roles.waiting).toBe(ColumnRole.Waiting);
-		expect(roles.approval).toBe(ColumnRole.Machine);
-		expect(roles.pr_opening).toBe(ColumnRole.Machine);
-		expect(roles.planning).toBe(ColumnRole.Machine);
-		expect(roles.ai_review).toBe(ColumnRole.Machine);
+		expect(roles.claiming).toBe(ColumnRole.Machine);
+		expect(roles.building).toBe(ColumnRole.Machine);
+		expect(roles.planning).toBe(ColumnRole.Planning);
+		expect(roles.verifying).toBe(ColumnRole.Checking);
+		expect(roles.ai_review).toBe(ColumnRole.Checking);
+		expect(roles.evaluating).toBe(ColumnRole.Checking);
+		expect(roles.approval).toBe(ColumnRole.Checking);
+		expect(roles.pr_opening).toBe(ColumnRole.Pr);
+		expect(roles.pr_open).toBe(ColumnRole.Pr);
+		expect(roles.merging).toBe(ColumnRole.Pr);
+	});
+
+	it("keeps a pull request stage the spec marks for a person under attention", () => {
+		const v8 = flows["claude-sol.v8"] ?? KANBAN_SPEC;
+		const marked = {
+			...v8,
+			stages: {
+				...v8.stages,
+				pr_open: { ...(v8.stages.pr_open ?? { actions: [] }), attention: true },
+			},
+		};
+
+		expect(columnRoleOf(marked, "pr_open")).toBe(ColumnRole.Attention);
 	});
 
 	it("does not read a role from a stage name: a renamed stage keeps it", () => {

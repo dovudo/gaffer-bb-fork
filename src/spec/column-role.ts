@@ -3,7 +3,14 @@
 export enum ColumnRole {
 	Backlog = "backlog",
 	Queue = "queue",
+	// The planner splits a goal into tasks.
+	Planning = "planning",
+	// Gaffer builds: claim, working directory, builder rounds, and every stage nothing else names.
 	Machine = "machine",
+	// Gaffer checks the work: the project's checks, the AI review, the evaluator, the approval gate.
+	Checking = "checking",
+	// The work is on its way into the base branch: a pull request is opened or open, or the merge runs.
+	Pr = "pr",
 	Waiting = "waiting",
 	Attention = "attention",
 	Goal = "goal",

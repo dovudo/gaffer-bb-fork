@@ -35,7 +35,7 @@ export const FROZEN_COLUMNS = [
 		"flask-conical",
 		DragRule.Stop,
 		false,
-		ColumnRole.Machine,
+		ColumnRole.Checking,
 	],
 	[
 		StageName.Review,
@@ -51,7 +51,7 @@ export const FROZEN_COLUMNS = [
 		"git-merge",
 		DragRule.Locked,
 		false,
-		ColumnRole.Machine,
+		ColumnRole.Pr,
 	],
 	[
 		StageName.NeedsHuman,

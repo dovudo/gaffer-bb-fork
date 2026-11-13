@@ -22,7 +22,10 @@ describe("all projects lanes from the real flows", () => {
 		expect(lanes.map((lane) => [lane.id, lane.title])).toEqual([
 			["backlog", "Backlog"],
 			["start", "To start"],
+			["planning", "Planning"],
 			["working", "Working"],
+			["checking", "Checking"],
+			["pr", "PR / merge"],
 			["waiting", "Waiting"],
 			["needsYou", "Needs you"],
 			["goals", "Goals"],
@@ -45,36 +48,38 @@ describe("all projects lanes from the real flows", () => {
 		);
 	});
 
-	it("holds every attention stage under Needs you and every machine stage under Working", () => {
+	it("holds every attention stage under Needs you and splits the machine stages by what gaffer does", () => {
 		expect(stagesOf("needsYou")).toEqual([
 			"check",
 			"needs_human",
 			"plan_review",
-			"pr_open",
 			"review",
 		]);
+		expect(stagesOf("planning")).toEqual(["planning"]);
 		expect(stagesOf("working")).toEqual([
-			"ai_review",
-			"approval",
 			"building",
 			"claiming",
-			"evaluating",
-			"merging",
-			"planning",
-			"pr_opening",
 			"preparing",
-			"verifying",
 			"working",
 		]);
+		expect(stagesOf("checking")).toEqual([
+			"ai_review",
+			"approval",
+			"evaluating",
+			"verifying",
+		]);
+		expect(stagesOf("pr")).toEqual(["merging", "pr_open", "pr_opening"]);
 		expect(stagesOf("waiting")).toEqual(["waiting"]);
 		expect(stagesOf("goals")).toEqual(["epic"]);
 	});
 
-	it("draws six lanes on an empty board, without Waiting and Goals", () => {
+	it("draws eight lanes on an empty board, without Planning, Waiting and Goals", () => {
 		expect(boardLanes(lanes).map((lane) => lane.id)).toEqual([
 			"backlog",
 			"start",
 			"working",
+			"checking",
+			"pr",
 			"needsYou",
 			"done",
 			"canceled",

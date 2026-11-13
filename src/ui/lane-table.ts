@@ -4,7 +4,10 @@ import { ColumnRole } from "../spec/column-role.js";
 export enum LaneId {
 	Backlog = "backlog",
 	Start = "start",
+	Planning = "planning",
 	Working = "working",
+	Checking = "checking",
+	Pr = "pr",
 	Waiting = "waiting",
 	NeedsYou = "needsYou",
 	Goals = "goals",
@@ -32,10 +35,28 @@ export const LANES: readonly {
 		role: ColumnRole.Queue,
 	},
 	{
+		id: LaneId.Planning,
+		title: "Planning",
+		icon: "list-tree",
+		role: ColumnRole.Planning,
+	},
+	{
 		id: LaneId.Working,
 		title: "Working",
 		icon: "hammer",
 		role: ColumnRole.Machine,
+	},
+	{
+		id: LaneId.Checking,
+		title: "Checking",
+		icon: "flask-conical",
+		role: ColumnRole.Checking,
+	},
+	{
+		id: LaneId.Pr,
+		title: "PR / merge",
+		icon: "git-pull-request",
+		role: ColumnRole.Pr,
 	},
 	{
 		id: LaneId.Waiting,
@@ -66,8 +87,18 @@ export const LANES: readonly {
 
 // Lanes that are not drawn while they hold no card.
 export const HIDDEN_WHEN_EMPTY: ReadonlySet<LaneId> = new Set([
+	LaneId.Planning,
 	LaneId.Waiting,
 	LaneId.Goals,
+]);
+
+// Lanes gaffer alone moves cards into and between: a drop on one is refused, and an empty one starts
+// collapsed.
+export const DRIVEN_BY_GAFFER: ReadonlySet<LaneId> = new Set([
+	LaneId.Planning,
+	LaneId.Working,
+	LaneId.Checking,
+	LaneId.Pr,
 ]);
 
 // The lane that holds stages of a role (ADR 0060); the one place the role to lane mapping lives.

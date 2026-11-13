@@ -25,9 +25,45 @@ const wakes = (spec: FlowSpec, stageId: string) =>
 		(action) => blockOf(spec, action) === BlockKind.Wake,
 	) === true;
 
+const onEnterBlock = (spec: FlowSpec, stageId: string) => {
+	const onEnter = hasStage(spec, stageId)
+		? spec.stages[stageId]?.onEnter
+		: undefined;
+
+	return onEnter === undefined ? undefined : blockOf(spec, onEnter);
+};
+
+const CHECKING_BLOCKS: ReadonlySet<string> = new Set([
+	BlockKind.Verify,
+	BlockKind.AiReview,
+	BlockKind.Evaluate,
+	BlockKind.ApprovalGate,
+]);
+
+const DELIVERY_BLOCKS: ReadonlySet<string> = new Set([
+	BlockKind.OpenPr,
+	BlockKind.Merge,
+]);
+
+// The stage delivers the work: it opens the pull request or merges on entry, or it holds an open pull
+// request (a CheckPr action). A stage the spec itself marks `attention: true` stays a person's stage.
+const delivers = (spec: FlowSpec, stageId: string) => {
+	if (!hasStage(spec, stageId) || spec.stages[stageId]?.attention === true) {
+		return false;
+	}
+
+	return (
+		DELIVERY_BLOCKS.has(onEnterBlock(spec, stageId) ?? "") ||
+		spec.stages[stageId]?.actions.some(
+			(action) => blockOf(spec, action) === BlockKind.CheckPr,
+		) === true
+	);
+};
+
 // The core's own fixed stage ids first (backlog, todo, done, canceled: the engine moves tasks by them), then
-// by what the spec says: a goal stage (target of a plan approval), a person is expected (rolesOf), a wake
-// action (the stage waits for a time). Every other stage, known or not, is machine: gaffer works there.
+// by what the spec says: a goal stage (target of a plan approval), a delivery stage (pull request or merge),
+// a person is expected (rolesOf), a wake action (the stage waits for a time), the planner or a check runs on
+// entry. Every other stage, known or not, is machine: gaffer builds there.
 export const columnRoleOf = (spec: FlowSpec, stageId: string): ColumnRole => {
 	const fixed = new Map<string, ColumnRole>([
 		[StageName.Backlog, ColumnRole.Backlog],
@@ -44,6 +80,10 @@ export const columnRoleOf = (spec: FlowSpec, stageId: string): ColumnRole => {
 		return ColumnRole.Goal;
 	}
 
+	if (delivers(spec, stageId)) {
+		return ColumnRole.Pr;
+	}
+
 	if (rolesOf(spec, stageId).attention) {
 		return ColumnRole.Attention;
 	}
@@ -52,5 +92,11 @@ export const columnRoleOf = (spec: FlowSpec, stageId: string): ColumnRole => {
 		return ColumnRole.Waiting;
 	}
 
-	return ColumnRole.Machine;
+	const entry = onEnterBlock(spec, stageId) ?? "";
+
+	if (entry === BlockKind.Plan) {
+		return ColumnRole.Planning;
+	}
+
+	return CHECKING_BLOCKS.has(entry) ? ColumnRole.Checking : ColumnRole.Machine;
 };

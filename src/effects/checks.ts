@@ -1,5 +1,6 @@
 import type { Review, VerifyResult } from "../flow/index.js";
 import type { VerifyCommand } from "../settings/index.js";
+import { plainOutput, tailLines } from "./plain-output.js";
 import type { Ports } from "./ports.js";
 import type { Run } from "./say.js";
 
@@ -17,7 +18,11 @@ export const runChecks = async (
 			ports.git.run(check.run, cwd, signal),
 		);
 
-		results.push({ name: check.name, ok: result.ok, output: result.output });
+		results.push({
+			name: check.name,
+			ok: result.ok,
+			output: plainOutput(result.output),
+		});
 	}
 
 	return results;
@@ -54,8 +59,19 @@ export const buildReview = (
 		verify,
 	}));
 
+// How much of a failed check's output a comment, the stop reason and the builder's retry prompt carry.
+const FAILURE_TAIL = 1500;
+
+// The first failed check: its name, then the last whole lines of its output without terminal escapes (on
+// their own lines when there are several).
 export const failureOf = (verify: VerifyResult[]) => {
 	const failed = verify.find((result) => !result.ok);
 
-	return failed ? `${failed.name}: ${failed.output.trim().slice(-500)}` : null;
+	if (!failed) {
+		return null;
+	}
+
+	const tail = tailLines(plainOutput(failed.output), FAILURE_TAIL);
+
+	return `${failed.name}:${tail.includes("\n") ? "\n" : " "}${tail}`;
 };
