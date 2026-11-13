@@ -7,15 +7,30 @@ const IDENTITY_ARGS =
 	"'-c' 'user.name=Gaffer' '-c' 'user.email=gaffer@localhost'";
 
 describe("rebaseOnto", () => {
-	it("succeeds without touching the conflict list", async () => {
+	const NOT_CONTAINED = { "'--is-ancestor'": { ok: false } };
+
+	it("rebases a branch that does not contain base, without touching the conflict list", async () => {
+		const { exec, commands } = fakeExec(NOT_CONTAINED);
+
+		expect(await rebaseOnto(exec, "/wt", "main")).toEqual({ ok: true });
+		expect(commands).toEqual([
+			"git 'merge-base' '--is-ancestor' 'main' 'HEAD'",
+			`git ${IDENTITY_ARGS} 'rebase' 'main'`,
+		]);
+	});
+
+	it("leaves a branch that already contains base untouched", async () => {
 		const { exec, commands } = fakeExec();
 
 		expect(await rebaseOnto(exec, "/wt", "main")).toEqual({ ok: true });
-		expect(commands).toEqual([`git ${IDENTITY_ARGS} 'rebase' 'main'`]);
+		expect(commands).toEqual([
+			"git 'merge-base' '--is-ancestor' 'main' 'HEAD'",
+		]);
 	});
 
 	it("lists conflicting files, then aborts", async () => {
 		const { exec, commands } = fakeExec({
+			...NOT_CONTAINED,
 			"'rebase' 'main'": { ok: false, output: "CONFLICT" },
 			"--diff-filter=U": { output: "a.txt\n b.txt \n" },
 		});

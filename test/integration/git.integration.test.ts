@@ -99,6 +99,36 @@ describe("merge and revert", () => {
 		expect(sh(repo, "ls-files")).not.toContain("b.txt");
 	});
 
+	it("leaves a branch that already contains base as it is, merges included", async () => {
+		const wt = path.join(root, "wt");
+		await ensureWorktree(realExec, repo, wt, "gaffer/t", "main");
+		// The remote base moves on with a merge and a change both sides touch.
+		sh(repo, "checkout", "-q", "-b", "side");
+		commitFile(repo, "a.txt", "side\n");
+		sh(repo, "checkout", "-q", "main");
+		commitFile(repo, "a.txt", "main\n");
+		sh(repo, "branch", "upstream", "main");
+		sh(repo, "checkout", "-q", "upstream");
+		try {
+			sh(repo, "merge", "-q", "side");
+		} catch {
+			writeFileSync(path.join(repo, "a.txt"), "merged\n");
+			sh(repo, "add", "-A");
+			sh(repo, "commit", "-q", "-m", "merge side");
+		}
+		sh(repo, "checkout", "-q", "main");
+		sh(repo, "reset", "-q", "--hard", "HEAD~1");
+		// The builder took the moved base in and added its work.
+		sh(wt, "merge", "-q", "--ff-only", "upstream");
+		commitFile(wt, "b.txt", "b\n");
+		const head = sh(wt, "rev-parse", "HEAD");
+
+		expect(await rebaseOnto(realExec, wt, "main")).toEqual({ ok: true });
+		expect(sh(wt, "rev-parse", "HEAD")).toBe(head);
+		expect((await fastForward(realExec, repo, "gaffer/t")).ok).toBe(true);
+		expect(sh(repo, "rev-parse", "main")).toBe(head);
+	});
+
 	it("aborts a conflicting rebase and names the files", async () => {
 		const wt = path.join(root, "wt");
 		await ensureWorktree(realExec, repo, wt, "gaffer/t", "main");
