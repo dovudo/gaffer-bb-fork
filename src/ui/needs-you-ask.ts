@@ -8,6 +8,8 @@ export enum AskKind {
 	Question = "question",
 	// The project's checks kept failing.
 	Checks = "checks",
+	// The AI reviewer still finds problems after its last round.
+	Findings = "findings",
 	// The base branch changed and the merge conflicts.
 	Conflict = "conflict",
 	// The evaluator loop stopped: no progress, out of scope, rounds or budget used up.
@@ -119,6 +121,20 @@ export const needsYouAsk = (input: {
 			why: "An agent needs your answer to go on.",
 			primary: [],
 			answer: canAnswer,
+		};
+	}
+
+	if (/^AI review: blocking findings remain/i.test(reason)) {
+		return {
+			kind: AskKind.Findings,
+			ask: "The AI reviewer still finds problems after its last round. Send the agent back to fix them?",
+			why: reason
+				.replace(/^AI review: blocking findings remain after [^:]*:\s*/i, "")
+				.split(" | ")
+				.map((finding) => `• ${finding}`)
+				.join("\n"),
+			primary: offered(["rebuild", "toReview"], actions),
+			answer: false,
 		};
 	}
 

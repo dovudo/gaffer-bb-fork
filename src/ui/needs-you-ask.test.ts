@@ -74,6 +74,20 @@ describe("needsYouAsk", () => {
 		).toEqual([]);
 	});
 
+	it("lists the AI reviewer's remaining findings and offers another round", () => {
+		expect(
+			ask(
+				"AI review: blocking findings remain after 2 of 2 rounds: a.ts:1 — wrong total. | b.ts:2 — invented date.",
+			),
+		).toEqual({
+			kind: AskKind.Findings,
+			ask: "The AI reviewer still finds problems after its last round. Send the agent back to fix them?",
+			why: "• a.ts:1 — wrong total.\n• b.ts:2 — invented date.",
+			primary: ["rebuild", "toReview"],
+			answer: false,
+		});
+	});
+
 	it("names a conflict and falls back to a plain stop", () => {
 		expect(ask("merge conflict in: package.json").kind).toBe(AskKind.Conflict);
 		expect(ask("anything", ALL, true).kind).toBe(AskKind.Conflict);

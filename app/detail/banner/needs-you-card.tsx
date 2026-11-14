@@ -69,7 +69,9 @@ export const NeedsYouCard = (
 					: "Gaffer needs you"}
 			</div>
 			<p className="whitespace-pre-wrap font-medium">{ask.ask}</p>
-			<p className="text-xs text-muted-foreground">{ask.why}</p>
+			<p className="whitespace-pre-wrap text-xs text-muted-foreground">
+				{ask.why}
+			</p>
 			{ask.answer && (
 				<form
 					className="space-y-2"
