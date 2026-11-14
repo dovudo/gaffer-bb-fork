@@ -1,9 +1,17 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+	lstatSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+	addDetachedWorktree,
 	aheadCount,
 	branchOf,
 	commitAll,
@@ -73,6 +81,35 @@ describe("worktree and inspect", () => {
 
 		expect(await removeWorktree(realExec, repo, wt)).toBe(true);
 		expect(await headOf(realExec, repo, "nope")).toBeNull();
+	});
+});
+
+describe("reviewer checkout", () => {
+	it("links the builder's installed dependencies into the detached copy", async () => {
+		const wt = path.join(root, "wt");
+		const copy = path.join(root, "review");
+		await ensureWorktree(realExec, repo, wt, "gaffer/t", "main");
+		mkdirSync(path.join(wt, "node_modules", ".bin"), { recursive: true });
+		mkdirSync(path.join(wt, "node_modules", "dep", "node_modules"), {
+			recursive: true,
+		});
+		mkdirSync(path.join(wt, "miniapp", "node_modules"), { recursive: true });
+		mkdirSync(path.join(wt, ".venv", "bin"), { recursive: true });
+		writeFileSync(path.join(wt, "node_modules", ".bin", "vitest"), "x");
+
+		await addDetachedWorktree(realExec, wt, copy, sh(wt, "rev-parse", "HEAD"));
+
+		expect(lstatSync(path.join(copy, "node_modules")).isSymbolicLink()).toBe(
+			true,
+		);
+		expect(
+			readFileSync(path.join(copy, "node_modules", ".bin", "vitest"), "utf8"),
+		).toBe("x");
+		expect(
+			lstatSync(path.join(copy, "miniapp", "node_modules")).isSymbolicLink(),
+		).toBe(true);
+		expect(lstatSync(path.join(copy, ".venv")).isSymbolicLink()).toBe(true);
+		expect(sh(copy, "status", "--porcelain")).toBe("");
 	});
 });
 

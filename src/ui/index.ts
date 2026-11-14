@@ -58,6 +58,7 @@ export { parseMarkdown } from "./markdown.js";
 export { parseInline } from "./markdown-inline.js";
 export * from "./methods.js";
 export * from "./needs-you.js";
+export * from "./needs-you-ask.js";
 export * from "./now-line.js";
 export { prChipText, prStateText, stageCaption } from "./pr-text.js";
 export { PRIORITIES } from "./priorities.js";

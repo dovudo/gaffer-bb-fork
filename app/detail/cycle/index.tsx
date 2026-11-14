@@ -1,11 +1,10 @@
 // The evaluator loop of a task: the round, the criteria passed, what the evaluator asked for, the wait, and a
-// plain sentence when the loop stopped it (ADR 0054). Absent for a task without a cycle.
+// wait (ADR 0054). Why a stopped task waits for the person is in the header (NeedsYouCard). Absent for a task
+// without a cycle.
 import type { CycleView, LayoutAction } from "../../../src/board/ui.js";
 import {
 	cycleBadges,
 	roundText,
-	stopAdvice,
-	stopSentence,
 	waitIn,
 	waitLine,
 } from "../../../src/ui/index.js";
@@ -59,16 +58,6 @@ export const CycleSection = (props: {
 						</summary>
 						<p className="mt-1 whitespace-pre-wrap">{cycle.nextHint}</p>
 					</details>
-				)}
-				{cycle.stopReason && (
-					<div className="space-y-1" role="status">
-						<p className="font-medium">
-							{stopSentence(cycle.stopReason, cycle)}
-						</p>
-						<p className="text-muted-foreground">
-							{stopAdvice(cycle.stopReason, props.actions)}
-						</p>
-					</div>
 				)}
 			</div>
 		</Section>

@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+import { AskKind, needsYouAsk, outageRetry } from "./needs-you-ask.js";
+
+const ALL = [
+	"answer",
+	"replan",
+	"aiRetry",
+	"evalRetry",
+	"toReview",
+	"retry",
+	"rebuild",
+	"adopt",
+	"investigate",
+	"cancel",
+];
+const ask = (reason: string | null, actions = ALL, conflict = false) =>
+	needsYouAsk({ reason, actions, conflict });
+
+describe("needsYouAsk", () => {
+	it("tells an outage of the AI review, the evaluator and the server from a real problem", () => {
+		const review = ask(
+			"AI review did not run: no reviewer is available: codex/gpt-6.1-sol: the thread ended as error; claude-code/claude-opus-5-5: failed to start (HTTP 502: hook did not decide within 10000ms)",
+		);
+
+		expect(review.kind).toBe(AskKind.Outage);
+		expect(review.primary).toEqual(["aiRetry"]);
+		expect(review.ask).toMatch(/^Nothing to decide/);
+		expect(
+			ask(
+				"Evaluator did not run: no evaluator is available: codex: the thread ended as error; claude: provider not available",
+			).primary,
+		).toEqual(["evalRetry"]);
+		expect(
+			ask(
+				"verify failed: git status --porcelain: machine host_x: Host is not connected",
+			),
+		).toMatchObject({ kind: AskKind.Outage, primary: ["rebuild"] });
+		expect(
+			ask(
+				"Effect evaluate crashed: Cannot use a pool after calling end on the pool",
+			).primary,
+		).toEqual(["evalRetry"]);
+	});
+
+	it("shows an agent's or the evaluator's question with an answer box", () => {
+		expect(ask("Which branch should the report target?")).toEqual({
+			kind: AskKind.Question,
+			ask: "Which branch should the report target?",
+			why: "An agent needs your answer to go on.",
+			primary: [],
+			answer: true,
+		});
+		expect(
+			ask("Evaluator needs you: Is $0.20 over the cap acceptable?").ask,
+		).toBe("Is $0.20 over the cap acceptable?");
+	});
+
+	it("offers another round for failing checks and a stalled loop, never an action the stage lacks", () => {
+		expect(
+			ask("verify failed after 3 attempts: convex:\n```\nFAIL a\n```"),
+		).toMatchObject({
+			kind: AskKind.Checks,
+			primary: ["rebuild", "investigate"],
+		});
+		expect(
+			ask("Evaluator: stalled, the last two rounds moved no criterion.", [
+				"retry",
+				"cancel",
+			]),
+		).toMatchObject({ kind: AskKind.Stalled, primary: ["retry"] });
+		expect(
+			ask("AI review did not run: no reviewer is available: x", ["cancel"])
+				.primary,
+		).toEqual([]);
+	});
+
+	it("names a conflict and falls back to a plain stop", () => {
+		expect(ask("merge conflict in: package.json").kind).toBe(AskKind.Conflict);
+		expect(ask("anything", ALL, true).kind).toBe(AskKind.Conflict);
+		expect(ask(null, ["rebuild", "cancel"])).toMatchObject({
+			kind: AskKind.Other,
+			why: "The reason was not recorded.",
+			primary: ["rebuild"],
+		});
+	});
+});
+
+describe("outageRetry", () => {
+	it("is null for a reason that is not an outage", () => {
+		expect(
+			outageRetry("verify failed after 3 attempts: tests: 1 failed"),
+		).toBeNull();
+		expect(outageRetry("Evaluator: stalled, nothing moved")).toBeNull();
+		expect(outageRetry("merge conflict in: a.ts")).toBeNull();
+		expect(
+			outageRetry(
+				"verify failed after 3 attempts: api:\n```\nexpected 200, got HTTP 502\n```",
+			),
+		).toBeNull();
+	});
+});

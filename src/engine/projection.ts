@@ -3,6 +3,7 @@ import { rolesUnder } from "../spec/index.js";
 import { backfill } from "./backfill.js";
 import { CHANGED_CHANNEL } from "./call.js";
 import { followStage } from "./follow.js";
+import { outageState, watchOutages } from "./outage.js";
 import { parkFailed } from "./park-failed.js";
 import { prWatchState, watchPrs } from "./pr-watch.js";
 import { watchQueue } from "./queue.js";
@@ -35,6 +36,7 @@ export const createProjection = (engine: Engine) => {
 	const warned = new Set<string>();
 	const prWatch = prWatchState();
 	const wakes = wakeState();
+	const outages = outageState();
 	const queue = queueState();
 
 	return async () => {
@@ -112,6 +114,12 @@ export const createProjection = (engine: Engine) => {
 		await watchQueue(engine, queue, cores).catch(engine.onError);
 		await watchPrs(engine, prWatch, cores).catch(engine.onError);
 		await watchWakes(engine, wakes, cores).catch(engine.onError);
+		await watchOutages(
+			engine,
+			outages,
+			cores,
+			engine.wake?.now() ?? Date.now(),
+		).catch(engine.onError);
 		await engine.observer?.pass().catch(engine.onError);
 	};
 };

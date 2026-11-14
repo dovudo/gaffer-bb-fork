@@ -3,10 +3,17 @@
 import { useState } from "react";
 import {
 	type BoardLayout,
+	Column,
 	DragRule,
 	type TaskDetail,
 } from "../../../src/board/ui.js";
-import { queueLine, statusMoves } from "../../../src/ui/index.js";
+import {
+	kanbanColumnOf,
+	lastStopReason,
+	queueLine,
+	showsConflictActions,
+	statusMoves,
+} from "../../../src/ui/index.js";
 import { DangerMenu } from "../../actions/index.js";
 import {
 	Button,
@@ -16,6 +23,7 @@ import {
 	StatusChip,
 	useProjects,
 } from "../../shared/index.js";
+import { NeedsYouCard } from "../banner/needs-you-card.js";
 import { FlowActions } from "../body/flow-actions.js";
 import { useTaskActions } from "../task-actions/index.js";
 import { LabelEditor } from "./labels.js";
@@ -42,6 +50,9 @@ export const TaskHeader = (props: {
 		missingStages: [],
 	});
 	const locked = stageDrag !== DragRule.Free;
+	// A task that waits for the person shows one question and its answer instead of the status line and the
+	// row of every stage action.
+	const parked = kanbanColumnOf(props.detail) === Column.NeedsHuman;
 	const { tags } = useProjects();
 	const color = tags.find((tag) => tag.prefix === tracker?.prefix)?.color;
 
@@ -54,7 +65,7 @@ export const TaskHeader = (props: {
 					locked={locked}
 					onSave={(title) => actions.update({ title })}
 				/>
-				<NowBanner detail={props.detail} layout={props.layout} />
+				{!parked && <NowBanner detail={props.detail} layout={props.layout} />}
 				<div className="flex flex-wrap items-center gap-1.5">
 					{tracker && (
 						<ProjectChip
@@ -135,7 +146,19 @@ export const TaskHeader = (props: {
 					/>
 				)}
 			</header>
-			<FlowActions key={task.key} detail={props.detail} bare />
+			{parked ? (
+				<NeedsYouCard
+					key={task.key}
+					reason={lastStopReason(props.detail.history)}
+					actions={props.detail.actions}
+					hiddenEffects={props.detail.hiddenEffects}
+					conflictStop={showsConflictActions(props.detail.ledger)}
+					adoptable={props.detail.adoptable}
+					markable={props.detail.ledger !== null}
+				/>
+			) : (
+				<FlowActions key={task.key} detail={props.detail} bare />
+			)}
 		</>
 	);
 };
