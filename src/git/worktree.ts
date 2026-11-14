@@ -1,4 +1,4 @@
-import { git, gitOut } from "./run.js";
+import { git, gitOut, shell } from "./run.js";
 import type { Exec } from "./types.js";
 
 // Reuse the worktree at `path`, or add it on `branch` reset to `base`.
@@ -38,11 +38,11 @@ export const ensureWorktree = async (
 
 // Installed dependencies are not in git: a fresh checkout has none, and a reviewer could not run the tests the
 // criteria name ("vitest: not found"). Each dependency directory of the source checkout up to three levels
-// deep (node_modules, .venv, venv) is linked into the copy at the same place; one that is already there stays.
+// deep (by default node_modules, .venv, venv) is linked into the copy at the same place; one already there stays.
 // A link is not a directory to git, so a `node_modules/` ignore line misses it: such a path is added to the
 // repository's info/exclude, which keeps the copy's status clean.
 const LINK_DEPENDENCIES = `src=$1; dst=$2; cd "$src" || exit 0
-find . -maxdepth 3 \\( -name node_modules -o -name .venv -o -name venv \\) -type d -prune -print |
+find . -maxdepth 3 \\( $3 \\) -type d -prune -print |
 while IFS= read -r dir; do
   [ -e "$dst/$dir" ] && continue
   mkdir -p "$dst/$(dirname "$dir")" && ln -s "$src/$dir" "$dst/$dir" || continue
@@ -52,21 +52,29 @@ while IFS= read -r dir; do
 done
 exit 0`;
 
+const ALL_DEPENDENCIES = "-name node_modules -o -name .venv -o -name venv";
+const PYTHON_ENVS = "-name .venv -o -name venv";
+
 export const linkDependencies = (
 	exec: Exec,
 	from: string,
 	to: string,
 	signal?: AbortSignal,
-) => exec("sh", ["-c", LINK_DEPENDENCIES, "sh", from, to], from, signal);
+	names = ALL_DEPENDENCIES,
+) => exec("sh", ["-c", LINK_DEPENDENCIES, "sh", from, to, names], from, signal);
 
 // A detached checkout of `sha` at `path`, replacing whatever was there; for read-only reviewers. `repoPath` is
-// the builder's worktree: its installed dependencies are linked in, so the reviewer can run the checks.
+// the builder's worktree. With the project's `install` command the copy installs its own dependencies from the
+// committed lockfile (a reviewer must not judge with the builder's, which the builder could have changed) and
+// links only Python environments, which no install command makes; without one, or when it fails, the builder's
+// installed dependencies are linked so the reviewer can still run the checks.
 export const addDetachedWorktree = async (
 	exec: Exec,
 	repoPath: string,
 	path: string,
 	sha: string,
 	signal?: AbortSignal,
+	install?: string | null,
 ) => {
 	await git(exec, ["worktree", "remove", "--force", path], repoPath, signal);
 	await gitOut(exec, ["worktree", "prune"], repoPath, signal);
@@ -76,7 +84,17 @@ export const addDetachedWorktree = async (
 		repoPath,
 		signal,
 	);
-	await linkDependencies(exec, repoPath, path, signal);
+	const installed = install
+		? (await shell(exec, install, path, signal)).ok
+		: false;
+
+	await linkDependencies(
+		exec,
+		repoPath,
+		path,
+		signal,
+		installed ? PYTHON_ENVS : ALL_DEPENDENCIES,
+	);
 };
 
 export const removeWorktree = async (

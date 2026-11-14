@@ -209,6 +209,7 @@ export const aiReviewEffectWith =
 				run,
 				worktreePath,
 				diff.sha,
+				settings.install,
 			);
 
 			if ("error" in workspace) {

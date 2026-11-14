@@ -124,6 +124,7 @@ describe("aiReview", () => {
 			"/wt/ABC-1.ai-review",
 			"abc1234567",
 			expect.anything(),
+			null,
 		);
 		expect(world.git.removeWorktree).toHaveBeenCalledWith(
 			"/wt/ABC-1",

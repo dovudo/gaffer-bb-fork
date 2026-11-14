@@ -115,7 +115,13 @@ export const evaluateEffectWith =
 					);
 				}
 
-				const copy = await prepareCopy(ports, run, worktreePath, changes.sha);
+				const copy = await prepareCopy(
+					ports,
+					run,
+					worktreePath,
+					changes.sha,
+					settings.install,
+				);
 
 				if ("error" in copy) {
 					return unavailable(

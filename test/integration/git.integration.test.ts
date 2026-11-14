@@ -113,6 +113,53 @@ describe("reviewer checkout", () => {
 	});
 });
 
+describe("reviewer checkout with an install command", () => {
+	it("installs in the copy and links only the Python environment", async () => {
+		const wt = path.join(root, "wt");
+		const copy = path.join(root, "review");
+		await ensureWorktree(realExec, repo, wt, "gaffer/t", "main");
+		mkdirSync(path.join(wt, "node_modules"), { recursive: true });
+		mkdirSync(path.join(wt, ".venv", "bin"), { recursive: true });
+
+		await addDetachedWorktree(
+			realExec,
+			wt,
+			copy,
+			sh(wt, "rev-parse", "HEAD"),
+			undefined,
+			"mkdir -p node_modules && touch node_modules/own",
+		);
+
+		expect(lstatSync(path.join(copy, "node_modules")).isSymbolicLink()).toBe(
+			false,
+		);
+		expect(lstatSync(path.join(copy, "node_modules", "own")).isFile()).toBe(
+			true,
+		);
+		expect(lstatSync(path.join(copy, ".venv")).isSymbolicLink()).toBe(true);
+	});
+
+	it("falls back to the builder's dependencies when the install fails", async () => {
+		const wt = path.join(root, "wt");
+		const copy = path.join(root, "review");
+		await ensureWorktree(realExec, repo, wt, "gaffer/t", "main");
+		mkdirSync(path.join(wt, "node_modules"), { recursive: true });
+
+		await addDetachedWorktree(
+			realExec,
+			wt,
+			copy,
+			sh(wt, "rev-parse", "HEAD"),
+			undefined,
+			"exit 1",
+		);
+
+		expect(lstatSync(path.join(copy, "node_modules")).isSymbolicLink()).toBe(
+			true,
+		);
+	});
+});
+
 describe("merge and revert", () => {
 	it("rebases, fast-forwards and reverts the range", async () => {
 		const wt = path.join(root, "wt");

@@ -51,6 +51,8 @@ export const prepareCopy = (
 	run: Run,
 	worktreePath: string,
 	sha: string,
+	// The project's install command: the copy installs its own dependencies.
+	install: string | null = null,
 ) =>
 	guarded(run, "evaluate: workspace", async (signal) => {
 		await ports.git.addDetachedWorktree(
@@ -58,6 +60,7 @@ export const prepareCopy = (
 			reviewDirOf(worktreePath),
 			sha,
 			signal,
+			install,
 		);
 
 		return { ok: true as const };
