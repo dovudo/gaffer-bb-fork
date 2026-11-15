@@ -39,6 +39,7 @@ export type {
 	QueryStoreOptions,
 	QueryTicket,
 } from "./query-types.js";
+export { SEND_BOX, SEND_ROW, sendOnEnter } from "./send-on-enter.js";
 export { StatusIcon } from "./status-icon/index.js";
 export { type TaskSnapshot, useTaskCard } from "./task-store.js";
 export { Thumbs } from "./thumbs/index.js";

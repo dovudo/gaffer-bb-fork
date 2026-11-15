@@ -9,7 +9,14 @@ import {
 	reasonParts,
 	SPEC_BUTTON_TONE,
 } from "../../../src/ui/index.js";
-import { Button, ConfirmButton, MarkdownBody } from "../../shared/index.js";
+import {
+	Button,
+	ConfirmButton,
+	MarkdownBody,
+	SEND_BOX,
+	SEND_ROW,
+	sendOnEnter,
+} from "../../shared/index.js";
 import { useTaskActions } from "../task-actions/index.js";
 import { ConflictButtons } from "./conflict-buttons.js";
 import type { BannerFacts, Busy } from "./types.js";
@@ -52,6 +59,12 @@ export const NeedsYouCard = (
 		}
 	};
 
+	const sendAnswer = () => {
+		if (answer.trim() !== "" && busy === null) {
+			void run("answer", answer.trim());
+		}
+	};
+
 	const primary = ask.primary
 		.map((effect) => labelOf(props.actions, effect))
 		.filter((action): action is LayoutAction => action !== undefined);
@@ -74,21 +87,20 @@ export const NeedsYouCard = (
 			</p>
 			{ask.answer && (
 				<form
-					className="space-y-2"
+					className={SEND_ROW}
 					onSubmit={(event) => {
 						event.preventDefault();
-
-						if (answer.trim() !== "" && busy === null) {
-							void run("answer", answer.trim());
-						}
+						sendAnswer();
 					}}
 				>
 					<textarea
 						aria-label="Your answer"
-						className="min-h-20 w-full rounded-md border border-border bg-background p-2 text-sm"
-						placeholder="Your answer; the agent continues with it"
+						rows={2}
+						className={SEND_BOX}
+						placeholder="Your answer; the agent continues with it. Enter sends, Shift+Enter adds a line"
 						value={answer}
 						onChange={(event) => setAnswer(event.target.value)}
+						onKeyDown={sendOnEnter(sendAnswer)}
 					/>
 					<Button
 						tone="primary"

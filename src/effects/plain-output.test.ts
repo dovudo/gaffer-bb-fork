@@ -19,6 +19,22 @@ describe("plainOutput", () => {
 	});
 });
 
+describe("plainOutput without the escape character", () => {
+	it("removes colour codes a remote shell left without their escape", () => {
+		expect(
+			plainOutput(
+				"[31m[1mError[22m: Test timed out in 5000ms.[39m [2/5] [1;32mok[0m",
+			),
+		).toBe("Error: Test timed out in 5000ms. [2/5] ok");
+	});
+
+	it("keeps brackets that are not colour codes", () => {
+		expect(plainOutput("rows[12] items[3] [m] [12;x] [1234m]")).toBe(
+			"rows[12] items[3] [m] [12;x] [1234m]",
+		);
+	});
+});
+
 describe("tailLines", () => {
 	it("keeps a short text whole and starts a long one at a line boundary", () => {
 		expect(tailLines("  one\ntwo  ", 100)).toBe("one\ntwo");

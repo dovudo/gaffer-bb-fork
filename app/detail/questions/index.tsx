@@ -16,6 +16,9 @@ import {
 	createQueryStore,
 	RelativeTime,
 	type Rpc,
+	SEND_BOX,
+	SEND_ROW,
+	sendOnEnter,
 	useQuery,
 } from "../../shared/index.js";
 import { Section } from "../section/index.js";
@@ -68,6 +71,12 @@ const OpenQuestion = (props: {
 		}
 	};
 
+	const sendIfReady = () => {
+		if (canSendAnswer(text, busy)) {
+			void send();
+		}
+	};
+
 	return (
 		<li className="rounded-md border border-border bg-muted/30 p-2.5">
 			<Meta item={props.item} />
@@ -76,26 +85,27 @@ const OpenQuestion = (props: {
 				className="mt-2 space-y-2"
 				onSubmit={(event) => {
 					event.preventDefault();
-
-					if (canSendAnswer(text, busy)) {
-						void send();
-					}
+					sendIfReady();
 				}}
 			>
-				<textarea
-					value={text}
-					onChange={(event) => setText(event.target.value)}
-					aria-label={`Answer to question ${props.item.id}`}
-					placeholder="Your answer…"
-					className="h-16 w-full rounded-md border border-border bg-background p-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-				/>
-				<Button
-					type="submit"
-					loading={busy}
-					disabled={!canSendAnswer(text, busy)}
-				>
-					Send
-				</Button>
+				<div className={SEND_ROW}>
+					<textarea
+						value={text}
+						rows={2}
+						onChange={(event) => setText(event.target.value)}
+						onKeyDown={sendOnEnter(sendIfReady)}
+						aria-label={`Answer to question ${props.item.id}`}
+						placeholder="Your answer… Enter sends, Shift+Enter adds a line"
+						className={SEND_BOX}
+					/>
+					<Button
+						type="submit"
+						loading={busy}
+						disabled={!canSendAnswer(text, busy)}
+					>
+						Send
+					</Button>
+				</div>
 				{error && <p className="text-destructive">{error}</p>}
 			</form>
 		</li>
