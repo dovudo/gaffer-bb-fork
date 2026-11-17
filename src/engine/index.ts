@@ -15,6 +15,11 @@ export { createGoal, DECOMPOSE, type GoalInput } from "./goal.js";
 export { migrateFlow } from "./migrate.js";
 export { moveEffect } from "./move-effect.js";
 export { builtIn, kanbanRouted, sameAsKanban } from "./move-guard.js";
+export {
+	MAX_OUTAGE_RETRIES,
+	OUTAGE_DELAY_MS,
+	outageNext,
+} from "./outage.js";
 export { parkFailed } from "./park-failed.js";
 export { enginePlugin } from "./plugin.js";
 export { engineCoreOf } from "./port.js";

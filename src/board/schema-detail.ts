@@ -120,6 +120,12 @@ export const taskDetail = z.object({
 	stopping: z.boolean(),
 	// Set while the task waits for a time (ADR 0053); absent from an older server.
 	waiting: waitingView.optional(),
+	// Gaffer's next retry by itself of an outage stop (at null: retries used up); null when the task is not
+	// parked on an outage, absent from an older server.
+	outageRetry: z
+		.object({ at: z.number().nullable(), attempt: z.number(), of: z.number() })
+		.nullable()
+		.optional(),
 	// Where the task waits in the queue of To start and why; null when it is not queued (ADR 0059).
 	queue: queueView.optional(),
 	// Token use by thread (ADR 0044); absent from an older server.

@@ -36,7 +36,7 @@ export const createProjection = (engine: Engine) => {
 	const warned = new Set<string>();
 	const prWatch = prWatchState();
 	const wakes = wakeState();
-	const outages = outageState();
+	const outages = engine.outages ?? outageState();
 	const queue = queueState();
 
 	return async () => {

@@ -16,6 +16,7 @@ import type { StageRoles } from "../spec/index.js";
 import type { Project, Task as StoreTask } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
 import type { Versions } from "../versions/index.js";
+import type { OutageState } from "./outage.js";
 import type { EngineStore } from "./types-store.js";
 
 // The part of the core the engine uses, with the flow's data type fixed.
@@ -81,6 +82,9 @@ export type Engine = {
 	queue?: Queue;
 	// The clock of the stage visits (ADR 0061); absent is Date.now.
 	now?: () => number;
+	// The outage retries of this plugin start, shared by the projection and the task detail; absent: the
+	// projection keeps its own.
+	outages?: OutageState;
 };
 
 // What the plugin host gives the engine; moved here from plugin.ts.
