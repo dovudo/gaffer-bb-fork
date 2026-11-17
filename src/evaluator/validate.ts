@@ -7,6 +7,7 @@ import {
 } from "../contract/index.js";
 import { trizProblems, trizReference } from "../prompt/triz.js";
 import { mentions } from "./mentions.js";
+import { ownerBriefProblems } from "./owner-brief.js";
 import { movedNothing, openIds } from "./progress.js";
 import { type OpenQuestion, openQuestionProblems } from "./questions.js";
 import { verdict } from "./schema.js";
@@ -209,6 +210,10 @@ export const judge = (
 
 	if (report.verdict === Outcome.Owner && !report.question) {
 		errors.push("owner needs question: one concrete action or question");
+	}
+
+	if (report.verdict === Outcome.Owner) {
+		errors.push(...ownerBriefProblems(report));
 	}
 
 	// A question that does not block is a round that goes on (ADR 0057): the builder needs its instructions.

@@ -51,6 +51,11 @@ export const DecisionChoices = (props: {
 						<span className="block text-xs text-muted-foreground">
 							{option.consequence}
 						</span>
+						{brief.recommendedId === option.id && brief.why && (
+							<span className="block text-xs text-emerald-700">
+								Почему: {brief.why}
+							</span>
+						)}
 					</span>
 				</label>
 			))}

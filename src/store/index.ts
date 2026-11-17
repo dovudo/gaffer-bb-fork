@@ -20,6 +20,10 @@ import { threadFunctions } from "./threads.js";
 import { verdictFunctions } from "./verdicts.js";
 
 export type { IntakePatch, IntakeRow } from "./intake.js";
+export type {
+	QuestionBrief,
+	QuestionChoice,
+} from "./owner-question-brief.js";
 export {
 	type NewQuestion,
 	type OpenQuestion,

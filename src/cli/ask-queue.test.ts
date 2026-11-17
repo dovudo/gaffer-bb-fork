@@ -141,7 +141,7 @@ describe("ask --non-blocking", () => {
 });
 
 describe("ask without the flag", () => {
-	it("still parks the task and writes no row in the queue", async () => {
+	it("still parks the task, and keeps the question in the queue as blocking (ADR 0068)", async () => {
 		const w = await start();
 		const { task, core, coreTaskId, threadId } = await w.building();
 		const result = await w.cmd(["ask", "ABC-1", "--question", QUESTION], {
@@ -156,8 +156,102 @@ describe("ask without the flag", () => {
 		await w.run(coreTaskId);
 
 		expect(core.stageName).toBe("needs_human");
-		expect(w.store.listOwnerQuestions(task.id)).toEqual([]);
+		expect(w.store.listOwnerQuestions(task.id)).toEqual([
+			expect.objectContaining({
+				question: QUESTION,
+				blocking: true,
+				answer: null,
+				source: "builder",
+			}),
+		]);
 	});
+
+	it("resumes the parked task when the owner answers the queued question", async () => {
+		const w = await start();
+		const { core, coreTaskId, threadId } = await w.building();
+
+		await w.cmd(["ask", "ABC-1", "--question", QUESTION], { threadId });
+		await w.run(coreTaskId);
+
+		const answered = await w.json([
+			"answer",
+			"ABC-1",
+			"--question-id",
+			"1",
+			"--text",
+			"eu-west",
+		]);
+
+		expect(answered.body).toMatchObject({ ok: true, delivery: "resumed" });
+		expect(core.effectName).toBe("answer");
+	});
+
+	it("keeps the options, the recommendation and the context for the decision card", async () => {
+		const w = await start();
+		const { task, threadId } = await w.building();
+		const result = await w.json(
+			[
+				"ask",
+				"ABC-1",
+				"--question",
+				"Какой регион?",
+				"--context",
+				"Нужен регион для задания.",
+				"--option",
+				"eu-west :: ближе к клиентам",
+				"--option",
+				"us-east :: дешевле",
+				"--recommend",
+				"1",
+				"--why",
+				"задержка важнее цены",
+			],
+			{ threadId },
+		);
+
+		expect(result.body).toEqual({ ok: true, key: "ABC-1", questionId: 1 });
+		expect(w.store.listOwnerQuestions(task.id)[0]?.brief).toEqual({
+			context: "Нужен регион для задания.",
+			options: [
+				{ label: "eu-west", consequence: "ближе к клиентам" },
+				{ label: "us-east", consequence: "дешевле" },
+			],
+			recommended: 0,
+			why: "задержка важнее цены",
+		});
+	});
+
+	it.each([
+		[["--option", "only one :: x"], /2 or 3/],
+		[
+			["--option", "no separator", "--option", "b :: y"],
+			/must be "<option> :: /,
+		],
+		[["--recommend", "1"], /needs --option/],
+		[
+			["--option", "a :: x", "--option", "b :: y", "--recommend", "3"],
+			/between 1 and 2/,
+		],
+		[
+			["--option", "a :: x", "--option", "b :: y", "--why", "because"],
+			/--why explains --recommend/,
+		],
+	])(
+		"refuses bad options %j, before anything is written",
+		async (extra, message) => {
+			const w = await start();
+			const { task, core, threadId } = await w.building();
+			const result = await w.json(
+				["ask", "ABC-1", "--question", QUESTION, ...extra],
+				{ threadId },
+			);
+
+			expect(result.body.error.code).toBe("invalid_value");
+			expect(result.body.error.message).toMatch(message);
+			expect(core.effectName).toBeNull();
+			expect(w.store.listOwnerQuestions(task.id)).toEqual([]);
+		},
+	);
 });
 
 describe("answer", () => {

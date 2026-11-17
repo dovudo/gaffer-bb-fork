@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decisionBrief } from "./decision-brief.js";
-import { TPOPS8 } from "./decision-fixtures.js";
+import { TPOPS8, TPOPS8_QUESTION } from "./decision-fixtures.js";
 import { briefQuestionId, showsDecisionCard } from "./decision-shown.js";
 import {
 	answerNote,
@@ -41,6 +41,37 @@ describe("submission", () => {
 			effect: "rework",
 			comment: "добавь тест",
 		});
+	});
+});
+
+describe("submission of an agent's option", () => {
+	const brief = decisionBrief({
+		...TPOPS8,
+		questions: [
+			{
+				...TPOPS8_QUESTION,
+				options: [
+					{ label: "mail_triage", consequence: "a" },
+					{ label: "router", consequence: "b" },
+				],
+				recommended: 1,
+			},
+		],
+	});
+
+	it("answers with the option's label, and the text as its explanation", () => {
+		expect(submission(brief, "choice-1", "")).toMatchObject({
+			call: SubmitCall.Answer,
+			text: "Выбран вариант: router",
+		});
+		expect(submission(brief, "choice-0", " и тест ")).toMatchObject({
+			text: "Выбран вариант: mail_triage\nи тест",
+			next: {
+				effect: "rework",
+				comment: "Ответ на вопрос #6: Выбран вариант: mail_triage\nи тест",
+			},
+		});
+		expect(submitLabel(brief, "choice-0")).toBe("Ответить и продолжить");
 	});
 });
 

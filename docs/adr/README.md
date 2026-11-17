@@ -70,3 +70,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0065](0065-released-dependents-join-the-queue.md) | Tasks released by their dependencies join the queue | Proposed |
 | [0066](0066-merge-conflicts-resolve-themselves.md) | A merge conflict goes back to the builder by itself, twice | Proposed |
 | [0067](0067-decision-card.md) | The decision card of a task under Needs you | Proposed |
+| [0068](0068-owner-question-options.md) | Options, a recommendation and context on owner questions | Proposed |

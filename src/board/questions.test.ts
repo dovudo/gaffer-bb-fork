@@ -141,6 +141,35 @@ describe("questionList and questionAnswer", () => {
 		);
 	});
 
+	it("carries the options, the recommendation and the context when the asker gave them (ADR 0068)", async () => {
+		const board = createTestBoard();
+		const task = board.addTask("t");
+		const brief = {
+			context: "Описание устарело.",
+			options: [
+				{ label: "A", consequence: "a" },
+				{ label: "B", consequence: "b" },
+			],
+			recommended: 1,
+			why: "проще",
+		};
+
+		ask(board.store, task.id);
+		board.store.addOwnerQuestion({
+			taskId: task.id,
+			question: "Куда?",
+			blocking: false,
+			source: QuestionSource.Builder,
+			brief,
+		});
+
+		const [plain, rich] = await board.handlers.questionList({ key: task.key });
+
+		expect(plain).not.toHaveProperty("options");
+		expect(rich).toMatchObject(brief);
+		expect(questionView.parse(rich)).toEqual(rich);
+	});
+
 	it("stores an answer, says where it went and returns the new list", async () => {
 		const board = createTestBoard();
 		const task = await board.taskIn("t", StageName.Building);

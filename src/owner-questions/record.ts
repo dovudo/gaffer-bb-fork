@@ -2,6 +2,7 @@ import { clipQuestion } from "../autonomy/clip.js";
 import {
 	CommentKind,
 	type OwnerQuestion,
+	type QuestionBrief,
 	QuestionSource,
 	type Store,
 	type Task,
@@ -23,6 +24,7 @@ export const recordBuilderQuestion = (
 	task: Task,
 	asked: string,
 	threadId: string,
+	brief?: QuestionBrief,
 ): Recorded => {
 	const question = clipQuestion(asked);
 	const open = store
@@ -46,6 +48,7 @@ export const recordBuilderQuestion = (
 		question,
 		blocking: false,
 		source: QuestionSource.Builder,
+		...(brief ? { brief } : {}),
 	});
 
 	store.addComment({
@@ -66,6 +69,7 @@ export const recordEvaluatorQuestion = (
 	taskId: string,
 	asked: string,
 	blocking: boolean,
+	brief?: QuestionBrief,
 ): OwnerQuestion => {
 	const question = clipQuestion(asked);
 	const same = store
@@ -84,6 +88,38 @@ export const recordEvaluatorQuestion = (
 			question,
 			blocking,
 			source: QuestionSource.Evaluator,
+			...(brief ? { brief } : {}),
+		})
+	);
+};
+
+// The builder's blocking question (plain `ask`, ADR 0068): the task is parked by the `ask` action, and the question
+// is kept in the queue too, so the decision card reads every question, with its options, from one place. Its comment
+// was written by the ask; the same open question is not recorded twice.
+export const recordBlockingQuestion = (
+	store: Pick<Store, "addOwnerQuestion" | "listOwnerQuestions">,
+	taskId: string,
+	asked: string,
+	brief?: QuestionBrief,
+): OwnerQuestion => {
+	const question = clipQuestion(asked);
+	const same = store
+		.listOwnerQuestions(taskId)
+		.find(
+			(item) =>
+				item.answer === null &&
+				item.blocking &&
+				norm(item.question) === norm(question),
+		);
+
+	return (
+		same ??
+		store.addOwnerQuestion({
+			taskId,
+			question,
+			blocking: true,
+			source: QuestionSource.Builder,
+			...(brief ? { brief } : {}),
 		})
 	);
 };

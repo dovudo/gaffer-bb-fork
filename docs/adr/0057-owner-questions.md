@@ -23,7 +23,7 @@ trains the person to ignore pushes.
   the task is not parked. The agent is told: "Recorded; keep working on everything that does not depend on the
   answer; the answer will arrive as a message or in your next round's start prompt". The same open question asked
   again returns the existing row; a task may have 10 open questions (`MAX_OPEN_PER_TASK`), the 11th is refused. Without
-  the flag `ask` is unchanged and writes nothing to the table. The autonomy rules gain one bullet that names the flag.
+  the flag `ask` is unchanged and writes nothing to the table (changed by ADR 0068: it is recorded as blocking). The autonomy rules gain one bullet that names the flag.
 - **Evaluator verdict `owner` gets `blocking: boolean`**, default `true` (an old report means what it did).
   `blocking: true` parks the task as before. `blocking: false` needs `next` that passes the rules of `continue`
   (names a criterion still to do, the different-approach rule for a round that moved nothing) and goes through

@@ -215,6 +215,31 @@ describe("judge: owner and drift", () => {
 		).toEqual([]);
 	});
 
+	it("owner may give 2 or 3 options and a recommendation that names one (ADR 0068)", () => {
+		const owner = (extra: Record<string, unknown>) =>
+			problems(
+				reportOf(["passed", "pending"], {
+					verdict: "owner",
+					question: "Какой регион?",
+					...extra,
+				}),
+			);
+		const two = [
+			{ label: "eu", consequence: "ближе" },
+			{ label: "us", consequence: "дешевле" },
+		];
+
+		expect(
+			owner({ options: two, recommended: 1, context: "c", why: "w" }),
+		).toEqual([]);
+		expect(owner({ options: two.slice(0, 1) })).toEqual([
+			expect.stringContaining("give 2 or 3 options"),
+		]);
+		expect(owner({ options: two, recommended: 3 })).toEqual([
+			expect.stringContaining("must name one of the 2 options"),
+		]);
+	});
+
 	it("needs a note for every drift and refuses done and wait with drift", () => {
 		expect(
 			problems(reportOf(["passed", "passed"], { drift: "minor" })),

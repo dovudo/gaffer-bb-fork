@@ -96,6 +96,37 @@ describe("a question that does not block", () => {
 		expect(w.spawned[before]?.prompt).not.toContain("Answers from the owner");
 	});
 
+	it("keeps the options and the recommendation of the verdict for the decision card (ADR 0068)", async () => {
+		const w = await world();
+
+		await startBuild(w);
+		await evaluate(w, [
+			{
+				calls: [
+					owner({
+						context: "Нужен регион.",
+						options: [
+							{ label: "eu-west", consequence: "ближе" },
+							{ label: "us-east", consequence: "дешевле" },
+						],
+						recommended: 2,
+						why: "цена",
+					}),
+				],
+			},
+		]);
+
+		expect(w.store.listOwnerQuestions(w.task.id)[0]?.brief).toEqual({
+			context: "Нужен регион.",
+			options: [
+				{ label: "eu-west", consequence: "ближе" },
+				{ label: "us-east", consequence: "дешевле" },
+			],
+			recommended: 1,
+			why: "цена",
+		});
+	});
+
 	it("an evaluator that repeats the same open question next round adds no second row", async () => {
 		const w = await world();
 

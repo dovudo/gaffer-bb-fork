@@ -9,6 +9,7 @@ import {
 	VERDICT_TOOL,
 } from "../evaluator/index.js";
 import type { BoardData } from "../flow/index.js";
+import { verdictBrief } from "../owner-questions/brief.js";
 import { recordEvaluatorQuestion } from "../owner-questions/record.js";
 import { evaluatorPrompt } from "../prompt/index.js";
 import { HumanCheck } from "../settings/index.js";
@@ -217,6 +218,7 @@ export const evaluateEffectWith =
 								data.taskId,
 								reply.verdict.question ?? "",
 								reply.verdict.blocking,
+								verdictBrief(reply.verdict),
 							);
 
 							return { id: row.id, blocking: row.blocking, text: row.question };

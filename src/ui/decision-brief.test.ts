@@ -110,4 +110,34 @@ describe("decisionBrief", () => {
 		expect(brief.freeText).toBe(false);
 		expect(brief.options[0]?.confirm).toBe(true);
 	});
+
+	it("offers the agent's own options with the recommended one picked (ADR 0068)", () => {
+		const brief = decisionBrief({
+			...TPOPS8,
+			questions: [
+				{
+					...TPOPS8_QUESTION,
+					context: "Задача актуальна. Описание устарело. Готово в main: RC.",
+					options: [
+						{
+							label: "Расширить TRA-413 mail_triage",
+							consequence: "один путь приёма",
+						},
+						{
+							label: "Новый routeClassifiedEmailInternal",
+							consequence: "как в спецификации",
+						},
+					],
+					recommended: 0,
+					why: "меньше дублирования",
+				},
+			],
+		});
+
+		expect(ids(brief.options)).toEqual(["choice-0", "choice-1"]);
+		expect(brief.recommendedId).toBe("choice-0");
+		expect(brief.why).toBe("меньше дублирования");
+		expect(brief.happened).toEqual(["Задача актуальна.", "Описание устарело."]);
+		expect(brief.freeText).toBe(true);
+	});
 });

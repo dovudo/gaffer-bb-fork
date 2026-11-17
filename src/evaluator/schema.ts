@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { evaluation, MAX_CRITERIA } from "../contract/index.js";
 import { analysis } from "./analysis.js";
+import { ownerBrief } from "./owner-brief.js";
 import { Drift, Outcome } from "./types.js";
 
 const note = (max: number) => z.string().trim().min(1).max(max);
@@ -39,6 +40,7 @@ export const verdict = z.strictObject({
 		.nullable()
 		.default(null)
 		.describe("For owner: one concrete action or question for the person"),
+	...ownerBrief.shape,
 	blocking: z
 		.boolean()
 		.default(true)

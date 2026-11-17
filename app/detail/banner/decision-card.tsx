@@ -65,9 +65,6 @@ export const DecisionCard = (props: BannerFacts & { brief: DecisionBrief }) => {
 			<div className="space-y-1">
 				<p className={HEADING}>Что решить</p>
 				<p className="whitespace-pre-wrap font-medium">{brief.question}</p>
-				{brief.why && (
-					<p className="text-xs text-muted-foreground">{brief.why}</p>
-				)}
 				{retry && <p className="text-xs text-muted-foreground">{retry}</p>}
 			</div>
 			{radios && (
