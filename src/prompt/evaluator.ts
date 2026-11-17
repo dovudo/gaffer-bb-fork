@@ -129,6 +129,7 @@ export const evaluatorPrompt = (input: EvaluatorInput): string => {
 		...(hasWants(contract) ? [WANT_RULE] : []),
 		...(stopRisk(input) ? [ANALYSIS_RULE] : []),
 		...(input.differentApproach ? [pivotBlock()] : []),
+		`Run every command in the foreground and wait for it to finish; start nothing in the background. Never end your turn before you have called the ${input.tool} tool. If a test suite cannot finish in reasonable time, run the tests of what the change touches and say in the evidence what you did not run.`,
 		`Do not fix anything yourself, do not change files or the system, do not perform gated actions, do not run anything that sends, spends or deletes. Report only through the ${input.tool} tool; if it refuses the report, fix the listed problems and call it again.`,
 	].join("\n\n");
 };

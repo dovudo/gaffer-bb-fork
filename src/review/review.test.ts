@@ -55,6 +55,10 @@ describe("review text", () => {
 		expect(prompt).toMatch(/SUMMARY:/);
 		expect(prompt).toMatch(/AGENTS\.md or CLAUDE\.md/);
 		expect(prompt).toMatch(/round 1 of at most 2/);
+		expect(prompt).toContain(
+			"Run every command in the foreground and wait for it to finish; start nothing in the background. Never end your turn before the VERDICT line.",
+		);
+		expect(prompt).toMatch(/say in the SUMMARY what you did not run/);
 	});
 
 	it("parseSummary splits the SUMMARY line from the findings", () => {
