@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { cardQuestion } from "./card-question.js";
+import { OPS_CHECK, SOL_PARKED, TPOPS8_QUESTION } from "./decision-fixtures.js";
+
+describe("cardQuestion", () => {
+	it("names the open owner question, clipped to one line", () => {
+		const line = cardQuestion({
+			stage: "check",
+			actions: OPS_CHECK,
+			ownerQuestion: { text: TPOPS8_QUESTION.question, blocking: false },
+		});
+
+		expect(line.startsWith("❓ Куда встраивать T5")).toBe(true);
+		expect(line.length).toBeLessThanOrEqual(102);
+		expect(line.endsWith("…")).toBe(true);
+	});
+
+	it("says a parked task's stop in short, or the agent's own question", () => {
+		const parked = (stopReason: string) =>
+			cardQuestion({ stage: "needs_human", actions: SOL_PARKED, stopReason });
+
+		expect(
+			parked(
+				"AI review did not run: no reviewer is available: codex: the thread ended as error",
+			),
+		).toBe("❓ Сбой связи — Gaffer повторит сам");
+		expect(parked("verify failed after 3 attempts")).toBe(
+			"❓ Проверки падают — дать агенту ещё раунд?",
+		);
+		expect(parked("Нужен доступ к Stripe?")).toBe("❓ Нужен доступ к Stripe?");
+	});
+
+	it("asks to take the result of an attention stage with no question", () => {
+		expect(cardQuestion({ stage: "check", actions: OPS_CHECK })).toBe(
+			"❓ Принять результат?",
+		);
+	});
+});

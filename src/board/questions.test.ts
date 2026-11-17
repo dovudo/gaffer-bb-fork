@@ -102,6 +102,31 @@ describe("board rows", () => {
 		}
 	});
 
+	it("name the question the card shows, blocking first, and a parked task's stop reason (ADR 0067)", async () => {
+		const board = createTestBoard();
+		const asking = await board.taskIn("asking", StageName.Building);
+		const parked = await board.taskIn("parked", StageName.NeedsHuman, {
+			reason: "verify failed after 3 attempts",
+		});
+		const quiet = await board.taskIn("quiet", StageName.Building, {
+			reason: "an old reason",
+		});
+
+		ask(board.store, asking.id, false, "loose");
+		ask(board.store, asking.id, true, "blocking");
+
+		const rows = await board.handlers.board({ trackerId: board.projectId });
+		const row = (key: string) => rows.find((item) => item.key === key);
+
+		expect(row(asking.key)?.ownerQuestion).toEqual({
+			text: "blocking",
+			blocking: true,
+		});
+		expect(row(parked.key)?.stopReason).toBe("verify failed after 3 attempts");
+		expect(row(quiet.key)).not.toHaveProperty("stopReason");
+		expect(row(quiet.key)).not.toHaveProperty("ownerQuestion");
+	});
+
 	it("an answered question leaves the count, and a done task no longer counts", async () => {
 		const board = createTestBoard();
 		const first = await board.taskIn("first", StageName.Building);
@@ -114,6 +139,7 @@ describe("board rows", () => {
 		const rows = await board.handlers.board({ trackerId: board.projectId });
 
 		expect(rows.map((item) => item.openQuestions)).toEqual([0, 0]);
+		expect(rows.some((item) => item.ownerQuestion)).toBe(false);
 		expect(rows.find((item) => item.key === second.key)?.attention).toBe(false);
 	});
 });

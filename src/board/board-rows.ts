@@ -1,12 +1,17 @@
 import { pinResolver, shownFailure, taskPinned } from "../engine/index.js";
 import { Stage } from "../store/index.js";
+import { askFields } from "./ask-fields.js";
 import { columnOfStage } from "./columns.js";
 import { briefOf, cycleOf } from "./cycle.js";
 import { rowStageOf } from "./detail-stage.js";
 import { engineTasks, stageFor, stageIdFor } from "./engine-tasks.js";
 import { ledgerOf } from "./ledger.js";
 import { prOf } from "./pr.js";
-import { questionCounts, questionFields } from "./question-counts.js";
+import {
+	firstQuestions,
+	questionCounts,
+	questionFields,
+} from "./question-counts.js";
 import { queueViews } from "./queue.js";
 import { taskRowOf } from "./rows.js";
 import type { BoardRow } from "./schema-row.js";
@@ -22,7 +27,9 @@ export const boardRows = async (
 	const cores = await engineTasks(ports);
 	const keyOf = new Map(tasks.map((task) => [task.id, task.key]));
 	const resolver = pinResolver(ports.store, ports.engine());
-	const questions = questionCounts(ports.store.listOpenQuestions());
+	const open = ports.store.listOpenQuestions();
+	const questions = questionCounts(open);
+	const firsts = firstQuestions(open);
 	const queues = await queueViews(ports, cores);
 
 	return tasks.map((task) => {
@@ -37,15 +44,21 @@ export const boardRows = async (
 		const row = taskRowOf(ports.store, task, core);
 		const cycle = cycleOf(ports, task, core, pinned);
 		const stageFields = rowStageOf(pinned, stageIdFor(task, core));
+		const asked = questionFields(
+			questions.get(task.id),
+			stageFields.stage,
+			stageFields.attention,
+		);
 
 		return {
 			...row,
 			column: columnOfStage(stageFor(task, core)),
 			...stageFields,
-			...questionFields(
-				questions.get(task.id),
-				stageFields.stage,
-				stageFields.attention,
+			...asked,
+			// A closed task's leftover questions name nothing, as they count nothing.
+			...askFields(
+				asked.openQuestions > 0 ? firsts.get(task.id) : undefined,
+				core,
 			),
 			ledger: ledgerOf(core),
 			pr: prOf(core),

@@ -28,6 +28,8 @@ type CardProps = {
 	onEpic: (key: string) => void;
 	// The title of the card's own stage, set in a lane that holds several stages.
 	stageChip?: string | null;
+	// In the Needs you lane: the one-line question (Russian) that replaces the stage chip.
+	question?: string | null;
 } & Pick<SelectionProps, "onOpen">;
 
 const borderClass = (props: CardProps) => {
@@ -44,6 +46,7 @@ const borderClass = (props: CardProps) => {
 export const Card = memo(function Card(props: CardProps) {
 	const { row } = props;
 	const ref = useScrollIfSelected<HTMLElement>(props.selected);
+	const chip = props.question ? null : props.stageChip;
 	const projects = useProjects();
 	// On the "all projects" board the card's left edge takes its project's colour.
 	const tag = projects.all ? projects.tagOf(row.tracker) : undefined;
@@ -85,11 +88,19 @@ export const Card = memo(function Card(props: CardProps) {
 					<GoalTasks goalKey={row.key} onOpen={props.onOpen} />
 				</>
 			)}
-			{(props.stageChip || row.labels.length > 0 || row.epic || row.pr) && (
+			{props.question && (
+				<p
+					className="line-clamp-2 rounded bg-amber-400/10 px-1.5 py-1 text-[12px] font-medium text-amber-600"
+					title={props.stageChip ?? undefined}
+				>
+					{props.question}
+				</p>
+			)}
+			{(chip || row.labels.length > 0 || row.epic || row.pr) && (
 				<div className="relative flex flex-wrap gap-1 self-start">
-					{props.stageChip && (
+					{chip && (
 						<span className="rounded bg-muted px-1.5 text-[11px] text-muted-foreground">
-							{props.stageChip}
+							{chip}
 						</span>
 					)}
 					{row.pr && <PrChip pr={row.pr} />}

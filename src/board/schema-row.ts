@@ -75,6 +75,12 @@ export const boardRow = taskRow.extend({
 	stopping: z.boolean(),
 	// Questions to the owner that wait for an answer (ADR 0057); absent from an older server.
 	openQuestions: z.number().int().min(0).optional(),
+	// The open owner question the card names in the Needs you lane: blocking first, then the oldest; absent when none.
+	ownerQuestion: z
+		.object({ text: z.string(), blocking: z.boolean() })
+		.optional(),
+	// Why the engine parked the task (needs_human); absent elsewhere.
+	stopReason: z.string().optional(),
 	// Tokens the task's Gaffer-launched threads used, and the limit that applies; null before any report.
 	tokens: z.number().nullable().optional(),
 	tokenLimit: z.number().nullable().optional(),

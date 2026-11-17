@@ -9,6 +9,7 @@ export {
 	reviewOf,
 } from "./brief-review.js";
 export { buttonFace, SPEC_BUTTON_TONE } from "./button-face.js";
+export * from "./card-question.js";
 export * from "./collapsed.js";
 export * from "./confirm.js";
 export {

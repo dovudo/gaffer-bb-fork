@@ -37,6 +37,12 @@ consequences, the recommended one marked, one click or free text, the raw detail
   folded; the Questions section leaves out only the question the card asks. An outage reads "Gaffer повторяет сам"; an
   optional retry time and attempt are shown when the server provides them.
 
+- **The board card** in the Needs you lane shows one Russian line "❓ <short question>" instead of the stage chip
+  ("Waiting for you: check"): the open owner question (blocking first, clipped to about 100 characters), else the
+  short form of the parked stop's kind, else "Принять результат?" (`cardQuestion`, `src/ui/card-question.ts`). Board
+  rows gain two optional fields for it: `ownerQuestion {text, blocking}` and `stopReason` (only while parked). Other
+  lanes are unchanged.
+
 ## Consequences
 
 - `app/detail/banner/needs-you-card.tsx` is no longer rendered; it is kept until the branch that owns

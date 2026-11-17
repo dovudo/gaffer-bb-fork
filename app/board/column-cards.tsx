@@ -1,4 +1,9 @@
-import { canDragIn, stageChip } from "../../src/ui/index.js";
+import {
+	canDragIn,
+	cardQuestion,
+	LaneId,
+	stageChip,
+} from "../../src/ui/index.js";
 import { ShowMorePill, useBoardLayout } from "../shared/index.js";
 import { Card } from "./card.js";
 import type { ColumnProps } from "./column-props.js";
@@ -20,6 +25,7 @@ export const ColumnCards = (props: ColumnProps) => {
 						stopping: row.stopping,
 					})}
 					stageChip={stageChip(lane, row.stage)}
+					question={lane.id === LaneId.NeedsYou ? cardQuestion(row) : null}
 					onOpen={props.onOpen}
 					onStop={props.onStop}
 					danger={props.danger}
