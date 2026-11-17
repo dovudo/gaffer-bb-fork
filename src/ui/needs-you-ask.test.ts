@@ -78,6 +78,17 @@ describe("needsYouAsk", () => {
 		).not.toBe(AskKind.Outage);
 	});
 
+	it("retries the build when the agent could not be spawned on a disconnected host", () => {
+		const reason =
+			"build: could not spawn the agent: HTTP 502: Host is not connected";
+
+		expect(outageRetry(reason)).toEqual({ effect: "rebuild", step: "work" });
+		expect(ask(reason)).toMatchObject({
+			kind: AskKind.Outage,
+			primary: ["rebuild"],
+		});
+	});
+
 	it("passes the engine's next retry through for an outage only", () => {
 		const autoRetry = { at: 1_000, attempt: 2, of: 3 };
 
