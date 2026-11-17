@@ -19,6 +19,12 @@ export {
 } from "./create-in.js";
 export * from "./cycle.js";
 export * from "./cycle-stop.js";
+export { decisionBrief } from "./decision-brief.js";
+export { clipLine } from "./decision-happened.js";
+export { retryLine } from "./decision-retry.js";
+export * from "./decision-shown.js";
+export * from "./decision-submit.js";
+export * from "./decision-types.js";
 export * from "./draft-poll.js";
 export { dropRefusal } from "./drop-refusal.js";
 export { effectErrorLine } from "./effect-error.js";

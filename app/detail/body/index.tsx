@@ -7,8 +7,13 @@ import {
 	DragRule,
 	type TaskDetail,
 } from "../../../src/board/ui.js";
-import { buildFeed, kanbanColumnOf } from "../../../src/ui/index.js";
+import {
+	briefQuestionId,
+	buildFeed,
+	kanbanColumnOf,
+} from "../../../src/ui/index.js";
 import { type Approval, TaskPrefixesContext } from "../../shared/index.js";
+import { useDecision } from "../banner/use-decision.js";
 import { ActivityFeed, CommentForm } from "../comments/index.js";
 import { ContractSection } from "../contract/index.js";
 import { CycleSection } from "../cycle/index.js";
@@ -39,19 +44,30 @@ export const DetailBody = (props: {
 	const { task, ledger, history, reviewPacket, comments } = detail;
 	// buildFeed leaves the newest review packet comment out; the panel shows the ledger's copy.
 	const feed = buildFeed({ comments, history, events: detail.events });
+	const decision = useDecision(detail, props.layout);
 
 	return (
 		<TaskPrefixesContext.Provider value={props.taskPrefixes}>
-			<TaskHeader detail={detail} layout={props.layout} onMove={props.onMove} />
+			<TaskHeader
+				detail={detail}
+				layout={props.layout}
+				onMove={props.onMove}
+				decision={decision}
+			/>
 			<Description
 				key={task.key}
 				description={task.description}
 				locked={detail.stageDrag !== DragRule.Free}
 				attachments={detail.attachments}
+				folded={decision !== null}
 			/>
-			<StatusSections detail={detail} approval={props.approval} />
+			<StatusSections
+				detail={detail}
+				approval={props.approval}
+				buttons={decision === null}
+			/>
 			<CycleSection cycle={detail.cycle} actions={detail.actions} />
-			<QuestionsSection taskKey={task.key} />
+			<QuestionsSection taskKey={task.key} except={briefQuestionId(decision)} />
 			<ContractSection taskKey={task.key} />
 			<PlanSection taskKey={task.key} />
 			<ActionSections detail={detail} />

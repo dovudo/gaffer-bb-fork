@@ -14,6 +14,8 @@ export const HumanReviewSection = (props: {
 	approval: Approval | undefined;
 	actions: readonly LayoutAction[];
 	hiddenEffects: readonly string[];
+	/** False while the decision card above offers Approve and Request changes. */
+	buttons: boolean;
 }) => {
 	const { approval } = props;
 
@@ -31,10 +33,12 @@ export const HumanReviewSection = (props: {
 					{approval?.reason && (
 						<p className="text-xs text-amber-400">{approval.reason}</p>
 					)}
-					<ReviewActions
-						actions={props.actions}
-						hiddenEffects={props.hiddenEffects}
-					/>
+					{props.buttons && (
+						<ReviewActions
+							actions={props.actions}
+							hiddenEffects={props.hiddenEffects}
+						/>
+					)}
 				</div>
 			)}
 		</Section>

@@ -12,6 +12,8 @@ export const Description = (props: {
 	/** Gaffer is working on the task, so the edit RPC would refuse. */
 	locked: boolean;
 	attachments: TaskDetail["attachments"];
+	/** Starts folded behind a "Description" line: the decision card above says what matters now. */
+	folded?: boolean;
 }) => {
 	const [editing, setEditing] = useState(false);
 	// Not verified: in a client whose page origin is not bb's http origin, bb-hosted images show as links too.
@@ -20,8 +22,8 @@ export const Description = (props: {
 		window.location.origin,
 	);
 
-	return (
-		<div className="space-y-2 px-4 pb-3">
+	const content = (
+		<>
 			{editing ? (
 				<DescriptionEditor
 					initial={props.description}
@@ -36,6 +38,17 @@ export const Description = (props: {
 			)}
 			<Thumbs attachments={inline} />
 			<ExternalLinks attachments={external} />
-		</div>
+		</>
+	);
+
+	return props.folded ? (
+		<details className="px-4 pb-3">
+			<summary className="cursor-pointer select-none text-xs text-muted-foreground">
+				Description
+			</summary>
+			<div className="mt-2 space-y-2">{content}</div>
+		</details>
+	) : (
+		<div className="space-y-2 px-4 pb-3">{content}</div>
 	);
 };
