@@ -2,6 +2,7 @@ import { FLOW_NAME, StageName } from "../flow/index.js";
 import { rolesUnder } from "../spec/index.js";
 import { backfill } from "./backfill.js";
 import { CHANGED_CHANNEL } from "./call.js";
+import { watchConflicts } from "./conflict.js";
 import { followStage } from "./follow.js";
 import { outageState, watchOutages } from "./outage.js";
 import { parkFailed } from "./park-failed.js";
@@ -120,6 +121,7 @@ export const createProjection = (engine: Engine) => {
 			cores,
 			engine.wake?.now() ?? Date.now(),
 		).catch(engine.onError);
+		await watchConflicts(engine, cores).catch(engine.onError);
 		await engine.observer?.pass().catch(engine.onError);
 	};
 };

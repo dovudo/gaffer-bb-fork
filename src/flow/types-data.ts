@@ -74,4 +74,6 @@ export type BoardData = {
 	queuedAt?: { counter: number; at: number };
 	// An effect failed with an exception and the engine parked the task; cleared when the task leaves needs_human.
 	effectError?: EffectError | null;
+	// Merge conflicts the engine sent back to the builder by itself, over the task's life (ADR 0066).
+	conflictResolves?: number;
 };
