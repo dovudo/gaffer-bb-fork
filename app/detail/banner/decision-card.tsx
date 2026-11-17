@@ -6,12 +6,11 @@ import {
 	type BriefOption,
 	type DecisionBrief,
 	OptionRun,
-	retryLine,
 	type Submission,
 	SubmitCall,
 	submission,
 } from "../../../src/ui/index.js";
-import { formatTime, RelativeTime } from "../../shared/index.js";
+import { RelativeTime } from "../../shared/index.js";
 import { DecisionActions } from "./decision-actions.js";
 import { DecisionChoices } from "./decision-choices.js";
 import { DecisionDetails, DecisionMore } from "./decision-folds.js";
@@ -40,7 +39,6 @@ export const DecisionCard = (props: BannerFacts & { brief: DecisionBrief }) => {
 		}
 	};
 	const submit = () => void send(submission(brief, selected, text), "submit");
-	const retry = retryLine(brief.retry, formatTime);
 
 	return (
 		<section className="mx-4 mb-3 space-y-3 rounded-md border-2 border-amber-400/60 bg-amber-400/10 p-3 text-sm">
@@ -65,7 +63,6 @@ export const DecisionCard = (props: BannerFacts & { brief: DecisionBrief }) => {
 			<div className="space-y-1">
 				<p className={HEADING}>Что решить</p>
 				<p className="whitespace-pre-wrap font-medium">{brief.question}</p>
-				{retry && <p className="text-xs text-muted-foreground">{retry}</p>}
 			</div>
 			{radios && (
 				<DecisionChoices

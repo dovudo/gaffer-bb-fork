@@ -61,19 +61,41 @@ describe("decisionBrief", () => {
 	});
 
 	it("reads a parked outage as nothing to decide (TP-7)", () => {
-		const brief = decisionBrief({ ...TP7, retry: { attempt: 2, max: 3 } });
+		const brief = decisionBrief(TP7);
 
 		expect(brief.kind).toBe(BriefKind.Outage);
 		expect(brief.label).toBe("Gaffer повторяет сам");
-		expect(brief.question).toMatch(
-			/^AI-ревью: сбой связи.*решать ничего не нужно\.$/,
+		expect(brief.question).toBe(
+			"AI-ревью: сбой связи с моделью или сервером. Gaffer повторит сам — решать ничего не нужно.",
 		);
 		expect(ids(brief.options)).toEqual(["aiRetry", "toReview"]);
 		expect(brief.options[1]?.label).toBe("Проверю сам, без AI");
 		expect(brief.recommendedId).toBe("aiRetry");
 		expect(brief.later).toBeNull();
-		expect(brief.retry).toEqual({ attempt: 2, max: 3 });
+		expect(brief.retry).toBeNull();
 		expect(brief.folded.reason).toBe(TP7.reason);
+	});
+
+	it("says when gaffer retries an outage by itself, and asks once the retries are used up", () => {
+		const at = new Date(2026, 10, 17, 19, 24).getTime();
+		const planned = decisionBrief({
+			...TP7,
+			retry: { at, attempt: 2, of: 3 },
+		});
+		const usedUp = decisionBrief({
+			...TP7,
+			retry: { at: null, attempt: 3, of: 3 },
+		});
+
+		expect(planned.question).toBe(
+			"AI-ревью: сбой связи с моделью или сервером. Gaffer повторит сам в 19:24, попытка 2 из 3 — решать ничего не нужно.",
+		);
+		expect(planned.label).toBe("Gaffer повторяет сам");
+		expect(planned.retry).toEqual({ at, attempt: 2, of: 3 });
+		expect(usedUp.question).toBe(
+			"AI-ревью: сбой связи с моделью или сервером. Gaffer повторил сам 3 из 3 раз и больше не будет. Повторить сейчас?",
+		);
+		expect(usedUp.label).toBe("Нужно ваше решение");
 	});
 
 	it("keeps the agent's own words of a parked ask and answers through the answer action", () => {

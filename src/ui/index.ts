@@ -22,7 +22,6 @@ export * from "./cycle.js";
 export * from "./cycle-stop.js";
 export { decisionBrief } from "./decision-brief.js";
 export { clipLine } from "./decision-happened.js";
-export { retryLine } from "./decision-retry.js";
 export * from "./decision-shown.js";
 export * from "./decision-submit.js";
 export * from "./decision-types.js";

@@ -34,8 +34,9 @@ consequences, the recommended one marked, one click or free text, the raw detail
   (approve, rework, rebuild, ... under the kanban spec) go through their own RPCs, since `runAction` refuses them.
 - **Placement.** The card is shown for every task in the Needs you lane (`laneOfStage`) and for a parked task while the
   layout loads; it replaces the stage's button row, the now-line, and the Human review buttons; the description starts
-  folded; the Questions section leaves out only the question the card asks. An outage reads "Gaffer повторяет сам"; an
-  optional retry time and attempt are shown when the server provides them.
+  folded; the Questions section leaves out only the question the card asks. An outage reads "Gaffer повторяет сам"; with the detail's `outageRetry`
+  (passed to `needsYouAsk` as `autoRetry`) the question says "Gaffer повторит сам в 19:24, попытка 2 из 3" in local
+  time, and once the retries are used up it asks the person to retry now.
 
 - **The board card** in the Needs you lane shows one Russian line "❓ <short question>" instead of the stage chip
   ("Waiting for you: check"): the open owner question (blocking first, clipped to about 100 characters), else the

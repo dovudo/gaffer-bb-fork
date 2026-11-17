@@ -1,6 +1,7 @@
 // The decision card of a task under "Needs you": one question in Russian, what happened, a few options with their
 // consequences, a recommended one, and an answer box. Everything else is folded, never dropped.
 import type { LayoutAction } from "../board/ui.js";
+import type { AutoRetry } from "./needs-you-ask.js";
 import type { QuestionItem } from "./questions.js";
 
 export enum BriefKind {
@@ -43,9 +44,6 @@ export type AnswerTarget =
 	| { to: AnswerTo.Question; questionId: number; next: string | null }
 	| { to: AnswerTo.Effect; effect: string };
 
-// When gaffer retries an outage by itself; every field is optional, the card shows what it gets.
-export type OutageRetry = { at?: number; attempt?: number; max?: number };
-
 export type DecisionBrief = {
 	kind: BriefKind;
 	// The card's small header: what kind of decision this is.
@@ -70,7 +68,7 @@ export type DecisionBrief = {
 	folded: { reason: string | null };
 	// A merge conflict: the card shows the conflict buttons.
 	conflict: boolean;
-	retry: OutageRetry | null;
+	retry: AutoRetry | null;
 };
 
 // An agent's option on a question (ADR 0068); absent on older questions.
@@ -91,5 +89,6 @@ export type BriefInput = {
 	questions: readonly BriefQuestion[];
 	comments: readonly { actor: string; body: string }[];
 	conflict: boolean;
-	retry?: OutageRetry;
+	// The engine's next retry of an outage (the detail's `outageRetry`); absent or null is unknown.
+	retry?: AutoRetry | null;
 };

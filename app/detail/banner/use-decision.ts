@@ -34,5 +34,6 @@ export const useDecision = (
 		questions: questions ?? [],
 		comments: detail.comments,
 		conflict: showsConflictActions(detail.ledger),
+		retry: detail.outageRetry ?? null,
 	});
 };

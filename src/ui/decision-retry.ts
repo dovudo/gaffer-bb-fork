@@ -1,24 +1,27 @@
-import type { OutageRetry } from "./decision-types.js";
+// An outage on the decision card: Gaffer retries by itself, at a known time when the engine planned it.
+import type { AutoRetry } from "./needs-you-ask.js";
 
-// When gaffer tries an outage again, as far as the card knows: "Следующая попытка в 14:05 · попытка 2 из 3".
-export const retryLine = (
-	retry: OutageRetry | null,
-	timeOf: (at: number) => string,
-): string | null => {
-	if (!retry) {
-		return null;
+const pad = (value: number) => String(value).padStart(2, "0");
+
+// HH:MM in the reader's time zone.
+export const clockTime = (at: number) => {
+	const date = new Date(at);
+
+	return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+// Retries used up (`at` null): the person decides.
+export const retriesUsedUp = (retry: AutoRetry | null) => retry?.at === null;
+
+// "AI-ревью: сбой связи … Gaffer повторит сам в 19:24, попытка 2 из 3 — решать ничего не нужно."
+export const outageQuestion = (step: string, retry: AutoRetry | null) => {
+	const failed = `${step}: сбой связи с моделью или сервером.`;
+
+	if (retry === null) {
+		return `${failed} Gaffer повторит сам — решать ничего не нужно.`;
 	}
 
-	const parts = [
-		...(retry.at === undefined
-			? []
-			: [`Следующая попытка в ${timeOf(retry.at)}`]),
-		...(retry.attempt === undefined
-			? []
-			: [
-					`попытка ${retry.attempt}${retry.max === undefined ? "" : ` из ${retry.max}`}`,
-				]),
-	];
-
-	return parts.length === 0 ? null : parts.join(" · ");
+	return retry.at === null
+		? `${failed} Gaffer повторил сам ${retry.of} из ${retry.of} раз и больше не будет. Повторить сейчас?`
+		: `${failed} Gaffer повторит сам в ${clockTime(retry.at)}, попытка ${retry.attempt} из ${retry.of} — решать ничего не нужно.`;
 };

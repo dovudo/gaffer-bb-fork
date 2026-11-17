@@ -1,13 +1,19 @@
 // The decision card of a parked task whose stop is not a queued question: needsYouAsk read in Russian.
 import { clipLine } from "./decision-happened.js";
 import { splitActions } from "./decision-options.js";
+import { outageQuestion, retriesUsedUp } from "./decision-retry.js";
 import {
 	AnswerTo,
 	type BriefInput,
 	BriefKind,
 	type DecisionBrief,
 } from "./decision-types.js";
-import { AskKind, needsYouAsk, outageRetry } from "./needs-you-ask.js";
+import {
+	AskKind,
+	type NeedsYouAsk,
+	needsYouAsk,
+	outageRetry,
+} from "./needs-you-ask.js";
 
 const STEP: Readonly<Record<string, string>> = {
 	"AI review": "AI-ревью",
@@ -37,14 +43,14 @@ const WHY: Readonly<Partial<Record<AskKind, string>>> = {
 		"Проверки падали на каждой попытке; вывод — в «Подробностях».",
 };
 
-const questionOf = (kind: AskKind, ask: string, reason: string) => {
+const questionOf = (ask: NeedsYouAsk, reason: string) => {
 	const step = STEP[outageRetry(reason)?.step ?? ""] ?? "Шаг";
 
-	if (kind === AskKind.Outage) {
-		return `${step}: сбой связи с моделью или сервером. Gaffer повторит сам — решать ничего не нужно.`;
+	if (ask.kind === AskKind.Outage) {
+		return outageQuestion(step, ask.autoRetry);
 	}
 
-	return kind === AskKind.Question ? ask : QUESTION[kind];
+	return ask.kind === AskKind.Question ? ask.ask : QUESTION[ask.kind];
 };
 
 export const stopBrief = (input: BriefInput): DecisionBrief => {
@@ -54,6 +60,7 @@ export const stopBrief = (input: BriefInput): DecisionBrief => {
 		reason,
 		actions: effects,
 		conflict: input.conflict,
+		autoRetry: input.retry ?? null,
 	});
 	const outage = ask.kind === AskKind.Outage;
 	const answers = ask.answer ? ["answer"] : [];
@@ -67,14 +74,17 @@ export const stopBrief = (input: BriefInput): DecisionBrief => {
 
 	return {
 		kind: outage ? BriefKind.Outage : BriefKind.Stop,
-		label: outage ? "Gaffer повторяет сам" : "Нужно ваше решение",
+		label:
+			outage && !retriesUsedUp(ask.autoRetry)
+				? "Gaffer повторяет сам"
+				: "Нужно ваше решение",
 		blocking: null,
 		askedAt: null,
 		happened: (WHY[ask.kind] ?? ask.why)
 			.split("\n")
 			.slice(0, 2)
 			.map((line) => clipLine(line)),
-		question: questionOf(ask.kind, ask.ask, reason),
+		question: questionOf(ask, reason),
 		...split,
 		recommendedId: outage ? (split.options[0]?.id ?? null) : null,
 		why: null,
@@ -82,6 +92,6 @@ export const stopBrief = (input: BriefInput): DecisionBrief => {
 		answer: ask.answer ? { to: AnswerTo.Effect, effect: "answer" } : null,
 		folded: { reason: input.reason },
 		conflict: ask.kind === AskKind.Conflict,
-		retry: outage ? (input.retry ?? null) : null,
+		retry: ask.autoRetry,
 	};
 };

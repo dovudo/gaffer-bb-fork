@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { action, OPS_CHECK } from "./decision-fixtures.js";
 import { clipLine, firstSentences, happenedOf } from "./decision-happened.js";
-import { retryLine } from "./decision-retry.js";
 import { actionConsequence, actionLabel } from "./decision-words.js";
 
 describe("actionConsequence", () => {
@@ -42,18 +41,5 @@ describe("happenedOf", () => {
 	it("clips a long line", () => {
 		expect(clipLine("a".repeat(300))).toHaveLength(180);
 		expect(firstSentences("- one\n- two\n- three")).toEqual(["one", "two"]);
-	});
-});
-
-describe("retryLine", () => {
-	it("says what it knows of gaffer's next try, nothing without it", () => {
-		const time = (at: number) => `t${at}`;
-
-		expect(retryLine({ at: 5, attempt: 2, max: 3 }, time)).toBe(
-			"Следующая попытка в t5 · попытка 2 из 3",
-		);
-		expect(retryLine({ attempt: 1 }, time)).toBe("попытка 1");
-		expect(retryLine({}, time)).toBeNull();
-		expect(retryLine(null, time)).toBeNull();
 	});
 });
