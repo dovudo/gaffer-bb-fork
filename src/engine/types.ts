@@ -45,7 +45,13 @@ export type EngineCore = {
 // stage under the task's own pin, then the end of the pass. Errors in either are reported and
 // never stop the pass.
 export type Observer = {
-	task: (task: StoreTask, core: Task<BoardData>, roles: StageRoles) => void;
+	// `quiet`: a stop Gaffer handles by itself (an outage it retries, a conflict it resolves); not announced.
+	task: (
+		task: StoreTask,
+		core: Task<BoardData>,
+		roles: StageRoles,
+		quiet: boolean,
+	) => void;
 	pass: () => Promise<void>;
 };
 

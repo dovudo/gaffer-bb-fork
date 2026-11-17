@@ -21,6 +21,8 @@ export type Seen = {
 	// Whether the stage calls for a person under the task's pinned spec (StageRoles.attention).
 	attention: boolean;
 	reason: string | null;
+	// A stop Gaffer handles by itself (an outage it retries, a conflict it resolves): not announced while it does.
+	selfHealing: boolean;
 };
 
 export type NotifierDeps = {
@@ -38,7 +40,8 @@ const FIRST_SEEN = "questions_first_seen";
 const SENT_AT = "questions_sent_at";
 const RETRY_AT = "questions_retry_at";
 
-const noticeFor = (seen: Seen) => noticeOf(seen.stage, seen.attention);
+const noticeFor = (seen: Seen) =>
+	seen.selfHealing ? undefined : noticeOf(seen.stage, seen.attention);
 
 const entryOf = (seen: Seen, notice: Notice, mark: Mark): Pending => ({
 	taskId: seen.taskId,

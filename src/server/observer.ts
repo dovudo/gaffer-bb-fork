@@ -12,7 +12,7 @@ type Deps = {
 // look for builder threads that wait for an answer. Both follow the roles of the stage under the task's own
 // pin, so a flow with other stage names (ops: working, check) gets the same care. Each part fails on its own, never the pass.
 export const pluginObserver = ({ notifier, sweep, warn }: Deps): Observer => ({
-	task: (task, core, roles) => {
+	task: (task, core, roles, quiet) => {
 		notifier.task({
 			taskId: task.id,
 			key: task.key,
@@ -20,6 +20,7 @@ export const pluginObserver = ({ notifier, sweep, warn }: Deps): Observer => ({
 			stage: core.stageName,
 			attention: roles.attention,
 			reason: core.data.reason ?? null,
+			selfHealing: quiet,
 		});
 
 		if (roles.builder && core.data.threadId) {

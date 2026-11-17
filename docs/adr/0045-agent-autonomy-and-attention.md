@@ -18,6 +18,8 @@ A person wants to write a goal, confirm the key points and leave. Today any ques
 
 **Push notifications.** `src/notify/`. The projection pass reports each task to an `Observer` (`Engine.observer`, built in `src/server/observer.ts`) and the end of the pass. The notifier keeps one mark per task in the plugin database (`gaffer_notify_marks`, created with `IF NOT EXISTS` in `src/notify/marks.ts`, not in the shared migration list, to leave `sql.ts` to the other branches): the stage last seen and whether that entry was announced. A new entry into a stage of `NOTIFY_STAGES` (`src/notify/stages.ts`: review, needs_human, `pr_open`, `plan_review`; `done` under `all`; one row per stage, nothing else to change) becomes a pending mark. After a 60 s window from the oldest pending mark, the pending marks whose task is still in that stage go out as one message: "<KEY> ждёт вас: <reason for needs_human, else the stage label>" with the task title and `/plugins/gaffer-bb/task/<KEY>` in the body, or one summary for several. Marks survive a restart, so there is one notification per entry; the first pass ever only records where tasks stand. Delivery is `bb.sdk.plugins.callRpc({ pluginId: "push-notifications", method: "notifications.send" })` with a 15 s timeout; an empty `channels` counts as a failure. A failed send is logged, retried after another window up to three times, then dropped; it never reaches the task (the observer's errors are caught by the projection pass). Plugin setting `notify`: `attention` (default) | `all` | `off`, defined together with the import settings in one `bb.settings.define`.
 
+- A stop Gaffer heals by itself is not announced: no toast, chime or push while it does. That is an outage with retries left (the engine repeats the stopped step) or a merge conflict the builder is still sent to resolve (ADR 0066), decided by `selfHealing` in `src/engine/self-healing.ts`. When Gaffer gives up, the stop is announced like any other; a stop kept quiet in `needs_human` is announced on the pass it stops being self-healing.
+
 ## Alternatives
 
 - `contributeInstructions` keyed by thread id: runs before the thread is attached, so it cannot tell a builder from a helper.
@@ -27,7 +29,7 @@ A person wants to write a goal, confirm the key points and leave. Today any ques
 
 ## Consequences
 
-- A notification arrives up to a minute after the task enters the stage.
+- A notification arrives up to a minute after the task enters the stage; for a stop Gaffer heals by itself, only after it gives up.
 - The push API cannot open a plugin page; the board link is text in the body. `threadId` is not passed (an unknown thread fails the call).
 - `DECISIONS.md` lands in the task's branch when the agent commits it.
 - Answering in the thread itself while a pending interaction waits leaves the task in `needs_human`; "Ответить и продолжить" or `retry` moves it on.

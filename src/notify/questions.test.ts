@@ -59,6 +59,7 @@ const rig = () => {
 				stage: state.stage.get(taskId) ?? "working",
 				attention: false,
 				reason: null,
+				selfHealing: false,
 			});
 		}
 

@@ -10,6 +10,7 @@ import { prWatchState, watchPrs } from "./pr-watch.js";
 import { watchQueue } from "./queue.js";
 import { queueState } from "./queue-state.js";
 import { scheduleDependencies } from "./schedule.js";
+import { selfHealing } from "./self-healing.js";
 import type { Engine } from "./types.js";
 import { recordVisit } from "./visits.js";
 import { wakeState, watchWakes } from "./wake.js";
@@ -39,6 +40,19 @@ export const createProjection = (engine: Engine) => {
 	const wakes = wakeState();
 	const outages = engine.outages ?? outageState();
 	const queue = queueState();
+	// Tasks whose entry into a waiting stage was kept quiet because Gaffer heals the stop by itself.
+	const quieted = new Set<string>();
+	const announce = (
+		task: { key: string; title: string },
+		stage: string,
+		attention: boolean,
+	) =>
+		engine.publish(STATUS_CHANNEL, {
+			key: task.key,
+			title: task.title,
+			status: stage,
+			attention,
+		});
 
 	return async () => {
 		await backfill(engine);
@@ -62,13 +76,29 @@ export const createProjection = (engine: Engine) => {
 			});
 
 			followStage(engine, task, core);
+
+			const quiet = selfHealing(engine, outages, task.id, core);
+
 			observe(engine, () =>
 				engine.observer?.task(
 					task,
 					core,
 					rolesUnder(engine.versions.pinned.ofTask(core), core.stageName),
+					quiet,
 				),
 			);
+
+			// A quiet stop that Gaffer gave up on, still in the same stage: announced now.
+			if (
+				quieted.has(core.id) &&
+				(quiet === false || core.stageName !== StageName.NeedsHuman)
+			) {
+				quieted.delete(core.id);
+
+				if (core.stageName === StageName.NeedsHuman) {
+					announce(task, core.stageName, true);
+				}
+			}
 
 			const print = [
 				core.stageName,
@@ -101,12 +131,11 @@ export const createProjection = (engine: Engine) => {
 				before !== core.stageName &&
 				(TOAST_STAGES.includes(core.stageName) || attention)
 			) {
-				engine.publish(STATUS_CHANNEL, {
-					key: task.key,
-					title: task.title,
-					status: core.stageName,
-					attention,
-				});
+				if (quiet) {
+					quieted.add(core.id);
+				} else {
+					announce(task, core.stageName, attention);
+				}
 			}
 		}
 

@@ -22,5 +22,5 @@ Five times in two days a task passed every check and stopped at `merging` with `
 
 ## Consequences
 
-- The task still enters `needs_human` for one pass before it is sent back, so the stage toast for it fires as before.
+- The task still enters `needs_human` for one pass before it is sent back. That entry is not announced (no toast, chime or push, ADR 0045); the third conflict is.
 - `BoardData` gains the optional `conflictResolves`.

@@ -364,6 +364,7 @@ describe("the digest", () => {
 				stage: w.core.stageName,
 				attention: false,
 				reason: null,
+				selfHealing: false,
 			});
 			await notifier.pass();
 		};
