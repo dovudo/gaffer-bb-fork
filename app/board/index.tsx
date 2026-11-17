@@ -1,6 +1,7 @@
 import type { BoardRow } from "../../src/board/ui.js";
 import type { SelectionProps } from "../shared/index.js";
 import { BoardColumn } from "./column.js";
+import { GoalRows } from "./goal-rows.js";
 import { Notice } from "./notice.js";
 import type { DangerFor, StopHandler } from "./types.js";
 import { useBoardColumns } from "./use-board-columns.js";
@@ -15,6 +16,8 @@ export type { DangerFor, StopHandler } from "./types.js";
 export const BoardView = (
 	props: {
 		rows: readonly BoardRow[];
+		// Every row, before the filters: a goal card lists its tasks from these.
+		all: readonly BoardRow[];
 		locked: ReadonlySet<string>;
 		highlighted: ReadonlySet<string>;
 		onMove: (key: string, to: string) => void;
@@ -29,32 +32,34 @@ export const BoardView = (
 
 	return (
 		<div className="relative flex min-h-0 flex-1">
-			<div
-				ref={board.container}
-				className="flex min-h-0 flex-1 gap-2 overflow-x-auto p-3"
-			>
-				{board.lanes.map((lane) => (
-					<BoardColumn
-						key={lane.id}
-						lane={lane}
-						lanes={board.lanes}
-						rows={board.rowsOf(lane.id)}
-						{...board.shownOf(lane.id)}
-						collapsed={board.isCollapsed(lane.id)}
-						state={state}
-						locked={props.locked}
-						highlighted={props.highlighted}
-						selected={props.selected}
-						onToggle={() => board.toggle(lane.id)}
-						onExpand={() => board.expand(lane.id)}
-						onMove={props.onMove}
-						onStop={props.onStop}
-						danger={props.danger}
-						onEpic={props.onEpic}
-						onOpen={props.onOpen}
-					/>
-				))}
-			</div>
+			<GoalRows.Provider value={props.all}>
+				<div
+					ref={board.container}
+					className="flex min-h-0 flex-1 gap-2 overflow-x-auto p-3"
+				>
+					{board.lanes.map((lane) => (
+						<BoardColumn
+							key={lane.id}
+							lane={lane}
+							lanes={board.lanes}
+							rows={board.rowsOf(lane.id)}
+							{...board.shownOf(lane.id)}
+							collapsed={board.isCollapsed(lane.id)}
+							state={state}
+							locked={props.locked}
+							highlighted={props.highlighted}
+							selected={props.selected}
+							onToggle={() => board.toggle(lane.id)}
+							onExpand={() => board.expand(lane.id)}
+							onMove={props.onMove}
+							onStop={props.onStop}
+							danger={props.danger}
+							onEpic={props.onEpic}
+							onOpen={props.onOpen}
+						/>
+					))}
+				</div>
+			</GoalRows.Provider>
 			{notice && <Notice text={notice} />}
 		</div>
 	);

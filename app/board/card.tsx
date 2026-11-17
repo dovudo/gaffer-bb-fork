@@ -12,6 +12,8 @@ import { EpicChip } from "../task-card/index.js";
 import { CardBody } from "./card-body.js";
 import { dragStartHandler } from "./card-drag.js";
 import { CardMenu } from "./card-menu.js";
+import { GoalProgress } from "./goal-progress.js";
+import { GoalTasks } from "./goal-tasks.js";
 import type { DangerFor, Drag, StopHandler } from "./types.js";
 
 type CardProps = {
@@ -73,11 +75,17 @@ export const Card = memo(function Card(props: CardProps) {
 			<div className="absolute right-2 top-2">
 				<CardMenu row={row} onStop={props.onStop} danger={props.danger} />
 			</div>
-			{(props.stageChip ||
-				row.labels.length > 0 ||
-				row.epic ||
-				row.progress ||
-				row.pr) && (
+			{row.progress && (
+				<>
+					<GoalProgress
+						goalKey={row.key}
+						progress={row.progress}
+						onEpic={props.onEpic}
+					/>
+					<GoalTasks goalKey={row.key} onOpen={props.onOpen} />
+				</>
+			)}
+			{(props.stageChip || row.labels.length > 0 || row.epic || row.pr) && (
 				<div className="relative flex flex-wrap gap-1 self-start">
 					{props.stageChip && (
 						<span className="rounded bg-muted px-1.5 text-[11px] text-muted-foreground">
@@ -85,7 +93,8 @@ export const Card = memo(function Card(props: CardProps) {
 						</span>
 					)}
 					{row.pr && <PrChip pr={row.pr} />}
-					<EpicChip row={row} onEpic={props.onEpic} />
+					{/* A goal shows its progress above; the chip names the goal a task belongs to. */}
+					{!row.progress && <EpicChip row={row} onEpic={props.onEpic} />}
 					{row.labels.map((label) => (
 						<LabelChip key={label} label={label} />
 					))}
