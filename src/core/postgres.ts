@@ -59,6 +59,19 @@ export const prepareDataDir = (
 	return { dataDir, notes };
 };
 
+// A start that failed half way (a slow boot) may leave a server behind; it is stopped so the next try starts
+// clean, and the start's error is thrown.
+export const startOrStop = async (
+	server: Pick<InstanceType<PostgresConstructor>, "start" | "stop">,
+) => {
+	try {
+		await server.start();
+	} catch (error) {
+		await server.stop().catch(() => {});
+		throw error;
+	}
+};
+
 // The plugin's own Postgres by default; the data dir persists between runs.
 export const startPostgres = async (
 	Server: PostgresConstructor,
@@ -84,7 +97,7 @@ export const startPostgres = async (
 		await server.initialise();
 	}
 
-	await server.start();
+	await startOrStop(server);
 
 	return {
 		databaseUrl: `postgres://postgres:postgres@127.0.0.1:${place.port}/postgres`,
