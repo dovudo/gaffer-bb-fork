@@ -102,7 +102,7 @@ export const evaluatorPrompt = (input: EvaluatorInput): string => {
 		`Project runbook: ${runbookOf(input)}`,
 		...(input.questions && input.questions.length > 0
 			? [
-					`Questions already put to the owner (the builder's and yours):\n${list(input.questions.map(questionLine))}\nDo not ask the same thing again. \`done\` is refused while a blocking question, or a question about a criterion that is not passed, is unanswered.`,
+					`Questions already put to the owner (the builder's and yours):\n${list(input.questions.map(questionLine))}\nAn owner's answer is a decision: where it differs from the goal, a criterion or the task text, the answer wins and following it is never drift. Do not ask the same thing again. \`done\` is refused while a blocking question, or a question about a criterion that is not passed, is unanswered.`,
 				]
 			: []),
 		`Builder's ${PROGRESS_FILE}:\n${input.progress === null ? "(the file does not exist: the builder did not report)" : input.progress.slice(-MAX_PROGRESS)}`,

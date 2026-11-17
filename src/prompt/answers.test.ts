@@ -161,5 +161,8 @@ describe("telling the builder and the evaluator about the queue", () => {
 		expect(text).toContain(
 			"#2 (does not block) Which bucket? - owner's answer: b1",
 		);
+		expect(text).toContain(
+			"An owner's answer is a decision: where it differs from the goal, a criterion or the task text, the answer wins",
+		);
 	});
 });
