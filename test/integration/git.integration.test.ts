@@ -113,6 +113,23 @@ describe("reviewer checkout", () => {
 	});
 });
 
+describe("reviewer checkout over a leftover directory", () => {
+	it("replaces a directory that is not a worktree any more", async () => {
+		const wt = path.join(root, "wt");
+		const copy = path.join(root, "review");
+		await ensureWorktree(realExec, repo, wt, "gaffer/t", "main");
+		mkdirSync(path.join(copy, "node_modules", ".vitest-cache"), {
+			recursive: true,
+		});
+		writeFileSync(path.join(copy, "node_modules", ".vitest-cache", "x"), "x");
+
+		await addDetachedWorktree(realExec, wt, copy, sh(wt, "rev-parse", "HEAD"));
+
+		expect(sh(copy, "rev-parse", "HEAD")).toBe(sh(wt, "rev-parse", "HEAD"));
+		expect(sh(copy, "status", "--porcelain")).toBe("");
+	});
+});
+
 describe("reviewer checkout with an install command", () => {
 	it("installs in the copy and links only the Python environment", async () => {
 		const wt = path.join(root, "wt");

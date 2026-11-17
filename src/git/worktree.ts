@@ -78,6 +78,13 @@ export const addDetachedWorktree = async (
 ) => {
 	await git(exec, ["worktree", "remove", "--force", path], repoPath, signal);
 	await gitOut(exec, ["worktree", "prune"], repoPath, signal);
+
+	// A test run the last reviewer left behind can write its cache after the copy was removed; git then refuses
+	// the path ("already exists") although no worktree is registered there.
+	if (path !== repoPath) {
+		await exec("rm", ["-rf", "--", path], repoPath, signal);
+	}
+
 	await gitOut(
 		exec,
 		["worktree", "add", "--detach", path, sha],
