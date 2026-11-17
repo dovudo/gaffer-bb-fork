@@ -102,6 +102,31 @@ describe("board rows", () => {
 		}
 	});
 
+	it("name the question the card shows, blocking first, and a parked task's stop reason (ADR 0067)", async () => {
+		const board = createTestBoard();
+		const asking = await board.taskIn("asking", StageName.Building);
+		const parked = await board.taskIn("parked", StageName.NeedsHuman, {
+			reason: "verify failed after 3 attempts",
+		});
+		const quiet = await board.taskIn("quiet", StageName.Building, {
+			reason: "an old reason",
+		});
+
+		ask(board.store, asking.id, false, "loose");
+		ask(board.store, asking.id, true, "blocking");
+
+		const rows = await board.handlers.board({ trackerId: board.projectId });
+		const row = (key: string) => rows.find((item) => item.key === key);
+
+		expect(row(asking.key)?.ownerQuestion).toEqual({
+			text: "blocking",
+			blocking: true,
+		});
+		expect(row(parked.key)?.stopReason).toBe("verify failed after 3 attempts");
+		expect(row(quiet.key)).not.toHaveProperty("stopReason");
+		expect(row(quiet.key)).not.toHaveProperty("ownerQuestion");
+	});
+
 	it("an answered question leaves the count, and a done task no longer counts", async () => {
 		const board = createTestBoard();
 		const first = await board.taskIn("first", StageName.Building);
@@ -114,6 +139,7 @@ describe("board rows", () => {
 		const rows = await board.handlers.board({ trackerId: board.projectId });
 
 		expect(rows.map((item) => item.openQuestions)).toEqual([0, 0]);
+		expect(rows.some((item) => item.ownerQuestion)).toBe(false);
 		expect(rows.find((item) => item.key === second.key)?.attention).toBe(false);
 	});
 });
@@ -139,6 +165,35 @@ describe("questionList and questionAnswer", () => {
 		await expect(board.handlers.questionList({ key: "ZZZ-9" })).rejects.toThrow(
 			"not found",
 		);
+	});
+
+	it("carries the options, the recommendation and the context when the asker gave them (ADR 0068)", async () => {
+		const board = createTestBoard();
+		const task = board.addTask("t");
+		const brief = {
+			context: "Описание устарело.",
+			options: [
+				{ label: "A", consequence: "a" },
+				{ label: "B", consequence: "b" },
+			],
+			recommended: 1,
+			why: "проще",
+		};
+
+		ask(board.store, task.id);
+		board.store.addOwnerQuestion({
+			taskId: task.id,
+			question: "Куда?",
+			blocking: false,
+			source: QuestionSource.Builder,
+			brief,
+		});
+
+		const [plain, rich] = await board.handlers.questionList({ key: task.key });
+
+		expect(plain).not.toHaveProperty("options");
+		expect(rich).toMatchObject(brief);
+		expect(questionView.parse(rich)).toEqual(rich);
 	});
 
 	it("stores an answer, says where it went and returns the new list", async () => {

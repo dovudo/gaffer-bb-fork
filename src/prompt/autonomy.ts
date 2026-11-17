@@ -15,6 +15,10 @@ export const askCommand = (taskKey: string) =>
 export const askLaterCommand = (taskKey: string) =>
 	`bb gaffer-bb ask ${taskKey} --non-blocking --question "<one clear question>"`;
 
+// How a question to the owner is written, either kind (ADR 0068): the owner answers it on a decision card.
+export const OWNER_QUESTION_RULE =
+	'Write every question to the owner in Russian, so the owner can decide with one click: one clear question; add `--context "<what happened, at most two sentences>"`, 2 or 3 options, each as `--option "<вариант> :: <что будет, если его выбрать>"`, and the one you would choose as `--recommend <n>` with `--why "<one short reason>"`.';
+
 export const autonomyRules = (taskKey: string) =>
 	[
 		`Autonomy rules for task ${taskKey}:`,
@@ -23,6 +27,7 @@ export const autonomyRules = (taskKey: string) =>
 		"- Escalate ONLY a blocker: missing access or secrets; an irreversible action outside the working copy (deleting data, production, money, messages to people); contradictory requirements.",
 		`- To escalate run: ${askCommand(taskKey)}. Then stop and end your turn: the task waits for the person and the answer arrives in this thread as a new message.`,
 		`- A question that does not stop the rest of the work (a preference, a detail only the person knows) is not a blocker: run ${askLaterCommand(taskKey)}, then keep working on everything that does not depend on the answer. The answer arrives as a message or in your next round's start prompt.`,
+		`- ${OWNER_QUESTION_RULE}`,
 	].join("\n");
 
 // Sent to the live thread when a person answers its question (the `answer` effect).
@@ -54,6 +59,6 @@ export const progressRules = (taskKey: string) =>
 		`- You never declare the task finished. Describe the state in ${PROGRESS_FILE}; a separate evaluator on another model checks every criterion on the real system and decides. Saying "done" in chat changes nothing.`,
 		`- ${NARROW_ROUND_RULE}`,
 		`- For an operation that takes long or an event that comes later: ${NEVER_POLL_RULE}.`,
-		"- Never perform an action listed under Gates: prepare everything and write exactly what is left under `Needs owner` in PROGRESS.md (what the person must do, with the command or the link). Under `Needs owner` write nothing else, and write `none` when nothing is left: whatever stands there stops the task for a person.",
+		"- Never perform an action listed under Gates: prepare everything and write exactly what is left under `Needs owner` in PROGRESS.md (what the person must do, with the command or the link). Under `Needs owner` write nothing else, and write `none` when nothing is left: whatever stands there stops the task for a person. When it is a decision for the owner, write it in Russian as one question with 2 or 3 options, each on its own line as `- <вариант>: <что будет>`, and mark the one you recommend with `(рекомендую: <почему>)`.",
 		"- Do not edit the contract and do not set statuses: only the evaluator does.",
 	].join("\n");

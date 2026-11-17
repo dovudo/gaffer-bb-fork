@@ -13,6 +13,7 @@ export const questionViewOf = (item: OwnerQuestion): QuestionViewData => ({
 	askedAt: Date.parse(item.askedAt),
 	answeredAt: item.answeredAt === null ? null : Date.parse(item.answeredAt),
 	source: item.source,
+	...(item.brief ?? {}),
 });
 
 const listOf = (ports: BoardPorts, taskId: string) =>

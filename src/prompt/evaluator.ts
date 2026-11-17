@@ -81,6 +81,10 @@ const stopRisk = (input: EvaluatorInput) =>
 	(input.majorDrift ?? 0) >= 1 ||
 	input.round >= input.maxRounds;
 
+// The owner reads an `owner` verdict on a decision card (ADR 0068).
+export const OWNER_BRIEF_RULE =
+	"With `owner`, write `question` in Russian for the owner and help them decide with one click: `context` (what happened, at most two sentences), 2 or 3 `options` (a short label and what happens if it is chosen; take them from the builder's `Needs owner` when it lists some), `recommended` (the number of the option you would choose) and `why`.";
+
 const ANALYSIS_RULE =
 	"This task may be stopped for a person by your report (the next round that moves no criterion, a second major drift in a row, or the last round). When your report would do that, set `analysis`: an IS / IS NOT table for What (what fails / what works), Where (which criteria, files or system parts / which not), When (since which round / before that) and Extent (how many criteria, how much), then the most likely cause and the cheapest test to confirm it. The tool refuses such a report without it.";
 
@@ -121,6 +125,7 @@ export const evaluatorPrompt = (input: EvaluatorInput): string => {
 			"5. If the last two rounds did not move any criterion, require a different approach in `next`.",
 		].join("\n"),
 		`With \`owner\`, \`blocking\` says whether it blocks: true (the default) when nothing can go on without the answer, the task stops for the person; false when the other criteria can proceed, then the question joins the owner's queue, the loop goes on, and you also give \`next\` naming the criteria still to do.`,
+		OWNER_BRIEF_RULE,
 		`When the verdict is \`done\`, set \`gate\` to true if a gated action is still to be done by a person or the builder left anything under \`Needs owner\` in ${PROGRESS_FILE}: such a task never finishes without a person. If a gated action was performed by the pipeline, that is major drift.`,
 		`Compare what changed (the diff for repositories; the actions listed in ${PROGRESS_FILE} and DECISIONS.md and the system state for tasks without git) with the goal, the criteria and the out-of-scope list. Anything not needed by a criterion is drift. Name each drifting file or action.`,
 		`${PROGRESS_FILE}, DECISIONS.md and a .claude directory are the pipeline's own bookkeeping: they are never drift and the builder must keep them. Judge the work, not the bookkeeping.`,

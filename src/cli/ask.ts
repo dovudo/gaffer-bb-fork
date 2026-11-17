@@ -1,7 +1,12 @@
 import { cliCommand } from "@get-bb/plugin-sdk";
 import { askPerson, isBuilderOf } from "../autonomy/index.js";
-import { recordBuilderQuestion } from "../owner-questions/index.js";
+import {
+	parseBrief,
+	recordBlockingQuestion,
+	recordBuilderQuestion,
+} from "../owner-questions/index.js";
 import { REFERENCE_PRESET } from "../store/index.js";
+import { ASK_BRIEF_OPTIONS } from "./ask-options.js";
 import { engineOf, refused } from "./engine-guard.js";
 import { fail, guarded } from "./errors.js";
 import { reply } from "./format.js";
@@ -20,7 +25,7 @@ export const askCommand = (deps: CliDeps) =>
 		summary:
 			"Ask a person a blocking question about the task (builder threads)",
 		description:
-			"Writes the question as a comment, moves the task to needs_human with the question as the reason and waits for a person; the answer arrives in this thread. Use it only for a blocker: missing access or secrets, an irreversible action outside the working copy, contradictory requirements. With --non-blocking the question only goes to the owner's queue and the task keeps running: continue with everything that does not depend on the answer.",
+			"Writes the question as a comment, moves the task to needs_human with the question as the reason and waits for a person; the answer arrives in this thread. Use it only for a blocker: missing access or secrets, an irreversible action outside the working copy, contradictory requirements. With --non-blocking the question only goes to the owner's queue and the task keeps running: continue with everything that does not depend on the answer. Write the question for the owner in Russian; give --context (what happened), 2-3 --option values with their consequences and --recommend with --why, so the owner can answer with one click.",
 		positionals: [{ name: "key", description: KEY_HELP, required: true }],
 		options: {
 			question: {
@@ -36,6 +41,7 @@ export const askCommand = (deps: CliDeps) =>
 				description:
 					"Record the question in the owner's queue without parking the task; the answer arrives as a message or in the next round's start prompt",
 			},
+			...ASK_BRIEF_OPTIONS,
 			json: JSON_OPTION,
 		},
 		run: (input, ctx) =>
@@ -44,6 +50,17 @@ export const askCommand = (deps: CliDeps) =>
 
 				if (!question) {
 					return fail("the question must not be blank", "invalid_value");
+				}
+
+				const parsed = parseBrief({
+					options: input.options.option,
+					recommend: input.options.recommend,
+					why: input.options.why,
+					context: input.options.context,
+				});
+
+				if (!parsed.ok) {
+					return fail(parsed.reason, "invalid_value");
 				}
 
 				const task = resolveTask(deps.store, input.positionals.key);
@@ -78,6 +95,7 @@ export const askCommand = (deps: CliDeps) =>
 						task,
 						question,
 						threadId,
+						parsed.brief,
 					);
 
 					if (!recorded.ok) {
@@ -108,11 +126,18 @@ export const askCommand = (deps: CliDeps) =>
 					return refused(asked.reason);
 				}
 
+				const recorded = recordBlockingQuestion(
+					deps.store,
+					task.id,
+					question,
+					parsed.brief,
+				);
+
 				deps.changed();
 
 				return reply(
 					input.options.json,
-					{ ok: true, key: task.key },
+					{ ok: true, key: task.key, questionId: recorded.id },
 					`${task.key}: question sent to a person. Stop now and wait: the answer arrives in this thread.`,
 				);
 			}),

@@ -13,19 +13,16 @@ import {
 } from "../../../src/ui/index.js";
 import {
 	Button,
-	createQueryStore,
 	RelativeTime,
-	type Rpc,
 	SEND_BOX,
 	SEND_ROW,
 	sendOnEnter,
 	useQuery,
 } from "../../shared/index.js";
 import { Section } from "../section/index.js";
+import { questionStore } from "./store.js";
 
-const questionStore = createQueryStore<Rpc, QuestionViewData[]>({
-	fetch: (rpc, key) => rpc.call("questionList", { key }),
-});
+export { questionStore } from "./store.js";
 
 const message = (cause: unknown) =>
 	cause instanceof Error ? cause.message : String(cause);
@@ -132,8 +129,15 @@ const Answered = (props: { items: readonly QuestionViewData[] }) =>
 		</details>
 	);
 
-export const QuestionsSection = (props: { taskKey: string }) => {
-	const { value: items, error } = useQuery(questionStore, props.taskKey);
+export const QuestionsSection = (props: {
+	taskKey: string;
+	/** The open question the decision card asks; the section leaves it out. */
+	except?: number | null;
+}) => {
+	const { value: all, error } = useQuery(questionStore, props.taskKey);
+	const items =
+		all?.filter((item) => item.answer !== null || item.id !== props.except) ??
+		null;
 	const [sent, setSent] = useState<string | null>(null);
 
 	if (error !== null) {

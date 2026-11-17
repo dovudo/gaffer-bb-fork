@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { contractOf } from "../contract/fixtures.js";
 import type { Project, Task } from "../store/index.js";
-import { askLaterCommand, autonomyRules } from "./autonomy.js";
-import { evaluatorPrompt } from "./evaluator.js";
+import {
+	askLaterCommand,
+	autonomyRules,
+	OWNER_QUESTION_RULE,
+	progressRules,
+} from "./autonomy.js";
+import { evaluatorPrompt, OWNER_BRIEF_RULE } from "./evaluator.js";
 import { answersText, ownerAnswersOf, roundSection } from "./round.js";
 import { seedPrompt } from "./seed.js";
 import { ownerAnswerText } from "./steer.js";
@@ -157,6 +162,7 @@ describe("telling the builder and the evaluator about the queue", () => {
 			],
 		});
 
+		expect(text).toContain(OWNER_BRIEF_RULE);
 		expect(text).toContain("#1 (blocking) Which region? - NOT ANSWERED YET");
 		expect(text).toContain(
 			"#2 (does not block) Which bucket? - owner's answer: b1",
@@ -164,5 +170,24 @@ describe("telling the builder and the evaluator about the queue", () => {
 		expect(text).toContain(
 			"An owner's answer is a decision: where it differs from the goal, a criterion or the task text, the answer wins",
 		);
+	});
+});
+
+describe("questions for the decision card (ADR 0068)", () => {
+	it("tell the builder to ask in Russian with context, options and a recommendation", () => {
+		expect(autonomyRules("ABC-1")).toContain(OWNER_QUESTION_RULE);
+
+		for (const flag of ["--context", "--option", "--recommend", "--why"]) {
+			expect(OWNER_QUESTION_RULE).toContain(flag);
+		}
+
+		expect(OWNER_QUESTION_RULE).toContain("Russian");
+		expect(progressRules("ABC-1")).toContain("(рекомендую: <почему>)");
+	});
+
+	it("tell the evaluator to pass the options on with an owner verdict", () => {
+		for (const field of ["`context`", "`options`", "`recommended`", "`why`"]) {
+			expect(OWNER_BRIEF_RULE).toContain(field);
+		}
 	});
 });

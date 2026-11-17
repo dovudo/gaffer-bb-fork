@@ -3,13 +3,12 @@
 import { useState } from "react";
 import {
 	type BoardLayout,
-	Column,
 	DragRule,
 	type TaskDetail,
 } from "../../../src/board/ui.js";
 import {
-	kanbanColumnOf,
-	lastStopReason,
+	briefQuestionId,
+	type DecisionBrief,
 	queueLine,
 	showsConflictActions,
 	statusMoves,
@@ -23,7 +22,7 @@ import {
 	StatusChip,
 	useProjects,
 } from "../../shared/index.js";
-import { NeedsYouCard } from "../banner/needs-you-card.js";
+import { DecisionCard } from "../banner/decision-card.js";
 import { FlowActions } from "../body/flow-actions.js";
 import { useTaskActions } from "../task-actions/index.js";
 import { LabelEditor } from "./labels.js";
@@ -37,6 +36,8 @@ export const TaskHeader = (props: {
 	detail: TaskDetail;
 	layout: BoardLayout | null;
 	onMove: (key: string, to: string) => void;
+	/** The decision card of a task in the Needs you lane; null elsewhere. */
+	decision: DecisionBrief | null;
 }) => {
 	const actions = useTaskActions();
 	const [more, setMore] = useState(false);
@@ -50,9 +51,9 @@ export const TaskHeader = (props: {
 		missingStages: [],
 	});
 	const locked = stageDrag !== DragRule.Free;
-	// A task that waits for the person shows one question and its answer instead of the status line and the
-	// row of every stage action.
-	const parked = kanbanColumnOf(props.detail) === Column.NeedsHuman;
+	// A task that waits for the person shows the decision card instead of the status line and the row of every
+	// stage action.
+	const { decision } = props;
 	const { tags } = useProjects();
 	const color = tags.find((tag) => tag.prefix === tracker?.prefix)?.color;
 
@@ -65,7 +66,7 @@ export const TaskHeader = (props: {
 					locked={locked}
 					onSave={(title) => actions.update({ title })}
 				/>
-				{!parked && <NowBanner detail={props.detail} layout={props.layout} />}
+				{!decision && <NowBanner detail={props.detail} layout={props.layout} />}
 				<div className="flex flex-wrap items-center gap-1.5">
 					{tracker && (
 						<ProjectChip
@@ -146,10 +147,10 @@ export const TaskHeader = (props: {
 					/>
 				)}
 			</header>
-			{parked ? (
-				<NeedsYouCard
-					key={task.key}
-					reason={lastStopReason(props.detail.history)}
+			{decision ? (
+				<DecisionCard
+					key={`${task.key}:${decision.kind}:${briefQuestionId(decision) ?? ""}`}
+					brief={decision}
 					actions={props.detail.actions}
 					hiddenEffects={props.detail.hiddenEffects}
 					conflictStop={showsConflictActions(props.detail.ledger)}

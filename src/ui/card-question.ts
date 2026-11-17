@@ -1,0 +1,46 @@
+// The one Russian line a card in the Needs you lane shows instead of its stage chip ("Waiting for you: check"):
+// the open owner question, else the short form of the parked task's stop, else whether to take the result.
+import { Column } from "../board/ui.js";
+import { clipLine } from "./decision-happened.js";
+import { AskKind, needsYouAsk } from "./needs-you-ask.js";
+import { kanbanColumnOf } from "./stage-column.js";
+
+const MAX_LINE = 100;
+
+const SHORT: Readonly<Record<AskKind, string>> = {
+	[AskKind.Outage]: "Сбой связи — Gaffer повторит сам",
+	[AskKind.Question]: "Агент спрашивает",
+	[AskKind.Checks]: "Проверки падают — дать агенту ещё раунд?",
+	[AskKind.Findings]: "Ревью нашло проблемы — отправить исправлять?",
+	[AskKind.Conflict]: "Конфликт слияния — разрешить?",
+	[AskKind.Stalled]: "Работа встала — направить агента?",
+	[AskKind.Other]: "Gaffer остановил задачу — запустить снова?",
+};
+
+export type CardQuestionRow = {
+	stage: string;
+	actions: readonly { effect: string }[];
+	ownerQuestion?: { text: string; blocking: boolean } | undefined;
+	stopReason?: string | undefined;
+};
+
+const stopLine = (row: CardQuestionRow) => {
+	const ask = needsYouAsk({
+		reason: row.stopReason ?? null,
+		actions: row.actions.map((action) => action.effect),
+		conflict: false,
+	});
+
+	// The agent's own question is the best short form there is.
+	return ask.kind === AskKind.Question ? ask.ask : SHORT[ask.kind];
+};
+
+export const cardQuestion = (row: CardQuestionRow): string => {
+	const text = row.ownerQuestion
+		? row.ownerQuestion.text
+		: kanbanColumnOf(row) === Column.NeedsHuman
+			? stopLine(row)
+			: "Принять результат?";
+
+	return `❓ ${clipLine(text, MAX_LINE)}`;
+};

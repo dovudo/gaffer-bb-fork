@@ -1,5 +1,12 @@
 import type Database from "better-sqlite3";
 import { z } from "zod";
+import {
+	BRIEF_COLUMNS,
+	briefColumns,
+	briefOf,
+	briefValues,
+	type QuestionBrief,
+} from "./owner-question-brief.js";
 
 // Who asked: the builder agent (`ask --non-blocking`) or the evaluator (verdict `owner`).
 export enum QuestionSource {
@@ -18,7 +25,12 @@ const questionRow = z
 		answeredAt: z.string().nullable(),
 		source: z.enum(QuestionSource),
 	})
-	.transform((row) => ({ ...row, blocking: row.blocking !== 0 }));
+	.extend(briefColumns.shape)
+	.transform(({ context, options, recommended, why, ...row }) => ({
+		...row,
+		blocking: row.blocking !== 0,
+		...briefOf({ context, options, recommended, why }),
+	}));
 
 export type OwnerQuestion = z.infer<typeof questionRow>;
 
@@ -29,10 +41,12 @@ export type NewQuestion = {
 	source: QuestionSource;
 	// ISO time; absent is now (tests fix it).
 	at?: string;
+	// The context, options and recommendation the asker gave (ADR 0068).
+	brief?: QuestionBrief;
 };
 
 const COLUMNS = `id, task_id AS taskId, question, blocking, answer, asked_at AS askedAt,
-	answered_at AS answeredAt, source`;
+	answered_at AS answeredAt, source, ${BRIEF_COLUMNS}`;
 
 // An open question as the digest and the board read it: with the task's key and whether the task is closed.
 export type OpenQuestion = OwnerQuestion & { key: string; stage: string };
@@ -43,8 +57,8 @@ export const ownerQuestionFunctions = (db: Database.Database) => {
 	const addOwnerQuestion = (input: NewQuestion): OwnerQuestion => {
 		const result = db
 			.prepare(
-				`INSERT INTO owner_questions (task_id, question, blocking, asked_at, source)
-				VALUES (?, ?, ?, ?, ?)`,
+				`INSERT INTO owner_questions (task_id, question, blocking, asked_at, source, ${BRIEF_COLUMNS})
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			)
 			.run(
 				input.taskId,
@@ -52,6 +66,7 @@ export const ownerQuestionFunctions = (db: Database.Database) => {
 				input.blocking ? 1 : 0,
 				input.at ?? new Date().toISOString(),
 				input.source,
+				...briefValues(input.brief),
 			);
 
 		return questionRow.parse(
@@ -109,7 +124,7 @@ export const ownerQuestionFunctions = (db: Database.Database) => {
 		db
 			.prepare(
 				`SELECT q.id, q.task_id AS taskId, q.question, q.blocking, q.answer, q.asked_at AS askedAt,
-					q.answered_at AS answeredAt, q.source, p.prefix || '-' || t.number AS key, t.stage AS stage
+					q.answered_at AS answeredAt, q.source, q.context, q.options, q.recommended, q.why, p.prefix || '-' || t.number AS key, t.stage AS stage
 				FROM owner_questions q
 				JOIN tasks t ON t.id = q.task_id
 				JOIN projects p ON p.id = t.project_id

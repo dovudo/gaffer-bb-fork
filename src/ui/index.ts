@@ -9,6 +9,7 @@ export {
 	reviewOf,
 } from "./brief-review.js";
 export { buttonFace, SPEC_BUTTON_TONE } from "./button-face.js";
+export * from "./card-question.js";
 export * from "./collapsed.js";
 export * from "./confirm.js";
 export {
@@ -19,6 +20,11 @@ export {
 } from "./create-in.js";
 export * from "./cycle.js";
 export * from "./cycle-stop.js";
+export { decisionBrief } from "./decision-brief.js";
+export { clipLine } from "./decision-happened.js";
+export * from "./decision-shown.js";
+export * from "./decision-submit.js";
+export * from "./decision-types.js";
 export * from "./draft-poll.js";
 export { dropRefusal } from "./drop-refusal.js";
 export { effectErrorLine } from "./effect-error.js";

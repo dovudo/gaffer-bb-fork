@@ -11,6 +11,14 @@ export const questionView = z.object({
 	askedAt: z.number(),
 	answeredAt: z.number().nullable(),
 	source: z.enum(QuestionSource),
+	// What the asker gave for the decision card (ADR 0068); absent when it gave none and from an older server.
+	context: z.string().nullable().optional(),
+	options: z
+		.array(z.object({ label: z.string(), consequence: z.string() }))
+		.optional(),
+	// 0-based index into `options`.
+	recommended: z.number().int().nullable().optional(),
+	why: z.string().nullable().optional(),
 });
 
 export type QuestionViewData = z.infer<typeof questionView>;
