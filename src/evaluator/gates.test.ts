@@ -17,6 +17,16 @@ describe("neededFromOwner", () => {
 			"- send the mail\n- pay the invoice",
 			"send the mail\npay the invoice",
 		],
+		[
+			"a sentence that starts with no",
+			"No access to prod; grant it",
+			"No access to prod; grant it",
+		],
+		[
+			"a word that only starts like none",
+			"Nonexistent bucket: create it",
+			"Nonexistent bucket: create it",
+		],
 	])("reads %s under the heading", (_name, owner, expected) => {
 		expect(neededFromOwner(round(owner))).toBe(expected);
 	});
@@ -31,6 +41,14 @@ describe("neededFromOwner", () => {
 		"(none)",
 		"",
 		"  ",
+		"none (non-blocking question sent about the cache key)",
+		"none (non-blocking question sent about\nthe cache key)",
+		"None. The owner question is not blocking.",
+		"**none** — the question was sent",
+		"Nothing; all done.",
+		"n/a: no gated step",
+		"No.",
+		"- (none)",
 	])("treats %j as nothing left", (owner) => {
 		expect(neededFromOwner(round(owner))).toBeNull();
 	});

@@ -5,7 +5,9 @@ import { CommentKind, Stage } from "../store/index.js";
 import { InternalEffect } from "../versions/index.js";
 import { CHANGED_CHANNEL, callEffect } from "./call.js";
 import { ensureCoreTask } from "./create.js";
+import { joinQueue } from "./schedule-queue.js";
 import type { Engine } from "./types.js";
+import type { CallResult } from "./types-state.js";
 
 // Stages a task can wait in before it starts work.
 const UNSTARTED: string[] = [StageName.Backlog, StageName.Todo];
@@ -120,7 +122,25 @@ const startReady = async (engine: Engine, warned: Set<string>) => {
 			continue;
 		}
 
-		const result = await callEffect(engine, task.id, action, core.counter);
+		// With the queue on, the task joins it and waits for a slot like any other (ADR 0065).
+		const joined = pinned.ok
+			? await joinQueue(engine, task, core, pinned.spec)
+			: null;
+
+		if (joined === "queued") {
+			engine.store.setAutostart(task.id, false);
+			say(
+				engine,
+				task.id,
+				"Gaffer: dependencies are done, the task waits in the queue for a free slot",
+			);
+			continue;
+		}
+
+		const result: CallResult =
+			joined === null
+				? await callEffect(engine, task.id, action, core.counter)
+				: { ok: false, reason: joined };
 
 		if (result.ok) {
 			engine.store.setAutostart(task.id, false);

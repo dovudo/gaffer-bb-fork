@@ -102,7 +102,7 @@ export const evaluatorPrompt = (input: EvaluatorInput): string => {
 		`Project runbook: ${runbookOf(input)}`,
 		...(input.questions && input.questions.length > 0
 			? [
-					`Questions already put to the owner (the builder's and yours):\n${list(input.questions.map(questionLine))}\nDo not ask the same thing again. \`done\` is refused while a blocking question, or a question about a criterion that is not passed, is unanswered.`,
+					`Questions already put to the owner (the builder's and yours):\n${list(input.questions.map(questionLine))}\nAn owner's answer is a decision: where it differs from the goal, a criterion or the task text, the answer wins and following it is never drift. Do not ask the same thing again. \`done\` is refused while a blocking question, or a question about a criterion that is not passed, is unanswered.`,
 				]
 			: []),
 		`Builder's ${PROGRESS_FILE}:\n${input.progress === null ? "(the file does not exist: the builder did not report)" : input.progress.slice(-MAX_PROGRESS)}`,
@@ -129,6 +129,7 @@ export const evaluatorPrompt = (input: EvaluatorInput): string => {
 		...(hasWants(contract) ? [WANT_RULE] : []),
 		...(stopRisk(input) ? [ANALYSIS_RULE] : []),
 		...(input.differentApproach ? [pivotBlock()] : []),
+		`Run every command in the foreground and wait for it to finish; start nothing in the background. Never end your turn before you have called the ${input.tool} tool. If a test suite cannot finish in reasonable time, run the tests of what the change touches and say in the evidence what you did not run.`,
 		`Do not fix anything yourself, do not change files or the system, do not perform gated actions, do not run anything that sends, spends or deletes. Report only through the ${input.tool} tool; if it refuses the report, fix the listed problems and call it again.`,
 	].join("\n\n");
 };

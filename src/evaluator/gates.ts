@@ -2,11 +2,15 @@ import type { Contract } from "../contract/index.js";
 import { PROGRESS_SECTIONS } from "../prompt/autonomy.js";
 
 // What the builder wrote under `Needs owner` in the last round of PROGRESS.md (ADR 0056), or null when it wrote
-// nothing (or only "none"). Whatever is there is work a person must still do: an action the builder did not
+// nothing (or only "none", also with a remark after it). Whatever is there is work a person must still do: an action the builder did not
 // perform because it is gated, or a doubt about the goal.
 const ROUND_LINE = /^\s*(?:[#>*\s-]*)round\s+\d+\s*[:.-]/i;
 const EMPTY =
 	/^(?:none|nothing|n\/a|na|no|nil|empty|-+|—|–|\.+|\(none\)|\(nothing\))\.?$/i;
+// "none" with a remark after it: `none (a non-blocking question was sent)`, `Nothing. The rest is done`,
+// `n/a - see notes`. A word that goes on as a sentence ("No access to the server") is not one.
+const EMPTY_THEN =
+	/^(?:none|nothing|n\/a|na|no|nil|empty|-+|—|–)\s*(?:[(.;:,!]|[-—–]\s|$)/i;
 const OWNER = "needs owner";
 const escaped = (name: string) =>
 	name.replace(/[()]/g, "\\$&").replace(/ /g, "\\s+");
@@ -68,8 +72,9 @@ export const neededFromOwner = (progress: string | null): string | null => {
 	}
 
 	const text = found.filter((line) => !isEmpty(line));
+	const first = (text[0] ?? "").replace(/[*_`]/g, "").trim();
 
-	return text.length > 0 ? text.join("\n") : null;
+	return text.length > 0 && !EMPTY_THEN.test(first) ? text.join("\n") : null;
 };
 
 // Why a task the evaluator passed still needs a person even though the evaluator did not set `gate`, or null.

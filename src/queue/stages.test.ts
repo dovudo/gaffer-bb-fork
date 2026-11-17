@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { KANBAN_SPEC, parseFlowSpec } from "../spec/index.js";
-import { queueStageOf, runningStage } from "./stages.js";
+import { queueActionOf, queueStageOf, runningStage } from "./stages.js";
 
 const FLOWS = new URL("../../flows-proposed/", import.meta.url);
 
@@ -20,6 +20,15 @@ const specOf = (name: string) => {
 const flows = readdirSync(FLOWS).filter(
 	(name) => name.endsWith(".flow.json") && !name.startsWith("planner"),
 );
+
+describe("the action into the queue", () => {
+	it("is `plan` from the backlog of the code and the ops flow, none from the queue itself", () => {
+		for (const name of ["claude-sol.v8.flow.json", "ops.v4.flow.json"]) {
+			expect(queueActionOf(specOf(name), "backlog")).toBe("plan");
+			expect(queueActionOf(specOf(name), "todo")).toBeUndefined();
+		}
+	});
+});
 
 describe("the queue stage, read from the spec", () => {
 	it("is `todo` for the built-in kanban spec", () => {

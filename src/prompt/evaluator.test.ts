@@ -57,6 +57,8 @@ describe("evaluatorPrompt", () => {
 			"5. If the last two rounds did not move any criterion, require a different approach in `next`.",
 			"Compare what changed (the diff for repositories; the actions listed in PROGRESS.md and DECISIONS.md and the system state for tasks without git) with the goal, the criteria and the out-of-scope list. Anything not needed by a criterion is drift. Name each drifting file or action.",
 			"Do not fix anything yourself, do not change files or the system, do not perform gated actions, do not run anything that sends, spends or deletes. Report only through the gaffer_verdict tool",
+			"Run every command in the foreground and wait for it to finish; start nothing in the background. Never end your turn before you have called the gaffer_verdict tool.",
+			"say in the evidence what you did not run",
 		]) {
 			expect(text).toContain(rule);
 		}

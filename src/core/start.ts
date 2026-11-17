@@ -13,8 +13,12 @@ const untilAborted = (signal: AbortSignal) =>
 		signal.addEventListener("abort", () => resolve(), { once: true });
 	});
 
-// Postgres and the core run until the signal aborts; the core stops first, then Postgres.
-export const runCore = async (steps: CoreSteps, signal: AbortSignal) => {
+// Postgres and the core run until the signal aborts; the core stops first, then Postgres. Returns the failure
+// text when the start failed (Postgres is stopped again then), null after a clean stop.
+export const runCore = async (
+	steps: CoreSteps,
+	signal: AbortSignal,
+): Promise<string | null> => {
 	setRuntime(CoreStatus.Starting, "starting");
 
 	try {
@@ -33,8 +37,12 @@ export const runCore = async (steps: CoreSteps, signal: AbortSignal) => {
 		} finally {
 			await postgres.stop();
 		}
+
+		return null;
 	} catch (error) {
-		const text = error instanceof Error ? error.message : String(error);
-		setRuntime(CoreStatus.Failed, `failed: ${text}`);
+		const text = `failed: ${error instanceof Error ? error.message : String(error)}`;
+		setRuntime(CoreStatus.Failed, text);
+
+		return text;
 	}
 };

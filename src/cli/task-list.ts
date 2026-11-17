@@ -1,13 +1,14 @@
 import { cliCommand } from "@get-bb/plugin-sdk";
 import { guarded } from "./errors.js";
 import { reply, table } from "./format.js";
+import { liveStages, stageOfTask } from "./live-stage.js";
 import { JSON_OPTION, PROJECT_OPTION } from "./options.js";
 import { parseStage, STAGES } from "./parse.js";
 import { resolveProject } from "./resolve.js";
 import type { CliDeps } from "./types.js";
 import { taskView } from "./view.js";
 
-export const taskList = ({ store }: CliDeps) =>
+export const taskList = ({ store, engine }: CliDeps) =>
 	cliCommand({
 		summary: "List and filter tasks",
 		options: {
@@ -38,15 +39,19 @@ export const taskList = ({ store }: CliDeps) =>
 				const { options } = input;
 				const project =
 					options.project && resolveProject(store, options.project);
-				const found = store.listTasks({
-					...(project ? { projectId: project.id } : {}),
-					...(options.stage ? { stage: parseStage(options.stage) } : {}),
-					...(options.search ? { search: options.search } : {}),
-				});
+				const stages = await liveStages({ engine });
+				const wanted = options.stage ? parseStage(options.stage) : null;
+				// Filtered by the engine's stage, not the stored one, so a task in ai_review is not listed as needs_human.
+				const found = store
+					.listTasks({
+						...(project ? { projectId: project.id } : {}),
+						...(options.search ? { search: options.search } : {}),
+					})
+					.filter((task) => !wanted || stageOfTask(stages, task) === wanted);
 				const tasks = found.slice(0, options.limit);
 				const rows = tasks.map((task) => [
 					task.key,
-					task.stage,
+					stageOfTask(stages, task),
 					task.priority,
 					task.title,
 				]);
@@ -59,7 +64,10 @@ export const taskList = ({ store }: CliDeps) =>
 				return reply(
 					options.json,
 					{
-						tasks: tasks.map((task) => taskView(store, task)),
+						tasks: tasks.map((task) => ({
+							...taskView(store, task),
+							stage: stageOfTask(stages, task),
+						})),
 						total: found.length,
 					},
 					text,

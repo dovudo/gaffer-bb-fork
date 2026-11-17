@@ -112,6 +112,16 @@ type SpawnInput = {
 	round: number;
 };
 
+// The owner's answered questions of the task: decisions the reviewer must respect.
+const answeredOf = (ports: Ports, taskId: string) =>
+	ports.store
+		.listOwnerQuestions(taskId)
+		.flatMap((item) =>
+			item.answer === null
+				? []
+				: [{ question: item.question, answer: item.answer }],
+		);
+
 export const spawnReviewer = async (
 	ports: Ports,
 	run: Run,
@@ -148,6 +158,7 @@ export const spawnReviewer = async (
 				round,
 				maxRounds: params.maxRounds,
 				diffStat: diff.diffStat,
+				decisions: answeredOf(ports, task.id),
 			}),
 			worktreePath: reviewDirOf(target.worktreePath),
 			hostId,

@@ -11,6 +11,6 @@ export {
 	queueVerdicts,
 	type SnapshotDeps,
 } from "./snapshot.js";
-export { queueStageOf, runningStage } from "./stages.js";
+export { queueActionOf, queueStageOf, runningStage } from "./stages.js";
 export * from "./text.js";
 export type { Entry, Load, Verdict } from "./types.js";

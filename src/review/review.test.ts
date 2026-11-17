@@ -55,6 +55,36 @@ describe("review text", () => {
 		expect(prompt).toMatch(/SUMMARY:/);
 		expect(prompt).toMatch(/AGENTS\.md or CLAUDE\.md/);
 		expect(prompt).toMatch(/round 1 of at most 2/);
+		expect(prompt).toContain(
+			"Run every command in the foreground and wait for it to finish; start nothing in the background. Never end your turn before the VERDICT line.",
+		);
+		expect(prompt).toMatch(/say in the SUMMARY what you did not run/);
+	});
+
+	it("buildReviewPrompt lists the owner's decisions as overriding the task text", () => {
+		const input = {
+			key: "GDM-1",
+			title: "Add cube",
+			description: "cube(n)",
+			base: "main",
+			sha: "abcdef123456",
+			round: 1,
+			maxRounds: 2,
+			diffStat: "",
+		};
+		const prompt = buildReviewPrompt({
+			...input,
+			decisions: [{ question: "Negative n?", answer: "Throw." }],
+		});
+
+		expect(prompt).toContain(
+			"Owner decisions (the owner's answers to questions about this task; where they differ from the task text, they win",
+		);
+		expect(prompt).toContain("- Q: Negative n?\n  A: Throw.");
+		expect(buildReviewPrompt({ ...input, decisions: [] })).toBe(
+			buildReviewPrompt(input),
+		);
+		expect(buildReviewPrompt(input)).not.toContain("Owner decisions");
 	});
 
 	it("parseSummary splits the SUMMARY line from the findings", () => {

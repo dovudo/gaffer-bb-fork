@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fakeAgentPorts } from "../../test/fakes/agent-ports.js";
 import { fakeContext } from "../../test/fakes/context.js";
 import { type BoardData, StageName } from "../flow/index.js";
+import { QuestionSource } from "../store/index.js";
 import { aiReviewEffectWith } from "./ai-review.js";
 import { reviewerName, reviewersOf } from "./ai-review-reviewers.js";
 import type { Clock } from "./ai-review-wait.js";
@@ -137,6 +138,32 @@ describe("aiReview", () => {
 				presetName: "ai-review",
 			}),
 		]);
+	});
+
+	it("gives the reviewer the owner's answered questions as decisions", async () => {
+		const world = setup();
+		const asked = world.store.addOwnerQuestion({
+			taskId: world.task.id,
+			question: "May the cache key ignore the locale?",
+			blocking: false,
+			source: QuestionSource.Builder,
+		});
+		world.store.addOwnerQuestion({
+			taskId: world.task.id,
+			question: "Still open?",
+			blocking: false,
+			source: QuestionSource.Builder,
+		});
+		world.store.answerOwnerQuestion(asked.id, "Yes, ignore it.");
+		await runOnce(world);
+
+		const prompt = world.spawned[0]?.prompt ?? "";
+
+		expect(prompt).toContain("Owner decisions");
+		expect(prompt).toContain(
+			"- Q: May the cache key ignore the locale?\n  A: Yes, ignore it.",
+		);
+		expect(prompt).not.toContain("Still open?");
 	});
 
 	it("reads the diff through the git port only", async () => {

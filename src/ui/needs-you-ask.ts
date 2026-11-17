@@ -27,11 +27,19 @@ export type NeedsYouAsk = {
 	primary: string[];
 	// An answer box is shown; its text goes with the `answer` action.
 	answer: boolean;
+	// For an outage: Gaffer's next retry by itself, as the engine planned it; null for any other kind or unknown.
+	autoRetry: AutoRetry | null;
 };
 
-// Faults of the machinery around a task, not of the task: a later try usually works.
+// The next automatic retry of an outage: when (epoch ms) and which attempt of how many. `at` is null when
+// the retries of this plugin start are used up and the task waits for a person.
+export type AutoRetry = { at: number | null; attempt: number; of: number };
+
+// Faults of the machinery around a task, not of the task: a later try usually works. A reviewer or evaluator
+// that timed out, vanished or ended its turn without a verdict, or whose checkout could not be made, is one
+// too; a thread blocked on an approval is not (a person has to allow it).
 const OUTAGE =
-	/did not run: no (reviewer|evaluator) is available|Host is not connected|is not connected|Cannot use a pool|HTTP 50[0234]|ECONNRESET|socket hang up|did not decide within|provider not available|failed to start|the thread ended as error/i;
+	/did not run: no (reviewer|evaluator) is available|Host is not connected|is not connected|Cannot use a pool|HTTP 50[0234]|ECONNRESET|socket hang up|did not decide within|provider not available|failed to start|the thread ended as error|thread \S+ ended as (error|timeout|gone|unreachable)|the (reviewer|evaluator) gave no (VERDICT line|answer|verdict)|: gave no verdict|could not prepare the (reviewer|evaluator)'s checkout/i;
 
 // The step an outage stopped and the stage action that runs it again.
 const RETRY_OF: [RegExp, string, string][] = [
@@ -78,6 +86,8 @@ export const needsYouAsk = (input: {
 	reason: string | null;
 	actions: readonly string[];
 	conflict: boolean;
+	// What the engine knows of its next retry of an outage (the task detail's `outageRetry`); absent is unknown.
+	autoRetry?: AutoRetry | null;
 }): NeedsYouAsk => {
 	const reason = input.reason?.trim() ?? "";
 	const { actions } = input;
@@ -90,6 +100,7 @@ export const needsYouAsk = (input: {
 			why: firstSentence(reason) || "The merge conflicts with main.",
 			primary: [],
 			answer: false,
+			autoRetry: null,
 		};
 	}
 
@@ -98,10 +109,11 @@ export const needsYouAsk = (input: {
 	if (outage) {
 		return {
 			kind: AskKind.Outage,
-			ask: `Nothing to decide: the ${outage.step} could not reach a model or the server. Gaffer retries by itself; retry now?`,
+			ask: `Nothing to decide: the ${outage.step} stopped on a connection or service failure. Gaffer retries by itself; retry now?`,
 			why: "A connection or service failure, not a problem with the task.",
 			primary: offered([outage.effect], actions),
 			answer: false,
+			autoRetry: input.autoRetry ?? null,
 		};
 	}
 
@@ -121,6 +133,7 @@ export const needsYouAsk = (input: {
 			why: "An agent needs your answer to go on.",
 			primary: [],
 			answer: canAnswer,
+			autoRetry: null,
 		};
 	}
 
@@ -135,6 +148,7 @@ export const needsYouAsk = (input: {
 				.join("\n"),
 			primary: offered(["rebuild", "toReview"], actions),
 			answer: false,
+			autoRetry: null,
 		};
 	}
 
@@ -145,6 +159,7 @@ export const needsYouAsk = (input: {
 			why: "The checks below failed every attempt.",
 			primary: offered(["rebuild", "investigate"], actions),
 			answer: false,
+			autoRetry: null,
 		};
 	}
 
@@ -155,6 +170,7 @@ export const needsYouAsk = (input: {
 			why: firstSentence(reason),
 			primary: offered(["rebuild", "restart", "retry"], actions).slice(0, 2),
 			answer: false,
+			autoRetry: null,
 		};
 	}
 
@@ -164,5 +180,6 @@ export const needsYouAsk = (input: {
 		why: firstSentence(reason) || "The reason was not recorded.",
 		primary: offered(["rebuild", "investigate"], actions),
 		answer: false,
+		autoRetry: null,
 	};
 };

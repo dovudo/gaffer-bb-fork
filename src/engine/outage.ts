@@ -1,7 +1,7 @@
 import type { Task } from "gaffer";
 import { type BoardData, FLOW_NAME, StageName } from "../flow/index.js";
 import { CommentKind } from "../store/index.js";
-import { outageRetry } from "../ui/needs-you-ask.js";
+import { type AutoRetry, outageRetry } from "../ui/needs-you-ask.js";
 import { callUnlocked } from "./call.js";
 import type { Engine } from "./types.js";
 
@@ -22,6 +22,29 @@ export const outageState = (): OutageState => ({
 	seen: new Map(),
 	retries: new Map(),
 });
+
+// The retry the next pass plans for a parked task, for the task's card; null until a pass has seen this stop.
+export const outageNext = (
+	state: OutageState,
+	taskId: string,
+	counter: number,
+): AutoRetry | null => {
+	const seen = state.seen.get(taskId);
+
+	if (!seen || seen.counter !== counter) {
+		return null;
+	}
+
+	const done = state.retries.get(taskId) ?? 0;
+
+	return done >= MAX_OUTAGE_RETRIES
+		? { at: null, attempt: done, of: MAX_OUTAGE_RETRIES }
+		: {
+				at: seen.at + OUTAGE_DELAY_MS,
+				attempt: done + 1,
+				of: MAX_OUTAGE_RETRIES,
+			};
+};
 
 const actionsOf = (engine: Engine, core: Task<BoardData>) => {
 	const pinned = engine.versions.pinned.ofTask(core);

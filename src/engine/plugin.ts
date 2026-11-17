@@ -7,6 +7,7 @@ import {
 	REGISTRY_KEY,
 	sharedSerialize,
 } from "../versions/index.js";
+import { outageState } from "./outage.js";
 import { engineCoreOf } from "./port.js";
 import { enginePorts } from "./ports.js";
 import { routedGit } from "./pr-watch-git.js";
@@ -53,6 +54,7 @@ export const enginePlugin = (
 			publish: host.publish,
 			onError: (error) => host.warn(`engine: ${String(error)}`),
 			wake: { now: Date.now },
+			outages: outageState(),
 			now: host.queue?.now ?? Date.now,
 			...(host.observer ? { observer: host.observer } : {}),
 			...(host.queue

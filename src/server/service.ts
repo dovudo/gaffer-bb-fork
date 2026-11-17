@@ -1,6 +1,6 @@
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import type { Core } from "../core/index.js";
-import { isReady, runCore, startPostgres } from "../core/index.js";
+import { isReady, runCoreRetrying, startPostgres } from "../core/index.js";
 import { type Engine, watchEngine } from "../engine/index.js";
 
 export const PASS_INTERVAL_MS = 1000;
@@ -23,7 +23,7 @@ export const registerService = (bb: BbPluginApi, service: Service) => {
 			service.started(signal);
 
 			return Promise.all([
-				runCore(
+				runCoreRetrying(
 					{
 						load: service.load,
 						startPostgres: async () =>

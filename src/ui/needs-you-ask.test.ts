@@ -42,6 +42,74 @@ describe("needsYouAsk", () => {
 		).toEqual(["evalRetry"]);
 	});
 
+	it("retries a reviewer or evaluator that timed out, gave no verdict or had no checkout", () => {
+		const cases: [string, string][] = [
+			[
+				"AI review did not run: the reviewer thread thr_u4bi3q7gtj ended as timeout",
+				"aiRetry",
+			],
+			["AI review did not run: the reviewer gave no VERDICT line", "aiRetry"],
+			["AI review did not run: the reviewer gave no answer", "aiRetry"],
+			[
+				"AI review did not run: could not prepare the reviewer's checkout: git worktree add --detach /w/TP-8.ai-review: fatal: '/w/TP-8.ai-review' already exists",
+				"aiRetry",
+			],
+			[
+				"Evaluator did not run: the evaluator thread thr_x ended as timeout",
+				"evalRetry",
+			],
+			["Evaluator did not run: codex/gpt: gave no verdict", "evalRetry"],
+			[
+				"Evaluator did not run: could not prepare the evaluator's checkout: no space",
+				"evalRetry",
+			],
+		];
+
+		for (const [reason, effect] of cases) {
+			expect(ask(reason), reason).toMatchObject({
+				kind: AskKind.Outage,
+				primary: [effect],
+			});
+		}
+
+		expect(
+			ask("AI review did not run: the reviewer thread thr_x ended as blocked")
+				.kind,
+		).not.toBe(AskKind.Outage);
+	});
+
+	it("retries the build when the agent could not be spawned on a disconnected host", () => {
+		const reason =
+			"build: could not spawn the agent: HTTP 502: Host is not connected";
+
+		expect(outageRetry(reason)).toEqual({ effect: "rebuild", step: "work" });
+		expect(ask(reason)).toMatchObject({
+			kind: AskKind.Outage,
+			primary: ["rebuild"],
+		});
+	});
+
+	it("passes the engine's next retry through for an outage only", () => {
+		const autoRetry = { at: 1_000, attempt: 2, of: 3 };
+
+		expect(
+			needsYouAsk({
+				reason: "AI review did not run: the reviewer gave no VERDICT line",
+				actions: ALL,
+				conflict: false,
+				autoRetry,
+			}).autoRetry,
+		).toEqual(autoRetry);
+		expect(
+			needsYouAsk({
+				reason: "verify failed after 3 attempts: x",
+				actions: ALL,
+				conflict: false,
+				autoRetry,
+			}).autoRetry,
+		).toBeNull();
+	});
+
 	it("shows an agent's or the evaluator's question with an answer box", () => {
 		expect(ask("Which branch should the report target?")).toEqual({
 			kind: AskKind.Question,
@@ -49,6 +117,7 @@ describe("needsYouAsk", () => {
 			why: "An agent needs your answer to go on.",
 			primary: [],
 			answer: true,
+			autoRetry: null,
 		});
 		expect(
 			ask("Evaluator needs you: Is $0.20 over the cap acceptable?").ask,
@@ -85,6 +154,7 @@ describe("needsYouAsk", () => {
 			why: "• a.ts:1 — wrong total.\n• b.ts:2 — invented date.",
 			primary: ["rebuild", "toReview"],
 			answer: false,
+			autoRetry: null,
 		});
 	});
 
