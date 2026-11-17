@@ -11,6 +11,7 @@ import { reply } from "./format.js";
 import { JSON_OPTION, KEY_HELP } from "./options.js";
 import { resolveTask } from "./resolve.js";
 import { showText } from "./show-text.js";
+import { withShownReason } from "./shown-reason.js";
 import type { CliDeps } from "./types.js";
 
 export const taskShow = (deps: CliDeps) =>
@@ -23,16 +24,16 @@ export const taskShow = (deps: CliDeps) =>
 				const { store } = deps;
 				const task = resolveTask(store, input.positionals.key);
 				const engine = deps.engine();
+				const pinned = taskPinned(store, pinResolver(store, engine), task);
+				const state = engine ? await readState(engine, task.id) : null;
 				const shown = {
 					task,
 					labels: store.listTaskLabels(task.id),
-					engine: engine ? await readState(engine, task.id) : null,
+					engine: state && withShownReason(state, pinned.ok),
 					comments: store.listComments(task.id),
 					threads: store.listTaskThreads(task.id),
 					waiting: waitingOn(store, task.id).keys,
 				};
-
-				const pinned = taskPinned(store, pinResolver(store, engine), task);
 
 				return reply(
 					input.options.json,
