@@ -45,6 +45,7 @@ export const MainContent = (props: MainViewProps) => {
 				{banner}
 				<BoardView
 					rows={props.visible}
+					all={props.rows}
 					locked={props.locked}
 					highlighted={props.highlighted}
 					onMove={props.store.move}
