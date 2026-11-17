@@ -57,3 +57,21 @@ export const runningStage = (spec: FlowSpec, stageId: string): boolean => {
 
 	return stage.onEnter !== undefined || drag === DragRule.Stop;
 };
+
+// The action of a stage that moves a task into the flow's queue stage (`plan` from the backlog), if any.
+export const queueActionOf = (
+	spec: FlowSpec,
+	stageId: string,
+): string | undefined => {
+	const queue = queueStageOf(spec);
+
+	return (stageOf(spec, stageId)?.actions ?? []).find((action) => {
+		const entry = effectOf(spec, action);
+
+		return (
+			queue !== undefined &&
+			entry?.block === BlockKind.Goto &&
+			entry.params.stage === queue
+		);
+	});
+};

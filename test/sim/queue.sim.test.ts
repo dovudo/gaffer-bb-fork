@@ -223,6 +223,69 @@ describe("5. blockers keep a task waiting", () => {
 	});
 });
 
+describe("5b. tasks released by a finished dependency (ADR 0065)", () => {
+	it("join the queue and start within the project's limit, the next one when a slot frees", async () => {
+		const x = await open();
+		const blocker = x.task("blocker");
+		const released = [x.task("d1"), x.task("d2"), x.task("d3"), x.task("d4")];
+
+		for (const key of released) {
+			x.w.store.addEdge(x.w.taskOf(blocker).id, x.w.taskOf(key).id);
+			x.w.store.setAutostart(x.w.taskOf(key).id, true);
+		}
+
+		await x.drag(blocker);
+		await x.w.settle();
+		expect(released.map((key) => x.w.stageOf(key))).toEqual([
+			"backlog",
+			"backlog",
+			"backlog",
+			"backlog",
+		]);
+
+		await x.finish(blocker);
+
+		const stages = released.map((key) => x.w.stageOf(key));
+
+		expect(stages.filter((stage) => stage === "working")).toHaveLength(2);
+		expect(stages.filter((stage) => stage === "todo")).toHaveLength(2);
+		expect(sayings(x, released[3] ?? "")).toContain(
+			"Gaffer: dependencies are done, the task waits in the queue for a free slot",
+		);
+
+		const first = released.find((key) => x.w.stageOf(key) === "working");
+
+		await x.finish(first ?? "");
+
+		expect(
+			released.filter((key) => x.w.stageOf(key) === "working"),
+		).toHaveLength(2);
+		expect(released.filter((key) => x.w.stageOf(key) === "todo")).toHaveLength(
+			1,
+		);
+	});
+
+	it("start at once when the queue is manual (max running 0), as before", async () => {
+		const x = await open({ settings: { maxRunning: 0 } });
+		const blocker = x.task("blocker");
+		const released = [x.task("d1"), x.task("d2"), x.task("d3")];
+
+		for (const key of released) {
+			x.w.store.addEdge(x.w.taskOf(blocker).id, x.w.taskOf(key).id);
+			x.w.store.setAutostart(x.w.taskOf(key).id, true);
+		}
+
+		await x.press(blocker, "start");
+		await x.finish(blocker);
+
+		expect(released.map((key) => x.w.stageOf(key))).toEqual([
+			"working",
+			"working",
+			"working",
+		]);
+	});
+});
+
 describe("6. a project that cannot take work", () => {
 	it("does not start a task of an archived project, and starts it after unarchive", async () => {
 		const x = await open();

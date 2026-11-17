@@ -67,3 +67,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0061](0061-flow-metrics.md) | Flow metrics and the bottleneck hint | Proposed |
 | [0062](0062-problem-solving-methods.md) | Problem-solving methods: Kepner-Tregoe, TRIZ, IDEF0 | Proposed |
 | [0064](0064-evaluation-design-thinking.md) | Evaluation design thinking in the interview and the planner | Proposed |
+| [0065](0065-released-dependents-join-the-queue.md) | Tasks released by their dependencies join the queue | Proposed |
