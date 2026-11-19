@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { projectHealth } from "./health.js";
+import { HERMES_DETAIL, projectHealth } from "./health.js";
 import { HealthState } from "./state.js";
 import type { HealthDeps, HealthProject } from "./types.js";
 
@@ -12,7 +12,11 @@ const project = (bbProjectId: string | null = "proj_a"): HealthProject => ({
 // A health service over a scripted bb: `sources` by bb project id, an Error value is what bb throws.
 const setup = (
 	sources: Record<string, string[] | Error>,
-	options: { machine?: string | null; timeoutMs?: number } = {},
+	options: {
+		machine?: string | null;
+		timeoutMs?: number;
+		hermes?: (projectId: string) => boolean;
+	} = {},
 ) => {
 	const state = { clock: 0, calls: [] as string[], hang: false };
 	const deps: HealthDeps = {
@@ -34,6 +38,7 @@ const setup = (
 		machineOf: () => options.machine ?? null,
 		now: () => state.clock,
 		timeoutMs: options.timeoutMs ?? 20,
+		...(options.hermes ? { hermes: options.hermes } : {}),
 	};
 
 	return { state, health: projectHealth(deps) };
@@ -145,5 +150,17 @@ describe("projectHealth", () => {
 		expect((await health.of(project())).state).toBe(
 			HealthState.NoSourceOnMachine,
 		);
+	});
+});
+
+describe("the Hermes project (ADR 0071)", () => {
+	it("is hermes, not bb_missing, without a bb project, and asks bb nothing", async () => {
+		const { health, state } = setup({}, { hermes: (id) => id === "p1" });
+
+		expect(await health.of(project(null))).toEqual({
+			state: HealthState.Hermes,
+			detail: HERMES_DETAIL,
+		});
+		expect(state.calls).toEqual([]);
 	});
 });

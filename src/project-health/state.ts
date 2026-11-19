@@ -7,6 +7,8 @@ export enum HealthState {
 	NoSourceOnMachine = "no_source_on_machine",
 	// bb could not be asked (outage, timeout): never read as missing.
 	Unknown = "unknown",
+	// The project holds mirrored Hermes cards (ADR 0071): it needs no bb project.
+	Hermes = "hermes",
 }
 
 export type Health = { state: HealthState; detail: string | null };

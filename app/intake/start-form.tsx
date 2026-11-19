@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { isAllTracker, type Tracker } from "../../src/board/ui.js";
 import {
-	isBbMissing,
 	newTaskProject,
+	noNewTasks,
 	pickable,
 	pickerOption,
 } from "../../src/ui/index.js";
@@ -37,7 +37,7 @@ export const StartForm = (props: {
 	);
 	const [text, setText] = useState("");
 	const chosen = props.trackers.find((item) => item.id === project);
-	const blocked = chosen !== undefined && isBbMissing(chosen);
+	const blocked = chosen !== undefined && noNewTasks(chosen) !== null;
 	const ready =
 		project !== "" && text.trim() !== "" && props.busy === null && !blocked;
 	const machine = chosen?.machine;

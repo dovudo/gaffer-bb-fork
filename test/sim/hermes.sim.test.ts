@@ -6,6 +6,7 @@ import {
 	HERMES_LABEL,
 	HermesAct,
 	HermesStage,
+	runsHermesFlow,
 } from "../../src/hermes/index.js";
 import { Stage } from "../../src/store/index.js";
 import { HERMES_MOVES } from "../../src/ui/hermes-moves.js";
@@ -55,6 +56,11 @@ describe("Hermes as a triage source", () => {
 		]);
 		expect(() => h.keyOf(CLOSED)).toThrow();
 		expect(h.keyOf(WAITING)).toMatch(/^HRM-\d+$/);
+		// The project runs the hermes flow, so its health is "hermes", not bb_missing.
+		const hrm = h.w.store.getProjectByPrefix("HRM");
+
+		expect(hrm && runsHermesFlow(h.w.store, hrm.id)).toBe(true);
+		expect(runsHermesFlow(h.w.store, h.w.project.id)).toBe(false);
 		expect(h.w.store.listTaskLabels(h.w.taskOf(h.keyOf(WAITING)).id)).toEqual([
 			HERMES_LABEL,
 		]);

@@ -29,7 +29,9 @@ The owner wants one Needs you column with one decision card for both, Hermes sta
   attention), `hermes_working` (Hermes works: machine-like lane, no builder, no worktree, no checks),
   `checking` (Hermes replied without a question: the owner confirms, attention), `done`, `canceled` (not
   needed). `needs_human` and `canceled` are the core's ids instead of `needs_you` and `dismissed`: every flow
-  must have `needs_human`, and only `canceled` lands in the Canceled lane. Every stage lists a `goto` action to
+  must have `needs_human`, and only `canceled` lands in the Canceled lane. A project on the hermes flow needs no
+  bb project: its health is `hermes` (a state added to ADR 0058's; not `bb_missing`), the Projects panel shows a muted «Hermes» badge and no
+  Relink, and the new-task pickers list it disabled «(Hermes cards only)». Every stage lists a `goto` action to
   every other stage (`toLater`, `toOwner`, `toHermes`, `toCheck`, `toDone`, `toDismissed`); no git, verify, AI
   review or merge; columns are locked against drag and drop. `checking` sits under Needs you (the lanes have no
   person's Checking role).
@@ -89,6 +91,5 @@ The owner wants one Needs you column with one decision card for both, Hermes sta
 
 - Two new migrations (ids 27 and 28, appended last); a branch that adds another must renumber.
 - The plugin server must find `bb`: `$BB_CLI` or `bb` on its PATH (not verified on a live server yet).
-- The "Hermes" project has no bb project, so its health reads `bb_missing` in the Projects panel.
 - A changed `HERMES_FLOW` is not applied to an existing Hermes project (only a project without the hermes flow
   gets it).

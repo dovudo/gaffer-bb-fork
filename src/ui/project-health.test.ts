@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { HealthState } from "../board/ui.js";
-import { BadgeTone, healthBadge, isBbMissing } from "./project-health.js";
+import {
+	BadgeTone,
+	healthBadge,
+	isBbMissing,
+	isHermesProject,
+	noNewTasks,
+} from "./project-health.js";
+import { MISSING } from "./project-test-fixtures.js";
 
 describe("healthBadge", () => {
 	it("gives no badge for a project whose health is not known to the server", () => {
@@ -64,5 +71,22 @@ describe("healthBadge", () => {
 			isBbMissing({ health: { state: HealthState.Unknown, detail: null } }),
 		).toBe(false);
 		expect(isBbMissing({})).toBe(false);
+	});
+});
+
+describe("the Hermes project (ADR 0071)", () => {
+	it("is a quiet 'Hermes' badge with nothing to fix, and takes no new task", () => {
+		const health = { state: HealthState.Hermes, detail: null };
+
+		expect(healthBadge(health)).toMatchObject({
+			label: "Hermes",
+			tone: BadgeTone.Muted,
+			fix: null,
+		});
+		expect(isBbMissing({ health })).toBe(false);
+		expect(isHermesProject({ health })).toBe(true);
+		expect(noNewTasks({ health })).toBe("(Hermes cards only)");
+		expect(noNewTasks({ health: MISSING })).toBe("(bb project missing)");
+		expect(noNewTasks({})).toBeNull();
 	});
 });

@@ -9,7 +9,7 @@ export const projectList = (deps: CliDeps) =>
 	cliCommand({
 		summary: "List projects",
 		description:
-			"Shows each project's state (active or archived), its health with bb (ok, bb_missing, no_source_on_machine, unknown) and its open tasks. Archived projects are listed only with --all.",
+			"Shows each project's state (active or archived), its health with bb (ok, bb_missing, no_source_on_machine, unknown, or hermes for the Hermes project) and its open tasks. Archived projects are listed only with --all.",
 		options: {
 			all: {
 				type: "boolean",

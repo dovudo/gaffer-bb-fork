@@ -18,6 +18,7 @@ export type HealthBadge = {
 };
 
 export const PICKER_MISSING = "(bb project missing)";
+export const PICKER_HERMES = "(Hermes cards only)";
 
 export const healthBadge = (health: Tracker["health"]): HealthBadge | null => {
 	if (!health) {
@@ -41,6 +42,14 @@ export const healthBadge = (health: Tracker["health"]): HealthBadge | null => {
 				tip: detail ?? "The linked bb project no longer exists in bb",
 				fix: "Relink it to a bb project that exists.",
 			};
+		case HealthState.Hermes:
+			return {
+				label: "Hermes",
+				tone: BadgeTone.Muted,
+				tip:
+					detail ?? "Holds the cards of Hermes' review; it needs no bb project",
+				fix: null,
+			};
 		case HealthState.NoSourceOnMachine:
 			return {
 				label: "no source on machine",
@@ -63,3 +72,15 @@ export const healthBadge = (health: Tracker["health"]): HealthBadge | null => {
 // A project whose bb project is gone: nothing can start in it.
 export const isBbMissing = (tracker: Pick<Tracker, "health">) =>
 	tracker.health?.state === HealthState.BbMissing;
+
+// The Hermes project (ADR 0071): its tasks come only from Hermes, it needs no bb project.
+export const isHermesProject = (tracker: Pick<Tracker, "health">) =>
+	tracker.health?.state === HealthState.Hermes;
+
+// No new task starts here: the bb project is gone, or the tasks come from Hermes. The picker's suffix says which.
+export const noNewTasks = (tracker: Pick<Tracker, "health">) =>
+	isBbMissing(tracker)
+		? PICKER_MISSING
+		: isHermesProject(tracker)
+			? PICKER_HERMES
+			: null;

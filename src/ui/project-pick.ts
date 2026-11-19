@@ -1,20 +1,20 @@
 import { isAllTracker, type Tracker } from "../board/ui.js";
-import { isBbMissing, PICKER_MISSING } from "./project-health.js";
+import { noNewTasks } from "./project-health.js";
 
 // The projects a person may start work in: real, not archived (the server already hides archived ones).
 export const pickable = (trackers: readonly Tracker[]) =>
 	trackers.filter((tracker) => !isAllTracker(tracker.id) && !tracker.archived);
 
-// A picker entry, disabled when the project's bb project is gone.
+// A picker entry, disabled when the project's bb project is gone or its tasks come from Hermes.
 export const pickerOption = (tracker: Tracker) => {
 	const machine = tracker.machine?.id ? ` · ${tracker.machine.name}` : "";
 	const unset = tracker.configured === false ? " (not set up)" : "";
-	const missing = isBbMissing(tracker) ? ` ${PICKER_MISSING}` : "";
+	const blocked = noNewTasks(tracker);
 
 	return {
 		value: tracker.id,
-		label: `${tracker.prefix} · ${tracker.projectName}${machine}${unset}${missing}`,
-		disabled: isBbMissing(tracker),
+		label: `${tracker.prefix} · ${tracker.projectName}${machine}${unset}${blocked ? ` ${blocked}` : ""}`,
+		disabled: blocked !== null,
 	};
 };
 
@@ -24,7 +24,9 @@ export const newTaskProject = (
 	trackers: readonly Tracker[],
 	lastUsed: string | null,
 ) => {
-	const healthy = pickable(trackers).filter((tracker) => !isBbMissing(tracker));
+	const healthy = pickable(trackers).filter(
+		(tracker) => noNewTasks(tracker) === null,
+	);
 
 	return (
 		healthy.find((tracker) => tracker.id === lastUsed) ??
