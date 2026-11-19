@@ -1,3 +1,4 @@
+export { gatherBrief } from "./brief-facts.js";
 export { rpcContract } from "./contract.js";
 export { boardHandlers } from "./handlers.js";
 export { boardMark } from "./mark.js";

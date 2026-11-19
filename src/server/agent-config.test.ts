@@ -25,6 +25,13 @@ describe("agentConfiguration", () => {
 		});
 	});
 
+	it("gives the briefer its brief tool and nothing else (ADR 0069)", () => {
+		expect(agentConfiguration({ [ROLE_KEY]: "briefer" })).toEqual({
+			tools: ["gaffer_brief"],
+			skills: [],
+		});
+	});
+
 	it("does not hand the verdict tool to a thread that only claims a similar role", () => {
 		for (const metadata of [
 			{ role: "evaluator" },

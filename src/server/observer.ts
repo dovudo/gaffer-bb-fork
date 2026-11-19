@@ -1,17 +1,25 @@
 import type { createSweep } from "../autonomy/index.js";
+import type { Briefer } from "../briefer/index.js";
 import type { Observer } from "../engine/index.js";
 import type { Notifier } from "../notify/index.js";
 
 type Deps = {
 	notifier: Notifier;
 	sweep: ReturnType<typeof createSweep>;
+	// Absent writes no owner briefs (ADR 0069).
+	briefer?: Briefer;
 	warn: (message: string) => void;
 };
 
-// What the plugin does around the projection pass (ADR 0045): announce tasks that wait for a person and
-// look for builder threads that wait for an answer. Both follow the roles of the stage under the task's own
+// What the plugin does around the projection pass (ADR 0045): announce tasks that wait for a person, look
+// for builder threads that wait for an answer, and brief the owner on each new stop (ADR 0069). Both follow the roles of the stage under the task's own
 // pin, so a flow with other stage names (ops: working, check) gets the same care. Each part fails on its own, never the pass.
-export const pluginObserver = ({ notifier, sweep, warn }: Deps): Observer => ({
+export const pluginObserver = ({
+	notifier,
+	sweep,
+	briefer,
+	warn,
+}: Deps): Observer => ({
 	task: (task, core, roles, quiet) => {
 		notifier.task({
 			taskId: task.id,
@@ -23,6 +31,14 @@ export const pluginObserver = ({ notifier, sweep, warn }: Deps): Observer => ({
 			selfHealing: quiet,
 		});
 
+		briefer?.task({
+			taskId: task.id,
+			counter: core.counter,
+			attention: roles.attention,
+			quiet,
+			busy: Boolean(core.effectName),
+		});
+
 		if (roles.builder && core.data.threadId) {
 			sweep.building(core.data.threadId);
 		}
@@ -31,6 +47,7 @@ export const pluginObserver = ({ notifier, sweep, warn }: Deps): Observer => ({
 		for (const [name, run] of [
 			["notify", notifier.pass],
 			["sweep", sweep.pass],
+			["briefer", briefer?.pass ?? (async () => {})],
 		] as const) {
 			try {
 				await run();

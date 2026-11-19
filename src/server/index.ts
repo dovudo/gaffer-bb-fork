@@ -1,7 +1,12 @@
 import path from "node:path";
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { createSweep, escalateWaiting } from "../autonomy/index.js";
-import { boardMark, boardRealtime, registerBoard } from "../board/index.js";
+import {
+	boardMark,
+	boardRealtime,
+	gatherBrief,
+	registerBoard,
+} from "../board/index.js";
 import type { BoardPorts } from "../board/types.js";
 import { registerCli } from "../cli/index.js";
 import { pluginPlace } from "../core/index.js";
@@ -25,6 +30,7 @@ import { bbThreads } from "../threads/index.js";
 import { bbThreadTokens } from "../threads/tokens.js";
 import { registerAutonomy } from "./autonomy.js";
 import { bbProjectsOf } from "./bb-projects.js";
+import { brieferWiring } from "./briefer.js";
 import { engineHost } from "./engine-host.js";
 import { engineRef } from "./engine-ref.js";
 import { evaluatorWiring } from "./evaluator.js";
@@ -93,12 +99,19 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	});
 	const plans = plannerWiring(bb, store);
 	evaluatorWiring(bb, store);
+	// The briefer reads a task the way the panel does, so it gathers through the board's ports (set up below).
+	const briefer = brieferWiring(bb, store, {
+		threads,
+		gather: (taskId) => gatherBrief(boardPorts, taskId),
+		now: Date.now,
+		warn,
+	});
 	const engine = engineHost(
 		bb,
 		store,
 		threads,
 		hostCall,
-		pluginObserver({ notifier, sweep, warn }),
+		pluginObserver({ notifier, sweep, briefer, warn }),
 		plans,
 		{ config: async () => prWatchConfig(await settings.get()) },
 		{
