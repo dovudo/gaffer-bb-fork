@@ -1,0 +1,530 @@
+{
+	"name": "claude-sol",
+	"stages": {
+		"backlog": {
+			"actions": ["plan", "start", "cancel", "decompose"]
+		},
+		"todo": {
+			"actions": ["start", "backlog", "cancel"]
+		},
+		"claiming": {
+			"onEnter": "claim",
+			"actions": ["stop", "backlog", "toHuman", "cancel"]
+		},
+		"building": {
+			"onEnter": "build",
+			"actions": ["built", "ask", "stop", "backlog", "toHuman", "cancel"]
+		},
+		"verifying": {
+			"onEnter": "verify",
+			"actions": ["stop", "backlog", "toHuman", "cancel"]
+		},
+		"review": {
+			"actions": ["approve", "rework", "rebuild", "stop", "backlog", "cancel"]
+		},
+		"merging": {
+			"onEnter": "merge",
+			"actions": ["mergeRetry", "toReview", "cancel"]
+		},
+		"done": {
+			"actions": ["revert", "reopen"]
+		},
+		"needs_human": {
+			"actions": [
+				"answer",
+				"replan",
+				"aiRetry",
+				"evalRetry",
+				"verifyRetry",
+				"toReview",
+				"retry",
+				"rebuild",
+				"adopt",
+				"prRetry",
+				"markMerged",
+				"investigate",
+				"cancel"
+			]
+		},
+		"canceled": {
+			"actions": ["reopen"]
+		},
+		"ai_review": {
+			"onEnter": "aiReview",
+			"actions": ["aiRetry", "toReview", "stop", "backlog", "cancel"]
+		},
+		"evaluating": {
+			"onEnter": "evaluate",
+			"actions": ["evalRetry", "toReview", "stop", "backlog", "cancel"],
+			"attention": false
+		},
+		"waiting": {
+			"actions": ["wakeNow", "backlog", "toReview", "cancel"],
+			"attention": false
+		},
+		"approval": {
+			"onEnter": "gate",
+			"actions": ["gateRetry", "toReview", "cancel"]
+		},
+		"pr_opening": {
+			"onEnter": "openPr",
+			"actions": ["prRetry", "toReview", "cancel"]
+		},
+		"pr_open": {
+			"actions": ["checkPr", "reworkPr", "markMerged", "cancel"]
+		},
+		"planning": {
+			"onEnter": "planGoal",
+			"actions": ["toHuman", "cancel"]
+		},
+		"plan_review": {
+			"actions": ["approvePlanStart", "approvePlan", "rewritePlan", "cancel"]
+		},
+		"epic": {
+			"actions": ["epicDone", "cancel"]
+		}
+	},
+	"effects": {
+		"plan": {
+			"block": "goto",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Queue task"
+		},
+		"start": {
+			"block": "goto",
+			"params": {
+				"stage": "claiming"
+			},
+			"label": "Start task",
+			"tone": "primary"
+		},
+		"reopen": {
+			"block": "goto",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Reopen task"
+		},
+		"built": {
+			"block": "goto",
+			"params": {
+				"stage": "verifying"
+			},
+			"label": "Agent finished → check"
+		},
+		"adopt": {
+			"block": "goto",
+			"params": {
+				"stage": "merging"
+			},
+			"label": "Merge the branch as is"
+		},
+		"stop": {
+			"block": "stopThen",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Stop agent"
+		},
+		"backlog": {
+			"block": "stopThen",
+			"params": {
+				"stage": "backlog"
+			},
+			"label": "Move to backlog"
+		},
+		"cancel": {
+			"block": "stopThen",
+			"params": {
+				"stage": "canceled"
+			},
+			"label": "Cancel task",
+			"tone": "destructive"
+		},
+		"markMerged": {
+			"block": "notify",
+			"params": {
+				"body": "marked merged by hand",
+				"stage": "done"
+			},
+			"label": "Mark as merged"
+		},
+		"claim": {
+			"block": "claim",
+			"params": {
+				"next": "building"
+			},
+			"label": "Claim"
+		},
+		"build": {
+			"block": "build",
+			"params": {
+				"finished": "verifying",
+				"fresh": true
+			},
+			"label": "Build"
+		},
+		"verify": {
+			"block": "verify",
+			"params": {
+				"pass": "ai_review",
+				"retry": "building"
+			},
+			"label": "Verify"
+		},
+		"approve": {
+			"block": "approve",
+			"params": {
+				"merge": "merging",
+				"reverify": "verifying"
+			},
+			"label": "Approve and merge",
+			"tone": "primary"
+		},
+		"merge": {
+			"block": "merge",
+			"params": {
+				"done": "done",
+				"reverify": "verifying",
+				"pr": "pr_opening"
+			},
+			"label": "Merge"
+		},
+		"rework": {
+			"block": "rework",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Request changes"
+		},
+		"rebuild": {
+			"block": "rebuild",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Rebuild with context"
+		},
+		"retry": {
+			"block": "retry",
+			"params": {
+				"stage": "claiming"
+			},
+			"label": "Redo from scratch",
+			"tone": "primary"
+		},
+		"investigate": {
+			"block": "investigate",
+			"params": {},
+			"label": "Investigate the failure"
+		},
+		"revert": {
+			"block": "revert",
+			"params": {
+				"stage": "todo"
+			},
+			"label": "Revert the merge",
+			"tone": "destructive"
+		},
+		"aiReview": {
+			"block": "aiReview",
+			"params": {
+				"pass": "evaluating",
+				"fail": "building",
+				"provider": "codex",
+				"model": "gpt-6.1-sol",
+				"reasoning": "high",
+				"maxRounds": 2,
+				"onUnavailable": "human"
+			},
+			"label": "AI review (Sol)"
+		},
+		"aiRetry": {
+			"block": "stopThen",
+			"params": {
+				"stage": "ai_review"
+			},
+			"label": "Repeat AI review"
+		},
+		"verifyRetry": {
+			"block": "goto",
+			"params": {
+				"stage": "verifying"
+			},
+			"label": "Run the checks again"
+		},
+		"toReview": {
+			"block": "stopThen",
+			"params": {
+				"stage": "review"
+			},
+			"label": "Review it myself, skip AI"
+		},
+		"gate": {
+			"block": "approvalGate",
+			"params": {
+				"manual": "review",
+				"auto": "pr_opening",
+				"evaluated": true
+			},
+			"label": "Approval decision"
+		},
+		"openPr": {
+			"block": "openPr",
+			"params": {
+				"open": "pr_open"
+			},
+			"label": "Open PR"
+		},
+		"checkPr": {
+			"block": "checkPr",
+			"params": {
+				"done": "done"
+			},
+			"label": "Check PR",
+			"tone": "primary"
+		},
+		"reworkPr": {
+			"block": "rework",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Rework the PR"
+		},
+		"prRetry": {
+			"block": "goto",
+			"params": {
+				"stage": "pr_opening"
+			},
+			"label": "Reopen PR"
+		},
+		"ask": {
+			"block": "ask",
+			"params": {},
+			"label": "Agent asks"
+		},
+		"answer": {
+			"block": "answer",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Answer and continue",
+			"tone": "primary"
+		},
+		"decompose": {
+			"block": "goto",
+			"params": {
+				"stage": "planning"
+			},
+			"label": "Plan as a goal"
+		},
+		"replan": {
+			"block": "goto",
+			"params": {
+				"stage": "planning"
+			},
+			"label": "Plan again"
+		},
+		"approvePlan": {
+			"block": "approvePlan",
+			"params": {
+				"next": "epic",
+				"start": false
+			},
+			"label": "Approve the plan"
+		},
+		"approvePlanStart": {
+			"block": "approvePlan",
+			"params": {
+				"next": "epic",
+				"start": true
+			},
+			"label": "Approve the plan and start",
+			"tone": "primary"
+		},
+		"rewritePlan": {
+			"block": "rewritePlan",
+			"params": {
+				"stage": "planning"
+			},
+			"label": "Rewrite the plan"
+		},
+		"epicDone": {
+			"block": "goto",
+			"params": {
+				"stage": "done"
+			},
+			"label": "Close the goal as done"
+		},
+		"planGoal": {
+			"block": "plan",
+			"params": {
+				"review": "plan_review"
+			},
+			"label": "Planner"
+		},
+		"toHuman": {
+			"block": "stopThen",
+			"params": {
+				"stage": "needs_human"
+			},
+			"label": "Hand over to me"
+		},
+		"gateRetry": {
+			"block": "goto",
+			"params": {
+				"stage": "approval"
+			},
+			"label": "Repeat the approval decision"
+		},
+		"mergeRetry": {
+			"block": "goto",
+			"params": {
+				"stage": "merging"
+			},
+			"label": "Merge again"
+		},
+		"evaluate": {
+			"block": "evaluate",
+			"params": {
+				"done": "approval",
+				"auto": "merging",
+				"rework": "building",
+				"wait": "waiting",
+				"human": "review",
+				"maxRounds": 6
+			},
+			"label": "Evaluator"
+		},
+		"evalRetry": {
+			"block": "goto",
+			"params": {
+				"stage": "evaluating"
+			},
+			"label": "Repeat the evaluation"
+		},
+		"wakeNow": {
+			"block": "wake",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Check now",
+			"tone": "primary"
+		}
+	},
+	"columns": [
+		{
+			"stage": "backlog",
+			"title": "Backlog",
+			"icon": "circle-dashed",
+			"drop": true
+		},
+		{
+			"stage": "todo",
+			"title": "Ready to start",
+			"icon": "circle",
+			"drop": true
+		},
+		{
+			"stage": "planning",
+			"title": "Planning",
+			"icon": "compass",
+			"drag": "stop"
+		},
+		{
+			"stage": "plan_review",
+			"title": "Waiting for you: plan",
+			"icon": "list-checks",
+			"drag": "locked"
+		},
+		{
+			"stage": "epic",
+			"title": "Goals in progress",
+			"icon": "target",
+			"drag": "locked"
+		},
+		{
+			"stage": "claiming",
+			"title": "Preparing",
+			"icon": "package",
+			"drag": "stop"
+		},
+		{
+			"stage": "building",
+			"title": "Claude is writing",
+			"icon": "hammer",
+			"drag": "stop"
+		},
+		{
+			"stage": "verifying",
+			"title": "Check",
+			"icon": "flask-conical",
+			"drag": "stop"
+		},
+		{
+			"stage": "ai_review",
+			"title": "AI review (Sol)",
+			"icon": "bot",
+			"drag": "stop"
+		},
+		{
+			"stage": "evaluating",
+			"title": "Evaluating",
+			"icon": "scale",
+			"drag": "stop"
+		},
+		{
+			"stage": "waiting",
+			"title": "Waiting for a time or event",
+			"icon": "hourglass",
+			"drag": "stop"
+		},
+		{
+			"stage": "approval",
+			"title": "Decision",
+			"icon": "scale",
+			"drag": "locked"
+		},
+		{
+			"stage": "review",
+			"title": "Waiting for you: review",
+			"icon": "eye",
+			"drag": "stop"
+		},
+		{
+			"stage": "pr_open",
+			"title": "PR awaiting checks",
+			"icon": "git-pull-request",
+			"drag": "locked"
+		},
+		{
+			"stage": "needs_human",
+			"title": "Waiting for you: failure",
+			"icon": "alert-triangle"
+		},
+		{
+			"stage": "merging",
+			"title": "Merging",
+			"icon": "git-merge",
+			"drag": "locked"
+		},
+		{
+			"stage": "pr_opening",
+			"title": "Opening PR",
+			"icon": "git-merge",
+			"drag": "locked"
+		},
+		{
+			"stage": "done",
+			"title": "Done",
+			"icon": "check-circle"
+		},
+		{
+			"stage": "canceled",
+			"title": "Cancelled",
+			"icon": "x-circle",
+			"drop": true
+		}
+	]
+}

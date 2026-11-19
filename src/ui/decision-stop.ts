@@ -19,6 +19,7 @@ const STEP: Readonly<Record<string, string>> = {
 	"AI review": "AI-ревью",
 	evaluation: "Оценка",
 	work: "Работа агента",
+	checks: "Проверки",
 };
 
 const QUESTION: Readonly<Record<AskKind, string>> = {

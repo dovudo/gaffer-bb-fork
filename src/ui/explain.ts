@@ -13,6 +13,7 @@ const STOP_TITLES: [RegExp[], string][] = [
 	[[/asked for changes \d+ times/], "Too many change requests"],
 	[[/^verify failed after rebasing/], "Checks failed after updating from main"],
 	[[/^verify failed/], "The project's checks failed"],
+	[[/^verify did not run/], "The checks could not reach the project's machine"],
 	[[/^push to/], "Push to main was rejected"],
 	[[/branch moved after review/], "The branch changed after your review"],
 ];

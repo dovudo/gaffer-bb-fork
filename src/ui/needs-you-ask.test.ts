@@ -183,3 +183,50 @@ describe("outageRetry", () => {
 		).toBeNull();
 	});
 });
+
+describe("a verify that lost the project's machine", () => {
+	const lost =
+		"verify did not run: core: machine host_x: Host is not connected";
+
+	it("runs the checks again where the flow offers that, else a new round", () => {
+		expect(outageRetry(lost, [...ALL, "verifyRetry"])).toEqual({
+			effect: "verifyRetry",
+			step: "checks",
+		});
+		expect(outageRetry(lost, ALL)).toEqual({
+			effect: "rebuild",
+			step: "checks",
+		});
+		expect(ask(lost)).toMatchObject({
+			kind: AskKind.Outage,
+			primary: ["rebuild"],
+		});
+	});
+
+	it("is an outage in the older reasons too: a last check or a git step that never reached the machine", () => {
+		expect(
+			outageRetry(
+				"verify failed after 3 attempts: core: machine host_trbpquuuwa: Host is not connected",
+				["verifyRetry"],
+			),
+		).toEqual({ effect: "verifyRetry", step: "checks" });
+		expect(
+			outageRetry(
+				"verify failed: git status --porcelain: machine host_trbpquuuwa: Host is not connected",
+			)?.step,
+		).toBe("checks");
+	});
+
+	it("is not an outage when the checks ran and failed", () => {
+		expect(
+			outageRetry(
+				"verify failed after 3 attempts: core:\n```\nexpected machine host_x: Host is not connected\n```",
+			),
+		).toBeNull();
+		expect(
+			outageRetry(
+				"verify failed after 3 attempts: core: no commits ahead of main",
+			),
+		).toBeNull();
+	});
+});
