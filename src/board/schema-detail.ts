@@ -119,6 +119,8 @@ export const taskDetail = z.object({
 		})
 		.nullable(),
 	stopping: z.boolean(),
+	// A mirrored Hermes card (ADR 0071): only its card moves the task, so `actions` is empty; absent otherwise.
+	hermes: z.boolean().optional(),
 	// Set while the task waits for a time (ADR 0053); absent from an older server.
 	waiting: waitingView.optional(),
 	// Gaffer's next retry by itself of an outage stop (at null: retries used up); null when the task is not

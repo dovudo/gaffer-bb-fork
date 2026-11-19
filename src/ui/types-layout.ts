@@ -10,12 +10,13 @@ export interface StageGroup<Row = unknown> {
 // What the drop rules read from the dragged row's actions.
 export type TargetAction = Pick<LayoutAction, "target">;
 
-// What the drop rules read from the dragged row: its actions' targets, its hidden effects and the kanban
-// stages its pin lacks.
+// What the drop rules read from the dragged row: its actions' targets, its hidden effects, the kanban
+// stages its pin lacks, and whether it mirrors a Hermes card (then only that card moves it, ADR 0071).
 export interface DropRow {
 	actions: readonly TargetAction[];
 	hiddenEffects: readonly string[];
 	missingStages: readonly string[];
+	hermesCard?: boolean | undefined;
 }
 
 // The three tones a spec Tone maps to (SPEC_BUTTON_TONE); a subset of the literal tones a control keeps.

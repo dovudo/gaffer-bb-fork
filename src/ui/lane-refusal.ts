@@ -1,4 +1,5 @@
 import { type BoardLayout, DragRule, Stage } from "../board/ui.js";
+import { HERMES_MOVES } from "./hermes-moves.js";
 import { laneMoveIn, takerCount } from "./lane-drop.js";
 import { DRIVEN_BY_GAFFER, LaneId } from "./lane-table.js";
 import { dragIn } from "./layout.js";
@@ -28,7 +29,7 @@ const instead = (
 };
 
 // Why a drop on a lane is refused, over a shownLayout result; null when it moves the task, the card's own
-// lane, or a stop column (as moveRefusalIn). A locked `from` keeps moveRefusalIn's text; several taker
+// lane, or a stop column (as moveRefusalIn). A mirrored Hermes task: HERMES_MOVES. A locked `from` keeps moveRefusalIn's text; several taker
 // stages ask for the card's own buttons; no taker: the done and needs-human texts, else `<lane> is driven
 // by gaffer` (a lane gaffer drives) or `does not accept this task`, each naming the lanes that take it.
 export const laneRefusalIn = (
@@ -43,6 +44,10 @@ export const laneRefusalIn = (
 
 	if (own || laneMoveIn(layout, group, from, row) !== null) {
 		return null;
+	}
+
+	if (row.hermesCard === true) {
+		return HERMES_MOVES;
 	}
 
 	if (dragIn(layout, from) !== DragRule.Free) {

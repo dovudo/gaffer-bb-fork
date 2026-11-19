@@ -21,7 +21,10 @@ export const CardMenuPopup = (props: {
 }) => {
 	const { row } = props;
 	const column = kanbanColumnOf(row);
+	// A mirrored Hermes task is moved only by its Hermes card (ADR 0071).
+	const hermes = row.hermes !== undefined;
 	const stops =
+		!hermes &&
 		column !== undefined &&
 		showsStopActions(column, row.ledger?.phase, row.hiddenEffects);
 
@@ -53,6 +56,7 @@ export const CardMenuPopup = (props: {
 				<DangerMenu
 					status={row.status}
 					hiddenEffects={row.hiddenEffects}
+					setStatus={!hermes}
 					{...closingDanger(toastingDanger(row.key, props.danger), props.close)}
 				/>
 			</div>

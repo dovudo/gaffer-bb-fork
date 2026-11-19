@@ -56,6 +56,7 @@ export const TaskHeader = (props: {
 		actions: props.detail.actions,
 		hiddenEffects: props.detail.hiddenEffects,
 		missingStages: [],
+		hermesCard: props.detail.hermes === true,
 	});
 	const locked = stageDrag !== DragRule.Free;
 	// A task that waits for the person shows the decision card instead of the status line and the row of every
@@ -123,6 +124,7 @@ export const TaskHeader = (props: {
 							<DangerMenu
 								status={task.status}
 								hiddenEffects={props.detail.hiddenEffects}
+								setStatus={props.detail.hermes !== true}
 								{...closingDanger(actions.danger, close)}
 							/>
 						)}

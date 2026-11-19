@@ -3,10 +3,12 @@ import { proposedFlows } from "../../test/fixtures/proposed-flows.js";
 import { layoutOf } from "../board/layout.js";
 import { DragRule } from "../board/ui.js";
 import { KANBAN_SPEC } from "../spec/index.js";
+import { HERMES_MOVES } from "./hermes-moves.js";
 import { laneMoveIn } from "./lane-drop.js";
 import { laneRefusalIn } from "./lane-refusal.js";
 import { groupByLane } from "./lanes.js";
 import { shownLayout } from "./layout-group.js";
+import { statusMoves } from "./status-moves.js";
 import { MERGING_REFUSAL } from "./stop.js";
 
 const layout = shownLayout(layoutOf(KANBAN_SPEC), [], DragRule.Free);
@@ -132,5 +134,24 @@ describe("laneRefusalIn", () => {
 		expect(needs && laneMoveIn(ops, needs, "working", row("check"))).toEqual({
 			stage: "check",
 		});
+	});
+});
+
+describe("a mirrored Hermes task", () => {
+	it("is taken by no lane, and every other lane says why in plain words", () => {
+		const hermes = { ...row("backlog", "canceled"), hermesCard: true };
+
+		expect(
+			laneMoveIn(layout, lane("backlog"), "needs_human", hermes),
+		).toBeNull();
+		expect(laneMoveIn(layout, lane("canceled"), "todo", hermes)).toBeNull();
+		expect(
+			laneRefusalIn(layout, groups, lane("canceled"), "needs_human", hermes),
+		).toBe(HERMES_MOVES);
+		expect(
+			laneRefusalIn(layout, groups, lane("needsYou"), "needs_human", hermes),
+		).toBeNull();
+		expect(statusMoves(layout, "needs_human", hermes)).toEqual([]);
+		expect(statusMoves(layout, "needs_human", row("backlog"))).not.toEqual([]);
 	});
 });

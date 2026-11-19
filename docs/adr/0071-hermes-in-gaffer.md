@@ -64,6 +64,11 @@ The owner wants one Needs you column with one decision card for both, Hermes sta
 - **Board line.** The board row of a mirrored task carries `hermes {line}`; in `needs_human` its card's "❓" line
   is that line instead of Gaffer's stop line: «Hermes спрашивает: <start of the reply>» when Hermes asked back,
   else the first decision's question, else the first sentence of the recommendation (`src/ui/hermes-line.ts`).
+- **Only the card moves it.** A raw `goto` would not tell Hermes, and the next sync would undo it. The board row
+  and the task detail of a mirrored task carry no stage actions (the detail says `hermes: true`); the card's "⋯"
+  menu has no stop actions and no "Set status…", the panel's status picker and flow actions are empty, and a drag
+  is refused by every lane with «Задачу ведёт Hermes: …» (`HERMES_MOVES`). The board RPCs `runAction`, `move` and
+  `setStatus` refuse it with the same words. The CLI (`action`, `move`) keeps the flow's actions.
 
 ## Alternatives
 
@@ -78,8 +83,6 @@ The owner wants one Needs you column with one decision card for both, Hermes sta
 
 - One new migration (id 27, appended last); a branch that adds another must renumber.
 - The plugin server must find `bb`: `$BB_CLI` or `bb` on its PATH (not verified on a live server yet).
-- The board's card menu still lists the `goto` actions of a Hermes task; pressing one moves the task until the
-  next fresh read puts it back where Hermes says.
 - The "Hermes" project has no bb project, so its health reads `bb_missing` in the Projects panel.
 - A changed `HERMES_FLOW` is not applied to an existing Hermes project (only a project without the hermes flow
   gets it).

@@ -13,4 +13,6 @@ export interface DangerHandlers {
 export interface DangerMenuProps extends DangerHandlers {
 	status: Stage;
 	hiddenEffects: readonly string[];
+	/** False hides "Set status…": a mirrored Hermes task is moved only by its Hermes card (ADR 0071). */
+	setStatus?: boolean;
 }

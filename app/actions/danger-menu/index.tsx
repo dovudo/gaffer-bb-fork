@@ -22,6 +22,7 @@ export const DangerMenu = (props: DangerMenuProps) => {
 		<ClickShield>
 			<ModeButtons
 				hiddenEffects={props.hiddenEffects}
+				setStatus={props.setStatus !== false}
 				mode={mode}
 				busy={busy}
 				onPick={danger.pick}

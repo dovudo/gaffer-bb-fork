@@ -7,6 +7,7 @@ import { cycleOf } from "./cycle.js";
 import { commentView, revertOf, threadOf } from "./detail-parts.js";
 import { taskStageFields } from "./detail-stage.js";
 import { engineTaskOf, stageFor, stageOf } from "./engine-tasks.js";
+import { hermesDetailOf } from "./hermes-rows.js";
 import { historyOf } from "./history.js";
 import { ledgerRowOf } from "./ledger-row.js";
 import { outageRetryOf } from "./outage-retry.js";
@@ -45,6 +46,7 @@ export const detailOf = async (
 		task: taskRowOf(store, task, core),
 		column: columnOfStage(stageFor(task, core)),
 		...taskStageFields(ports, task, core),
+		...hermesDetailOf(store, task.id),
 		comments: store.listComments(task.id).map(commentView),
 		ledger: ledgerRowOf(task, core),
 		pr: prOf(core),

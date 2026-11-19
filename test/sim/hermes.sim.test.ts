@@ -5,6 +5,8 @@ import {
 	HermesAct,
 	HermesStage,
 } from "../../src/hermes/index.js";
+import { Stage } from "../../src/store/index.js";
+import { HERMES_MOVES } from "../../src/ui/hermes-moves.js";
 import { cardQuestion, triageLine } from "../../src/ui/index.js";
 import {
 	CLOSED,
@@ -177,6 +179,38 @@ describe("Hermes as a triage source", () => {
 		expect(h.hermes.calls("open")).toEqual([
 			["open", WAITING, "--profile", "default"],
 		]);
+	});
+
+	it("lets only the Hermes card move a mirrored task: no stage actions, board moves refused", async () => {
+		const h = start();
+
+		await h.triage();
+		const key = h.keyOf(WAITING);
+
+		expect((await h.row(WAITING))?.actions).toEqual([]);
+		expect(await h.w.board.task({ key })).toMatchObject({
+			actions: [],
+			hermes: true,
+		});
+		await expect(
+			h.w.board.runAction({ key, version: 1, effect: "toDone" }),
+		).rejects.toThrow(HERMES_MOVES);
+		await expect(
+			h.w.board.move({ key, version: 1, to: "canceled" }),
+		).rejects.toThrow(HERMES_MOVES);
+		await expect(
+			h.w.board.setStatus({
+				key,
+				version: 1,
+				status: Stage.Canceled,
+				force: true,
+			}),
+		).rejects.toThrow(HERMES_MOVES);
+		expect(h.stageOf(WAITING)).toBe(HermesStage.Owner);
+
+		// The card's own actions still move it.
+		expect((await h.act(WAITING, HermesAct.Dismiss)).ok).toBe(true);
+		expect(h.stageOf(WAITING)).toBe(HermesStage.Dismissed);
 	});
 
 	it("waits for a review that already runs instead of starting one", async () => {
