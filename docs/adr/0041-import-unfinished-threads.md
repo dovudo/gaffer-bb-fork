@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (fork `gaffer-stack/gaffer-bb`, see FORK.md)
+Proposed (fork `gaffer-stack/gaffer-bb`, see FORK.md). The analysis, apply and start flow is replaced by ADR 0063; the scan rules and settings stay.
 
 ## Context
 

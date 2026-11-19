@@ -66,6 +66,7 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0060](0060-board-lanes.md) | Board lanes: few canonical columns, one Needs you lane | Proposed |
 | [0061](0061-flow-metrics.md) | Flow metrics and the bottleneck hint | Proposed |
 | [0062](0062-problem-solving-methods.md) | Problem-solving methods: Kepner-Tregoe, TRIZ, IDEF0 | Proposed |
+| [0063](0063-one-click-triage.md) | One-click triage that ends in proposals in Needs you | Proposed; Hermes half and Russian header line per [0071](0071-hermes-in-gaffer.md) |
 | [0064](0064-evaluation-design-thinking.md) | Evaluation design thinking in the interview and the planner | Proposed |
 | [0065](0065-released-dependents-join-the-queue.md) | Tasks released by their dependencies join the queue | Proposed |
 | [0066](0066-merge-conflicts-resolve-themselves.md) | A merge conflict goes back to the builder by itself, twice | Proposed |
@@ -73,3 +74,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0068](0068-owner-question-options.md) | Options, a recommendation and context on owner questions | Proposed |
 | [0069](0069-owner-brief.md) | A separate briefer writes the decision card for the owner | Proposed |
 | [0070](0070-raise-the-budget-and-continue.md) | Raise the budget and continue | Proposed |
+| [0071](0071-hermes-in-gaffer.md) | Hermes review cards mirrored into Gaffer | Proposed |

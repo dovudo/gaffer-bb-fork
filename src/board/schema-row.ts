@@ -72,6 +72,11 @@ export const boardRow = taskRow.extend({
 	waiting: waitingView.optional(),
 	// Where the task waits in the queue of To start and why; null when it is not queued (ADR 0059).
 	queue: queueView.optional(),
+	// A triage proposal waits for the owner on this task: the card belongs to Needs you in whatever stage it is (ADR 0063).
+	proposal: z
+		.object({ id: z.string(), summary: z.string() })
+		.nullable()
+		.optional(),
 	stopping: z.boolean(),
 	// Questions to the owner that wait for an answer (ADR 0057); absent from an older server.
 	openQuestions: z.number().int().min(0).optional(),

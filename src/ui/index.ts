@@ -47,11 +47,17 @@ export { flowPick, flowSettled } from "./flow-form.js";
 export * from "./flow-text.js";
 export * from "./goal-fold.js";
 export * from "./goal-tasks.js";
+export {
+	choiceAnswer,
+	defaultPicks,
+	hermesOwner,
+	renderMessage,
+} from "./hermes-card.js";
+export { HermesMode, hermesMode, hermesTitle } from "./hermes-mode.js";
 export * from "./hotkeys-keys.js";
 export * from "./hotkeys-target.js";
 export { HUMAN_CHECK_HELP, HUMAN_CHECK_LABEL } from "./human-check.js";
 export { iconColumn } from "./icon-column.js";
-export * from "./import.js";
 export * from "./intake.js";
 export * from "./lane-collapsed.js";
 export * from "./lane-count.js";
@@ -89,6 +95,12 @@ export * from "./project-health.js";
 export * from "./project-manager.js";
 export * from "./project-pick.js";
 export * from "./projects.js";
+export {
+	acceptsEnter,
+	type CriterionLine,
+	criteriaLines,
+	gateLines,
+} from "./proposal.js";
 export * from "./questions.js";
 export { queueLine } from "./queue-text.js";
 export { relativeTime } from "./relative-time.js";
@@ -109,6 +121,13 @@ export * from "./stop-choices.js";
 export { isNotFound, nowHint, parseTaskKey } from "./task-card.js";
 export { buildTimeline, lastRunRef, lastStopReason } from "./timeline.js";
 export { formatTokens, newLimitIssue } from "./tokens.js";
+export {
+	type TriageHermesView,
+	type TriageRunView,
+	triageLine,
+	triageRunning,
+} from "./triage.js";
+export { previewBlocked, previewText } from "./triage-preview.js";
 export type * from "./types.js";
 export type * from "./types-goal.js";
 export type * from "./types-lanes.js";

@@ -16,6 +16,7 @@ import {
 	type Approval,
 	type MoveTask,
 	TaskPrefixesContext,
+	useQuery,
 } from "../../shared/index.js";
 import { useDecision } from "../banner/use-decision.js";
 import { ActivityFeed, CommentForm } from "../comments/index.js";
@@ -23,7 +24,9 @@ import { ContractSection } from "../contract/index.js";
 import { CycleSection } from "../cycle/index.js";
 import { Description } from "../description/index.js";
 import { TaskHeader } from "../editors/index.js";
+import { HermesSection, hermesStore } from "../hermes/index.js";
 import { PlanSection } from "../plan/index.js";
+import { ProposalSection } from "../proposal/index.js";
 import { QuestionsSection } from "../questions/index.js";
 import { Section } from "../section/index.js";
 import { StepsSection } from "../steps/index.js";
@@ -48,7 +51,10 @@ export const DetailBody = (props: {
 	const { task, ledger, history, reviewPacket, comments } = detail;
 	// buildFeed leaves the newest review packet comment out; the panel shows the ledger's copy.
 	const feed = buildFeed({ comments, history, events: detail.events });
-	const decision = useDecision(detail, props.layout);
+	const briefed = useDecision(detail, props.layout);
+	// A mirrored Hermes card has its own decision card and no stage buttons (ADR 0071).
+	const { value: hermes } = useQuery(hermesStore, task.key);
+	const decision = hermes ? null : briefed;
 
 	return (
 		<TaskPrefixesContext.Provider value={props.taskPrefixes}>
@@ -58,17 +64,19 @@ export const DetailBody = (props: {
 				onMove={props.onMove}
 				decision={decision}
 			/>
+			<ProposalSection taskKey={task.key} />
+			<HermesSection taskKey={task.key} />
 			<Description
 				key={task.key}
 				description={task.description}
 				locked={detail.stageDrag !== DragRule.Free}
 				attachments={detail.attachments}
-				folded={decision !== null}
+				folded={decision !== null || Boolean(hermes)}
 			/>
 			<StatusSections
 				detail={detail}
 				approval={props.approval}
-				buttons={decision === null}
+				buttons={decision === null && !hermes}
 			/>
 			<CycleSection cycle={detail.cycle} actions={detail.actions} />
 			<QuestionsSection taskKey={task.key} except={briefQuestionId(decision)} />

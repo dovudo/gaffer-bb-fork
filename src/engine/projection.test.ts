@@ -168,3 +168,28 @@ describe("projection observer", () => {
 		]);
 	});
 });
+
+describe("projection mirror (ADR 0071)", () => {
+	it("runs the mirror once per pass after the tasks, and survives its failure", async () => {
+		const { engine, errors, addTask } = createTestEngine();
+		addTask("One");
+		const seen: string[] = [];
+		engine.observer = {
+			task: (task) => {
+				seen.push(task.key);
+			},
+			pass: async () => {
+				seen.push("pass");
+			},
+		};
+		engine.mirror = async (given) => {
+			seen.push(given === engine ? "mirror" : "other engine");
+			throw new Error("mirror boom");
+		};
+
+		await createProjection(engine)();
+
+		expect(seen).toEqual(["ABC-1", "mirror", "pass"]);
+		expect(errors.map(String)).toEqual(["Error: mirror boom"]);
+	});
+});

@@ -6,6 +6,7 @@ import { coreTaskFunctions } from "./core-tasks.js";
 import { edgeFunctions } from "./edges.js";
 import { flowMigrationFunctions } from "./flow-migrations.js";
 import { flowVersionFunctions } from "./flow-versions.js";
+import { hermesFunctions } from "./hermes.js";
 import { intakeFunctions } from "./intake.js";
 import { labelFunctions } from "./labels.js";
 import { ownerQuestionFunctions } from "./owner-questions.js";
@@ -18,10 +19,12 @@ import { stageVisitFunctions } from "./stage-visits.js";
 import { taskPinFunctions } from "./task-pins.js";
 import { taskFunctions } from "./tasks.js";
 import { threadFunctions } from "./threads.js";
+import { triageFunctions } from "./triage.js";
 import { verdictFunctions } from "./verdicts.js";
 
 export { BriefState } from "./brief-state.js";
 export type { TaskBrief } from "./briefs.js";
+export type { HermesLink } from "./hermes.js";
 export type { IntakePatch, IntakeRow } from "./intake.js";
 export type {
 	QuestionBrief,
@@ -36,6 +39,13 @@ export {
 export { isInvalidSettings } from "./settings-error.js";
 export { migrations } from "./sql.js";
 export type { StageVisit } from "./stage-visits.js";
+export {
+	ProposalKind,
+	type ProposalRow,
+	ProposalStatus,
+	type TriageMark,
+	TriageVerdict,
+} from "./triage.js";
 export {
 	type Comment,
 	CommentKind,
@@ -79,6 +89,8 @@ export const createStore = (db: Database.Database) => {
 		...flowMigrationFunctions(db),
 		...stageVisitFunctions(db),
 		...briefFunctions(db),
+		...triageFunctions(db),
+		...hermesFunctions(db),
 	};
 };
 

@@ -57,6 +57,7 @@ export const enginePlugin = (
 			outages: outageState(),
 			now: host.queue?.now ?? Date.now,
 			...(host.observer ? { observer: host.observer } : {}),
+			...(host.mirror ? { mirror: host.mirror } : {}),
 			...(host.queue
 				? {
 						queue: {

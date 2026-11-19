@@ -65,3 +65,25 @@ describe("pluginObserver and the briefer (ADR 0069)", () => {
 		expect(pass).toHaveBeenCalledOnce();
 	});
 });
+
+describe("pluginObserver and Hermes cards (ADR 0071)", () => {
+	it("does not brief a task that mirrors a Hermes card, and still announces it", () => {
+		const seen: Seen[] = [];
+		const announced: string[] = [];
+		const observer = pluginObserver({
+			notifier: {
+				task: (item) => announced.push(item.key),
+				pass: async () => {},
+			},
+			sweep: { building: () => {}, pass: async () => {} },
+			briefer: { task: (item) => seen.push(item), pass: async () => {} },
+			unbriefed: (taskId) => taskId === "t1",
+			warn: () => {},
+		});
+
+		observer.task(task, core(null), { builder: false, attention: true }, false);
+
+		expect(seen).toEqual([]);
+		expect(announced).toEqual(["ABC-1"]);
+	});
+});

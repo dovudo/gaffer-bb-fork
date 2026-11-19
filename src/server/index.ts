@@ -35,13 +35,14 @@ import { engineHost } from "./engine-host.js";
 import { engineRef } from "./engine-ref.js";
 import { evaluatorWiring } from "./evaluator.js";
 import { registerEvents } from "./events.js";
-import { importWiring } from "./imports.js";
+import { hermesWiring } from "./hermes.js";
 import { intakeWiring } from "./intake.js";
 import { pluginObserver } from "./observer.js";
 import { plannerWiring } from "./planner.js";
 import { healthOf } from "./project-health.js";
 import { PASS_INTERVAL_MS, registerService } from "./service.js";
 import { sourceHostsOf, sourcePathOf } from "./source-path.js";
+import { triageWiring } from "./triage.js";
 
 const sleepFor = (ms: number) =>
 	new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -106,18 +107,27 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		now: Date.now,
 		warn,
 	});
+	// Hermes cards mirrored into Gaffer (ADR 0071); the sync runs on the projection pass.
+	const hermes = hermesWiring(store, current, () => boardPorts, warn);
 	const engine = engineHost(
 		bb,
 		store,
 		threads,
 		hostCall,
-		pluginObserver({ notifier, sweep, briefer, warn }),
+		pluginObserver({
+			notifier,
+			sweep,
+			briefer,
+			unbriefed: hermes.isHermesTask,
+			warn,
+		}),
 		plans,
 		{ config: async () => prWatchConfig(await settings.get()) },
 		{
 			config: async () => queueConfig(await settings.get()),
 			health: (project) => health.of(project),
 		},
+		hermes.watch,
 	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);
@@ -148,6 +158,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		bbProjects: bbProjectsOf(bb),
 		health,
 		queueLimits: async () => queueConfig(await settings.get()),
+		hermes,
 		hostNames: async () =>
 			new Map(
 				(await bb.sdk.hosts.list()).map(
@@ -156,13 +167,15 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			),
 	};
 
-	boardPorts.imports = importWiring(
+	boardPorts.triage = triageWiring(
 		bb,
 		store,
 		threads,
 		boardPorts,
 		path.join(path.dirname(db.name), "import-analyst"),
 		settings,
+		bbSend(bb.sdk.plugins),
+		hermes.triage,
 	);
 	boardPorts.intake = intakeWiring(bb, store, threads, boardPorts);
 	void boardPorts.intake

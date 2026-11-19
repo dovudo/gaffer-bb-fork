@@ -63,6 +63,10 @@ export type PrWatch = {
 	now: () => number;
 };
 
+// An outside source the projection pass keeps its tasks in step with (ADR 0071: the Hermes review). It runs
+// once per pass after the other watchers; its failure is reported and never stops the pass.
+export type Mirror = (engine: Engine) => Promise<void>;
+
 // What the waker needs: the clock (ADR 0053). The wait itself lives in the task's data.
 export type Wake = { now: () => number };
 
@@ -91,6 +95,8 @@ export type Engine = {
 	// The outage retries of this plugin start, shared by the projection and the task detail; absent: the
 	// projection keeps its own.
 	outages?: OutageState;
+	// Absent mirrors nothing.
+	mirror?: Mirror;
 };
 
 // What the plugin host gives the engine; moved here from plugin.ts.
@@ -122,4 +128,6 @@ export type Host = {
 	};
 	// The planner's models, catalog and limit; absent means no model is available.
 	plans?: Plans;
+	// The Hermes sync (ADR 0071); absent mirrors nothing.
+	mirror?: Mirror;
 };

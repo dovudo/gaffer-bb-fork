@@ -17,6 +17,7 @@ export const engineHost = (
 	plans?: Plans,
 	prWatch?: Host["prWatch"],
 	queue?: Host["queue"],
+	mirror?: Host["mirror"],
 ) => {
 	const modules = async () => {
 		const source = await bb.sdk.plugins.getSource({ pluginId: bb.pluginId });
@@ -38,6 +39,7 @@ export const engineHost = (
 			...(plans ? { plans } : {}),
 			...(prWatch ? { prWatch } : {}),
 			...(queue ? { queue } : {}),
+			...(mirror ? { mirror } : {}),
 		},
 		store,
 		async () => (await modules()).core,
