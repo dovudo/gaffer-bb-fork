@@ -79,6 +79,8 @@ export const boardRow = taskRow.extend({
 	ownerQuestion: z
 		.object({ text: z.string(), blocking: z.boolean() })
 		.optional(),
+	// The question of the owner brief of the current stop (ADR 0069); absent without a ready one.
+	briefQuestion: z.string().optional(),
 	// Why the engine parked the task (needs_human); absent elsewhere.
 	stopReason: z.string().optional(),
 	// Tokens the task's Gaffer-launched threads used, and the limit that applies; null before any report.

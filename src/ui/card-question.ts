@@ -1,5 +1,6 @@
 // The one Russian line a card in the Needs you lane shows instead of its stage chip ("Waiting for you: check"):
-// the open owner question, else the short form of the parked task's stop, else whether to take the result.
+// the owner brief's question of the current stop (ADR 0069), else the open owner question, else the short form of
+// the parked task's stop, else whether to take the result.
 import { Column } from "../board/ui.js";
 import { clipLine } from "./decision-happened.js";
 import { AskKind, needsYouAsk } from "./needs-you-ask.js";
@@ -21,6 +22,7 @@ export type CardQuestionRow = {
 	stage: string;
 	actions: readonly { effect: string }[];
 	ownerQuestion?: { text: string; blocking: boolean } | undefined;
+	briefQuestion?: string | undefined;
 	stopReason?: string | undefined;
 };
 
@@ -36,11 +38,13 @@ const stopLine = (row: CardQuestionRow) => {
 };
 
 export const cardQuestion = (row: CardQuestionRow): string => {
-	const text = row.ownerQuestion
-		? row.ownerQuestion.text
-		: kanbanColumnOf(row) === Column.NeedsHuman
-			? stopLine(row)
-			: "Принять результат?";
+	const text = row.briefQuestion
+		? row.briefQuestion
+		: row.ownerQuestion
+			? row.ownerQuestion.text
+			: kanbanColumnOf(row) === Column.NeedsHuman
+				? stopLine(row)
+				: "Принять результат?";
 
 	return `❓ ${clipLine(text, MAX_LINE)}`;
 };

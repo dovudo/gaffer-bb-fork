@@ -1,6 +1,7 @@
 import { pinResolver, shownFailure, taskPinned } from "../engine/index.js";
 import { StageName } from "../flow/index.js";
 import type { Task } from "../store/index.js";
+import { briefViewOf } from "./brief-view.js";
 import { columnOfStage } from "./columns.js";
 import { cycleOf } from "./cycle.js";
 import { commentView, revertOf, threadOf } from "./detail-parts.js";
@@ -69,6 +70,7 @@ export const detailOf = async (
 		outageRetry: outageRetryOf(ports, task.id, core),
 		queue: await queueViewOf(ports, task, core, pinned),
 		tokenUsage: tokenUsageOf(ports, task, core),
+		brief: briefViewOf(store.getBrief(task.id), core),
 		...(cycle ? { cycle } : {}),
 		children: store
 			.listTasks({ projectId: task.projectId })
