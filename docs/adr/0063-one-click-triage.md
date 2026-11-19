@@ -21,8 +21,9 @@ The RPCs `importScan|Analyze|Run|Apply|Start` and `src/import/{apply,service,pro
 `src/import/` keeps the scan, the model choice, the settings and the bb port. The settings `importCheapModels`,
 `importStrongModels` and `importAnalystProject` are unchanged.
 
-- **One click.** "Triage unfinished" opens a confirmation (`triagePreview`: "N threads to check (M already in
-  Gaffer, K outside), cheap model X, strong model Y for the unfinished ones, at most 15 proposals") with Run.
+- **One click.** «Найти незаконченное» (was "Triage unfinished") opens a Russian confirmation (`triagePreview`:
+  «Проверю N тредов (M уже в Gaffer, K вне его); дешёвая модель: X, сильная для незаконченных: Y, не больше 15
+  предложений.») with «Запустить».
   `triageStart` returns at once; the run (scan, cheap triage, strong proposals, write) goes on in the background
   and is saved in plugin KV (`triage:last`). The header shows one line from `triageRun` ("Triage: checking
   12/30…", "Triage: 4 proposals waiting in Needs you"); clicking it opens the run summary (counts, links to

@@ -9,19 +9,35 @@ type Preview = {
 	hermes: boolean;
 };
 
+export const TRIAGE_BUTTON = "Найти незаконченное";
+
 const HERMES =
-	" Hermes too: its review of the last 48 h (the last one if it finished within the hour); every card waiting for you or with Hermes at work becomes a task in the Hermes project.";
+	" И Hermes: его разбор за последние 48 ч (последний, если он закончился в пределах часа); каждая карточка, которая ждёт вас или над которой работает Hermes, станет задачей в проекте Hermes.";
+
+const NONE = "нет доступной";
+
+// 1 тред, 2 треда, 5 тредов, 11 тредов, 21 тред.
+const threads = (count: number) => {
+	const tens = count % 100;
+	const last = count % 10;
+
+	if (tens >= 11 && tens <= 14) {
+		return "тредов";
+	}
+
+	return last === 1 ? "тред" : last >= 2 && last <= 4 ? "треда" : "тредов";
+};
 
 // The confirmation's sentence: what a click will run.
 export const previewText = (preview: Preview): string => {
-	const base = `${preview.total} thread${preview.total === 1 ? "" : "s"} to check (${preview.inGaffer} already in Gaffer, ${preview.outside} outside)`;
-	const models = `cheap model ${preview.cheap ?? "none available"}, strong model ${preview.strong ?? "none available"} for the unfinished ones, at most ${preview.maxProposals} proposals`;
+	const base = `Проверю ${preview.total} ${threads(preview.total)} (${preview.inGaffer} уже в Gaffer, ${preview.outside} вне его)`;
+	const models = `дешёвая модель: ${preview.cheap ?? NONE}, сильная для незаконченных: ${preview.strong ?? NONE}, не больше ${preview.maxProposals} предложений`;
 	const same =
 		preview.unchanged > 0
-			? `. ${preview.unchanged} unchanged since the last check are skipped`
+			? `. ${preview.unchanged} без изменений с прошлой проверки пропущу`
 			: "";
 
-	return `${base}, ${models}${same}.${preview.hermes ? HERMES : ""}`;
+	return `${base}; ${models}${same}.${preview.hermes ? HERMES : ""}`;
 };
 
 // Whether Run is off: a run already goes, or (without Hermes) there is nothing to check or no model.

@@ -5,7 +5,12 @@ import type {
 	TriageRunData,
 } from "../../src/board/contract-triage.js";
 import type { rpcContract } from "../../src/board/index.js";
-import { previewBlocked, previewText, triageLine } from "../../src/ui/index.js";
+import {
+	previewBlocked,
+	previewText,
+	TRIAGE_BUTTON,
+	triageLine,
+} from "../../src/ui/index.js";
 import { ProjectsButton } from "../projects/index.js";
 import { Button, messageOf, TaskLink, ThreadLink } from "../shared/index.js";
 import { useTriageRun } from "./use-triage.js";
@@ -47,30 +52,29 @@ const Confirm = (props: { close: () => void; started: () => void }) => {
 
 	return (
 		<section
-			aria-label="Triage unfinished"
+			aria-label={TRIAGE_BUTTON}
 			className={PANEL}
 			onKeyDown={(event) => event.key === "Escape" && props.close()}
 		>
-			<h2 className="text-sm font-semibold">Triage unfinished</h2>
+			<h2 className="text-sm font-semibold">{TRIAGE_BUTTON}</h2>
 			{error && <p className="text-destructive">{error}</p>}
 			{preview === null && !error && (
-				<p className="text-muted-foreground">Looking at threads…</p>
+				<p className="text-muted-foreground">Смотрю треды…</p>
 			)}
 			{preview && <p>{previewText(preview)}</p>}
 			{preview?.problem && <p className="text-amber-400">{preview.problem}</p>}
 			{preview && preview.total === 0 && !preview.problem && (
-				<p className="text-muted-foreground">No new threads to check.</p>
+				<p className="text-muted-foreground">Новых тредов для проверки нет.</p>
 			)}
 			<p className="text-muted-foreground">
-				Runs in the background. Proposals appear in Needs you; source threads
-				are never changed.
+				Идёт в фоне. Предложения появятся в Needs you; сами треды не меняются.
 			</p>
 			<div className="flex justify-end gap-2">
 				<Button tone="ghost" onClick={props.close}>
-					Cancel
+					Отмена
 				</Button>
 				<Button tone="primary" loading={busy} disabled={blocked} onClick={run}>
-					Run
+					Запустить
 				</Button>
 			</div>
 		</section>
@@ -195,7 +199,7 @@ export const TriageButton = () => {
 				aria-expanded={panel === "confirm"}
 				onClick={() => setPanel("confirm")}
 			>
-				Triage unfinished
+				{TRIAGE_BUTTON}
 			</Button>
 			{line && triage.run && (
 				<button

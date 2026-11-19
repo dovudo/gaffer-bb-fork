@@ -6,6 +6,8 @@ import { newRun, runTriage } from "./run.js";
 import { MAX_PROPOSALS, Phase, SourceKind, type TriageRun } from "./types.js";
 
 const LAST = "triage:last";
+// Why Run is off while a search goes (the confirmation shows it).
+export const RUNNING = "поиск незаконченного уже идёт";
 
 // Either half still goes.
 const busy = (run: TriageRun | undefined) =>
@@ -68,11 +70,11 @@ export const triageService = (deps: TriageDeps) => {
 			const going =
 				(current !== null && busy(current) && !current.stale) || live.size > 0;
 			const problem = going
-				? "a triage is already running"
+				? RUNNING
 				: !cheap.ok
-					? `cheap model: ${cheap.error}`
+					? `дешёвая модель: ${cheap.error}`
 					: !strong.ok
-						? `strong model: ${strong.error}`
+						? `сильная модель: ${strong.error}`
 						: null;
 
 			return {
@@ -93,7 +95,7 @@ export const triageService = (deps: TriageDeps) => {
 		// The one click: returns at once, the run goes on in the background and the person polls `last`.
 		start: async (): Promise<{ runId: string }> => {
 			if (starting || live.size > 0) {
-				throw new Error("Gaffer: a triage is already running");
+				throw new Error(`Gaffer: ${RUNNING}`);
 			}
 
 			starting = true;
@@ -102,7 +104,7 @@ export const triageService = (deps: TriageDeps) => {
 				const current = await last();
 
 				if (current && busy(current) && !current.stale) {
-					throw new Error("Gaffer: a triage is already running");
+					throw new Error(`Gaffer: ${RUNNING}`);
 				}
 
 				const run = newRun(deps, `trg_${deps.newId()}`, await deps.days());

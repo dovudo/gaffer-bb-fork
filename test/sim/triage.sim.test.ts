@@ -184,7 +184,9 @@ describe("1. one click, both sources", () => {
 
 		h.outside("thr_a");
 		await x.w.board.triageStart();
-		await expect(x.w.board.triageStart()).rejects.toThrow("already running");
+		await expect(x.w.board.triageStart()).rejects.toThrow(
+			"поиск незаконченного уже идёт",
+		);
 		await h.run().catch(() => {});
 	});
 });

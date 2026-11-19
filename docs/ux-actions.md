@@ -88,7 +88,7 @@ and toasts without changes to its files.
 | Remove / Remove and reconnect | plan rows | edits the plan | – | Sure? (with dependents) → popover | – | unchanged |
 | Archive / Restore / Delete project | Projects | project lifecycle | Archive yes, Delete no | Delete: Sure? → popover "Delete project" | spinner | unchanged |
 | View toggle, filters, project chips, Needs you, Questions, sound, Hide done/canceled | toolbar | view filters | yes | none | – | – (view toggle had no focus ring) |
-| New task, Projects, Triage unfinished, Setup, Settings | toolbar | open screens | yes | none | – | – |
+| New task, Projects, Найти незаконченное, Setup, Settings | toolbar | open screens | yes | none | – | – |
 
 ### Drag and drop between lanes
 
