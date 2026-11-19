@@ -25,6 +25,7 @@ export const DecisionMore = (props: {
 							<ConfirmButton
 								confirm={option.confirm}
 								label={option.label}
+								consequence={option.consequence}
 								tone={option.confirm ? "danger" : "default"}
 								loading={props.busy === option.id}
 								disabled={props.busy !== null || needsText}

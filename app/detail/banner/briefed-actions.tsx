@@ -6,6 +6,8 @@ import { Button, ConfirmButton } from "../../shared/index.js";
 export const BriefedActions = (props: {
 	brief: DecisionBrief;
 	confirm: boolean;
+	// What the picked option leads to, said again in the confirm popover.
+	consequence: string | undefined;
 	canSend: boolean;
 	busy: string | null;
 	menu: boolean;
@@ -17,6 +19,7 @@ export const BriefedActions = (props: {
 		<ConfirmButton
 			confirm={props.confirm}
 			label="Ответить"
+			consequence={props.consequence}
 			tone="primary"
 			loading={props.busy === "submit"}
 			disabled={props.busy !== null || !props.canSend}

@@ -112,7 +112,8 @@ describe("decisionBrief", () => {
 		expect(brief.kind).toBe(BriefKind.Result);
 		expect(brief.question).toBe("Принять результат?");
 		expect(ids(brief.options)).toEqual(["accept"]);
-		expect(brief.options[0]?.confirm).toBe(false);
+		// Accepting closes the task as done: it asks first (the UX pass's rule, 2026-11-19).
+		expect(brief.options[0]?.confirm).toBe(true);
 		expect(brief.answer).toEqual({ to: AnswerTo.Effect, effect: "rework" });
 		expect(ids(brief.more)).toEqual(["stop", "cancel"]);
 	});

@@ -76,6 +76,7 @@ export const BriefedCard = (
 				confirm={
 					stage.find((item) => item.id === option?.action)?.confirm ?? false
 				}
+				consequence={option?.outcome}
 				canSend={sent !== null}
 				busy={run.busy}
 				menu={menu}
