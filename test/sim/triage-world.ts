@@ -7,6 +7,7 @@ import type { ThreadRow } from "../../src/import/index.js";
 import { briefInput } from "../../src/intake/fixtures.js";
 import type { Message } from "../../src/notify/index.js";
 import {
+	type TriageDeps,
 	type TriagePorts,
 	triageService,
 	Verdict,
@@ -44,7 +45,11 @@ export const badBrief = () => ({
 
 // One-click triage over a sim world: bb threads outside Gaffer are the test's list, the cheap and the strong
 // model are scripted (they answer from the prompt they were given), the Gaffer side is the real store and engine.
-export const triageHarness = (w: E2e) => {
+// `extra` adds the Hermes half (ADR 0071).
+export const triageHarness = (
+	w: E2e,
+	extra: Pick<TriageDeps, "hermes"> = {},
+) => {
 	const threads: ThreadRow[] = [];
 	const bbProject = new Map<string, string>();
 	const tails = new Map<string, string>();
@@ -173,6 +178,7 @@ export const triageHarness = (w: E2e) => {
 				return `${next}`;
 			};
 		})(),
+		...extra,
 	});
 
 	w.boardPorts.triage = service;
