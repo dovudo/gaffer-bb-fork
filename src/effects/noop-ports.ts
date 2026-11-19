@@ -42,6 +42,7 @@ export const noopPorts: Ports = {
 		},
 		send: async () => {},
 		stop: async () => {},
+		archive: async () => {},
 		get: async () => ({ status: "idle", deleted: true }),
 		output: async () => null,
 		pending: async () => 0,

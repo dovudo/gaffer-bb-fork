@@ -27,6 +27,9 @@ refused report sent back to be fixed.
 - **Runs.** At most 2 briefers run at a time; each has 5 minutes. A thread that goes idle without a brief is
   nudged once, then given up; an error, a deleted thread, a missing machine, an unlinked project or a timeout give
   the brief up too. A failed brief leaves today's card as it is.
+- **Done threads leave the sidebar.** Once a brief is ready or given up, its thread is archived in bb (a given-up
+  one stopped first), as is the briefer of an earlier stop or of "Разобрать заново"; a failed archive is tried again
+  twice, 10 s apart. Without it every stop left a "Brief OC-7" thread under the owner's bb projects.
 - **The briefer** is a bb thread with role `briefer`, model `claude-code/claude-sonnet-5-5` with
   `claude-code/claude-opus-5-5` as the fallback (the first one bb's catalog offers, a failed start tries the next),
   reasoning `medium`, on the project's machine, in the task's working directory (else the project's repository

@@ -6,12 +6,9 @@ import { BRIEF_TIMEOUT_MS } from "./types.js";
 // A thread that just started or was just nudged may read idle for a moment.
 export const GRACE_MS = 60_000;
 
+// The pass then stops and archives the given-up brief's thread (archiveFinished).
 const giveUp = async (deps: BrieferDeps, row: TaskBrief, error: string) => {
 	deps.store.failBrief(row.taskId, row.counter, error);
-
-	if (row.threadId) {
-		await deps.threads.stop(row.threadId).catch(() => {});
-	}
 };
 
 // One running brief: past its time it is given up and its thread stopped; a thread that ended or went idle

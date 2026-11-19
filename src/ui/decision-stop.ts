@@ -1,4 +1,10 @@
 // The decision card of a parked task whose stop is not a queued question: needsYouAsk read in Russian.
+import {
+	budgetHappened,
+	budgetStop,
+	RAISE_BUDGET,
+	withRaise,
+} from "./budget-option.js";
 import { clipLine } from "./decision-happened.js";
 import { splitActions } from "./decision-options.js";
 import { outageQuestion, retriesUsedUp } from "./decision-retry.js";
@@ -19,6 +25,7 @@ const STEP: Readonly<Record<string, string>> = {
 	"AI review": "AI-ревью",
 	evaluation: "Оценка",
 	work: "Работа агента",
+	checks: "Проверки",
 };
 
 const QUESTION: Readonly<Record<AskKind, string>> = {
@@ -32,6 +39,8 @@ const QUESTION: Readonly<Record<AskKind, string>> = {
 		"Основная ветка изменилась, и слияние конфликтует. Поручить агенту разрешить конфликт?",
 	[AskKind.Stalled]:
 		"Работа перестала продвигаться. Направить агента или начать заново?",
+	[AskKind.Budget]:
+		"Задача израсходовала свой бюджет токенов. Поднять бюджет и продолжить?",
 	[AskKind.Other]: "Gaffer остановил задачу. Запустить её снова?",
 };
 
@@ -65,12 +74,16 @@ export const stopBrief = (input: BriefInput): DecisionBrief => {
 	const outage = ask.kind === AskKind.Outage;
 	const answers = ask.answer ? ["answer"] : [];
 	const picked = outage ? [...ask.primary, "toReview"] : ask.primary;
+	const budget = budgetStop(reason);
+	// Raising the budget answers a budget stop only.
+	const hidden = budget ? answers : [...answers, RAISE_BUDGET];
 	const split = splitActions(input.actions, {
 		picked,
-		hidden: answers,
+		hidden,
 		later: !outage,
 		openQuestion: false,
 	});
+	const options = split.options.map((option) => withRaise(option, budget));
 
 	return {
 		kind: outage ? BriefKind.Outage : BriefKind.Stop,
@@ -80,13 +93,15 @@ export const stopBrief = (input: BriefInput): DecisionBrief => {
 				: "Нужно ваше решение",
 		blocking: null,
 		askedAt: null,
-		happened: (WHY[ask.kind] ?? ask.why)
+		happened: (budget ? budgetHappened(budget) : (WHY[ask.kind] ?? ask.why))
 			.split("\n")
 			.slice(0, 2)
 			.map((line) => clipLine(line)),
 		question: questionOf(ask, reason),
 		...split,
-		recommendedId: outage ? (split.options[0]?.id ?? null) : null,
+		options,
+		more: split.more.map((option) => withRaise(option, budget)),
+		recommendedId: outage || budget ? (options[0]?.id ?? null) : null,
 		why: null,
 		freeText: ask.answer,
 		answer: ask.answer ? { to: AnswerTo.Effect, effect: "answer" } : null,

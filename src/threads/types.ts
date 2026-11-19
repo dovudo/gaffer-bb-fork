@@ -35,6 +35,8 @@ export type Threads = {
 	spawn: (input: SpawnInput) => Promise<string>;
 	send: (threadId: string, text: string) => Promise<void>;
 	stop: (threadId: string) => Promise<void>;
+	// Archives the thread in bb: it leaves the sidebar and takes no more messages.
+	archive: (threadId: string) => Promise<void>;
 	get: (threadId: string) => Promise<ThreadInfo>;
 	output: (threadId: string) => Promise<string | null>;
 	// How many interactions (approvals, questions) wait for an answer.

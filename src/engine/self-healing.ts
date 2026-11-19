@@ -26,11 +26,11 @@ export const selfHealing = (
 		return true;
 	}
 
-	const retry = outageRetry(core.data.reason ?? "");
 	const pinned = engine.versions.pinned.ofTask(core);
 	const actions = pinned.ok
 		? (pinned.spec.stages[core.stageName]?.actions ?? [])
 		: [];
+	const retry = outageRetry(core.data.reason ?? "", actions);
 
 	return (
 		retry !== null &&

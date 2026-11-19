@@ -12,8 +12,10 @@ export enum AskKind {
 	Findings = "findings",
 	// The base branch changed and the merge conflicts.
 	Conflict = "conflict",
-	// The evaluator loop stopped: no progress, out of scope, rounds or budget used up.
+	// The evaluator loop stopped: no progress, out of scope, rounds used up.
 	Stalled = "stalled",
+	// The task spent more tokens than its budget (ADR 0044, 0070).
+	Budget = "budget",
 	Other = "other",
 }
 
@@ -41,13 +43,21 @@ export type AutoRetry = { at: number | null; attempt: number; of: number };
 const OUTAGE =
 	/did not run: no (reviewer|evaluator) is available|Host is not connected|is not connected|Cannot use a pool|HTTP 50[0234]|ECONNRESET|socket hang up|did not decide within|provider not available|failed to start|the thread ended as error|thread \S+ ended as (error|timeout|gone|unreachable)|the (reviewer|evaluator) gave no (VERDICT line|answer|verdict)|: gave no verdict|could not prepare the (reviewer|evaluator)'s checkout/i;
 
-// The step an outage stopped and the stage action that runs it again.
-const RETRY_OF: [RegExp, string, string][] = [
-	[/^AI review/i, "aiRetry", "AI review"],
-	[/^Effect aiReview/i, "aiRetry", "AI review"],
-	[/^Evaluator/i, "evalRetry", "evaluation"],
-	[/^Effect evaluate/i, "evalRetry", "evaluation"],
+// The step an outage stopped and the stage actions that run it again, best first.
+const RETRY_OF: [RegExp, string[], string][] = [
+	[/^AI review/i, ["aiRetry"], "AI review"],
+	[/^Effect aiReview/i, ["aiRetry"], "AI review"],
+	[/^Evaluator/i, ["evalRetry"], "evaluation"],
+	[/^Effect evaluate/i, ["evalRetry"], "evaluation"],
+	// The checks run again where the flow offers that; an older flow repeats the round, which ends in them.
+	[/^verify /i, ["verifyRetry", "rebuild"], "checks"],
 ];
+
+// Checks that ran to the end failed on their own; their output may mention anything. Only a stop whose last
+// check never reached the machine is an outage: its whole text is the host call's error (src/remote/client.ts).
+// The verify effect now parks such a stop as "verify did not run" itself (src/effects/verify-lost.ts).
+const CHECK_LOST =
+	/^verify failed after \d+ attempts: [^\n:]+: machine \S+: [^\n]*$/i;
 
 const firstSentence = (text: string) => {
 	const line = text.trim().split("\n")[0] ?? "";
@@ -59,28 +69,39 @@ const firstSentence = (text: string) => {
 const offered = (wanted: string[], actions: readonly string[]) =>
 	wanted.filter((effect) => actions.includes(effect));
 
-// The action that repeats the step an outage stopped: AI review and evaluation have their own, anything else
-// (the build, the checks, the start of the agent) runs a new builder round with the context kept.
+const isOutage = (reason: string) => {
+	if (/^verify did not run: /i.test(reason)) {
+		return true;
+	}
+
+	if (/^verify failed after/i.test(reason)) {
+		return CHECK_LOST.test(reason) && OUTAGE.test(reason);
+	}
+
+	return OUTAGE.test(reason.slice(0, 400));
+};
+
+// The action that repeats the step an outage stopped: AI review, evaluation and the checks have their own,
+// anything else (the build, the start of the agent) runs a new builder round with the context kept. With the
+// stage's actions, the first one it offers; without, the best one.
 export const outageRetry = (
 	reason: string,
+	actions?: readonly string[],
 ): { effect: string; step: string } | null => {
-	// Checks that ran to the end failed on their own; their output may mention anything.
-	if (
-		/^verify failed after/i.test(reason) ||
-		!OUTAGE.test(reason.slice(0, 400))
-	) {
+	if (!isOutage(reason)) {
 		return null;
 	}
 
 	const found = RETRY_OF.find(([pattern]) => pattern.test(reason));
+	const [, effects, step] = found ?? [null, ["rebuild"], "work"];
+	const effect =
+		(actions && effects.find((name) => actions.includes(name))) ?? effects[0];
 
-	return found
-		? { effect: found[1], step: found[2] }
-		: { effect: "rebuild", step: "work" };
+	return effect === undefined ? null : { effect, step };
 };
 
 const STALLED =
-	/^Evaluator: (stalled|the builder went out of scope|rounds exhausted)|^Token budget exceeded/;
+	/^Evaluator: (stalled|the builder went out of scope|rounds exhausted)/;
 
 export const needsYouAsk = (input: {
 	reason: string | null;
@@ -104,7 +125,7 @@ export const needsYouAsk = (input: {
 		};
 	}
 
-	const outage = outageRetry(reason);
+	const outage = outageRetry(reason, actions);
 
 	if (outage) {
 		return {
@@ -158,6 +179,18 @@ export const needsYouAsk = (input: {
 			ask: "The project's checks still fail. Give the agent another round, with a hint if you have one?",
 			why: "The checks below failed every attempt.",
 			primary: offered(["rebuild", "investigate"], actions),
+			answer: false,
+			autoRetry: null,
+		};
+	}
+
+	// A rebuild or a restart would stop again at once (OC-7): only a higher budget lets the agent go on.
+	if (/^Token budget exceeded/.test(reason)) {
+		return {
+			kind: AskKind.Budget,
+			ask: "The task used up its token budget. Raise the budget and continue?",
+			why: reason.split("\n")[0] ?? reason,
+			primary: offered(["raiseBudget"], actions),
 			answer: false,
 			autoRetry: null,
 		};

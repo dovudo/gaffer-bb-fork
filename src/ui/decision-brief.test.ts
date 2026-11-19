@@ -76,6 +76,22 @@ describe("decisionBrief", () => {
 		expect(brief.folded.reason).toBe(TP7.reason);
 	});
 
+	it("reads checks that lost the project's machine as an outage and runs them again (OC-4)", () => {
+		const brief = decisionBrief({
+			...TP7,
+			reason:
+				"verify did not run: core: machine host_trbpquuuwa: Host is not connected",
+			actions: [...TP7.actions, action("verifyRetry", { target: "verifying" })],
+		});
+
+		expect(brief.kind).toBe(BriefKind.Outage);
+		expect(brief.question).toBe(
+			"Проверки: сбой связи с моделью или сервером. Gaffer повторит сам — решать ничего не нужно.",
+		);
+		expect(brief.recommendedId).toBe("verifyRetry");
+		expect(brief.options[0]?.label).toBe("Повторить проверки сейчас");
+	});
+
 	it("says when gaffer retries an outage by itself, and asks once the retries are used up", () => {
 		const at = new Date(2026, 10, 17, 19, 24).getTime();
 		const planned = decisionBrief({

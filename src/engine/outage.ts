@@ -88,7 +88,8 @@ export const watchOutages = async (
 	for (const core of cores) {
 		const link = engine.store.findByCoreTask(core.id);
 		const task = link && engine.store.getTaskById(link.taskId);
-		const retry = outageRetry(core.data.reason ?? "");
+		const actions = actionsOf(engine, core);
+		const retry = outageRetry(core.data.reason ?? "", actions);
 
 		if (
 			core.flowName !== FLOW_NAME ||
@@ -96,7 +97,7 @@ export const watchOutages = async (
 			core.stageName !== StageName.NeedsHuman ||
 			core.effectName ||
 			!retry ||
-			!actionsOf(engine, core).includes(retry.effect)
+			!actions.includes(retry.effect)
 		) {
 			continue;
 		}

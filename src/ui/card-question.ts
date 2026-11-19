@@ -15,6 +15,7 @@ const SHORT: Readonly<Record<AskKind, string>> = {
 	[AskKind.Findings]: "Ревью нашло проблемы — отправить исправлять?",
 	[AskKind.Conflict]: "Конфликт слияния — разрешить?",
 	[AskKind.Stalled]: "Работа встала — направить агента?",
+	[AskKind.Budget]: "Бюджет токенов исчерпан — поднять и продолжить?",
 	[AskKind.Other]: "Gaffer остановил задачу — запустить снова?",
 };
 

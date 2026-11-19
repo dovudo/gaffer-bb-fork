@@ -16,6 +16,7 @@ export const stageKeys = {
 	[BlockKind.Merge]: ["done", "reverify", "pr"],
 	[BlockKind.Rework]: ["stage"],
 	[BlockKind.Rebuild]: ["stage"],
+	[BlockKind.RaiseBudget]: ["stage"],
 	[BlockKind.Retry]: ["stage"],
 	[BlockKind.Investigate]: [],
 	[BlockKind.Revert]: ["stage"],

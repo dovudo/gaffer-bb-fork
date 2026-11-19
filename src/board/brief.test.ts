@@ -106,7 +106,7 @@ describe("the owner brief on the board (ADR 0069)", () => {
 		).toBeUndefined();
 	});
 
-	it("briefs the current stop again on «Разобрать заново», stopping a briefer still writing it", async () => {
+	it("briefs the current stop again on «Разобрать заново», stopping and archiving a briefer still writing it", async () => {
 		const { board, task, counter } = await setup();
 
 		board.store.queueBrief(task.id, counter);
@@ -116,6 +116,7 @@ describe("the owner brief on the board (ADR 0069)", () => {
 		const detail = await board.handlers.briefAgain({ key: task.key });
 
 		expect(board.threads.stopped).toEqual(["thr-old"]);
+		expect(board.threads.archived).toEqual(["thr-old"]);
 		expect(detail.brief).toMatchObject({
 			state: BriefState.Queued,
 			brief: null,

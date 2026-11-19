@@ -20,6 +20,7 @@ export const base: {
 	[BlockKind.Merge]: { done: "x", reverify: "x", pr: "x" },
 	[BlockKind.Rework]: { stage: "x" },
 	[BlockKind.Rebuild]: { stage: "x" },
+	[BlockKind.RaiseBudget]: { stage: "x" },
 	[BlockKind.Retry]: { stage: "x" },
 	[BlockKind.Investigate]: { preset: "p" },
 	[BlockKind.Revert]: { stage: "x" },

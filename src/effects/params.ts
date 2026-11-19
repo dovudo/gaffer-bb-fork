@@ -34,6 +34,7 @@ export const mergeParams = z.strictObject({
 });
 export const reworkParams = z.strictObject({ stage });
 export const rebuildParams = z.strictObject({ stage });
+export const raiseBudgetParams = z.strictObject({ stage });
 export const retryParams = z.strictObject({ stage });
 export const investigateParams = z.strictObject({
 	preset: presetName.optional(),

@@ -36,6 +36,7 @@ export {
 	notifyParams,
 	openPrParams,
 	planParams,
+	raiseBudgetParams,
 	rebuildParams,
 	retryParams,
 	revertParams,
@@ -53,6 +54,7 @@ export { cloneForPlanner, verifyClone } from "./planner-clone.js";
 export { plannerDirOf, quoted, removePlannerDir } from "./planner-dir.js";
 export type { Plans, Ports, Projects, TaskThreads } from "./ports.js";
 export { storeProjects } from "./projects.js";
+export { raiseBudgetEffect } from "./raise-budget.js";
 export { rebuildEffect } from "./rebuild.js";
 export { retryEffect } from "./retry.js";
 export { revertEffect } from "./revert.js";

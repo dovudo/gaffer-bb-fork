@@ -50,6 +50,11 @@ export const limitOf = (
 	projectBudget: number | null,
 ): number | null => taskLimit ?? projectBudget;
 
+// "Raise the budget and continue" (ADR 0070): half again above what the task used or was allowed, whichever is
+// more. src/ui/budget-option.ts shows the same number on the decision card.
+export const raisedLimit = (used: number, limit: number | null): number =>
+	Math.ceil(Math.max(used, limit ?? 0) * 1.5);
+
 export const overBudget = (used: number, limit: number | null): boolean =>
 	limit !== null && used > limit;
 

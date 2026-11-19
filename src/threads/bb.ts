@@ -33,6 +33,9 @@ export const bbThreads = (bb: BbPluginApi): Threads => ({
 	stop: async (threadId) => {
 		await bb.sdk.threads.stop({ threadId });
 	},
+	archive: async (threadId) => {
+		await bb.sdk.threads.archive({ threadId });
+	},
 	get: async (threadId) => {
 		const thread = await bb.sdk.threads.get({ threadId });
 

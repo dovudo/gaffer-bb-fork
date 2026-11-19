@@ -1,5 +1,6 @@
 import { EffectName } from "../flow/index.js";
 import { written } from "./action-helpers.js";
+import { rebuildRefusal } from "./budget-guard.js";
 import { BUTTON_EFFECTS, ButtonId } from "./button-effects.js";
 import { allowedButton } from "./button-guard.js";
 import { addUserComment } from "./comment.js";
@@ -26,8 +27,16 @@ export const buildActions = (ports: BoardPorts) => ({
 
 		return detailByKey(ports, input.key);
 	},
-	rebuild: (input: VersionInput) =>
-		written(ports, input.key, EffectName.Rebuild),
+	rebuild: async (input: VersionInput) => {
+		const task = requireTaskByKey(ports, input.key);
+		const refusal = await rebuildRefusal(ports, task.id, task.projectId);
+
+		if (refusal) {
+			throw new Error(refusal);
+		}
+
+		return written(ports, input.key, EffectName.Rebuild);
+	},
 	resolveConflicts: (input: VersionInput) =>
 		written(
 			ports,
