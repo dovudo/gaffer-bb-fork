@@ -7,6 +7,7 @@ import { needsHuman } from "./shared.js";
 import type { VerifyParams } from "./types.js";
 import { inspect } from "./verify-inspect.js";
 import { lost, stepUnreachable } from "./verify-lost.js";
+import { closeMerged } from "./verify-merged.js";
 import { outcome } from "./verify-outcome.js";
 
 export const verifyEffect = (
@@ -30,12 +31,13 @@ export const verifyEffect = (
 				throw new Error("the task has no worktree");
 			}
 
-			const { review, failure, unreachable } = await inspect(
-				ports,
-				run,
-				worktreePath,
-				settings,
-			);
+			const inspected = await inspect(ports, run, worktreePath, settings);
+
+			if (inspected.merged) {
+				return closeMerged(ports, run, settings.base);
+			}
+
+			const { review, failure, unreachable } = inspected;
 			const max = settings.maxAttempts;
 
 			if (failure && unreachable) {
