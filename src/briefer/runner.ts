@@ -1,4 +1,5 @@
 import { BriefState, type TaskBrief } from "../store/index.js";
+import { type Archived, archiveFinished, retire } from "./archive.js";
 import { type BrieferDeps, startOne } from "./start.js";
 import { newStop, type Seen, unwanted } from "./trigger.js";
 import { MAX_RUNNING } from "./types.js";
@@ -16,6 +17,7 @@ const inState = (rows: TaskBrief[], state: BriefState) =>
 export const createBriefer = (deps: BrieferDeps) => {
 	let seen: Seen[] = [];
 	const polled = new Map<string, number>();
+	const archived: Archived = new Map();
 
 	const queueNew = (current: Map<string, Seen>) => {
 		const rows = new Map(
@@ -31,7 +33,7 @@ export const createBriefer = (deps: BrieferDeps) => {
 
 			// The earlier stop's briefer is not needed any more.
 			if (row?.state === BriefState.Running && row.threadId) {
-				void deps.threads.stop(row.threadId).catch(() => {});
+				void retire(deps, row.threadId).catch(() => {});
 			}
 
 			deps.store.queueBrief(item.taskId, item.counter);
@@ -72,6 +74,7 @@ export const createBriefer = (deps: BrieferDeps) => {
 			}
 
 			await watch();
+			archiveFinished(deps, deps.store.listBriefs(), archived);
 
 			const rows = deps.store.listBriefs();
 			const free = MAX_RUNNING - inState(rows, BriefState.Running).length;

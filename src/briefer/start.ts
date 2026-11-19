@@ -1,6 +1,7 @@
 import { pickModel } from "../import/index.js";
 import type { Store, TaskBrief } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
+import { retire } from "./archive.js";
 import { contextOf } from "./facts.js";
 import { BRIEFER_MODELS, brieferPreset, modelName } from "./models.js";
 import { buildBriefPrompt } from "./prompt.js";
@@ -107,7 +108,7 @@ export const startOne = async (deps: BrieferDeps, row: TaskBrief) => {
 				spawned.model,
 			)
 		) {
-			await deps.threads.stop(spawned.threadId).catch(() => {});
+			await retire(deps, spawned.threadId).catch(() => {});
 		}
 	} catch (error) {
 		store.failBrief(row.taskId, row.counter, messageOf(error));
