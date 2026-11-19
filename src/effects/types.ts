@@ -22,6 +22,7 @@ import type {
 	notifyParams,
 	openPrParams,
 	planParams,
+	raiseBudgetParams,
 	rebuildParams,
 	retryParams,
 	revertParams,
@@ -71,6 +72,7 @@ export type MergeParams = z.infer<typeof mergeParams>;
 export type ReworkParams = z.infer<typeof reworkParams>;
 export type InvestigateParams = z.infer<typeof investigateParams>;
 export type RebuildParams = z.infer<typeof rebuildParams>;
+export type RaiseBudgetParams = z.infer<typeof raiseBudgetParams>;
 export type RetryParams = z.infer<typeof retryParams>;
 export type RevertParams = z.infer<typeof revertParams>;
 export type CustomParams = z.infer<typeof customParams>;

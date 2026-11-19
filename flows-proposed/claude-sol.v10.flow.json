@@ -32,6 +32,7 @@
 		"needs_human": {
 			"actions": [
 				"answer",
+				"raiseBudget",
 				"replan",
 				"aiRetry",
 				"evalRetry",
@@ -205,6 +206,13 @@
 				"stage": "building"
 			},
 			"label": "Rebuild with context"
+		},
+		"raiseBudget": {
+			"block": "raiseBudget",
+			"params": {
+				"stage": "building"
+			},
+			"label": "Raise the budget and continue"
 		},
 		"retry": {
 			"block": "retry",

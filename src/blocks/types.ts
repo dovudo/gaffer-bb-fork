@@ -21,6 +21,8 @@ export enum BlockKind {
 	Merge = "merge",
 	Rework = "rework",
 	Rebuild = "rebuild",
+	// A task the token budget stopped gets its own, higher limit and a rebuild (ADR 0070).
+	RaiseBudget = "raiseBudget",
 	Retry = "retry",
 	Investigate = "investigate",
 	Revert = "revert",

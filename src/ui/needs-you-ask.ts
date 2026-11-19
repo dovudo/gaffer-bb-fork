@@ -12,8 +12,10 @@ export enum AskKind {
 	Findings = "findings",
 	// The base branch changed and the merge conflicts.
 	Conflict = "conflict",
-	// The evaluator loop stopped: no progress, out of scope, rounds or budget used up.
+	// The evaluator loop stopped: no progress, out of scope, rounds used up.
 	Stalled = "stalled",
+	// The task spent more tokens than its budget (ADR 0044, 0070).
+	Budget = "budget",
 	Other = "other",
 }
 
@@ -99,7 +101,7 @@ export const outageRetry = (
 };
 
 const STALLED =
-	/^Evaluator: (stalled|the builder went out of scope|rounds exhausted)|^Token budget exceeded/;
+	/^Evaluator: (stalled|the builder went out of scope|rounds exhausted)/;
 
 export const needsYouAsk = (input: {
 	reason: string | null;
@@ -177,6 +179,18 @@ export const needsYouAsk = (input: {
 			ask: "The project's checks still fail. Give the agent another round, with a hint if you have one?",
 			why: "The checks below failed every attempt.",
 			primary: offered(["rebuild", "investigate"], actions),
+			answer: false,
+			autoRetry: null,
+		};
+	}
+
+	// A rebuild or a restart would stop again at once (OC-7): only a higher budget lets the agent go on.
+	if (/^Token budget exceeded/.test(reason)) {
+		return {
+			kind: AskKind.Budget,
+			ask: "The task used up its token budget. Raise the budget and continue?",
+			why: reason.split("\n")[0] ?? reason,
+			primary: offered(["raiseBudget"], actions),
 			answer: false,
 			autoRetry: null,
 		};

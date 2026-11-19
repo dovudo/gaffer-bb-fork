@@ -5,7 +5,10 @@ import type { TaskDetail } from "./schema-detail.js";
 import type { BoardPorts } from "./types.js";
 
 // The project's tokenBudget, else null; a project with unset or invalid settings has none.
-const projectBudget = (ports: BoardPorts, projectId: string): number | null => {
+export const projectBudget = (
+	ports: BoardPorts,
+	projectId: string,
+): number | null => {
 	try {
 		return ports.store.settingsConfigured(projectId)
 			? ports.store.getSettings(projectId).tokenBudget

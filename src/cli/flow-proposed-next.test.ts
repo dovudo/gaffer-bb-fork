@@ -38,8 +38,14 @@ const without = (spec: Spec, added: string[]): Spec => ({
 });
 
 describe.each([
-	["claude-sol.v9.flow.json", "claude-sol.v10.flow.json", ["verifyRetry"]],
-])("flows-proposed/%s -> %s", (before, next, added) => {
+	[
+		"claude-sol.v9.flow.json",
+		"claude-sol.v10.flow.json",
+		["verifyRetry", "raiseBudget"],
+		"building",
+	],
+	["ops.v5.flow.json", "ops.v6.flow.json", ["raiseBudget"], "working"],
+])("flows-proposed/%s -> %s", (before, next, added, round) => {
 	it("is accepted by flow validate", async () => {
 		const cli = fresh({ "/work/flow.json": text(next) });
 		const json = await cli.json(validate, ctx);
@@ -56,10 +62,18 @@ describe.each([
 		);
 	});
 
-	it("runs the checks again with verifyRetry", () => {
-		expect(parsed(next).effects.verifyRetry).toMatchObject({
-			block: "goto",
-			params: { stage: "verifying" },
+	it("raises the budget into a new builder round", () => {
+		expect(parsed(next).effects.raiseBudget).toMatchObject({
+			block: "raiseBudget",
+			params: { stage: round },
 		});
+	});
+});
+
+describe("flows-proposed/claude-sol.v10.flow.json", () => {
+	it("runs the checks again with verifyRetry", () => {
+		expect(
+			parsed("claude-sol.v10.flow.json").effects.verifyRetry,
+		).toMatchObject({ block: "goto", params: { stage: "verifying" } });
 	});
 });
