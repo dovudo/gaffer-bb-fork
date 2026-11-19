@@ -88,6 +88,8 @@ export const boardRow = taskRow.extend({
 	briefQuestion: z.string().optional(),
 	// Why the engine parked the task (needs_human); absent elsewhere.
 	stopReason: z.string().optional(),
+	// A mirrored Hermes card (ADR 0071): the line its card shows in Needs you; absent for every other task.
+	hermes: z.object({ line: z.string() }).optional(),
 	// Tokens the task's Gaffer-launched threads used, and the limit that applies; null before any report.
 	tokens: z.number().nullable().optional(),
 	tokenLimit: z.number().nullable().optional(),

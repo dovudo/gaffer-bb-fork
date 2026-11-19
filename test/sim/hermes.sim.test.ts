@@ -5,7 +5,7 @@ import {
 	HermesAct,
 	HermesStage,
 } from "../../src/hermes/index.js";
-import { triageLine } from "../../src/ui/index.js";
+import { cardQuestion, triageLine } from "../../src/ui/index.js";
 import {
 	CLOSED,
 	type HermesWorld,
@@ -52,6 +52,11 @@ describe("Hermes as a triage source", () => {
 		]);
 		expect(h.stageOf(WAITING)).toBe(HermesStage.Owner);
 		expect(h.stageOf(WORKING)).toBe(HermesStage.Hermes);
+		// The board card asks the card's own question, not Gaffer's stop line.
+		const parked = await h.row(WAITING);
+
+		expect(parked?.hermes).toEqual({ line: "Когда запускать бэкап?" });
+		expect(parked && cardQuestion(parked)).toBe("❓ Когда запускать бэкап?");
 
 		// «Ответить» with the second option of each decision.
 		expect(await h.answer(WAITING, { d1: 1, d2: 2 })).toEqual({
@@ -84,6 +89,9 @@ describe("Hermes as a triage source", () => {
 			state: FollowUpState.Asks,
 			reply: "Какой сервер: старый или новый?",
 		});
+		expect((await h.row(WAITING))?.hermes?.line).toBe(
+			"Hermes спрашивает: Какой сервер: старый или новый?",
+		);
 
 		// The own answer goes as text; Hermes replies without a question: the owner checks.
 		await h.answer(WAITING, {}, "Новый");

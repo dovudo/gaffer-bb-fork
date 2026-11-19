@@ -3,6 +3,7 @@ export { type CliOutput, type HermesCli, realHermesCli } from "./cli.js";
 export { type HermesClient, hermesClient, SNOOZE_HOURS } from "./client.js";
 export type { HermesDeps } from "./deps.js";
 export { HERMES_FLOW, HERMES_FLOW_NAME, moveTo } from "./flow.js";
+export { itemOf } from "./item.js";
 export { HERMES_LABEL, HERMES_PREFIX, HERMES_PROJECT } from "./project.js";
 export { type HermesService, hermesService } from "./service.js";
 export { mirrored, targetStage } from "./stage.js";

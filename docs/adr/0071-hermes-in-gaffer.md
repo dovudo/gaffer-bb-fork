@@ -61,6 +61,9 @@ The owner wants one Needs you column with one decision card for both, Hermes sta
   (`--dismiss`), Сделано (`--done`); in `checking`, «Сделано» and «Ответить ещё». A refusal is stored on the
   card (`error`) and shown; the board is never broken by it. Done or not needed on a card Hermes no longer lists
   closes the task in Gaffer only, and says so.
+- **Board line.** The board row of a mirrored task carries `hermes {line}`; in `needs_human` its card's "❓" line
+  is that line instead of Gaffer's stop line: «Hermes спрашивает: <start of the reply>» when Hermes asked back,
+  else the first decision's question, else the first sentence of the recommendation (`src/ui/hermes-line.ts`).
 
 ## Alternatives
 

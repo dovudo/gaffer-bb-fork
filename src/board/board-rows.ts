@@ -6,6 +6,7 @@ import { columnOfStage } from "./columns.js";
 import { briefOf, cycleOf } from "./cycle.js";
 import { rowStageOf } from "./detail-stage.js";
 import { engineTasks, stageFor, stageIdFor } from "./engine-tasks.js";
+import { hermesRows } from "./hermes-rows.js";
 import { ledgerOf } from "./ledger.js";
 import { prOf } from "./pr.js";
 import { pendingProposals } from "./proposal-rows.js";
@@ -37,6 +38,7 @@ export const boardRows = async (
 		ports.store.listBriefs().map((item) => [item.taskId, item]),
 	);
 	const proposals = pendingProposals(ports);
+	const hermes = hermesRows(ports.store);
 
 	return tasks.map((task) => {
 		const core = cores.get(task.id);
@@ -67,6 +69,7 @@ export const boardRows = async (
 				core,
 			),
 			...briefQuestionOf(briefs.get(task.id), core),
+			...hermes.get(task.id),
 			ledger: ledgerOf(core),
 			pr: prOf(core),
 			waiting: waitingOf(pinned, core),
