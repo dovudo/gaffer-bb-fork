@@ -51,7 +51,13 @@ export const hermesTriage = async (
 		}
 
 		const open = review.items.filter(mirrored);
-		const { created } = await mirrorItems(deps, open, readAt);
+		const { created } = await mirrorItems(deps, open);
+
+		if (review.run.finishedAt !== null) {
+			deps.store.setHermesMirroredAt(
+				Math.max(deps.store.hermesMirroredAt() ?? 0, review.run.finishedAt),
+			);
+		}
 		const engine = deps.engine();
 
 		if (engine) {

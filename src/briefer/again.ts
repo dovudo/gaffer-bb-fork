@@ -16,5 +16,6 @@ export const briefAgain = async (
 		await threads.archive(row.threadId).catch(() => {});
 	}
 
-	store.queueBrief(taskId, counter);
+	// The stop is the same one; its key stays so a later flow migration can carry the new brief over.
+	store.queueBrief(taskId, counter, row?.counter === counter ? row.stop : null);
 };

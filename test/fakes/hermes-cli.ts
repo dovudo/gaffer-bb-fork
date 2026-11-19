@@ -188,6 +188,16 @@ export const fakeHermes = (now: () => number) => {
 			answer(sessionId, FollowUpState.Asks, reply),
 		replied: (sessionId: string, reply: string) =>
 			answer(sessionId, FollowUpState.Replied, reply),
+		// Hermes' own review (its daily cron) finishes now, with these cards added.
+		reviewed: (...added: HermesItem[]) => {
+			state.review.items.push(...added);
+			state.review.run = {
+				...state.review.run,
+				state: RunState.Finished,
+				finishedAt: now(),
+				error: null,
+			};
+		},
 		calls: (command: string) =>
 			state.calls.filter((call) => call[0] === command),
 	};

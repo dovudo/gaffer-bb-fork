@@ -61,6 +61,7 @@ export const Card = memo(function Card(props: CardProps) {
 				taskKey: row.key,
 				stage: row.stage,
 				row,
+				hermesCard: row.hermes !== undefined,
 				onDragStart: props.onDragStart,
 			})}
 			onDragEnd={props.onDragEnd}

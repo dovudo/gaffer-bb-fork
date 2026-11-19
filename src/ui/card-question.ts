@@ -1,6 +1,7 @@
 // The one Russian line a card in the Needs you lane shows instead of its stage chip ("Waiting for you: check"):
-// the owner brief's question of the current stop (ADR 0069), else the open owner question, else the short form of
-// the parked task's stop, else whether to take the result.
+// a parked mirrored Hermes card's own line (ADR 0071), else the owner brief's question of the current stop
+// (ADR 0069), else the open owner question, else the short form of the parked task's stop, else whether to take
+// the result.
 import { Column } from "../board/ui.js";
 import { clipLine } from "./decision-happened.js";
 import { AskKind, needsYouAsk } from "./needs-you-ask.js";
@@ -25,6 +26,7 @@ export type CardQuestionRow = {
 	ownerQuestion?: { text: string; blocking: boolean } | undefined;
 	briefQuestion?: string | undefined;
 	stopReason?: string | undefined;
+	hermes?: { line: string } | undefined;
 };
 
 const stopLine = (row: CardQuestionRow) => {
@@ -39,13 +41,17 @@ const stopLine = (row: CardQuestionRow) => {
 };
 
 export const cardQuestion = (row: CardQuestionRow): string => {
-	const text = row.briefQuestion
-		? row.briefQuestion
-		: row.ownerQuestion
-			? row.ownerQuestion.text
-			: kanbanColumnOf(row) === Column.NeedsHuman
-				? stopLine(row)
-				: "Принять результат?";
+	const parked = kanbanColumnOf(row) === Column.NeedsHuman;
+	const text =
+		row.hermes && parked
+			? row.hermes.line
+			: row.briefQuestion
+				? row.briefQuestion
+				: row.ownerQuestion
+					? row.ownerQuestion.text
+					: parked
+						? stopLine(row)
+						: "Принять результат?";
 
 	return `❓ ${clipLine(text, MAX_LINE)}`;
 };

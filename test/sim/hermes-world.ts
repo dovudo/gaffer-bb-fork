@@ -1,3 +1,4 @@
+import { ALL_TRACKER_ID } from "../../src/board/all-tracker.js";
 import { createTask } from "../../src/board/create.js";
 import {
 	HERMES_PREFIX,
@@ -71,6 +72,12 @@ export const hermesWorld = () => {
 		keyOf,
 		stageOf: (sessionId: string) => w.stageOf(keyOf(sessionId)),
 		card: (sessionId: string) => w.board.hermesGet({ key: keyOf(sessionId) }),
+		// The task's row on the board of all projects.
+		row: async (sessionId: string) => {
+			const rows = await w.board.board({ trackerId: ALL_TRACKER_ID });
+
+			return rows.find((row) => row.key === keyOf(sessionId));
+		},
 		hermesTasks: () =>
 			w.store
 				.listTasks()

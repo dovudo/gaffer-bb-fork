@@ -29,7 +29,9 @@ The owner wants one Needs you column with one decision card for both, Hermes sta
   attention), `hermes_working` (Hermes works: machine-like lane, no builder, no worktree, no checks),
   `checking` (Hermes replied without a question: the owner confirms, attention), `done`, `canceled` (not
   needed). `needs_human` and `canceled` are the core's ids instead of `needs_you` and `dismissed`: every flow
-  must have `needs_human`, and only `canceled` lands in the Canceled lane. Every stage lists a `goto` action to
+  must have `needs_human`, and only `canceled` lands in the Canceled lane. A project on the hermes flow needs no
+  bb project: its health is `hermes` (a state added to ADR 0058's; not `bb_missing`), the Projects panel shows a muted «Hermes» badge and no
+  Relink, and the new-task pickers list it disabled «(Hermes cards only)». Every stage lists a `goto` action to
   every other stage (`toLater`, `toOwner`, `toHermes`, `toCheck`, `toDone`, `toDismissed`); no git, verify, AI
   review or merge; columns are locked against drag and drop. `checking` sits under Needs you (the lanes have no
   person's Checking role).
@@ -49,6 +51,12 @@ The owner wants one Needs you column with one decision card for both, Hermes sta
   closed → `done`, `dismissed` → `canceled`, snoozed → `backlog`, Hermes at work → `hermes_working`, replied →
   `checking`, none / asks / failed → `needs_human`. A card the review no longer lists is marked `missing`, not
   moved. A review read at or before the owner's last action from Gaffer (`acted_at`) is not applied to that task.
+  Once the Hermes project exists (and is not archived) the sync reads even with no task mirrored, and a finished
+  review newer than the last one mirrored (`hermes_mirror`, migration id 28, also set by the triage) gets a task
+  for each card in `waiting_for_me` whose session has none, through the triage's own `mirrorItems`
+  (`src/hermes/fresh.ts`); a session never gets a second task. A task closed in Gaffer (`done` or `canceled`)
+  is not moved back while Hermes lists its card as open with the same follow-up (state, sent, finished) as the
+  card Gaffer kept; a new follow-up reopens it (`src/hermes/hold.ts`).
 - **Card.** RPC `hermesGet` returns the card with the task's stage; the task panel shows it in place of the
   decision card (and no stage buttons), built from the briefer's parts (`BriefedHead`, `BriefedOptions`,
   `BriefedFolds`): Цель ← goal, Сейчас ← first sentence of the recommendation + what is left (240 characters),
@@ -61,6 +69,14 @@ The owner wants one Needs you column with one decision card for both, Hermes sta
   (`--dismiss`), Сделано (`--done`); in `checking`, «Сделано» and «Ответить ещё». A refusal is stored on the
   card (`error`) and shown; the board is never broken by it. Done or not needed on a card Hermes no longer lists
   closes the task in Gaffer only, and says so.
+- **Board line.** The board row of a mirrored task carries `hermes {line}`; in `needs_human` its card's "❓" line
+  is that line instead of Gaffer's stop line: «Hermes спрашивает: <start of the reply>» when Hermes asked back,
+  else the first decision's question, else the first sentence of the recommendation (`src/ui/hermes-line.ts`).
+- **Only the card moves it.** A raw `goto` would not tell Hermes, and the next sync would undo it. The board row
+  and the task detail of a mirrored task carry no stage actions (the detail says `hermes: true`); the card's "⋯"
+  menu has no stop actions and no "Set status…", the panel's status picker and flow actions are empty, and a drag
+  is refused by every lane with «Задачу ведёт Hermes: …» (`HERMES_MOVES`). The board RPCs `runAction`, `move` and
+  `setStatus` refuse it with the same words. The CLI (`action`, `move`) keeps the flow's actions.
 
 ## Alternatives
 
@@ -73,10 +89,7 @@ The owner wants one Needs you column with one decision card for both, Hermes sta
 
 ## Consequences
 
-- One new migration (id 27, appended last); a branch that adds another must renumber.
+- Two new migrations (ids 27 and 28, appended last); a branch that adds another must renumber.
 - The plugin server must find `bb`: `$BB_CLI` or `bb` on its PATH (not verified on a live server yet).
-- The board's card menu still lists the `goto` actions of a Hermes task; pressing one moves the task until the
-  next fresh read puts it back where Hermes says.
-- The "Hermes" project has no bb project, so its health reads `bb_missing` in the Projects panel.
 - A changed `HERMES_FLOW` is not applied to an existing Hermes project (only a project without the hermes flow
   gets it).

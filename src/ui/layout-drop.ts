@@ -41,13 +41,15 @@ export const acceptsDrop = (
 	row.actions.some((action) => action.target === target) ||
 	(columnIn(layout, target)?.drop === true && kanbanDrop(from, target, row));
 
-// A person's drop: from a free (or stop) column into a column acceptsDrop allows; null when refused.
+// A person's drop: from a free (or stop) column into a column acceptsDrop allows; null when refused, and
+// always for a mirrored Hermes task.
 export const humanMoveIn = (
 	layout: BoardLayout,
 	from: string,
 	target: string,
 	row: DropRow,
 ): { stage: string } | null =>
+	row.hermesCard !== true &&
 	from !== target &&
 	dragIn(layout, from) !== DragRule.Locked &&
 	acceptsDrop(layout, from, target, row)

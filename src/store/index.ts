@@ -7,6 +7,7 @@ import { edgeFunctions } from "./edges.js";
 import { flowMigrationFunctions } from "./flow-migrations.js";
 import { flowVersionFunctions } from "./flow-versions.js";
 import { hermesFunctions } from "./hermes.js";
+import { hermesMirrorFunctions } from "./hermes-mirror.js";
 import { intakeFunctions } from "./intake.js";
 import { labelFunctions } from "./labels.js";
 import { ownerQuestionFunctions } from "./owner-questions.js";
@@ -91,6 +92,7 @@ export const createStore = (db: Database.Database) => {
 		...briefFunctions(db),
 		...triageFunctions(db),
 		...hermesFunctions(db),
+		...hermesMirrorFunctions(db),
 	};
 };
 

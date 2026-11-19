@@ -127,7 +127,11 @@ export {
 	triageLine,
 	triageRunning,
 } from "./triage.js";
-export { previewBlocked, previewText } from "./triage-preview.js";
+export {
+	previewBlocked,
+	previewText,
+	TRIAGE_BUTTON,
+} from "./triage-preview.js";
 export type * from "./types.js";
 export type * from "./types-goal.js";
 export type * from "./types-lanes.js";

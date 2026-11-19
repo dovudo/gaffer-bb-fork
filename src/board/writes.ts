@@ -3,6 +3,7 @@ import { addUserComment } from "./comment.js";
 import { createTask } from "./create.js";
 import { detailByKey, detailOf, requireTaskByKey } from "./detail.js";
 import { editTask } from "./edit.js";
+import { refuseHermes } from "./hermes-rows.js";
 import type {
 	CommentInput,
 	CreateInput,
@@ -18,7 +19,10 @@ import type { BoardPorts } from "./types.js";
 
 // `to` is a Column value or a stage id; moveStageOf turns it into the stage id (ADR 0023).
 const moved = async (ports: BoardPorts, key: string, to: MoveInput["to"]) => {
-	await moveTo(ports, requireTaskByKey(ports, key), moveStageOf(to));
+	const task = requireTaskByKey(ports, key);
+
+	refuseHermes(ports.store, task.id);
+	await moveTo(ports, task, moveStageOf(to));
 
 	return { ok: true as const, detail: await detailByKey(ports, key) };
 };

@@ -1,4 +1,5 @@
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
+import { runsHermesFlow } from "../hermes/index.js";
 import { projectHealth } from "../project-health/index.js";
 import type { Store } from "../store/index.js";
 import { sourceHostsOf } from "./source-path.js";
@@ -14,5 +15,6 @@ export const healthOf = (bb: BbPluginApi, store: Store) =>
 				return null;
 			}
 		},
+		hermes: (projectId) => runsHermesFlow(store, projectId),
 		now: Date.now,
 	});

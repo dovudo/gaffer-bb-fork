@@ -2,7 +2,11 @@ import { useRpc } from "@get-bb/plugin-sdk/app";
 import { type ReactNode, useState } from "react";
 import type { rpcContract } from "../../src/board/index.js";
 import type { Tracker } from "../../src/board/ui.js";
-import { countsText, healthBadge } from "../../src/ui/index.js";
+import {
+	countsText,
+	healthBadge,
+	isHermesProject,
+} from "../../src/ui/index.js";
 import { Button, CONTROL, useProjects } from "../shared/index.js";
 import { HealthBadgeView } from "./health-badge.js";
 import { RelinkControl } from "./relink.js";
@@ -23,6 +27,8 @@ export const ProjectRow = (props: {
 	const { busy, note, guard } = useGuard(props.changed);
 	const fix = healthBadge(tracker.health)?.fix;
 	const where = tracker.machine?.id ? tracker.machine.name : "this machine";
+	// The Hermes project needs no bb project: nothing to link (ADR 0071).
+	const hermes = isHermesProject(tracker);
 
 	return (
 		<li className="flex flex-col gap-1 rounded border border-border px-2 py-1.5">
@@ -70,9 +76,16 @@ export const ProjectRow = (props: {
 					{countsText(props.counts)}
 				</span>
 			</div>
-			<p className="text-muted-foreground">
-				bb: <span className="font-mono">{tracker.projectId}</span> · on {where}
-			</p>
+			{hermes ? (
+				<p className="text-muted-foreground">
+					Cards from Hermes' review · no bb project needed
+				</p>
+			) : (
+				<p className="text-muted-foreground">
+					bb: <span className="font-mono">{tracker.projectId}</span> · on{" "}
+					{where}
+				</p>
+			)}
 			{fix && <p className="text-muted-foreground">{fix}</p>}
 			<div className="flex flex-wrap items-start gap-1">
 				<Button
@@ -83,7 +96,9 @@ export const ProjectRow = (props: {
 				>
 					Rename
 				</Button>
-				<RelinkControl tracker={tracker} onLinked={props.changed} />
+				{!hermes && (
+					<RelinkControl tracker={tracker} onLinked={props.changed} />
+				)}
 				<Button
 					tone="ghost"
 					onClick={() => {

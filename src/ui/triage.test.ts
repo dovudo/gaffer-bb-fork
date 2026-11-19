@@ -5,7 +5,11 @@ import { briefInput } from "../intake/fixtures.js";
 import { Phase } from "../triage/types.js";
 import { acceptsEnter, criteriaLines, gateLines } from "./proposal.js";
 import { triageLine, triageRunning } from "./triage.js";
-import { previewBlocked, previewText } from "./triage-preview.js";
+import {
+	previewBlocked,
+	previewText,
+	TRIAGE_BUTTON,
+} from "./triage-preview.js";
 
 const hermes = (
 	phase: HermesPhase,
@@ -110,11 +114,21 @@ const preview = {
 describe("the confirmation sentence", () => {
 	it("says what will run", () => {
 		expect(previewText(preview)).toBe(
-			"30 threads to check (5 already in Gaffer, 25 outside), cheap model claude-code/claude-haiku-5-5, strong model claude-code/claude-opus-5-5 for the unfinished ones, at most 15 proposals.",
+			"Проверю 30 тредов (5 уже в Gaffer, 25 вне его); дешёвая модель: claude-code/claude-haiku-5-5, сильная для незаконченных: claude-code/claude-opus-5-5, не больше 15 предложений.",
 		);
 		expect(previewText({ ...preview, hermes: true })).toContain(
-			"Hermes too: its review of the last 48 h",
+			"И Hermes: его разбор за последние 48 ч",
 		);
+		expect(
+			previewText({ ...preview, total: 21, cheap: null, unchanged: 3 }),
+		).toBe(
+			"Проверю 21 тред (5 уже в Gaffer, 25 вне его); дешёвая модель: нет доступной, сильная для незаконченных: claude-code/claude-opus-5-5, не больше 15 предложений. 3 без изменений с прошлой проверки пропущу.",
+		);
+		expect(previewText({ ...preview, total: 3 })).toContain("Проверю 3 треда");
+		expect(previewText({ ...preview, total: 12 })).toContain(
+			"Проверю 12 тредов",
+		);
+		expect(TRIAGE_BUTTON).toBe("Найти незаконченное");
 	});
 
 	it("lets Hermes run without threads or models, never beside another run", () => {

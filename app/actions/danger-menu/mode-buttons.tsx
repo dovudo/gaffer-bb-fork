@@ -6,6 +6,7 @@ import type { Mode } from "./types.js";
 // Release renders only when shows(hiddenEffects, ButtonId.Release) holds (ADR 0024).
 export const ModeButtons = (props: {
 	hiddenEffects: readonly string[];
+	setStatus: boolean;
 	mode: Mode | null;
 	busy: boolean;
 	onPick: (mode: Mode) => void;
@@ -23,13 +24,15 @@ export const ModeButtons = (props: {
 					Release task
 				</Button>
 			)}
-			<Button
-				aria-pressed={mode === "status"}
-				disabled={busy}
-				onClick={() => onPick("status")}
-			>
-				Set status…
-			</Button>
+			{props.setStatus && (
+				<Button
+					aria-pressed={mode === "status"}
+					disabled={busy}
+					onClick={() => onPick("status")}
+				>
+					Set status…
+				</Button>
+			)}
 			<Button
 				tone="danger"
 				aria-pressed={mode === "delete"}

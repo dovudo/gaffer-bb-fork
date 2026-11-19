@@ -11,7 +11,9 @@ export type BrieferDeps = {
 	store: Pick<
 		Store,
 		| "listBriefs"
+		| "listOpenQuestions"
 		| "queueBrief"
+		| "carryBrief"
 		| "startBrief"
 		| "armBrief"
 		| "setBriefThread"

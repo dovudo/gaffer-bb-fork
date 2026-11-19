@@ -9,6 +9,8 @@ export const dragStartHandler =
 		taskKey: string;
 		stage: string;
 		row: DropRow;
+		// A mirrored Hermes task: every lane refuses it (ADR 0071).
+		hermesCard: boolean;
 		onDragStart: (drag: Drag) => void;
 	}) =>
 	(event: DragEvent) => {
@@ -26,5 +28,6 @@ export const dragStartHandler =
 			actions: props.row.actions,
 			hiddenEffects: props.row.hiddenEffects,
 			missingStages: props.row.missingStages,
+			hermesCard: props.hermesCard,
 		});
 	};

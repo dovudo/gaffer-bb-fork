@@ -80,3 +80,18 @@ describe("newTaskProject", () => {
 		expect(newTaskProject([ALL], null)).toBeNull();
 	});
 });
+
+describe("the Hermes project (ADR 0071)", () => {
+	it("shows in the picker disabled and is never the default for a new task", () => {
+		const hermes = project("HRM", {
+			health: { state: HealthState.Hermes, detail: null },
+		});
+
+		expect(pickerOption(hermes)).toMatchObject({
+			label: "HRM · HRM project (Hermes cards only)",
+			disabled: true,
+		});
+		expect(newTaskProject([ALL, hermes, gdm], hermes.id)?.id).toBe(gdm.id);
+		expect(newTaskProject([ALL, hermes], null)).toBeNull();
+	});
+});

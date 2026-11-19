@@ -41,6 +41,8 @@ export const pluginObserver = ({
 				attention: roles.attention,
 				quiet,
 				busy: Boolean(core.effectName),
+				stage: core.stageName,
+				reason: core.data.reason ?? null,
 			});
 		}
 

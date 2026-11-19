@@ -9,6 +9,8 @@ export type HealthDeps = {
 	sourceHosts: (bbProjectId: string, signal: AbortSignal) => Promise<string[]>;
 	// The project's machine (settings.machineId); null is this machine.
 	machineOf: (projectId: string) => string | null;
+	// The project runs the hermes flow (ADR 0071); absent reads as no.
+	hermes?: (projectId: string) => boolean;
 	now: () => number;
 	timeoutMs?: number;
 	ttlMs?: number;

@@ -49,7 +49,10 @@ describe("pluginObserver and the briefer (ADR 0069)", () => {
 			warn: () => {},
 		});
 
-		observer.task(task, core(null), { builder: false, attention: true }, false);
+		const parked = core(null);
+
+		parked.data.reason = "verify failed after 3 attempts";
+		observer.task(task, parked, { builder: false, attention: true }, false);
 		observer.task(
 			task,
 			core("aiReview"),
@@ -59,8 +62,24 @@ describe("pluginObserver and the briefer (ADR 0069)", () => {
 		await observer.pass();
 
 		expect(seen).toEqual([
-			{ taskId: "t1", counter: 12, attention: true, quiet: false, busy: false },
-			{ taskId: "t1", counter: 12, attention: true, quiet: true, busy: true },
+			{
+				taskId: "t1",
+				counter: 12,
+				attention: true,
+				quiet: false,
+				busy: false,
+				stage: "needs_human",
+				reason: "verify failed after 3 attempts",
+			},
+			{
+				taskId: "t1",
+				counter: 12,
+				attention: true,
+				quiet: true,
+				busy: true,
+				stage: "needs_human",
+				reason: null,
+			},
 		]);
 		expect(pass).toHaveBeenCalledOnce();
 	});

@@ -4,6 +4,7 @@ import { addUserComment } from "./comment.js";
 import { detailByKey, requireTaskByKey } from "./detail.js";
 import { sayBy } from "./effect-run.js";
 import { requireEngine } from "./guard.js";
+import { refuseHermes } from "./hermes-rows.js";
 import type { RunActionInput } from "./input-types.js";
 import type { WriteResult } from "./schema-detail.js";
 import type { BoardPorts } from "./types.js";
@@ -38,6 +39,8 @@ const prepareFor =
 export const specActionHandlers = (ports: BoardPorts) => ({
 	runAction: async (input: RunActionInput): Promise<WriteResult> => {
 		const task = requireTaskByKey(ports, input.key);
+
+		refuseHermes(ports.store, task.id);
 		const result = await checkedCall(
 			requireEngine(ports),
 			task.id,

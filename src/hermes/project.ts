@@ -18,7 +18,10 @@ const json = (text: string): unknown => {
 	}
 };
 
-const runsHermesFlow = (store: Store, projectId: string) => {
+export const runsHermesFlow = (
+	store: Pick<Store, "latestFlowVersion">,
+	projectId: string,
+) => {
 	const latest = store.latestFlowVersion(projectId);
 	const parsed = latest ? parseFlowSpec(json(latest.spec)) : null;
 
