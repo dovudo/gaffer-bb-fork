@@ -37,6 +37,7 @@ export type {
 	Engine,
 	EngineCore,
 	Host,
+	Mirror,
 	Observer,
 	PrWatch,
 	Queue,

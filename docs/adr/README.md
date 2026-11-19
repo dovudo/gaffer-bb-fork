@@ -73,3 +73,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0067](0067-decision-card.md) | The decision card of a task under Needs you | Proposed |
 | [0068](0068-owner-question-options.md) | Options, a recommendation and context on owner questions | Proposed |
 | [0069](0069-owner-brief.md) | A separate briefer writes the decision card for the owner | Proposed |
+| [0071](0071-hermes-in-gaffer.md) | Hermes review cards mirrored into Gaffer | Proposed |

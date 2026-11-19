@@ -151,6 +151,7 @@ export const createProjection = (engine: Engine) => {
 			engine.wake?.now() ?? Date.now(),
 		).catch(engine.onError);
 		await watchConflicts(engine, cores).catch(engine.onError);
+		await engine.mirror?.(engine).catch(engine.onError);
 		await engine.observer?.pass().catch(engine.onError);
 	};
 };

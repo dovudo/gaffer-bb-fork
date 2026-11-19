@@ -6,6 +6,7 @@ import { coreTaskFunctions } from "./core-tasks.js";
 import { edgeFunctions } from "./edges.js";
 import { flowMigrationFunctions } from "./flow-migrations.js";
 import { flowVersionFunctions } from "./flow-versions.js";
+import { hermesFunctions } from "./hermes.js";
 import { intakeFunctions } from "./intake.js";
 import { labelFunctions } from "./labels.js";
 import { ownerQuestionFunctions } from "./owner-questions.js";
@@ -23,6 +24,7 @@ import { verdictFunctions } from "./verdicts.js";
 
 export { BriefState } from "./brief-state.js";
 export type { TaskBrief } from "./briefs.js";
+export type { HermesLink } from "./hermes.js";
 export type { IntakePatch, IntakeRow } from "./intake.js";
 export type {
 	QuestionBrief,
@@ -88,6 +90,7 @@ export const createStore = (db: Database.Database) => {
 		...stageVisitFunctions(db),
 		...briefFunctions(db),
 		...triageFunctions(db),
+		...hermesFunctions(db),
 	};
 };
 

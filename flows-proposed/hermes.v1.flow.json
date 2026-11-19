@@ -1,0 +1,114 @@
+{
+	"name": "hermes",
+	"stages": {
+		"backlog": {
+			"actions": ["toOwner", "toHermes", "toCheck", "toDone", "toDismissed"]
+		},
+		"needs_human": {
+			"actions": ["toLater", "toHermes", "toCheck", "toDone", "toDismissed"],
+			"attention": true
+		},
+		"hermes_working": {
+			"actions": ["toLater", "toOwner", "toCheck", "toDone", "toDismissed"],
+			"attention": false
+		},
+		"checking": {
+			"actions": ["toLater", "toOwner", "toHermes", "toDone", "toDismissed"],
+			"attention": true
+		},
+		"done": {
+			"actions": ["toLater", "toOwner", "toHermes", "toCheck", "toDismissed"]
+		},
+		"canceled": {
+			"actions": ["toLater", "toOwner", "toHermes", "toCheck", "toDone"]
+		}
+	},
+	"effects": {
+		"toLater": {
+			"block": "goto",
+			"params": {
+				"stage": "backlog"
+			},
+			"label": "Отложено в Hermes"
+		},
+		"toOwner": {
+			"block": "goto",
+			"params": {
+				"stage": "needs_human"
+			},
+			"label": "Hermes ждёт вас"
+		},
+		"toHermes": {
+			"block": "goto",
+			"params": {
+				"stage": "hermes_working"
+			},
+			"label": "Hermes работает"
+		},
+		"toCheck": {
+			"block": "goto",
+			"params": {
+				"stage": "checking"
+			},
+			"label": "Hermes ответил"
+		},
+		"toDone": {
+			"block": "goto",
+			"params": {
+				"stage": "done"
+			},
+			"label": "Закрыто в Hermes"
+		},
+		"toDismissed": {
+			"block": "goto",
+			"params": {
+				"stage": "canceled"
+			},
+			"label": "Не нужно в Hermes"
+		}
+	},
+	"columns": [
+		{
+			"stage": "backlog",
+			"title": "Отложено",
+			"icon": "circle-dashed",
+			"drag": "locked",
+			"drop": false
+		},
+		{
+			"stage": "needs_human",
+			"title": "Нужны вы",
+			"icon": "alert-triangle",
+			"drag": "locked",
+			"drop": false
+		},
+		{
+			"stage": "hermes_working",
+			"title": "Hermes работает",
+			"icon": "hammer",
+			"drag": "locked",
+			"drop": false
+		},
+		{
+			"stage": "checking",
+			"title": "Проверьте ответ Hermes",
+			"icon": "eye",
+			"drag": "locked",
+			"drop": false
+		},
+		{
+			"stage": "done",
+			"title": "Сделано",
+			"icon": "check-circle",
+			"drag": "locked",
+			"drop": false
+		},
+		{
+			"stage": "canceled",
+			"title": "Не нужно",
+			"icon": "x-circle",
+			"drag": "locked",
+			"drop": false
+		}
+	]
+}

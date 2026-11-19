@@ -17,8 +17,12 @@ const specOf = (name: string) => {
 	return parsed.spec;
 };
 
+// The planner and the Hermes mirror (ADR 0071) have no queue: nothing starts by itself there.
 const flows = readdirSync(FLOWS).filter(
-	(name) => name.endsWith(".flow.json") && !name.startsWith("planner"),
+	(name) =>
+		name.endsWith(".flow.json") &&
+		!name.startsWith("planner") &&
+		!name.startsWith("hermes"),
 );
 
 describe("the action into the queue", () => {

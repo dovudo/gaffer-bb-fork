@@ -51,6 +51,7 @@ describe("all projects lanes from the real flows", () => {
 	it("holds every attention stage under Needs you and splits the machine stages by what gaffer does", () => {
 		expect(stagesOf("needsYou")).toEqual([
 			"check",
+			"checking",
 			"needs_human",
 			"plan_review",
 			"review",
@@ -59,6 +60,7 @@ describe("all projects lanes from the real flows", () => {
 		expect(stagesOf("working")).toEqual([
 			"building",
 			"claiming",
+			"hermes_working",
 			"preparing",
 			"working",
 		]);
