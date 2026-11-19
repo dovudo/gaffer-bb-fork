@@ -1,8 +1,11 @@
 import { useRpc } from "@get-bb/plugin-sdk/app";
 import { type ReactNode, useEffect, useState } from "react";
-import type { TriagePreviewData } from "../../src/board/contract-triage.js";
+import type {
+	TriagePreviewData,
+	TriageRunData,
+} from "../../src/board/contract-triage.js";
 import type { rpcContract } from "../../src/board/index.js";
-import { previewText, triageLine } from "../../src/ui/index.js";
+import { previewBlocked, previewText, triageLine } from "../../src/ui/index.js";
 import { ProjectsButton } from "../projects/index.js";
 import { Button, messageOf, TaskLink, ThreadLink } from "../shared/index.js";
 import { useTriageRun } from "./use-triage.js";
@@ -40,8 +43,7 @@ const Confirm = (props: { close: () => void; started: () => void }) => {
 				setBusy(false);
 			});
 	};
-	const blocked =
-		preview === null || preview.problem !== null || preview.total === 0;
+	const blocked = previewBlocked(preview);
 
 	return (
 		<section
@@ -57,7 +59,7 @@ const Confirm = (props: { close: () => void; started: () => void }) => {
 			{preview && <p>{previewText(preview)}</p>}
 			{preview?.problem && <p className="text-amber-400">{preview.problem}</p>}
 			{preview && preview.total === 0 && !preview.problem && (
-				<p className="text-muted-foreground">Nothing new to check.</p>
+				<p className="text-muted-foreground">No new threads to check.</p>
 			)}
 			<p className="text-muted-foreground">
 				Runs in the background. Proposals appear in Needs you; source threads
@@ -81,6 +83,22 @@ const List = (props: { title: string; children: ReactNode }) => (
 		<ul className="flex flex-col gap-0.5">{props.children}</ul>
 	</div>
 );
+
+// The Hermes half of the run (ADR 0071): what it mirrored, or why it did not.
+const HermesLine = (props: {
+	hermes: NonNullable<TriageRunData["hermes"]>;
+}) => {
+	const { hermes } = props;
+
+	return hermes.note ? (
+		<p className="text-amber-400">Hermes: {hermes.note}</p>
+	) : (
+		<p className="text-muted-foreground">
+			Hermes: {hermes.waiting} waiting for you, {hermes.working} with Hermes at
+			work ({hermes.created} new) in the Hermes project
+		</p>
+	);
+};
 
 // The last run as a summary: counts, links to proposals, errors, and what has no project to go to.
 const Summary = (props: {
@@ -112,6 +130,7 @@ const Summary = (props: {
 				cheap {run.cheap ?? "-"} · strong {run.strong ?? "-"}
 			</p>
 			{run.error && <p className="text-destructive">{run.error}</p>}
+			{run.hermes && <HermesLine hermes={run.hermes} />}
 			{counts.overCap > 0 && (
 				<p className="text-muted-foreground">
 					{counts.overCap} more unfinished left for the next run (at most 15

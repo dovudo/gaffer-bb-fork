@@ -1,3 +1,4 @@
+import type { HermesPart } from "../hermes/index.js";
 import type { Brief } from "../intake/index.js";
 
 // One click triage (ADR 0063): the unfinished work of bb threads outside Gaffer and of Gaffer tasks whose agent stopped.
@@ -149,4 +150,6 @@ export type TriageRun = {
 	errors: string[];
 	// Set when the plugin restarted during the run, so it will never finish.
 	stale: boolean;
+	// The Hermes half (ADR 0071); null when Gaffer runs without it. Absent in runs saved before it.
+	hermes: HermesPart | null;
 };

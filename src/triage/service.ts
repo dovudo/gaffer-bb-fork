@@ -1,3 +1,4 @@
+import { HermesPhase } from "../hermes/index.js";
 import { pickModel } from "../import/index.js";
 import type { TriageDeps } from "./deps.js";
 import { gather } from "./gather.js";
@@ -6,8 +7,11 @@ import { MAX_PROPOSALS, Phase, SourceKind, type TriageRun } from "./types.js";
 
 const LAST = "triage:last";
 
+// Either half still goes.
 const busy = (run: TriageRun | undefined) =>
-	run !== undefined && run.phase !== Phase.Done && run.phase !== Phase.Failed;
+	run !== undefined &&
+	((run.phase !== Phase.Done && run.phase !== Phase.Failed) ||
+		run.hermes?.phase === HermesPhase.Running);
 
 export type Preview = {
 	days: number;
@@ -21,6 +25,10 @@ export type Preview = {
 	maxProposals: number;
 	// Why a run cannot start (no model, one already running); null when it can.
 	problem: string | null;
+	// A run already goes: nothing can start.
+	busy: boolean;
+	// The run has a Hermes half (ADR 0071): it goes on without models or threads.
+	hermes: boolean;
 };
 
 export const triageService = (deps: TriageDeps) => {
@@ -32,7 +40,13 @@ export const triageService = (deps: TriageDeps) => {
 	const last = async (): Promise<TriageRun | null> => {
 		const run = await deps.kv.get<TriageRun>(LAST);
 
-		return run ? { ...run, stale: busy(run) && !live.has(run.runId) } : null;
+		return run
+			? {
+					...run,
+					hermes: run.hermes ?? null,
+					stale: busy(run) && !live.has(run.runId),
+				}
+			: null;
 	};
 
 	return {
@@ -51,14 +65,15 @@ export const triageService = (deps: TriageDeps) => {
 			).length;
 			const name = (picked: typeof cheap) =>
 				picked.ok ? `${picked.choice.provider}/${picked.choice.model}` : null;
-			const problem =
-				(current && busy(current) && !current.stale) || live.size > 0
-					? "a triage is already running"
-					: !cheap.ok
-						? `cheap model: ${cheap.error}`
-						: !strong.ok
-							? `strong model: ${strong.error}`
-							: null;
+			const going =
+				(current !== null && busy(current) && !current.stale) || live.size > 0;
+			const problem = going
+				? "a triage is already running"
+				: !cheap.ok
+					? `cheap model: ${cheap.error}`
+					: !strong.ok
+						? `strong model: ${strong.error}`
+						: null;
 
 			return {
 				days,
@@ -71,6 +86,8 @@ export const triageService = (deps: TriageDeps) => {
 				strong: name(strong),
 				maxProposals: MAX_PROPOSALS,
 				problem,
+				busy: going,
+				hermes: deps.hermes !== undefined,
 			};
 		},
 		// The one click: returns at once, the run goes on in the background and the person polls `last`.
@@ -93,15 +110,28 @@ export const triageService = (deps: TriageDeps) => {
 				await save(run);
 				live.add(run.runId);
 
-				void runTriage(deps, run, save)
-					.catch(async (error: unknown) => {
+				const threads = runTriage(deps, run, save).catch(
+					async (error: unknown) => {
 						deps.warn(`triage ${run.runId}: ${String(error)}`);
 						run.phase = Phase.Failed;
 						run.error = error instanceof Error ? error.message : String(error);
 						run.finishedAt = deps.now();
 						await save(run).catch(() => {});
-					})
-					.finally(() => live.delete(run.runId));
+					},
+				);
+				// Both halves change the same run, so each save keeps the other's progress.
+				const hermes =
+					deps.hermes && run.hermes
+						? deps
+								.hermes(run.hermes, () => save(run))
+								.catch((error) =>
+									deps.warn(`triage ${run.runId} hermes: ${String(error)}`),
+								)
+						: Promise.resolve();
+
+				void Promise.all([threads, hermes]).finally(() =>
+					live.delete(run.runId),
+				);
 
 				return { runId: run.runId };
 			} finally {

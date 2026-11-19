@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { CheckKind, Priority } from "../contract/index.js";
+import { HermesPhase } from "../hermes/triage-types.js";
 import { briefInput } from "../intake/fixtures.js";
 import { Phase } from "../triage/types.js";
 import { acceptsEnter, criteriaLines, gateLines } from "./proposal.js";
-import { previewText, triageLine, triageRunning } from "./triage.js";
+import { triageLine, triageRunning } from "./triage.js";
+import { previewBlocked, previewText } from "./triage-preview.js";
+
+const hermes = (
+	phase: HermesPhase,
+	over: { note?: string; waiting?: number; working?: number } = {},
+) => ({ phase, note: null, waiting: 3, working: 1, ...over });
 
 const run = (
 	over: Partial<Parameters<typeof triageLine>[0] & object> = {},
@@ -14,63 +21,120 @@ const run = (
 	checked: 12,
 	stale: false,
 	proposals: [],
+	hermes: null,
 	...over,
 });
 
 describe("the header line", () => {
-	it("shows the progress while the run goes and the proposals waiting after it", () => {
+	it("shows both halves while the run goes", () => {
 		expect(triageLine(null)).toBeNull();
-		expect(triageLine(run())).toBe("Triage: checking 12/30…");
-		expect(triageLine(run({ phase: Phase.Proposals }))).toBe(
-			"Triage: writing proposals…",
+		expect(triageLine(run({ hermes: hermes(HermesPhase.Running) }))).toBe(
+			"Ищу незаконченное: треды 12/30, Hermes — идёт…",
 		);
+		expect(triageLine(run())).toBe("Ищу незаконченное: треды 12/30");
+		expect(
+			triageLine(
+				run({ phase: Phase.Proposals, hermes: hermes(HermesPhase.Done) }),
+			),
+		).toBe("Ищу незаконченное: треды — пишу предложения…, Hermes готов");
+		expect(
+			triageLine(
+				run({ phase: Phase.Done, hermes: hermes(HermesPhase.Running) }),
+			),
+		).toBe("Ищу незаконченное: треды готовы, Hermes — идёт…");
+		expect(triageLine(run({ phase: Phase.Models }))).toBe(
+			"Ищу незаконченное: треды — начинаю…",
+		);
+	});
+
+	it("says what was found once both halves are over", () => {
+		const proposals = [
+			{ status: "pending" },
+			{ status: "pending" },
+			{ status: "accepted" },
+		];
+
+		expect(
+			triageLine(
+				run({ phase: Phase.Done, proposals, hermes: hermes(HermesPhase.Done) }),
+			),
+		).toBe("Найдено: 3 в Gaffer, 4 в Hermes");
+		expect(triageLine(run({ phase: Phase.Done }))).toBe("Найдено: 0 в Gaffer");
 		expect(
 			triageLine(
 				run({
 					phase: Phase.Done,
-					proposals: [
-						{ status: "pending" },
-						{ status: "pending" },
-						{ status: "accepted" },
-					],
+					hermes: hermes(HermesPhase.Skipped, {
+						note: "Плагин Hermes старой версии.",
+					}),
 				}),
 			),
-		).toBe("Triage: 2 proposals waiting in Needs you");
+		).toBe(
+			"Найдено: 0 в Gaffer. Hermes пропущен: Плагин Hermes старой версии.",
+		);
 		expect(
 			triageLine(
-				run({ phase: Phase.Done, proposals: [{ status: "pending" }] }),
+				run({
+					phase: Phase.Failed,
+					hermes: hermes(HermesPhase.Failed, { note: "Hermes: занят" }),
+				}),
 			),
-		).toBe("Triage: 1 proposal waiting in Needs you");
-		expect(triageLine(run({ phase: Phase.Done }))).toBe(
-			"Triage: nothing to propose",
-		);
-		expect(triageLine(run({ phase: Phase.Failed }))).toContain("stopped");
-		expect(triageLine(run({ stale: true }))).toContain("interrupted");
+		).toBe("Найдено: в Gaffer — ошибка, см. сводку. Hermes: Hermes: занят");
+		expect(triageLine(run({ stale: true }))).toContain("прерван");
 	});
 
-	it("polls only while the run goes", () => {
+	it("polls while either half goes", () => {
 		expect(triageRunning(run())).toBe(true);
 		expect(triageRunning(run({ phase: Phase.Done }))).toBe(false);
+		expect(
+			triageRunning(
+				run({ phase: Phase.Done, hermes: hermes(HermesPhase.Running) }),
+			),
+		).toBe(true);
 		expect(triageRunning(run({ stale: true }))).toBe(false);
 		expect(triageRunning(null)).toBe(false);
 	});
 });
 
+const preview = {
+	total: 30,
+	inGaffer: 5,
+	outside: 25,
+	unchanged: 0,
+	cheap: "claude-code/claude-haiku-5-5",
+	strong: "claude-code/claude-opus-5-5",
+	maxProposals: 15,
+	hermes: false,
+};
+
 describe("the confirmation sentence", () => {
 	it("says what will run", () => {
-		expect(
-			previewText({
-				total: 30,
-				inGaffer: 5,
-				outside: 25,
-				unchanged: 0,
-				cheap: "claude-code/claude-haiku-5-5",
-				strong: "claude-code/claude-opus-5-5",
-				maxProposals: 15,
-			}),
-		).toBe(
+		expect(previewText(preview)).toBe(
 			"30 threads to check (5 already in Gaffer, 25 outside), cheap model claude-code/claude-haiku-5-5, strong model claude-code/claude-opus-5-5 for the unfinished ones, at most 15 proposals.",
 		);
+		expect(previewText({ ...preview, hermes: true })).toContain(
+			"Hermes too: its review of the last 48 h",
+		);
+	});
+
+	it("lets Hermes run without threads or models, never beside another run", () => {
+		const open = { ...preview, busy: false, problem: null };
+
+		expect(previewBlocked(null)).toBe(true);
+		expect(previewBlocked(open)).toBe(false);
+		expect(previewBlocked({ ...open, total: 0 })).toBe(true);
+		expect(previewBlocked({ ...open, total: 0, hermes: true })).toBe(false);
+		expect(
+			previewBlocked({ ...open, problem: "cheap model: none", hermes: true }),
+		).toBe(false);
+		expect(
+			previewBlocked({
+				...open,
+				busy: true,
+				problem: "a triage is already running",
+				hermes: true,
+			}),
+		).toBe(true);
 	});
 });
 

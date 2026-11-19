@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HermesPhase } from "../hermes/index.js";
 import { type Brief, brief, validateBrief } from "../intake/index.js";
 import { ProposalKind, ProposalStatus } from "../store/index.js";
 import { Phase, SourceKind } from "../triage/index.js";
@@ -57,6 +58,16 @@ export const triageRunView = z
 		),
 		errors: z.array(z.string()),
 		stale: z.boolean(),
+		// The Hermes half (ADR 0071); null without it.
+		hermes: z
+			.object({
+				phase: z.enum(HermesPhase),
+				note: z.string().nullable(),
+				waiting: z.number(),
+				working: z.number(),
+				created: z.number(),
+			})
+			.nullable(),
 	})
 	.nullable();
 
@@ -71,6 +82,8 @@ export const triagePreviewView = z.object({
 	strong: z.string().nullable(),
 	maxProposals: z.number(),
 	problem: z.string().nullable(),
+	busy: z.boolean(),
+	hermes: z.boolean(),
 });
 
 export const proposalSchema = z.object({

@@ -1,3 +1,4 @@
+import { newHermesPart } from "../hermes/index.js";
 import { each, pickModel } from "../import/index.js";
 import { TriageVerdict } from "../store/index.js";
 import { batchesOf, triageBatch } from "./cheap.js";
@@ -55,6 +56,7 @@ export const newRun = (
 	noProject: [],
 	errors: [],
 	stale: false,
+	hermes: deps.hermes ? newHermesPart() : null,
 });
 
 const markOf = (deps: TriageDeps, source: Source, verdict: TriageVerdict) =>

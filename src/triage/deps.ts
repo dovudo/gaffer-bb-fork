@@ -1,3 +1,4 @@
+import type { HermesPart } from "../hermes/index.js";
 import type { ImportModels } from "../import/index.js";
 import type { Store } from "../store/index.js";
 import type { TriagePorts } from "./ports.js";
@@ -34,4 +35,7 @@ export type TriageDeps = {
 	warn: (message: string) => void;
 	now: () => number;
 	newId: () => string;
+	// The Hermes half of the run (ADR 0071), run beside the threads; it changes `part` and saves through `save`.
+	// Absent leaves Hermes out.
+	hermes?: (part: HermesPart, save: () => Promise<void>) => Promise<void>;
 };

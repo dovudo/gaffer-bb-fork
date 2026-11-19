@@ -115,11 +115,12 @@ export { isNotFound, nowHint, parseTaskKey } from "./task-card.js";
 export { buildTimeline, lastRunRef, lastStopReason } from "./timeline.js";
 export { formatTokens, newLimitIssue } from "./tokens.js";
 export {
-	previewText,
+	type TriageHermesView,
 	type TriageRunView,
 	triageLine,
 	triageRunning,
 } from "./triage.js";
+export { previewBlocked, previewText } from "./triage-preview.js";
 export type * from "./types.js";
 export type * from "./types-goal.js";
 export type * from "./types-lanes.js";

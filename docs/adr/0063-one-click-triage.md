@@ -2,7 +2,8 @@
 
 ## Status
 
-Proposed (fork `gaffer-stack/gaffer-bb`, see FORK.md). Supersedes the flow of ADR 0041 (scan, a second click,
+Proposed (fork `gaffer-stack/gaffer-bb`, see FORK.md). Extended by [0071](0071-hermes-in-gaffer.md): the run has
+a Hermes half and the header line is Russian («Ищу незаконченное: …», «Найдено: …»). Supersedes the flow of ADR 0041 (scan, a second click,
 checkbox panel, "Create in backlog"); keeps its source-thread rules and settings.
 
 ## Context
