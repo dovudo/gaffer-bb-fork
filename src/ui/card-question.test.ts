@@ -15,6 +15,20 @@ describe("cardQuestion", () => {
 		expect(line.endsWith("…")).toBe(true);
 	});
 
+	it("names the owner brief's question first (ADR 0069)", () => {
+		expect(
+			cardQuestion({
+				stage: "check",
+				actions: OPS_CHECK,
+				ownerQuestion: { text: TPOPS8_QUESTION.question, blocking: false },
+				briefQuestion:
+					"Достраивать уже работающий разбор почты или делать отдельный модуль?",
+			}),
+		).toBe(
+			"❓ Достраивать уже работающий разбор почты или делать отдельный модуль?",
+		);
+	});
+
 	it("says a parked task's stop in short, or the agent's own question", () => {
 		const parked = (stopReason: string) =>
 			cardQuestion({ stage: "needs_human", actions: SOL_PARKED, stopReason });

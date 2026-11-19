@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { briefFunctions } from "./briefs.js";
 import { commentFunctions } from "./comments.js";
 import { contractFunctions } from "./contracts.js";
 import { coreTaskFunctions } from "./core-tasks.js";
@@ -19,6 +20,8 @@ import { taskFunctions } from "./tasks.js";
 import { threadFunctions } from "./threads.js";
 import { verdictFunctions } from "./verdicts.js";
 
+export { BriefState } from "./brief-state.js";
+export type { TaskBrief } from "./briefs.js";
 export type { IntakePatch, IntakeRow } from "./intake.js";
 export type {
 	QuestionBrief,
@@ -75,6 +78,7 @@ export const createStore = (db: Database.Database) => {
 		...taskPinFunctions(db),
 		...flowMigrationFunctions(db),
 		...stageVisitFunctions(db),
+		...briefFunctions(db),
 	};
 };
 

@@ -1,6 +1,7 @@
 import { pinResolver, shownFailure, taskPinned } from "../engine/index.js";
 import { Stage } from "../store/index.js";
 import { askFields } from "./ask-fields.js";
+import { briefQuestionOf } from "./brief-view.js";
 import { columnOfStage } from "./columns.js";
 import { briefOf, cycleOf } from "./cycle.js";
 import { rowStageOf } from "./detail-stage.js";
@@ -31,6 +32,9 @@ export const boardRows = async (
 	const questions = questionCounts(open);
 	const firsts = firstQuestions(open);
 	const queues = await queueViews(ports, cores);
+	const briefs = new Map(
+		ports.store.listBriefs().map((item) => [item.taskId, item]),
+	);
 
 	return tasks.map((task) => {
 		const core = cores.get(task.id);
@@ -60,6 +64,7 @@ export const boardRows = async (
 				asked.openQuestions > 0 ? firsts.get(task.id) : undefined,
 				core,
 			),
+			...briefQuestionOf(briefs.get(task.id), core),
 			ledger: ledgerOf(core),
 			pr: prOf(core),
 			waiting: waitingOf(pinned, core),

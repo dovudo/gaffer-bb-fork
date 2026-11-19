@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { prView } from "./pr.js";
 import { queueView } from "./queue-view.js";
+import { briefView } from "./schema-brief.js";
 import { cycleView } from "./schema-cycle.js";
 import { reviewPacket, reviewRecord } from "./schema-review.js";
 import { column, effectError, ledgerSummary, taskRow } from "./schema-row.js";
@@ -130,6 +131,8 @@ export const taskDetail = z.object({
 	queue: queueView.optional(),
 	// Token use by thread (ADR 0044); absent from an older server.
 	tokenUsage: tokenUsage.optional(),
+	// The owner brief of the current stop (ADR 0069); null without one, absent from an older server.
+	brief: briefView.nullable().optional(),
 	// The evaluator loop (ADR 0054); absent for a task without a contract or a flow without an evaluate stage.
 	cycle: cycleView.nullable().optional(),
 	children: z.array(

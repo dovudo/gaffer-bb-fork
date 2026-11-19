@@ -71,3 +71,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0066](0066-merge-conflicts-resolve-themselves.md) | A merge conflict goes back to the builder by itself, twice | Proposed |
 | [0067](0067-decision-card.md) | The decision card of a task under Needs you | Proposed |
 | [0068](0068-owner-question-options.md) | Options, a recommendation and context on owner questions | Proposed |
+| [0069](0069-owner-brief.md) | A separate briefer writes the decision card for the owner | Proposed |

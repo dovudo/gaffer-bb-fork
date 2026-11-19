@@ -98,7 +98,7 @@ describe("boardRealtime", () => {
 });
 
 describe("boardMark", () => {
-	it("moves when a task, label, comment, thread, project or flow version is written", () => {
+	it("moves when a task, label, comment, thread, project, flow version or owner brief is written", () => {
 		const db = new Database(":memory:");
 
 		for (const statement of migrations) {
@@ -130,6 +130,11 @@ describe("boardMark", () => {
 		step(
 			"INSERT INTO flow_versions (project_id, version, spec, created_at) VALUES ('p', 1, '{}', 'x')",
 		);
+		step(
+			"INSERT INTO task_briefs (task_id, counter, state, updated_at) VALUES ('t', 1, 'queued', 'x')",
+		);
+		// A brief that lands in the same instant still moves the mark (ADR 0069).
+		step("UPDATE task_briefs SET state = 'ready'");
 
 		expect(new Set(marks).size).toBe(marks.length);
 	});

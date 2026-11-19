@@ -1,5 +1,5 @@
 import type { LayoutAction } from "../board/ui.js";
-import { flowNeedsConfirm } from "./confirm.js";
+import { actionNeedsConfirm } from "./confirm.js";
 import { type BriefOption, OptionRun } from "./decision-types.js";
 import { actionConsequence, actionLabel } from "./decision-words.js";
 
@@ -39,7 +39,7 @@ export const effectOption = (
 		id: action.effect,
 		label: actionLabel(action),
 		consequence: actionConsequence(action) + (warn ? UNANSWERED : ""),
-		confirm: flowNeedsConfirm(action) || warn,
+		confirm: actionNeedsConfirm(action) || warn,
 		run: OptionRun.Effect,
 		effect: action.effect,
 		needsText: action.needsComment,

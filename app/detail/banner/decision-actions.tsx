@@ -35,6 +35,7 @@ export const DecisionActions = (props: {
 					<ConfirmButton
 						confirm={picked?.confirm ?? false}
 						label={submitLabel(brief, props.selected)}
+						consequence={picked?.consequence}
 						tone="primary"
 						loading={busy === "submit"}
 						disabled={
@@ -49,6 +50,7 @@ export const DecisionActions = (props: {
 						key={option.id}
 						confirm={option.confirm}
 						label={option.label}
+						consequence={option.consequence}
 						tone={option.id === primaryId ? "primary" : "default"}
 						loading={busy === option.id}
 						disabled={busy !== null}
