@@ -2,7 +2,7 @@
 // when the task looks stale, and the one question.
 import { type OwnerBrief, waitedRu } from "../../../src/ui/index.js";
 
-const LEAD = "text-muted-foreground";
+const LEAD = "font-medium text-muted-foreground";
 
 export const BriefedHead = (props: {
 	owner: OwnerBrief;
