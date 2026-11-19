@@ -8,6 +8,7 @@ import { rowStageOf } from "./detail-stage.js";
 import { engineTasks, stageFor, stageIdFor } from "./engine-tasks.js";
 import { ledgerOf } from "./ledger.js";
 import { prOf } from "./pr.js";
+import { pendingProposals } from "./proposal-rows.js";
 import {
 	firstQuestions,
 	questionCounts,
@@ -35,6 +36,7 @@ export const boardRows = async (
 	const briefs = new Map(
 		ports.store.listBriefs().map((item) => [item.taskId, item]),
 	);
+	const proposals = pendingProposals(ports);
 
 	return tasks.map((task) => {
 		const core = cores.get(task.id);
@@ -69,6 +71,7 @@ export const boardRows = async (
 			pr: prOf(core),
 			waiting: waitingOf(pinned, core),
 			queue: queues.get(task.id) ?? null,
+			proposal: proposals.get(task.id) ?? null,
 			effectError: core ? shownFailure(pinned, core) : null,
 			stopping: false,
 			...tokenFields(ports, task, core),

@@ -1,6 +1,7 @@
 export { anchorBlock } from "./anchor.js";
 export { type Applied, applyEvaluation, recordEvaluation } from "./evaluate.js";
 export { draftFromPlanTask } from "./from-plan.js";
+export { mergeProposed } from "./merge-proposed.js";
 export { hasWants, isWant, mustsOf, WANT_MARK, wantsOf } from "./priority.js";
 export {
 	addContract,

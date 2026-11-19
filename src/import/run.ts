@@ -1,32 +1,6 @@
-import {
-	candidateOf,
-	runningOf,
-	scanOf,
-	selectThreads,
-	tail,
-} from "./candidates.js";
-import { type Catalog, pickModel } from "./models.js";
-import {
-	EXTENDED_CHARS,
-	type ProjectHint,
-	proposalPrompt,
-	triagePrompt,
-} from "./prompts.js";
-import {
-	needsAnalysis,
-	type ProposalItem,
-	parseProposals,
-	parseTriage,
-	type TriageItem,
-} from "./schemas.js";
-import type {
-	Candidate,
-	Card,
-	ImportModels,
-	ModelChoice,
-	Scan,
-	ThreadRow,
-} from "./types.js";
+import { candidateOf, runningOf, scanOf, selectThreads } from "./candidates.js";
+import type { Catalog } from "./models.js";
+import type { Card, ModelChoice, Scan, ThreadRow } from "./types.js";
 
 export type ImportPorts = {
 	now: () => number;
@@ -52,7 +26,7 @@ export type ImportPorts = {
 export const POLL_MS = 5000;
 export const ANALYST_TIMEOUT_MS = 20 * 60_000;
 
-const each = async <Item, Out>(
+export const each = async <Item, Out>(
 	items: readonly Item[],
 	work: (item: Item) => Promise<Out>,
 	width = 6,
@@ -124,25 +98,6 @@ export type Stage = {
 	given: number;
 };
 
-export enum Phase {
-	Models = "models",
-	Triage = "triage",
-	Proposals = "proposals",
-	Done = "done",
-	Failed = "failed",
-}
-
-export type Analysis = {
-	phase: Phase;
-	error: string | null;
-	cheap: Stage | null;
-	strong: Stage | null;
-	triage: TriageItem[];
-	// Candidates stage B dropped as finished or empty.
-	dropped: number;
-	proposals: ProposalItem[];
-};
-
 const waitIdle = async (ports: ImportPorts, threadId: string) => {
 	const deadline = ports.now() + ANALYST_TIMEOUT_MS;
 
@@ -166,7 +121,7 @@ const waitIdle = async (ports: ImportPorts, threadId: string) => {
 };
 
 // Runs one analyst: spawn, wait, read. Returns its answer or why there is none.
-const ask = async (
+export const ask = async (
 	ports: ImportPorts,
 	stage: Stage,
 	title: string,
@@ -198,133 +153,9 @@ const ask = async (
 	return failed ? { error: failed } : { text: await ports.output(threadId) };
 };
 
-const stageOf = (choice: ModelChoice, given: number): Stage => ({
+export const stageOf = (choice: ModelChoice, given: number): Stage => ({
 	...choice,
 	threadId: null,
 	tokens: null,
 	given,
 });
-
-// Stages B and C. Both models are picked before anything starts; an invalid answer stops the run.
-export const analyse = async (
-	ports: ImportPorts,
-	scan: Scan,
-	models: ImportModels,
-	projects: readonly ProjectHint[],
-	save: (analysis: Analysis) => Promise<void>,
-): Promise<Analysis> => {
-	const state: Analysis = {
-		phase: Phase.Models,
-		error: null,
-		cheap: null,
-		strong: null,
-		triage: [],
-		dropped: 0,
-		proposals: [],
-	};
-	const fail = async (error: string) => {
-		state.phase = Phase.Failed;
-		state.error = error;
-		await save(state);
-
-		return state;
-	};
-	const cheap = await pickModel(models.cheap, ports.catalog);
-	const strong = await pickModel(models.strong, ports.catalog);
-
-	if (!cheap.ok) {
-		return fail(`cheap model: ${cheap.error}`);
-	}
-
-	if (!strong.ok) {
-		return fail(`strong model: ${strong.error}`);
-	}
-
-	const { candidates } = scan;
-
-	state.cheap = stageOf(cheap.choice, candidates.length);
-	state.phase = Phase.Triage;
-	await save(state);
-
-	if (candidates.length === 0) {
-		state.phase = Phase.Done;
-		await save(state);
-
-		return state;
-	}
-
-	const ids = candidates.map((candidate) => candidate.id);
-	const triaged = await ask(
-		ports,
-		state.cheap,
-		`Gaffer · unfinished-thread triage: screening (${candidates.length})`,
-		triagePrompt(candidates),
-		() => save(state),
-	);
-
-	if ("error" in triaged) {
-		return fail(`screening: ${triaged.error}`);
-	}
-
-	const triage = parseTriage(triaged.text, ids);
-
-	if (!triage.ok) {
-		return fail(`screening: ${triage.error}`);
-	}
-
-	state.triage = triage.value.items;
-
-	const kept = needsAnalysis(triage.value.items);
-
-	state.dropped = candidates.length - kept.length;
-	state.strong = stageOf(strong.choice, kept.length);
-	state.phase = Phase.Proposals;
-	await save(state);
-
-	if (kept.length === 0) {
-		state.phase = Phase.Done;
-		await save(state);
-
-		return state;
-	}
-
-	const byId = new Map(
-		candidates.map((candidate) => [candidate.id, candidate]),
-	);
-	const context = await each(kept, async (item) => {
-		const candidate = byId.get(item.id) as Candidate;
-		const output = await ports.output(item.id).catch(() => null);
-
-		return {
-			candidate,
-			triage: item,
-			context: tail(output ?? candidate.excerpt, EXTENDED_CHARS),
-		};
-	});
-	const answered = await ask(
-		ports,
-		state.strong,
-		`Gaffer · unfinished-thread triage: proposals (${kept.length})`,
-		proposalPrompt(context, projects),
-		() => save(state),
-	);
-
-	if ("error" in answered) {
-		return fail(`proposals: ${answered.error}`);
-	}
-
-	const proposals = parseProposals(
-		answered.text,
-		kept.map((item) => item.id),
-	);
-
-	if (!proposals.ok) {
-		return fail(`proposals: ${proposals.error}`);
-	}
-
-	state.proposals = proposals.value.proposals;
-	state.phase = Phase.Done;
-	await save(state);
-
-	return state;
-};

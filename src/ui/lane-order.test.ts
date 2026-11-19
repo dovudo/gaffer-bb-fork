@@ -64,6 +64,34 @@ describe("needsYouCount", () => {
 	});
 });
 
+describe("needsYouCount with proposals", () => {
+	const layout = layoutOf(KANBAN_SPEC);
+	const proposal = { id: "prp_1", summary: "s" };
+
+	it("counts a card with a proposal once, in whatever stage it is", () => {
+		const rows = [
+			{ ...boardRow("P-1", "backlog", 1), proposal },
+			{ ...boardRow("P-2", "review", 2), proposal },
+			boardRow("P-3", "building", 3),
+		];
+		const groups = groupByLane(layout, rows);
+
+		expect(needsYouCount(groups, rows)).toBe(2);
+		expect(needsYouTotal(layout, rows)).toBe(2);
+		expect(needsYouTotal(null, rows)).toBe(2);
+	});
+
+	it("counts it outside the lane when the layout has no Needs you lane", () => {
+		const bare = {
+			...layout,
+			columns: layout.columns.filter((column) => column.role !== "attention"),
+		};
+		const rows = [{ ...boardRow("P-1", "backlog", 1), proposal }];
+
+		expect(needsYouTotal(bare, rows)).toBe(1);
+	});
+});
+
 describe("collapsed keys", () => {
 	it("reads a lane key, then the old key of the same meaning, and ignores the rest", () => {
 		const old = {

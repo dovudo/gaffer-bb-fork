@@ -18,6 +18,7 @@ import { stageVisitFunctions } from "./stage-visits.js";
 import { taskPinFunctions } from "./task-pins.js";
 import { taskFunctions } from "./tasks.js";
 import { threadFunctions } from "./threads.js";
+import { triageFunctions } from "./triage.js";
 import { verdictFunctions } from "./verdicts.js";
 
 export { BriefState } from "./brief-state.js";
@@ -36,6 +37,13 @@ export {
 export { isInvalidSettings } from "./settings-error.js";
 export { migrations } from "./sql.js";
 export type { StageVisit } from "./stage-visits.js";
+export {
+	ProposalKind,
+	type ProposalRow,
+	ProposalStatus,
+	type TriageMark,
+	TriageVerdict,
+} from "./triage.js";
 export {
 	type Comment,
 	CommentKind,
@@ -79,6 +87,7 @@ export const createStore = (db: Database.Database) => {
 		...flowMigrationFunctions(db),
 		...stageVisitFunctions(db),
 		...briefFunctions(db),
+		...triageFunctions(db),
 	};
 };
 

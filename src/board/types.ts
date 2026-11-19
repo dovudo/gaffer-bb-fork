@@ -1,12 +1,12 @@
 import type { Engine } from "../engine/index.js";
 import type { Git } from "../git/index.js";
-import type { ImportService } from "../import/service.js";
 import type { IntakeService } from "../intake/service.js";
 import type { ProjectHealth } from "../project-health/index.js";
 import type { QueueConfig } from "../queue/index.js";
 import type { SetupPorts } from "../setup/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
+import type { TriageService } from "../triage/index.js";
 import type { PinnedSpec } from "../versions/index.js";
 
 // What the board handlers use from the outside; the engine is null while the core starts.
@@ -37,8 +37,8 @@ export type BoardPorts = {
 	queueLimits?: () => Promise<QueueConfig>;
 	// The clock of the 30 s bb project list cache; absent is Date.now.
 	now?: () => number;
-	// "Triage unfinished threads" (ADR 0041); absent refuses the import RPCs.
-	imports?: ImportService;
+	// One-click triage (ADR 0063); absent refuses the triage RPCs.
+	triage?: TriageService;
 	// The New task interview (ADR 0051); absent refuses the intake RPCs.
 	intake?: IntakeService;
 };

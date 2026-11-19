@@ -109,4 +109,42 @@ describe("groupByLane", () => {
 		expect(idsOf(boardLanes(held))).toContain("goals");
 		expect(idsOf(listLanes(held))).toEqual(["goals"]);
 	});
+
+	it("puts a card with a proposal into Needs you whatever its stage, and keeps its real stage", () => {
+		const layout = layoutOf(flows["ops.v4"] ?? KANBAN_SPEC);
+		const proposed = {
+			...boardRow("P-1", "backlog", 1),
+			proposal: { id: "prp_1", summary: "s" },
+		};
+		const groups = groupByLane(layout, [
+			proposed,
+			boardRow("P-2", "backlog", 2),
+		]);
+		const keysIn = (id: string) =>
+			groups.find((group) => group.id === id)?.rows.map((row) => row.key);
+
+		expect(keysIn("needsYou")).toEqual(["P-1"]);
+		expect(keysIn("backlog")).toEqual(["P-2"]);
+		expect(groups.flatMap((group) => group.rows)).toHaveLength(2);
+		expect(proposed.stage).toBe("backlog");
+	});
+
+	it("leaves a card with a proposal in its own lane when the layout has no Needs you lane", () => {
+		const layout = layoutOf(flows["ops.v4"] ?? KANBAN_SPEC);
+		const bare = {
+			...layout,
+			columns: layout.columns.filter(
+				(column) => column.role !== ColumnRole.Attention,
+			),
+		};
+		const proposed = {
+			...boardRow("P-1", "backlog", 1),
+			proposal: { id: "prp_1", summary: "s" },
+		};
+		const groups = groupByLane(bare, [proposed]);
+
+		expect(groups.find((group) => group.id === "backlog")?.rows).toHaveLength(
+			1,
+		);
+	});
 });

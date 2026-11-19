@@ -2,13 +2,13 @@ import { defineRpcContract } from "@get-bb/plugin-sdk";
 import { z } from "zod";
 import { setupContract } from "../setup/index.js";
 import { briefContract } from "./contract-brief.js";
-import { importContract } from "./contract-import.js";
 import { intakeContract } from "./contract-intake.js";
 import { linkContract } from "./contract-link.js";
 import { planContract } from "./contract-plan.js";
 import { projectsContract } from "./contract-projects.js";
 import { questionContract } from "./contract-questions.js";
 import { taskContractContract } from "./contract-task.js";
+import { triageContract } from "./contract-triage.js";
 import * as input from "./inputs.js";
 import { runActionInput } from "./inputs-flow.js";
 import {
@@ -67,7 +67,7 @@ export const rpcContract = defineRpcContract({
 	unrelate: { input: input.edgeInput, output: taskDetail },
 	trackerList: { input: input.emptyInput, output: z.array(stub.trackerRecord) },
 	...setupContract,
-	...importContract,
+	...triageContract,
 	...planContract,
 	...taskContractContract,
 	...linkContract,

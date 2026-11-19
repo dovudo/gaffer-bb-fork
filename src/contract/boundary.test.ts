@@ -52,7 +52,9 @@ describe("who can change a criterion's status or evidence", () => {
 			"contract/evaluate.ts",
 			"contract/index.ts",
 		]);
+		// The owner's paths: the contract editor and a triage proposal the owner accepted (ADR 0063).
 		expect(using(["board"], ["saveDraft"])).toEqual([
+			"board/proposal.ts",
 			"board/task-contract-handlers.ts",
 		]);
 	});

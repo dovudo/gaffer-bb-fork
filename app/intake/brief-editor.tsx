@@ -14,7 +14,39 @@ import { BriefRunbook } from "./brief-runbook.js";
 import { CriteriaEditor } from "./criteria-editor.js";
 import { AREA, Block, Field, LinesField } from "./fields.js";
 import { GatesEditor } from "./gates-editor.js";
-import type { IntakeState } from "./use-intake.js";
+
+// What the editor needs from its host: the interview's state (New task window) or a triage proposal (task panel).
+export type EditorHost = {
+	busy: string | null;
+	approve: (brief: Brief, acceptRunbook: boolean, tracker?: string) => unknown;
+	// Absent hides "Ask more" (a proposal has no interviewer to go back to).
+	revise?: (comment: string) => unknown;
+	discard: () => unknown;
+};
+
+export type EditorLabels = {
+	approve: string;
+	approveHint: string;
+	discard: string;
+	// Empty: Discard acts without asking.
+	discardConsequence: string;
+	runbook: boolean;
+	// The interview picks the project at approval; a proposal's task already has one.
+	createIn: boolean;
+	// A proposal is read in the task panel already, so its editor opens on the fields.
+	opensEditing: boolean;
+};
+
+const INTERVIEW_LABELS: EditorLabels = {
+	approve: "Approve → backlog",
+	approveHint: "Create the task in the backlog. Nothing starts.",
+	discard: "Discard brief",
+	discardConsequence:
+		"The interview and its draft brief are thrown away. This cannot be undone.",
+	runbook: true,
+	createIn: true,
+	opensEditing: false,
+};
 
 const SIZE_HINT: Record<BriefSize, string> = {
 	[BriefSize.Task]: "One agent builds it in a few hours.",
@@ -38,16 +70,20 @@ const pick = <Value extends string>(
 // model wrote: every edit is checked with the same rules as the model's call, and Approve waits for a valid brief.
 export const BriefEditor = (props: {
 	brief: Brief;
-	intake: IntakeState;
-	trackers: readonly Tracker[];
-	interviewProject: string | null;
+	intake: EditorHost;
+	labels?: EditorLabels;
+	trackers?: readonly Tracker[];
+	interviewProject?: string | null;
 }) => {
 	const { intake } = props;
+	const labels = props.labels ?? INTERVIEW_LABELS;
+	const trackers = props.trackers ?? [];
+	const interviewProject = props.interviewProject ?? null;
 	const [brief, setBrief] = useState(props.brief);
 	const [accept, setAccept] = useState(false);
 	const [createIn, setCreateIn] = useState<string | null>(null);
 	// The brief opens to be read; Edit shows the fields. The edits stay while you switch.
-	const [editing, setEditing] = useState(false);
+	const [editing, setEditing] = useState(labels.opensEditing);
 	const [asking, setAsking] = useState(false);
 	const [comment, setComment] = useState("");
 	const problems = useMemo(() => {
@@ -58,15 +94,16 @@ export const BriefEditor = (props: {
 	// "Create in": every active project, those whose flow cannot take this brief disabled with the reason.
 	const options = useMemo(
 		() =>
-			createInOptions(props.trackers, {
+			createInOptions(trackers, {
 				goal: brief.size === BriefSize.Goal,
 				code: brief.flow === PlanFlow.Code,
 			}),
-		[props.trackers, brief.size, brief.flow],
+		[trackers, brief.size, brief.flow],
 	);
 	const target =
 		options.find((item) => item.value === createIn && !item.disabled)?.value ??
-		defaultCreateIn(options, props.interviewProject);
+		defaultCreateIn(options, interviewProject);
+	const blocked = labels.createIn && target === null;
 	const saving = intake.busy === "approve";
 	const idle = intake.busy === null;
 	const added = proposedCount(brief);
@@ -165,12 +202,14 @@ export const BriefEditor = (props: {
 						<Block title="Stays with you (gates)">
 							<GatesEditor brief={brief} onChange={setBrief} />
 						</Block>
-						<BriefRunbook
-							brief={brief}
-							onChange={setBrief}
-							accept={accept}
-							onAccept={setAccept}
-						/>
+						{labels.runbook && (
+							<BriefRunbook
+								brief={brief}
+								onChange={setBrief}
+								accept={accept}
+								onAccept={setAccept}
+							/>
+						)}
 						<Block title="Boundaries">
 							<LinesField
 								label="Out of scope"
@@ -230,69 +269,73 @@ export const BriefEditor = (props: {
 								tone="primary"
 								loading={intake.busy === "revise"}
 								disabled={comment.trim() === "" || !idle}
-								onClick={() => void intake.revise(comment.trim())}
+								onClick={() => void intake.revise?.(comment.trim())}
 							>
 								Send to the interviewer
 							</Button>
 						</div>
 					</div>
 				)}
-				<label className="flex items-center gap-2 text-xs">
-					<span className="text-muted-foreground">Create in</span>
-					<select
-						aria-label="Create in project"
-						value={target ?? ""}
-						disabled={!idle}
-						onChange={(event) => setCreateIn(event.target.value)}
-						className="min-w-0 flex-1 rounded-md border border-border bg-transparent px-2 py-1 text-xs"
-					>
-						{target === null && (
-							<option value="">No project can take it</option>
-						)}
-						{options.map((item) => (
-							<option
-								key={item.value}
-								value={item.value}
-								disabled={item.disabled}
-								title={item.reason ?? undefined}
-							>
-								{item.label}
-							</option>
-						))}
-					</select>
-				</label>
+				{labels.createIn && (
+					<label className="flex items-center gap-2 text-xs">
+						<span className="text-muted-foreground">Create in</span>
+						<select
+							aria-label="Create in project"
+							value={target ?? ""}
+							disabled={!idle}
+							onChange={(event) => setCreateIn(event.target.value)}
+							className="min-w-0 flex-1 rounded-md border border-border bg-transparent px-2 py-1 text-xs"
+						>
+							{target === null && (
+								<option value="">No project can take it</option>
+							)}
+							{options.map((item) => (
+								<option
+									key={item.value}
+									value={item.value}
+									disabled={item.disabled}
+									title={item.reason ?? undefined}
+								>
+									{item.label}
+								</option>
+							))}
+						</select>
+					</label>
+				)}
 				<div className="flex flex-wrap items-center gap-2">
 					<Button
 						tone="primary"
 						loading={saving}
-						disabled={problems.length > 0 || !idle || target === null}
+						disabled={problems.length > 0 || !idle || blocked}
 						title={
-							target === null
+							blocked
 								? "No project can take this brief: its flow needs planning or git"
-								: "Create the task in the backlog. Nothing starts."
+								: labels.approveHint
 						}
 						onClick={() =>
 							void intake.approve(
 								brief,
 								accept,
-								target !== props.interviewProject
+								labels.createIn && target !== interviewProject
 									? (target ?? undefined)
 									: undefined,
 							)
 						}
 					>
-						Approve → backlog
+						{labels.approve}
 					</Button>
 					<Button disabled={!idle} onClick={() => setEditing(!editing)}>
 						{editing ? "Back to reading" : "Edit"}
 					</Button>
-					<Button disabled={!idle || asking} onClick={() => setAsking(true)}>
-						Ask more
-					</Button>
+					{intake.revise && (
+						<Button disabled={!idle || asking} onClick={() => setAsking(true)}>
+							Ask more
+						</Button>
+					)}
 					<ConfirmButton
-						confirm
-						label="Discard brief"
-						consequence="The interview and its draft brief are thrown away. This cannot be undone."
+						confirm={labels.discardConsequence !== ""}
+						label={labels.discard}
+						consequence={labels.discardConsequence}
 						tone="ghost"
 						className="ml-auto"
 						disabled={!idle}

@@ -81,6 +81,11 @@ export const CardBody = (
 					{effectErrorLine(row.effectError)}
 				</span>
 			)}
+			{row.proposal && (
+				<span className="line-clamp-2 text-[12px] text-amber-400">
+					Proposal: {row.proposal.summary}
+				</span>
+			)}
 			{row.waiting && (
 				<span className="line-clamp-2 text-[12px] text-muted-foreground">
 					{waitingLine(row.waiting, localTime)}
