@@ -1,5 +1,6 @@
 // The decision card of a task under "Needs you": one question in Russian, what happened, a few options with their
 // consequences, a recommended one, and an answer box. Everything else is folded, never dropped.
+import type { BriefView } from "../board/schema-brief.js";
 import type { LayoutAction } from "../board/ui.js";
 import type { AutoRetry } from "./needs-you-ask.js";
 import type { QuestionItem } from "./questions.js";
@@ -69,6 +70,9 @@ export type DecisionBrief = {
 	// A merge conflict: the card shows the conflict buttons.
 	conflict: boolean;
 	retry: AutoRetry | null;
+	// The briefer's brief of the current stop (ADR 0069) and the task it is for; absent from the pure brief.
+	owner?: BriefView | null;
+	taskKey?: string;
 };
 
 // An agent's option on a question (ADR 0068); absent on older questions.

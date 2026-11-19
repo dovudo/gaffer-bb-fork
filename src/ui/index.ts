@@ -26,6 +26,7 @@ export * from "./cycle-stop.js";
 export * from "./danger-copy.js";
 export { decisionBrief } from "./decision-brief.js";
 export { clipLine } from "./decision-happened.js";
+export * from "./decision-owner.js";
 export * from "./decision-shown.js";
 export * from "./decision-submit.js";
 export * from "./decision-types.js";
