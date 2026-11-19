@@ -1,10 +1,11 @@
-// Operator stop: Stop, Back to Backlog and Cancel for a task in Building, Verifying
+// Operator stop: Stop agent, Move to backlog and Cancel task for a task in Building, Verifying
 // or Human review, with a confirmation that names what is lost.
 import {
 	facedChoices,
 	showsStopActions,
 	stopAvailability,
 } from "../../../src/ui/index.js";
+import { ErrorLine } from "../../shared/index.js";
 import { ClickShield } from "../click-shield.js";
 import { ChoiceButtons } from "./choice-buttons.js";
 import { StopConfirm } from "./confirm.js";
@@ -45,7 +46,7 @@ export const StopActions = (props: StopActionsProps) => {
 					onCancel={() => setConfirming(null)}
 				/>
 			)}
-			{error && <p className="text-xs text-destructive">{error}</p>}
+			<ErrorLine message={error} />
 		</ClickShield>
 	);
 };

@@ -2,6 +2,7 @@
 // Each action says what it loses before it runs; a refused delete offers "Delete anyway".
 import { ButtonId } from "../../../src/board/ui.js";
 import { shows } from "../../../src/ui/index.js";
+import { ErrorLine } from "../../shared/index.js";
 import { ClickShield } from "../click-shield.js";
 import { DeletePanel, ReleasePanel } from "./confirm-panels.js";
 import { ModeButtons } from "./mode-buttons.js";
@@ -9,6 +10,7 @@ import { SetStatusPanel } from "./set-status-panel.js";
 import type { DangerHandlers, DangerMenuProps } from "./types.js";
 import { useDanger } from "./use-danger.js";
 
+export { closingDanger, toastingDanger } from "./handlers.js";
 export type { DangerHandlers };
 
 export const DangerMenu = (props: DangerMenuProps) => {
@@ -49,9 +51,7 @@ export const DangerMenu = (props: DangerMenuProps) => {
 					onCancel={close}
 				/>
 			)}
-			{danger.error && (
-				<p className="text-xs text-destructive">{danger.error}</p>
-			)}
+			<ErrorLine message={danger.error} />
 		</ClickShield>
 	);
 };

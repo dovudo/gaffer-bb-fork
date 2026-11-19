@@ -46,7 +46,7 @@ const Body = (props: { comment: Comment }) => {
 			<div className="mt-1 flex flex-wrap items-center gap-x-3 text-[11px]">
 				<button
 					type="button"
-					className="text-muted-foreground hover:text-foreground"
+					className="rounded text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 					onClick={() => setOpen(!open)}
 				>
 					{open ? "Show less" : "Show all"}

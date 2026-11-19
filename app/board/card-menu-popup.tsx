@@ -1,14 +1,17 @@
 import type { BoardRow } from "../../src/board/ui.js";
-import { kanbanColumnOf } from "../../src/ui/index.js";
+import { kanbanColumnOf, stopToast } from "../../src/ui/index.js";
 import {
+	closingDanger,
 	type DangerHandlers,
 	DangerMenu,
 	StopActions,
 	showsStopActions,
+	toastingDanger,
 } from "../actions/index.js";
+import { notifyDone } from "../shared/index.js";
 import type { StopHandler } from "./types.js";
 
-// The menu body: stop actions, then the danger menu. A successful action closes the menu;
+// The menu body: stop actions, then the danger menu. A successful action closes the menu and toasts once;
 // a refusal (a message) keeps it open to show the reason.
 export const CardMenuPopup = (props: {
 	row: BoardRow;
@@ -18,42 +21,41 @@ export const CardMenuPopup = (props: {
 }) => {
 	const { row } = props;
 	const column = kanbanColumnOf(row);
-	const closeOnSuccess = (message: string | null) => {
-		if (message === null) {
-			props.close();
-		}
-
-		return message;
-	};
+	const stops =
+		column !== undefined &&
+		showsStopActions(column, row.ledger?.phase, row.hiddenEffects);
 
 	return (
-		<div className="absolute right-0 z-10 mt-1 w-60 rounded-md border border-border bg-popover text-popover-foreground p-2 shadow-lg">
-			{column !== undefined &&
-				showsStopActions(column, row.ledger?.phase, row.hiddenEffects) && (
-					<StopActions
-						column={column}
-						hiddenEffects={row.hiddenEffects}
-						actions={row.actions}
-						phase={row.ledger?.phase}
-						stopping={row.stopping}
-						onStop={async (to) =>
-							closeOnSuccess(await props.onStop(row.key, to))
+		<fieldset
+			aria-label={`Actions for ${row.key}`}
+			className="absolute right-0 z-10 mt-1 w-64 space-y-2 rounded-md border border-border bg-popover p-2 text-popover-foreground shadow-lg"
+		>
+			{stops && (
+				<StopActions
+					column={column}
+					hiddenEffects={row.hiddenEffects}
+					actions={row.actions}
+					phase={row.ledger?.phase}
+					stopping={row.stopping}
+					onStop={async (to) => {
+						const message = await props.onStop(row.key, to);
+
+						if (message === null) {
+							notifyDone(row.key, stopToast(to, row.key));
+							props.close();
 						}
-					/>
-				)}
-			<div className="mt-2 border-t border-border pt-2">
+
+						return message;
+					}}
+				/>
+			)}
+			<div className={stops ? "border-t border-border pt-2" : ""}>
 				<DangerMenu
 					status={row.status}
 					hiddenEffects={row.hiddenEffects}
-					onRelease={async () => closeOnSuccess(await props.danger.onRelease())}
-					onSetStatus={async (status) =>
-						closeOnSuccess(await props.danger.onSetStatus(status))
-					}
-					onDelete={async (force) =>
-						closeOnSuccess(await props.danger.onDelete(force))
-					}
+					{...closingDanger(toastingDanger(row.key, props.danger), props.close)}
 				/>
 			</div>
-		</div>
+		</fieldset>
 	);
 };

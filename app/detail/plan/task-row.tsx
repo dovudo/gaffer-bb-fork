@@ -69,6 +69,7 @@ export const PlanTaskRow = (props: {
 						label={
 							props.dependents.length > 0 ? "Remove and reconnect" : "Remove"
 						}
+						consequence={`The task leaves the plan; ${props.dependents.join(", ")} inherit its dependencies.`}
 						onClick={() => props.onRemove(props.dependents.length > 0)}
 					/>
 				)}

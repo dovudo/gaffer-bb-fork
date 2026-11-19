@@ -5,11 +5,11 @@ import { STOP_COLUMNS } from "./stop.js";
 import type { StopChoice } from "./types-layout.js";
 import { showsStop } from "./visible-buttons.js";
 
-// The kanban stop menu's choices with their literal faces.
+// The kanban stop menu's choices with their literal faces: a verb and what it acts on.
 export const STOP_CHOICES: readonly StopChoice[] = [
-	{ to: "todo", label: "Stop", tone: FaceTone.Default },
-	{ to: "backlog", label: "Back to Backlog", tone: FaceTone.Default },
-	{ to: "canceled", label: "Cancel", tone: FaceTone.Danger },
+	{ to: "todo", label: "Stop agent", tone: FaceTone.Default },
+	{ to: "backlog", label: "Move to backlog", tone: FaceTone.Default },
+	{ to: "canceled", label: "Cancel task", tone: FaceTone.Danger },
 ];
 
 // The STOP_CHOICES that showsStop keeps, each faced by buttonFace(actions, STOP_EFFECTS[to], choice)

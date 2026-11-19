@@ -2,6 +2,7 @@
 // every response against a newer one, and owns the panel's toolbar and error line.
 import { useRpc } from "@get-bb/plugin-sdk/app";
 import type { rpcContract } from "../../../src/board/index.js";
+import { ErrorLine } from "../../shared/index.js";
 import { DetailBody } from "../body/index.js";
 import { TaskActionsProvider } from "../task-actions/index.js";
 import { Toolbar } from "./toolbar.js";
@@ -33,7 +34,11 @@ export const TaskDetailPanel = (props: PanelProps) => {
 				onSize={props.onSize}
 				onClose={props.onClose}
 			/>
-			{error && <p className="px-4 pb-2 text-xs text-destructive">{error}</p>}
+			{error && (
+				<div className="px-4 pb-2">
+					<ErrorLine message={error} />
+				</div>
+			)}
 			{stale && (
 				<p className="px-4 pb-2 text-xs text-muted-foreground">Loading…</p>
 			)}

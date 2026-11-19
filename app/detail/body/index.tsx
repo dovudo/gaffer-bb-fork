@@ -12,7 +12,11 @@ import {
 	buildFeed,
 	kanbanColumnOf,
 } from "../../../src/ui/index.js";
-import { type Approval, TaskPrefixesContext } from "../../shared/index.js";
+import {
+	type Approval,
+	type MoveTask,
+	TaskPrefixesContext,
+} from "../../shared/index.js";
 import { useDecision } from "../banner/use-decision.js";
 import { ActivityFeed, CommentForm } from "../comments/index.js";
 import { ContractSection } from "../contract/index.js";
@@ -38,7 +42,7 @@ export const DetailBody = (props: {
 	approval: Approval | undefined;
 	/** The shown board layout (null while loading) and the move the status menu runs. */
 	layout: BoardLayout | null;
-	onMove: (key: string, to: string) => void;
+	onMove: MoveTask;
 }) => {
 	const { detail } = props;
 	const { task, ledger, history, reviewPacket, comments } = detail;

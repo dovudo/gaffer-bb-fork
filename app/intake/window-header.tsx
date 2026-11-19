@@ -46,7 +46,8 @@ export const WindowHeader = (props: {
 				{live && (
 					<ConfirmButton
 						confirm
-						label="Discard"
+						label="Discard interview"
+						consequence="The interview and its draft brief are thrown away. This cannot be undone."
 						tone="ghost"
 						disabled={props.busy}
 						onClick={props.onDiscard}

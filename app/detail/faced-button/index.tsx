@@ -1,6 +1,7 @@
 // A hard-coded control that runs effects: hidden unless shows(hiddenEffects, buttonId) holds, and faced by
 // buttonFace over its first effect, so a pinned label or tone replaces the literal (ADR 0024). Controls in
-// CONFIRM_BUTTONS (approve, adopt, mark merged, cancel) run on a second press only.
+// CONFIRM_BUTTONS (approve, adopt, mark merged, cancel, retry, rebuild) ask in a confirm popover first, which
+// says what the effect does whatever the label.
 import type { ComponentProps } from "react";
 import {
 	BUTTON_EFFECTS,
@@ -18,7 +19,7 @@ import { ConfirmButton } from "../../shared/index.js";
 export const FacedButton = (
 	props: Omit<
 		ComponentProps<typeof ConfirmButton>,
-		"tone" | "label" | "confirm"
+		"tone" | "label" | "confirm" | "effect"
 	> & {
 		hiddenEffects: readonly string[];
 		actions: readonly LayoutAction[];
@@ -34,13 +35,15 @@ export const FacedButton = (
 		return null;
 	}
 
-	const face = buttonFace(actions, BUTTON_EFFECTS[buttonId][0], literal);
+	const effect = BUTTON_EFFECTS[buttonId][0];
+	const face = buttonFace(actions, effect, literal);
 
 	return (
 		<ConfirmButton
 			{...rest}
 			tone={face.tone}
 			confirm={CONFIRM_BUTTONS.has(buttonId)}
+			effect={effect}
 			label={text ? text(face.label) : face.label}
 		/>
 	);

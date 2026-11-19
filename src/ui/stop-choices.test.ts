@@ -22,9 +22,9 @@ describe("stop choices", () => {
 	it("offers today's three choices under kanban", () => {
 		expect(facedChoices([], [])).toEqual(STOP_CHOICES);
 		expect(STOP_CHOICES.map((choice) => choice.label)).toEqual([
-			"Stop",
-			"Back to Backlog",
-			"Cancel",
+			"Stop agent",
+			"Move to backlog",
+			"Cancel task",
 		]);
 	});
 

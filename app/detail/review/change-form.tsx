@@ -1,4 +1,4 @@
-import { Button } from "../../shared/index.js";
+import { Button, sendOnEnter } from "../../shared/index.js";
 
 export const ChangeForm = (props: {
 	busy: boolean;
@@ -9,18 +9,21 @@ export const ChangeForm = (props: {
 	onCancel: () => void;
 }) => {
 	const { busy, comment } = props;
+	// Enter sends, Shift+Enter adds a line; nothing is sent twice while a send runs.
+	const send = () => {
+		const text = comment.trim();
+
+		if (text && !busy) {
+			props.onSend(text);
+		}
+	};
 
 	return (
 		<form
 			className="space-y-2"
 			onSubmit={(event) => {
 				event.preventDefault();
-
-				const text = comment.trim();
-
-				if (text) {
-					props.onSend(text);
-				}
+				send();
 			}}
 		>
 			<textarea
@@ -29,7 +32,19 @@ export const ChangeForm = (props: {
 				autoFocus
 				value={comment}
 				onChange={(event) => props.onComment(event.target.value)}
-				placeholder="What should change?"
+				onKeyDown={(event) => {
+					// Escape closes the form here, not the detail panel behind it.
+					if (event.key === "Escape" && !busy) {
+						event.stopPropagation();
+						props.onCancel();
+
+						return;
+					}
+
+					sendOnEnter(send)(event);
+				}}
+				aria-label="What should change"
+				placeholder="What should change? Enter sends, Shift+Enter adds a line"
 				className="h-24 w-full rounded-md border border-border bg-transparent p-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 			/>
 			<div className="flex gap-2">
@@ -39,7 +54,7 @@ export const ChangeForm = (props: {
 					loading={props.sending}
 					disabled={busy || comment.trim() === ""}
 				>
-					Send
+					Send to agent
 				</Button>
 				<Button tone="ghost" disabled={busy} onClick={props.onCancel}>
 					Cancel

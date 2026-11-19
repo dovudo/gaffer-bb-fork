@@ -1,5 +1,5 @@
 import type { BoardLayout, TaskDetail } from "../../../src/board/ui.js";
-import type { Approval } from "../../shared/index.js";
+import type { Approval, MoveTask } from "../../shared/index.js";
 import type { Act } from "../task-actions/index.js";
 
 /** How much room the panel takes: its dragged width, about two thirds, or the whole page. */
@@ -15,8 +15,8 @@ export interface PanelProps {
 	approve: (key: string) => Promise<TaskDetail>;
 	/** The shown board layout, or null while it loads: the status menu offers its columns. */
 	layout: BoardLayout | null;
-	/** Moves the task to a stage as a drag would. */
-	move: (key: string, to: string) => void;
+	/** Moves the task to a stage as a drag would; the refusal, or null. */
+	move: MoveTask;
 	size: PanelSize;
 	onSize: (size: PanelSize) => void;
 	onClose: () => void;

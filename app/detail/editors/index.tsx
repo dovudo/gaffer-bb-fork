@@ -1,6 +1,5 @@
 // The task header with its inline editors (title, status, priority, labels), the stage's main actions and
 // a "⋯" menu with the recovery actions (Release, Set status…, Delete).
-import { useState } from "react";
 import {
 	type BoardLayout,
 	DragRule,
@@ -13,9 +12,12 @@ import {
 	showsConflictActions,
 	statusMoves,
 } from "../../../src/ui/index.js";
-import { DangerMenu } from "../../actions/index.js";
+import { closingDanger, DangerMenu } from "../../actions/index.js";
 import {
-	Button,
+	ConfirmPanel,
+	ErrorLine,
+	MoreMenu,
+	type MoveTask,
 	PriorityChip,
 	ProjectChip,
 	RelativeTime,
@@ -30,20 +32,25 @@ import { NowBanner } from "./now.js";
 import { PriorityPicker } from "./priority-picker.js";
 import { StatusPicker } from "./status-picker.js";
 import { EditableTitle } from "./title.js";
+import { useStatusMove } from "./use-status-move.js";
 
 /** Title, project, status, priority and labels; editable unless gaffer is working on the task. */
 export const TaskHeader = (props: {
 	detail: TaskDetail;
 	layout: BoardLayout | null;
-	onMove: (key: string, to: string) => void;
+	onMove: MoveTask;
 	/** The decision card of a task in the Needs you lane; null elsewhere. */
 	decision: DecisionBrief | null;
 }) => {
 	const actions = useTaskActions();
-	const [more, setMore] = useState(false);
-	// A drop into Canceled asks first, like the Cancel button does.
-	const [confirmCancel, setConfirmCancel] = useState(false);
 	const { task, tracker, stageIcon, stageTitle, stageDrag } = props.detail;
+	// A move that cancels the task or stops its agent asks first, like the Cancel button does.
+	const status = useStatusMove(
+		task.key,
+		props.detail.stage,
+		props.layout,
+		props.onMove,
+	);
 	// The columns a drag could land in: a person moves the task there from this menu.
 	const moves = statusMoves(props.layout, props.detail.stage, {
 		actions: props.detail.actions,
@@ -83,11 +90,7 @@ export const TaskHeader = (props: {
 							title={stageTitle}
 							icon={stageIcon}
 							moves={moves}
-							onPick={(stage) =>
-								stage === "canceled"
-									? setConfirmCancel(true)
-									: props.onMove(task.key, stage)
-							}
+							onPick={status.pick}
 						/>
 					)}
 					{props.detail.queue && (
@@ -111,41 +114,28 @@ export const TaskHeader = (props: {
 					<span className="text-xs text-muted-foreground">
 						updated <RelativeTime at={task.updatedAt} />
 					</span>
-					<Button
-						tone="ghost"
-						aria-label="More actions"
-						aria-pressed={more}
-						title="More: release, set status, delete"
-						onClick={() => setMore(!more)}
-					>
-						⋯
-					</Button>
-				</div>
-				{confirmCancel && (
-					<div className="flex items-center gap-2 text-xs">
-						<span>Cancel this task? Gaffer stops its run.</span>
-						<Button
-							tone="danger"
-							onClick={() => {
-								setConfirmCancel(false);
-								props.onMove(task.key, "canceled");
-							}}
-						>
-							Cancel task
-						</Button>
-						<Button tone="ghost" onClick={() => setConfirmCancel(false)}>
-							Keep
-						</Button>
-					</div>
-				)}
-				{more && (
-					<DangerMenu
+					<MoreMenu
 						key={task.key}
-						status={task.status}
-						hiddenEffects={props.detail.hiddenEffects}
-						{...actions.danger}
+						label="More actions"
+						title="More: release, set status, delete"
+					>
+						{(close) => (
+							<DangerMenu
+								status={task.status}
+								hiddenEffects={props.detail.hiddenEffects}
+								{...closingDanger(actions.danger, close)}
+							/>
+						)}
+					</MoreMenu>
+				</div>
+				{status.pending && (
+					<ConfirmPanel
+						copy={status.pending.copy}
+						onConfirm={status.confirm}
+						onCancel={status.dismiss}
 					/>
 				)}
+				<ErrorLine message={status.error} />
 			</header>
 			{decision ? (
 				<DecisionCard

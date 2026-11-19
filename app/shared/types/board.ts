@@ -39,6 +39,9 @@ export interface NewTask {
 	start: boolean;
 }
 
+// A person's move of `key` to a stage id: the refusal message, or null once the server took it.
+export type MoveTask = (key: string, to: string) => Promise<string | null>;
+
 export interface BoardStore {
 	subscribe(listener: () => void): () => void;
 	getSnapshot(): BoardSnapshot;
@@ -47,8 +50,9 @@ export interface BoardStore {
 	changed(): void;
 	act<Result>(action: () => Promise<Result>): Promise<Result>;
 	report(cause: unknown): void;
-	// Optimistic move to a stage id; if the server refuses it, only that row goes back.
-	move(key: string, to: string): void;
+	// Optimistic move to a stage id; if the server refuses it, only that row goes back and the refusal is
+	// returned (null on success).
+	move: MoveTask;
 	// A new task in `input.tracker` (the board's own when absent; required on "all projects"), in todo
 	// when `start`, else in the backlog.
 	create(input: NewTask): Promise<TaskDetail>;

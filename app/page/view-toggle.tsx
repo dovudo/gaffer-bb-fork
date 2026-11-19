@@ -25,7 +25,7 @@ export const ViewToggle = (props: {
 					title={key ? `${VIEWS[item]} (${key})` : VIEWS[item]}
 					disabled={props.disabled}
 					onClick={() => props.onPick(item)}
-					className={`h-6 rounded px-2 text-xs capitalize ${props.view === item ? "bg-accent" : "text-muted-foreground hover:text-foreground"}`}
+					className={`h-6 rounded px-2 text-xs capitalize focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${props.view === item ? "bg-accent" : "text-muted-foreground hover:text-foreground"}`}
 				>
 					{item}
 				</button>

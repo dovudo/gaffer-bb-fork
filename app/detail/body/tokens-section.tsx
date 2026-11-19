@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { TaskDetail } from "../../../src/board/ui.js";
 import { formatTokens, newLimitIssue } from "../../../src/ui/index.js";
+import { Button, CONTROL, ErrorLine } from "../../shared/index.js";
 import { Section } from "../section/index.js";
 import { useTaskActions } from "../task-actions/index.js";
 
@@ -28,8 +29,12 @@ export const TokensSection = (props: { usage: Usage }) => {
 		}
 
 		setBusy(true);
-		setError(await actions.continueBudget(Number(text.trim())));
-		setBusy(false);
+
+		try {
+			setError(await actions.continueBudget(Number(text.trim())));
+		} finally {
+			setBusy(false);
+		}
 	};
 
 	return (
@@ -56,25 +61,31 @@ export const TokensSection = (props: { usage: Usage }) => {
 				))}
 			</ul>
 			{usage.stoppedByBudget && (
-				<div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-					<input
-						className="w-32 rounded border border-border bg-transparent px-2 py-1 font-mono"
-						inputMode="numeric"
-						placeholder="New limit"
-						aria-label="New token limit"
-						value={text}
-						onChange={(event) => setText(event.target.value)}
-					/>
-					<button
-						type="button"
-						className="rounded border border-border px-2 py-1 disabled:opacity-50"
-						disabled={busy}
-						onClick={() => void send()}
-					>
-						Continue with new limit
-					</button>
-					{error && <span className="text-destructive">{error}</span>}
-				</div>
+				<form
+					className="mt-3 space-y-1"
+					onSubmit={(event) => {
+						event.preventDefault();
+
+						if (!busy) {
+							void send();
+						}
+					}}
+				>
+					<div className="flex flex-wrap items-center gap-2 text-xs">
+						<input
+							className={`w-32 font-mono ${CONTROL}`}
+							inputMode="numeric"
+							placeholder="New limit"
+							aria-label="New token limit"
+							value={text}
+							onChange={(event) => setText(event.target.value)}
+						/>
+						<Button type="submit" tone="primary" loading={busy}>
+							Continue with new limit
+						</Button>
+					</div>
+					<ErrorLine message={error} />
+				</form>
 			)}
 		</Section>
 	);

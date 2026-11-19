@@ -1,12 +1,14 @@
 import { ButtonId, type LayoutAction } from "../../../src/board/ui.js";
 import { FaceTone, shows } from "../../../src/ui/index.js";
+import { ErrorLine } from "../../shared/index.js";
 import { FacedButton } from "../faced-button/index.js";
 import { ChangeForm } from "./change-form.js";
 import { useReview } from "./use-review.js";
 
 /**
- * Rebuild with context, and Request changes' error, show under the buttons. Approve, Request changes and
- * Rebuild are FacedButtons (ADR 0024); the change form closes once Request changes is hidden.
+ * Approve is the area's one primary button; Request changes and Rebuild are outline buttons. Approve and
+ * Rebuild ask in a popover first (CONFIRM_BUTTONS). Errors show under the buttons. All three are
+ * FacedButtons (ADR 0024); the change form closes once Request changes is hidden.
  */
 export const ReviewActions = (props: {
 	actions: readonly LayoutAction[];
@@ -17,11 +19,11 @@ export const ReviewActions = (props: {
 
 	return (
 		<div className="space-y-2">
-			<div className="flex gap-2">
+			<div className="flex flex-wrap gap-2">
 				<FacedButton
 					{...props}
 					buttonId={ButtonId.Approve}
-					literal={{ label: "Approve", tone: FaceTone.Success }}
+					literal={{ label: "Approve and merge", tone: FaceTone.Primary }}
 					loading={busy === "approve"}
 					disabled={busy !== null}
 					onClick={() => void review.approve()}
@@ -29,7 +31,7 @@ export const ReviewActions = (props: {
 				<FacedButton
 					{...props}
 					buttonId={ButtonId.RequestChanges}
-					literal={{ label: "Request changes", tone: FaceTone.Warning }}
+					literal={{ label: "Request changes", tone: FaceTone.Default }}
 					aria-pressed={asking}
 					disabled={busy !== null}
 					onClick={() => review.setAsking(!asking)}
@@ -44,9 +46,7 @@ export const ReviewActions = (props: {
 					onClick={review.rebuild}
 				/>
 			</div>
-			{review.error && (
-				<p className="text-xs text-destructive">{review.error}</p>
-			)}
+			<ErrorLine message={review.error} />
 			{asking && shows(props.hiddenEffects, ButtonId.RequestChanges) && (
 				<ChangeForm
 					busy={busy !== null}

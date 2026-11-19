@@ -1,3 +1,5 @@
+export { actionRow, ROW_BUTTONS } from "./action-row.js";
+export * from "./action-toast.js";
 export { activityRows } from "./activity-rows.js";
 export { isInlineImageRef } from "./attachment-ref.js";
 export { isImageAttachment } from "./attachments.js";
@@ -12,6 +14,7 @@ export { buttonFace, SPEC_BUTTON_TONE } from "./button-face.js";
 export * from "./card-question.js";
 export * from "./collapsed.js";
 export * from "./confirm.js";
+export * from "./confirm-copy.js";
 export {
 	type BriefNeeds,
 	type CreateInOption,
@@ -20,6 +23,7 @@ export {
 } from "./create-in.js";
 export * from "./cycle.js";
 export * from "./cycle-stop.js";
+export * from "./danger-copy.js";
 export { decisionBrief } from "./decision-brief.js";
 export { clipLine } from "./decision-happened.js";
 export * from "./decision-shown.js";
@@ -65,9 +69,12 @@ export * from "./long-text.js";
 export { parseMarkdown } from "./markdown.js";
 export { parseInline } from "./markdown-inline.js";
 export * from "./methods.js";
+export { moveConfirm, moveUndo } from "./move-feedback.js";
 export * from "./needs-you.js";
 export * from "./needs-you-ask.js";
 export * from "./now-line.js";
+export { isOwnEcho, OWN_ECHO_MS } from "./own-echo.js";
+export { plainError } from "./plain-error.js";
 export { prChipText, prStateText, stageCaption } from "./pr-text.js";
 export { PRIORITIES } from "./priorities.js";
 export * from "./project-chips.js";

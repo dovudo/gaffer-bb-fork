@@ -51,7 +51,8 @@ const ArchivedRow = (props: {
 						<ConfirmButton
 							confirm
 							tone="danger"
-							label="Delete"
+							label="Delete project"
+							consequence="The project and its tasks are removed from Gaffer for good. Its bb project and repository are not touched."
 							disabled={busy}
 							title="Delete this project; its bb project is not touched"
 							onClick={() =>
