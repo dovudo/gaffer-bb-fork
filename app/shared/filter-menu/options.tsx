@@ -24,7 +24,7 @@ export const OptionList = (props: {
 					aria-pressed={option.value === props.value}
 					title={option.hint}
 					onClick={() => props.onPick(option.value)}
-					className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left hover:bg-accent ${option.value === props.value ? "bg-accent" : ""}`}
+					className={`flex w-full items-center gap-2 rounded px-2 py-1 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${option.value === props.value ? "bg-accent" : ""}`}
 				>
 					{option.icon}
 					{option.label}

@@ -1,10 +1,10 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 
 // Classes of the toolbar's small text fields.
 export const CONTROL =
 	"h-7 rounded border border-border bg-transparent px-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-type ButtonTone =
+export type ButtonTone =
 	| "default"
 	| "primary"
 	| "success"
@@ -27,7 +27,8 @@ const BUTTON_TONE: Record<ButtonTone, string> = {
 		"border-transparent bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent/70",
 };
 
-// Linear-style button: tones, hover/active/disabled states, and a spinner while `loading`.
+// Linear-style button: tones, hover/active/disabled states, and a spinner while `loading` (disabled then, so
+// it never sends twice). `ref` reaches the button (React 19 passes it as a prop).
 export const Button = ({
 	tone = "default",
 	loading = false,
@@ -38,6 +39,7 @@ export const Button = ({
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
 	tone?: ButtonTone;
 	loading?: boolean;
+	ref?: Ref<HTMLButtonElement>;
 }) => (
 	<button
 		type="button"

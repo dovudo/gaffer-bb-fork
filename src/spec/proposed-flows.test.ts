@@ -20,6 +20,8 @@ describe("flows-proposed", () => {
 		"claude-sol.v7.flow.json",
 		"ops.v4.flow.json",
 		"claude-sol.v8.flow.json",
+		"ops.v5.flow.json",
+		"claude-sol.v9.flow.json",
 	])(
 		"%s parses and lists ask in the build stage and answer in needs_human",
 		(name) => {

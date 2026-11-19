@@ -1,7 +1,7 @@
 // The Revert section of a done task: a confirm step names the range first.
 import { ButtonId, type TaskDetail } from "../../../src/board/ui.js";
 import { FaceTone, shows } from "../../../src/ui/index.js";
-import { Button } from "../../shared/index.js";
+import { Button, ErrorLine } from "../../shared/index.js";
 import { FacedButton } from "../faced-button/index.js";
 import { RevertConfirm } from "./confirm.js";
 import { RevertStatus } from "./status.js";
@@ -15,9 +15,7 @@ export const RevertActions = (props: {
 	const { confirming, setConfirming, busy, error, run } = useRevert();
 	const { state, range } = props.revert;
 
-	const errorLine = error && (
-		<p className="text-xs text-destructive">{error}</p>
-	);
+	const errorLine = <ErrorLine message={error} />;
 
 	if (state === "parked") {
 		return (
@@ -46,7 +44,7 @@ export const RevertActions = (props: {
 			<FacedButton
 				{...props.facts}
 				buttonId={ButtonId.Revert}
-				literal={{ label: "Revert", tone: FaceTone.Warning }}
+				literal={{ label: "Revert merge", tone: FaceTone.Default }}
 				onClick={() => setConfirming(true)}
 			/>
 		);

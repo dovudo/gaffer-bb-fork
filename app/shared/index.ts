@@ -2,8 +2,14 @@ export * from "./approvals.js";
 export { createBoardStore } from "./board-store/index.js";
 export * from "./button.js";
 export * from "./chips/index.js";
-export { ConfirmButton } from "./confirm-button.js";
+export {
+	ConfirmBody,
+	ConfirmButton,
+	ConfirmPanel,
+	ConfirmPopover,
+} from "./confirm/index.js";
 export { ErrorBoundary } from "./error-boundary.js";
+export { ErrorLine } from "./error-line.js";
 export * from "./fetch-loop.js";
 export {
 	FilterChip,
@@ -21,7 +27,15 @@ export {
 } from "./layout-context.js";
 export * from "./links.js";
 export { MarkdownBody, TaskPrefixesContext } from "./markdown/index.js";
+export { MoreMenu } from "./more-menu/index.js";
+export { moveWithToast } from "./move-with-toast.js";
 export * from "./nav-links/index.js";
+export {
+	notifyDone,
+	notifyFailed,
+	ownActionAt,
+	type Undo,
+} from "./notify/index.js";
 export {
 	readPersisted,
 	usePersistentState,
@@ -51,6 +65,7 @@ export type {
 	BoardStore,
 	GafferNav,
 	LayoutQuery,
+	MoveTask,
 	NewTask,
 	Rpc,
 	SelectionProps,

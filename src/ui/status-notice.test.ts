@@ -6,6 +6,7 @@ const base = { key: "T-1", title: "Fix it" };
 describe("statusNotice", () => {
 	it("announces an agent's reply", () => {
 		expect(statusNotice({ ...base, status: "reply" })).toEqual({
+			key: "T-1",
 			tone: "info",
 			text: "T-1 · Fix it — agent replied",
 			chime: "reply",
@@ -22,6 +23,7 @@ describe("statusNotice", () => {
 	it("announces a stage that waits on a person by its flow, whatever its name", () => {
 		expect(statusNotice({ ...base, status: "check", attention: true })).toEqual(
 			{
+				key: "T-1",
 				tone: "info",
 				text: "T-1 · Fix it — waits for you (check)",
 				chime: "attention",

@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { Button, SEND_BOX, SEND_ROW, sendOnEnter } from "../../shared/index.js";
+import {
+	Button,
+	ErrorLine,
+	SEND_BOX,
+	SEND_ROW,
+	sendOnEnter,
+} from "../../shared/index.js";
 import { useTaskActions } from "../task-actions/index.js";
 
 /** A plain comment as the person; it does not change the task's status. */
@@ -56,10 +62,10 @@ export const CommentForm = () => {
 					loading={busy}
 					disabled={busy || text.trim() === ""}
 				>
-					Send
+					Send comment
 				</Button>
 			</div>
-			{error && <p className="text-xs text-destructive">{error}</p>}
+			<ErrorLine message={error} />
 		</form>
 	);
 };

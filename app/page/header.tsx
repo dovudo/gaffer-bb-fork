@@ -1,4 +1,4 @@
-import { boardControlsShown } from "../../src/ui/index.js";
+import { boardControlsShown, plainError } from "../../src/ui/index.js";
 import { FilterMenu, useProjects } from "../shared/index.js";
 import { BoardControls } from "./board-controls.js";
 import { projectOption } from "./project-option.js";
@@ -25,7 +25,9 @@ export const Header = (props: HeaderProps) => {
 			{boardControlsShown(props.screen.screen) && <BoardControls {...props} />}
 			<div className="ml-auto flex items-center gap-2">
 				{props.error && (
-					<span className="text-xs text-destructive">{props.error}</span>
+					<span role="alert" className="text-xs text-destructive">
+						{plainError(props.error)}
+					</span>
 				)}
 				<ScreenButtons tracker={props.tracker} screen={props.screen} />
 			</div>

@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { versionedClis } from "../../test/fakes/versioned-cli.js";
 
-// The English copies of the pinned flows (claude-sol v6, ops v2): only labels and titles may differ, every id,
-// stage, effect, action and parameter stays identical, so a running task and its history are not affected.
+// The English copies of the pinned flows (claude-sol v6, ops v2), and the copies whose labels name a verb and
+// its object (claude-sol v9, ops v5): only labels and titles may differ, every id, stage, effect, action and
+// parameter stays identical, so a running task and its history are not affected.
 const validate = ["flow", "validate", "flow.json"];
 const ctx = { cwd: "/work" };
 const fresh = versionedClis();
@@ -33,6 +34,8 @@ const withoutWording = (value: unknown): unknown => {
 describe.each([
 	["claude-sol.v6.flow.json", "claude-sol.v7.flow.json"],
 	["ops.v2.flow.json", "ops.v3.flow.json"],
+	["claude-sol.v8.flow.json", "claude-sol.v9.flow.json"],
+	["ops.v4.flow.json", "ops.v5.flow.json"],
 ])("flows-proposed/%s -> %s", (pinned, english) => {
 	it("is accepted by flow validate", async () => {
 		const cli = fresh({ "/work/flow.json": text(english) });

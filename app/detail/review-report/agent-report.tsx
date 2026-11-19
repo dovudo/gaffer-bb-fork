@@ -47,7 +47,7 @@ export const AgentReport = (props: { report: ReviewRecord["report"] }) => {
 			{long && (
 				<button
 					type="button"
-					className="mt-1 text-[11px] text-muted-foreground hover:text-foreground"
+					className="mt-1 rounded text-[11px] text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 					onClick={() => setOpen(!open)}
 				>
 					{open ? "hide full report" : "show full report"}

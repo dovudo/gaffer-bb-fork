@@ -19,7 +19,7 @@ export const Fold = (props: { text: string }) => {
 		<div>
 			<button
 				type="button"
-				className="text-[11px] text-muted-foreground hover:text-foreground"
+				className="rounded text-[11px] text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				onClick={() => setOpen(!open)}
 			>
 				{open ? "hide details" : "show details"}

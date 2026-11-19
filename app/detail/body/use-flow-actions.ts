@@ -12,14 +12,14 @@ export const useFlowActions = () => {
 	const [comment, setComment] = useState("");
 	const [error, setError] = useState<string | null>(null);
 
-	const run = async (effect: string, text?: string) => {
+	const run = async (effect: string, text?: string, label?: string) => {
 		setBusy(effect);
 		setError(null);
 
 		try {
 			const next = flowSettled(
 				{ asking, comment },
-				await actions.runAction(effect, text),
+				await actions.runAction(effect, text, label),
 			);
 
 			setAsking(next.asking);
@@ -35,8 +35,8 @@ export const useFlowActions = () => {
 
 		setAsking(next.asking);
 
-		if (next.run) {
-			void run(action.effect);
+		if (next.run && busy === null) {
+			void run(action.effect, undefined, action.label);
 		}
 	};
 

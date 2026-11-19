@@ -20,7 +20,7 @@ export const ModeButtons = (props: {
 					disabled={busy}
 					onClick={() => onPick("release")}
 				>
-					Release
+					Release task
 				</Button>
 			)}
 			<Button
@@ -36,7 +36,7 @@ export const ModeButtons = (props: {
 				disabled={busy}
 				onClick={() => onPick("delete")}
 			>
-				Delete
+				Delete task
 			</Button>
 		</div>
 	);

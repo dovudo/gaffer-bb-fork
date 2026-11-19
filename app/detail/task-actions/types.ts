@@ -51,7 +51,14 @@ export interface TaskActions {
 	update: Edit<TaskChange>;
 	stop(to: StopTarget): Promise<string | null>;
 	investigate(): Promise<string | null>;
-	/** A spec-only action through the `runAction` RPC; `comment` is a NeedsComment action's change request (ADR 0025). */
-	runAction(effect: string, comment?: string): Promise<string | null>;
+	/**
+	 * A spec-only action through the `runAction` RPC; `comment` is a NeedsComment action's change request (ADR 0025),
+	 * `label` the shown name its success toast uses for an action actionToast does not know.
+	 */
+	runAction(
+		effect: string,
+		comment?: string,
+		label?: string,
+	): Promise<string | null>;
 	danger: DangerHandlers;
 }

@@ -4,10 +4,11 @@ import type { Rpc } from "../../shared/index.js";
 import { buildDanger } from "./build-danger.js";
 import { buildWrites } from "./build-writes.js";
 import type { TaskActionHelpers, TaskActions, WriteOptions } from "./types.js";
+import { withToasts } from "./with-toasts.js";
 
 const INLINE: WriteOptions = { inline: true };
 
-/** Binds each action to `key`, the task shown, not to a selection still loading. */
+/** Binds each action to `key`, the task shown, not to a selection still loading; each success toasts once. */
 export const buildTaskActions = (
 	rpc: Rpc,
 	key: string,
@@ -15,7 +16,7 @@ export const buildTaskActions = (
 ): TaskActions => {
 	const { mutate, write } = helpers;
 
-	return {
+	return withToasts(key, {
 		...buildWrites(rpc, helpers),
 		approve: () => helpers.approve(key),
 		requestChanges: (comment) =>
@@ -55,5 +56,5 @@ export const buildTaskActions = (
 				INLINE,
 			),
 		danger: buildDanger(rpc, helpers),
-	};
+	});
 };

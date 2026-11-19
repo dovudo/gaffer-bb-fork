@@ -291,7 +291,8 @@ export const BriefEditor = (props: {
 					</Button>
 					<ConfirmButton
 						confirm
-						label="Discard"
+						label="Discard brief"
+						consequence="The interview and its draft brief are thrown away. This cannot be undone."
 						tone="ghost"
 						className="ml-auto"
 						disabled={!idle}

@@ -1,4 +1,9 @@
-export { type DangerHandlers, DangerMenu } from "./danger-menu/index.js";
+export {
+	closingDanger,
+	type DangerHandlers,
+	DangerMenu,
+	toastingDanger,
+} from "./danger-menu/index.js";
 export {
 	StopActions,
 	type StopTarget,

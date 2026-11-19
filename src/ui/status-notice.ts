@@ -1,6 +1,7 @@
 // What the page shows and plays for one "gaffer-task-status" message: the toast's tone and text and the
-// chime. Null for a status that is not worth a notice (a machine stage).
+// chime, and the task `key`. Null for a status that is not worth a notice (a machine stage).
 export type StatusNotice = {
+	key: string;
 	tone: "warning" | "info" | "success";
 	text: string;
 	chime: "attention" | "reply" | "done";
@@ -20,15 +21,21 @@ export const statusNotice = (payload: unknown): StatusNotice | null => {
 	const name = `${key} · ${title}`;
 
 	if (status === "reply") {
-		return { tone: "info", text: `${name} — agent replied`, chime: "reply" };
+		return {
+			key,
+			tone: "info",
+			text: `${name} — agent replied`,
+			chime: "reply",
+		};
 	}
 
 	if (status === "done") {
-		return { tone: "success", text: `${name} — done`, chime: "done" };
+		return { key, tone: "success", text: `${name} — done`, chime: "done" };
 	}
 
 	if (status === "needs_human") {
 		return {
+			key,
 			tone: "warning",
 			text: `${name} — needs your decision`,
 			chime: "attention",
@@ -37,6 +44,7 @@ export const statusNotice = (payload: unknown): StatusNotice | null => {
 
 	if (status === "review" || field(payload, "attention") === true) {
 		return {
+			key,
 			tone: "info",
 			text: `${name} — waits for you (${String(status).replaceAll("_", " ")})`,
 			chime: "attention",

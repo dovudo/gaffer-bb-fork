@@ -183,6 +183,7 @@ export const ImportPanel = (props: {
 					loading={busy === "analyse" || working}
 					disabled={!scan || scan.candidates.length === 0}
 					title="Starts two analyst threads: cheap triage and strong analysis"
+					consequence="Two analyst threads start: a cheap triage and a strong analysis. They use model tokens; the last analysis is replaced."
 					onClick={() =>
 						guard("analyse", async () => {
 							setRows([]);
@@ -325,6 +326,7 @@ export const ImportPanel = (props: {
 						confirm
 						tone="primary"
 						label={startLabel(created.length)}
+						consequence="The created tasks start now: agents take them in turn and use model tokens."
 						loading={busy === "start"}
 						onClick={() =>
 							guard("start", async () => {

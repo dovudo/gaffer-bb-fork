@@ -4,6 +4,7 @@ export type {
 	BoardSnapshot,
 	BoardStore,
 	LayoutQuery,
+	MoveTask,
 	NewTask,
 	Rpc,
 } from "./board.js";

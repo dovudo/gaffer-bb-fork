@@ -1,7 +1,7 @@
 import { useRealtime } from "@get-bb/plugin-sdk/app";
 import { toast } from "sonner";
-import { statusNotice } from "../../src/ui/index.js";
-import { readPersisted } from "../shared/index.js";
+import { isOwnEcho, statusNotice } from "../../src/ui/index.js";
+import { ownActionAt, readPersisted } from "../shared/index.js";
 import { playChime } from "./chime.js";
 
 // Same string the engine publishes; a value import would pull the backend into the app bundle.
@@ -13,12 +13,17 @@ const isBoolean = (value: unknown): value is boolean =>
 	typeof value === "boolean";
 
 // Invisible: a toast and a quiet chime when a task starts to wait on the person, when an agent answers
-// their comment, and when a task is done.
+// their comment, and when a task is done. A notice that only echoes the person's own action of the last
+// seconds stays quiet: that action already showed its toast.
 export const StatusToasts = () => {
 	useRealtime(TASK_STATUS_CHANNEL, (payload) => {
 		const notice = statusNotice(payload);
 
-		if (!notice) {
+		if (
+			!notice ||
+			(notice.chime !== "reply" &&
+				isOwnEcho(ownActionAt(notice.key), Date.now()))
+		) {
 			return;
 		}
 
