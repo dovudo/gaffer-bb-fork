@@ -74,3 +74,14 @@ describe("hermes links", () => {
 		expect(store.listHermes()).toEqual([]);
 	});
 });
+
+describe("the last Hermes review mirrored", () => {
+	it("is none at first, then the one set last", () => {
+		const { store } = setup();
+
+		expect(store.hermesMirroredAt()).toBeNull();
+		store.setHermesMirroredAt(980_000);
+		store.setHermesMirroredAt(990_000);
+		expect(store.hermesMirroredAt()).toBe(990_000);
+	});
+});

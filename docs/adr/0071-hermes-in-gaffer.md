@@ -49,6 +49,12 @@ The owner wants one Needs you column with one decision card for both, Hermes sta
   closed → `done`, `dismissed` → `canceled`, snoozed → `backlog`, Hermes at work → `hermes_working`, replied →
   `checking`, none / asks / failed → `needs_human`. A card the review no longer lists is marked `missing`, not
   moved. A review read at or before the owner's last action from Gaffer (`acted_at`) is not applied to that task.
+  Once the Hermes project exists (and is not archived) the sync reads even with no task mirrored, and a finished
+  review newer than the last one mirrored (`hermes_mirror`, migration id 28, also set by the triage) gets a task
+  for each card in `waiting_for_me` whose session has none, through the triage's own `mirrorItems`
+  (`src/hermes/fresh.ts`); a session never gets a second task. A task closed in Gaffer (`done` or `canceled`)
+  is not moved back while Hermes lists its card as open with the same follow-up (state, sent, finished) as the
+  card Gaffer kept; a new follow-up reopens it (`src/hermes/hold.ts`).
 - **Card.** RPC `hermesGet` returns the card with the task's stage; the task panel shows it in place of the
   decision card (and no stage buttons), built from the briefer's parts (`BriefedHead`, `BriefedOptions`,
   `BriefedFolds`): Цель ← goal, Сейчас ← first sentence of the recommendation + what is left (240 characters),
@@ -81,7 +87,7 @@ The owner wants one Needs you column with one decision card for both, Hermes sta
 
 ## Consequences
 
-- One new migration (id 27, appended last); a branch that adds another must renumber.
+- Two new migrations (ids 27 and 28, appended last); a branch that adds another must renumber.
 - The plugin server must find `bb`: `$BB_CLI` or `bb` on its PATH (not verified on a live server yet).
 - The "Hermes" project has no bb project, so its health reads `bb_missing` in the Projects panel.
 - A changed `HERMES_FLOW` is not applied to an existing Hermes project (only a project without the hermes flow

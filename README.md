@@ -60,7 +60,7 @@ Then open Gaffer in bb, press **New task**, answer the interview, approve, and d
 - **Projects.** The Projects panel shows each project's bb link and machine with a health badge (ok, bb project missing, no folder on that machine), and lets you rename, relink, archive, restore and delete (only archived and empty), and create projects.
 - **Machines.** A project can run on another bb machine (`settings set --machine`): worktrees, checks and agents run there. The command refuses a machine the linked bb project has no folder on (`--force` overrides).
 - **Runbook.** `settings set --runbook-file RUNBOOK.md` stores how to run and verify the project; the interviewer, builders and the evaluator all read it.
-- **Найти незаконченное** (find unfinished). Scans your bb threads that ended without finishing, has a cheap model sort them and a strong one propose tasks in Needs you. It also runs the Hermes review and mirrors every Hermes card waiting for you or with Hermes at work into the "Hermes" project (ADR 0071); answer them from the same decision card, and they follow Hermes every minute.
+- **Найти незаконченное** (find unfinished). Scans your bb threads that ended without finishing, has a cheap model sort them and a strong one propose tasks in Needs you. It also runs the Hermes review and mirrors every Hermes card waiting for you or with Hermes at work into the "Hermes" project (ADR 0071); answer them from the same decision card, and they follow Hermes every minute. After the first run, new cards waiting for you in Hermes' own review appear in the Hermes project by themselves.
 
 ## Methods built into the loop
 

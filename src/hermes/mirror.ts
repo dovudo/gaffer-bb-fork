@@ -1,6 +1,6 @@
 import type { Project } from "../store/index.js";
 import type { HermesDeps } from "./deps.js";
-import { remember, titleOf } from "./item.js";
+import { titleOf } from "./item.js";
 import { HERMES_LABEL, hermesProject } from "./project.js";
 import { mirrored } from "./stage.js";
 import type { HermesItem } from "./types.js";
@@ -13,12 +13,11 @@ const descriptionOf = (item: HermesItem) =>
 		.filter((line) => line !== "")
 		.join("\n\n");
 
-// One Gaffer task per Hermes session (ADR 0071): a card seen before updates its task, a new one gets a task in
+// One Gaffer task per Hermes session (ADR 0071): a card seen before keeps its task, a new one gets a task in
 // the Hermes project, labelled `hermes`. Only cards waiting for the owner or with Hermes at work are mirrored.
 export const mirrorItems = async (
 	deps: HermesDeps,
 	items: readonly HermesItem[],
-	readAt: number,
 ) => {
 	let project: Project | null = null;
 	let created = 0;
@@ -26,8 +25,8 @@ export const mirrorItems = async (
 	for (const item of items.filter(mirrored)) {
 		const link = deps.store.hermesBySession(item.sessionId);
 
+		// A card seen before is updated by applyReview, which compares it with the kept one first.
 		if (link) {
-			remember(deps, link, item, readAt);
 			continue;
 		}
 

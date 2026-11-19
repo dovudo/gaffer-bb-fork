@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CLOSED_HERE } from "../../src/hermes/act.js";
 import {
+	Bucket,
 	FollowUpState,
 	HERMES_LABEL,
 	HermesAct,
@@ -15,6 +17,10 @@ import {
 	WAITING,
 	WORKING,
 } from "./hermes-world.js";
+
+const FRESH = "20261119_073000_f7a8b9";
+const BUSY = "20261119_074500_c1d2e3";
+const LATE = "20261119_080000_e4f5a6";
 
 // Hermes inside Gaffer (ADR 0071) over the whole engine: the triage button mirrors the review, the owner answers
 // from the card, the sync follows Hermes. The Hermes plugin is its CLI, faked from a recorded review.
@@ -211,6 +217,80 @@ describe("Hermes as a triage source", () => {
 		// The card's own actions still move it.
 		expect((await h.act(WAITING, HermesAct.Dismiss)).ok).toBe(true);
 		expect(h.stageOf(WAITING)).toBe(HermesStage.Dismissed);
+	});
+
+	it("adds the new waiting cards of Hermes' own review without a click, once per review", async () => {
+		const h = start();
+
+		// Before the first mirror the sync does not even read Hermes.
+		await h.minute();
+		expect(h.hermes.calls("review")).toEqual([]);
+		expect(h.w.store.getProjectByPrefix("HRM")).toBeUndefined();
+
+		await h.triage();
+		const card = h.hermes.item(WAITING);
+
+		if (!card) {
+			throw new Error("fixture has no waiting card");
+		}
+
+		// The daily review finishes with a new card waiting for the owner, and one Hermes works on.
+		h.w.world.now += 3 * 60 * 60_000;
+		h.hermes.reviewed(
+			{ ...card, sessionId: FRESH, title: "Продлить домен outreach.io" },
+			{ ...card, sessionId: BUSY, bucket: Bucket.HermesWorking },
+		);
+		await h.minute();
+
+		expect(h.stageOf(FRESH)).toBe(HermesStage.Owner);
+		expect(h.w.taskOf(h.keyOf(FRESH)).title).toBe("Продлить домен outreach.io");
+		expect(h.w.store.listTaskLabels(h.w.taskOf(h.keyOf(FRESH)).id)).toEqual([
+			HERMES_LABEL,
+		]);
+		expect(() => h.keyOf(BUSY)).toThrow();
+		expect(h.hermesTasks()).toHaveLength(3);
+
+		// A card that shows up in a review already mirrored waits for the next finished one.
+		h.hermes.state.review.items.push({ ...card, sessionId: LATE });
+		await h.minute();
+		expect(() => h.keyOf(LATE)).toThrow();
+
+		h.w.world.now += 24 * 60 * 60_000;
+		h.hermes.reviewed();
+		await h.minute();
+		expect(h.stageOf(LATE)).toBe(HermesStage.Owner);
+		expect(h.hermesTasks()).toHaveLength(4);
+	});
+
+	it("keeps a task closed in Gaffer closed until Hermes reports a new follow-up", async () => {
+		const h = start();
+
+		await h.triage();
+		const card = h.hermes.item(WAITING);
+
+		if (!card) {
+			throw new Error("fixture has no waiting card");
+		}
+
+		// The review dropped the card; «Не нужно» closes the task in Gaffer only.
+		h.hermes.state.review.items = h.hermes.state.review.items.filter(
+			(item) => item !== card,
+		);
+		await h.minute();
+		expect((await h.act(WAITING, HermesAct.Dismiss)).message).toBe(CLOSED_HERE);
+		expect(h.stageOf(WAITING)).toBe(HermesStage.Dismissed);
+
+		// A newer review lists it again, waiting as before: the task stays closed, and no second task appears.
+		h.w.world.now += 24 * 60 * 60_000;
+		h.hermes.reviewed(card);
+		await h.minute();
+		expect(h.stageOf(WAITING)).toBe(HermesStage.Dismissed);
+		expect(h.hermesTasks()).toHaveLength(2);
+
+		// Hermes asks something new in the session: the card is the owner's again.
+		h.hermes.asks(WAITING, "Бэкапы снова падают — что делать?");
+		await h.minute();
+		expect(h.stageOf(WAITING)).toBe(HermesStage.Owner);
 	});
 
 	it("waits for a review that already runs instead of starting one", async () => {
