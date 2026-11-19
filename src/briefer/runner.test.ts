@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BriefState } from "../store/index.js";
+import { BriefState, QuestionSource } from "../store/index.js";
 import { openStore } from "../store/test-db.js";
 import { fakeThreads } from "../threads/index.js";
 import { TPOPS8_FACTS } from "./fixtures-tpops8.js";
@@ -48,12 +48,15 @@ const setup = (
 		now: () => clock.now,
 		warn: (message) => warnings.push(message),
 	});
+	// Each counter is another stop unless a test says the stage and reason stay.
 	const seen = (index: number, extra: Partial<Seen> = {}): Seen => ({
 		taskId: tasks[index]?.id ?? "",
 		counter: 5,
 		attention: true,
 		quiet: false,
 		busy: false,
+		stage: "check",
+		reason: `stop ${extra.counter ?? 5}`,
 		...extra,
 	});
 	const pass = async (...items: Seen[]) => {
@@ -206,5 +209,59 @@ describe("the briefer (ADR 0069)", () => {
 
 		expect(world.store.getBrief(taskId)?.state).toBe(BriefState.Failed);
 		expect(world.fake.spawned).toEqual([]);
+	});
+
+	it("carries a ready brief over a flow migration that keeps the stop", async () => {
+		const world = setup();
+		const taskId = world.tasks[0]?.id ?? "";
+		const parked = { stage: "needs_human", reason: "verify failed" };
+
+		await world.pass(world.seen(0, parked));
+		world.store.finishBrief("thread-1", '{"question":"Что дальше?"}', null);
+
+		// `flow migrate` re-pins the task: a new counter, the same stage, reason and questions.
+		await world.pass(world.seen(0, { ...parked, counter: 6 }));
+
+		expect(world.fake.spawned).toHaveLength(1);
+		expect(world.store.getBrief(taskId)).toMatchObject({
+			state: BriefState.Ready,
+			counter: 6,
+			body: '{"question":"Что дальше?"}',
+		});
+	});
+
+	it("writes a new brief when the stage, the reason or the open questions change", async () => {
+		const world = setup();
+		const taskId = world.tasks[0]?.id ?? "";
+		const parked = { stage: "needs_human", reason: "verify failed" };
+		const ready = (threadId: string) =>
+			world.store.finishBrief(threadId, "{}", null);
+
+		await world.pass(world.seen(0, parked));
+		ready("thread-1");
+		await world.pass(world.seen(0, { ...parked, counter: 6, reason: "x" }));
+		expect(world.fake.spawned).toHaveLength(2);
+
+		ready("thread-2");
+		await world.pass(
+			world.seen(0, { ...parked, reason: "x", counter: 7, stage: "check" }),
+		);
+		expect(world.fake.spawned).toHaveLength(3);
+
+		ready("thread-3");
+		world.store.addOwnerQuestion({
+			taskId,
+			question: "Какой сервер?",
+			blocking: true,
+			source: QuestionSource.Builder,
+		});
+		await world.pass(
+			world.seen(0, { ...parked, reason: "x", counter: 8, stage: "check" }),
+		);
+		expect(world.fake.spawned).toHaveLength(4);
+		expect(world.store.getBrief(taskId)).toMatchObject({
+			state: BriefState.Running,
+			counter: 8,
+		});
 	});
 });

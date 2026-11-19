@@ -10,7 +10,19 @@ export type Seen = {
 	quiet: boolean;
 	// An effect runs: the stage is not settled yet.
 	busy: boolean;
+	// The stage the task is in and why the engine stopped it (core data `reason`), for stopKey.
+	stage: string;
+	reason: string | null;
 };
+
+// What makes a stop: the stage, the stop reason and the open owner questions. A flow migration bumps the
+// counter of a task that did not move; its key is the same, so its ready brief stays valid.
+export const stopKey = (seen: Seen, openQuestions: readonly number[]) =>
+	JSON.stringify([
+		seen.stage,
+		seen.reason,
+		[...openQuestions].sort((a, b) => a - b),
+	]);
 
 // One brief per stop of a task under Needs you, unless Gaffer heals the stop by itself.
 export const wantsBrief = (seen: Seen) =>

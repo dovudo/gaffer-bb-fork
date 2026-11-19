@@ -72,4 +72,24 @@ describe("owner briefs (ADR 0069)", () => {
 		store.finishBrief("thr-2", "{}", null);
 		expect(store.failBrief(taskId, 4, "late")).toBe(false);
 	});
+
+	it("carries only a ready brief of the same stop to a new counter", () => {
+		const { store, taskId } = setup();
+
+		store.queueBrief(taskId, 3, "stop-a");
+		store.startBrief(taskId, 3, 10);
+		store.setBriefThread(taskId, 3, "thr-1", "m");
+		expect(store.carryBrief(taskId, 3, 4, "stop-a")).toBe(false);
+
+		store.finishBrief("thr-1", "{}", null);
+		expect(store.carryBrief(taskId, 3, 4, "stop-b")).toBe(false);
+		expect(store.carryBrief(taskId, 2, 4, "stop-a")).toBe(false);
+		expect(store.carryBrief(taskId, 3, 4, "stop-a")).toBe(true);
+		expect(store.getBrief(taskId)).toMatchObject({
+			state: BriefState.Ready,
+			counter: 4,
+			stop: "stop-a",
+			body: "{}",
+		});
+	});
 });

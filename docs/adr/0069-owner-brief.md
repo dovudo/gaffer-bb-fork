@@ -23,7 +23,13 @@ refused report sent back to be fixed.
   Gaffer heals the stop by itself (`selfHealing`: outage retries left, a conflict being resolved) and whether an
   effect runs. A settled attention stop that is not self-healing and has no brief at that counter gets one: a
   queued row. One brief per stop (task + counter); "Разобрать заново" (RPC `briefAgain`) queues it again and stops
-  a briefer still writing it. A queued brief the stop no longer wants is given up.
+  a briefer still writing it. A queued brief the stop no longer wants is given up. A new counter is not always a
+  new stop: `flow migrate` re-pins a task that did not move and bumps its counter. The pass also tells the briefer
+  the stage and the stop reason (core data `reason`); with the task's open owner question ids they make the
+  stop's key, stored with the brief (`task_briefs.stop`, migration id 29). A ready brief whose key is the same
+  under a new counter is carried over to it (`carryBrief`), not written again; a different stage, reason or set of
+  open questions is a new stop and gets a new brief. A row older than migration 29 has no key and is written again
+  once.
 - **Runs.** At most 2 briefers run at a time; each has 5 minutes. A thread that goes idle without a brief is
   nudged once, then given up; an error, a deleted thread, a missing machine, an unlinked project or a timeout give
   the brief up too. A failed brief leaves today's card as it is.

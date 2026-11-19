@@ -17,6 +17,8 @@ const briefRow = z.object({
 	rule: z.string().nullable(),
 	error: z.string().nullable(),
 	waitingSince: z.number().nullable(),
+	// The stop the brief was written for (src/briefer/ keys it); null on a row older than migration id 29.
+	stop: z.string().nullable(),
 	updatedAt: z.string(),
 });
 
@@ -24,7 +26,7 @@ export type TaskBrief = z.infer<typeof briefRow>;
 
 const COLUMNS = `task_id AS taskId, counter, state, thread_id AS threadId, model, context,
 	started_at AS startedAt, nudged_at AS nudgedAt, refusals, body, rule, error,
-	waiting_since AS waitingSince, updated_at AS updatedAt`;
+	waiting_since AS waitingSince, stop, updated_at AS updatedAt`;
 
 // The store keeps the rows and moves a brief only from the state it expects; the briefer module owns the
 // JSON in `context` and `body` and decides when to start, stop or give up.

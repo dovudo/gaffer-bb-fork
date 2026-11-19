@@ -14,16 +14,35 @@ export const briefWriteFunctions = (db: Database.Database) => {
 		db.prepare(sql).run(...values).changes > 0;
 
 	// A new stop (or "Разобрать заново") replaces whatever the task had: the last brief per task is kept.
-	const queueBrief = (taskId: string, counter: number) =>
+	// `stop` is the stop's key, or null when it is not known.
+	const queueBrief = (
+		taskId: string,
+		counter: number,
+		stop: string | null = null,
+	) =>
 		run(
-			`INSERT INTO task_briefs (task_id, counter, state, refusals, updated_at) VALUES (?, ?, '${QUEUED}', 0, ?)
+			`INSERT INTO task_briefs (task_id, counter, state, refusals, stop, updated_at)
+			VALUES (?, ?, '${QUEUED}', 0, ?, ?)
 			ON CONFLICT (task_id) DO UPDATE SET counter = excluded.counter, state = excluded.state,
 				thread_id = NULL, model = NULL, context = NULL, started_at = NULL, nudged_at = NULL,
 				refusals = 0, body = NULL, rule = NULL, error = NULL, waiting_since = NULL,
-				updated_at = excluded.updated_at`,
+				stop = excluded.stop, updated_at = excluded.updated_at`,
 			taskId,
 			counter,
+			stop,
 			stamp(),
+		);
+
+	// The counter moved but the stop did not (a flow migration re-pins the task): the ready brief stays valid.
+	const carryBrief = (taskId: string, from: number, to: number, stop: string) =>
+		run(
+			`UPDATE task_briefs SET counter = ?, updated_at = ?
+			WHERE task_id = ? AND counter = ? AND state = '${READY}' AND stop = ?`,
+			to,
+			stamp(),
+			taskId,
+			from,
+			stop,
 		);
 
 	const startBrief = (taskId: string, counter: number, at: number) =>
@@ -115,6 +134,7 @@ export const briefWriteFunctions = (db: Database.Database) => {
 
 	return {
 		queueBrief,
+		carryBrief,
 		startBrief,
 		armBrief,
 		setBriefThread,

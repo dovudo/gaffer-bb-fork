@@ -35,6 +35,8 @@ const setup = async () => {
 		attention: true,
 		quiet: false,
 		busy: false,
+		stage: "check",
+		reason: `stop ${counter}`,
 	});
 	const pass = async (counter = 5) => {
 		briefer.task(seen(counter));
