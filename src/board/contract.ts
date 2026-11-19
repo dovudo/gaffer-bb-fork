@@ -2,6 +2,7 @@ import { defineRpcContract } from "@get-bb/plugin-sdk";
 import { z } from "zod";
 import { setupContract } from "../setup/index.js";
 import { briefContract } from "./contract-brief.js";
+import { hermesContract } from "./contract-hermes.js";
 import { intakeContract } from "./contract-intake.js";
 import { linkContract } from "./contract-link.js";
 import { planContract } from "./contract-plan.js";
@@ -68,6 +69,7 @@ export const rpcContract = defineRpcContract({
 	trackerList: { input: input.emptyInput, output: z.array(stub.trackerRecord) },
 	...setupContract,
 	...triageContract,
+	...hermesContract,
 	...planContract,
 	...taskContractContract,
 	...linkContract,

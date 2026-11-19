@@ -1,0 +1,93 @@
+// A mirrored Hermes card as the decision card shows it (ADR 0071): the briefer's card fed from Hermes' review,
+// no second briefer. Goal ← goal, Сейчас ← the recommendation's first sentence and what is left, the question and
+// options ← the first decision (its default recommended), «Что проверено» ← verified, details ← done and the session.
+import type { HermesCardView } from "../hermes/view.js";
+import type { OwnerBrief } from "./decision-owner.js";
+
+export const MAX_NOW = 240;
+const MAX_LABEL = 60;
+const MAX_OUTCOME = 140;
+
+export const clip = (text: string, max: number) => {
+	const flat = text.replace(/\s+/g, " ").trim();
+
+	return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+};
+
+export const firstSentence = (text: string) =>
+	text.trim().match(/^[\s\S]*?[.!?…](?=\s|$)/)?.[0] ?? text.trim();
+
+const option = (label: string, outcome = "") => ({
+	label: clip(label, MAX_LABEL),
+	outcome: clip(outcome, MAX_OUTCOME),
+	action: "",
+	message: "",
+});
+
+const questionOf = (view: HermesCardView) =>
+	view.decisions[0]?.question ??
+	(view.nextMessage.trim() !== ""
+		? "Отправить Hermes предложенное сообщение?"
+		: "Что ответить Hermes?");
+
+export const hermesOwner = (view: HermesCardView): OwnerBrief => {
+	const main = view.decisions[0];
+
+	return {
+		goal: view.goal.trim() || view.title,
+		now: clip(
+			[firstSentence(view.recommendation), view.remaining.trim()]
+				.filter((part) => part !== "")
+				.join(" "),
+			MAX_NOW,
+		),
+		question: questionOf(view),
+		options: main
+			? main.options.map((label) => option(label))
+			: view.nextMessage.trim() !== ""
+				? [option("Отправить предложенное", view.nextMessage)]
+				: [],
+		recommended: main?.defaultIndex ?? 0,
+		why: "",
+		verified: view.verified ?? "",
+		details: [
+			view.done.trim() === "" ? "" : `Сделано: ${view.done.trim()}`,
+			`Сессия Hermes ${view.sessionId} · ${view.source} · профиль ${view.profile} · ${view.statusLabel}`,
+		]
+			.filter((line) => line !== "")
+			.join("\n"),
+		stale: false,
+		staleReason: "",
+		rule: null,
+	};
+};
+
+// What each decision is set to before the owner picks: its default.
+export const defaultPicks = (view: HermesCardView): Record<string, number> =>
+	Object.fromEntries(
+		view.decisions.map((item) => [item.id, item.defaultIndex]),
+	);
+
+// The card's message with each {{dN}} filled from the picks, as `review-send` would render it.
+export const renderMessage = (
+	view: HermesCardView,
+	picks: Readonly<Record<string, number>>,
+) =>
+	view.nextMessage
+		.replace(/\{\{(d\d+)\}\}/g, (all, id: string) => {
+			const item = view.decisions.find((candidate) => candidate.id === id);
+			const index = picks[id] ?? item?.defaultIndex;
+
+			return item && index !== undefined ? (item.options[index] ?? all) : all;
+		})
+		.trim();
+
+// What «Ответить» sends: the picks as choices when the message is the card's own, the edited text as it is.
+export const choiceAnswer = (
+	view: HermesCardView,
+	picks: Readonly<Record<string, number>>,
+	message: string,
+) =>
+	message.trim() === renderMessage(view, picks)
+		? { choices: { ...picks }, text: null }
+		: { choices: {}, text: message.trim() };

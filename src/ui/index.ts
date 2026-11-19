@@ -47,6 +47,13 @@ export { flowPick, flowSettled } from "./flow-form.js";
 export * from "./flow-text.js";
 export * from "./goal-fold.js";
 export * from "./goal-tasks.js";
+export {
+	choiceAnswer,
+	defaultPicks,
+	hermesOwner,
+	renderMessage,
+} from "./hermes-card.js";
+export { HermesMode, hermesMode, hermesTitle } from "./hermes-mode.js";
 export * from "./hotkeys-keys.js";
 export * from "./hotkeys-target.js";
 export { HUMAN_CHECK_HELP, HUMAN_CHECK_LABEL } from "./human-check.js";

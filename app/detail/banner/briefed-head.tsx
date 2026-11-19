@@ -7,10 +7,12 @@ const LEAD = "text-muted-foreground";
 export const BriefedHead = (props: {
 	owner: OwnerBrief;
 	since: number | null;
+	// The header; a Hermes card says whose turn it is (ADR 0071).
+	title?: string;
 }) => (
 	<>
 		<div className="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wide text-amber-600">
-			<span>Нужно ваше решение</span>
+			<span>{props.title ?? "Нужно ваше решение"}</span>
 			{props.since !== null && (
 				<span className="normal-case text-muted-foreground">
 					{waitedRu(props.since, Date.now())}

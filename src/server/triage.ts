@@ -15,7 +15,11 @@ import {
 } from "../notify/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
-import { type TriagePorts, triageService } from "../triage/index.js";
+import {
+	type TriageDeps,
+	type TriagePorts,
+	triageService,
+} from "../triage/index.js";
 
 // One-click triage over bb (ADR 0041, 0063).
 export const triageWiring = (
@@ -30,6 +34,8 @@ export const triageWiring = (
 		"get"
 	>,
 	send: Send,
+	// The Hermes half of each run (ADR 0071).
+	hermes: TriageDeps["hermes"],
 ) => {
 	// Analysts need no repository: they run on this machine in an empty directory of the plugin's data, filed
 	// under the configured project's bb project (else the first linked, configured one).
@@ -108,5 +114,6 @@ export const triageWiring = (
 		warn: (message) => bb.log.warn(message),
 		now: () => Date.now(),
 		newId: () => randomUUID().slice(0, 8),
+		...(hermes ? { hermes } : {}),
 	});
 };

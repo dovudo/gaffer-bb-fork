@@ -1,5 +1,6 @@
 import type { Engine } from "../engine/index.js";
 import type { Git } from "../git/index.js";
+import type { HermesService } from "../hermes/index.js";
 import type { IntakeService } from "../intake/service.js";
 import type { ProjectHealth } from "../project-health/index.js";
 import type { QueueConfig } from "../queue/index.js";
@@ -41,6 +42,8 @@ export type BoardPorts = {
 	triage?: TriageService;
 	// The New task interview (ADR 0051); absent refuses the intake RPCs.
 	intake?: IntakeService;
+	// Hermes cards mirrored into Gaffer (ADR 0071); absent reads no card and refuses their actions.
+	hermes?: HermesService;
 };
 
 // One bb project as the SDK lists it, trimmed to what Gaffer shows.

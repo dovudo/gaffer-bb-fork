@@ -4,6 +4,7 @@ import { specActionHandlers } from "./actions-flow.js";
 import { briefHandlers } from "./brief-handlers.js";
 import { budgetActions } from "./budget-actions.js";
 import { closeActions } from "./close-actions.js";
+import { hermesHandlers } from "./hermes-handlers.js";
 import { intakeHandlers } from "./intake-handlers.js";
 import { linkHandlers } from "./link-handlers.js";
 import { planHandlers } from "./plan-handlers.js";
@@ -39,6 +40,7 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...closeActions(ports),
 		...stubs,
 		...triageHandlers(ports),
+		...hermesHandlers(ports),
 		...relationHandlers(ports),
 		...plans,
 		...taskContractHandlers(ports),

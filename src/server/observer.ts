@@ -8,6 +8,8 @@ type Deps = {
 	sweep: ReturnType<typeof createSweep>;
 	// Absent writes no owner briefs (ADR 0069).
 	briefer?: Briefer;
+	// Tasks the briefer leaves alone: a mirrored Hermes card has its card already (ADR 0071).
+	unbriefed?: (taskId: string) => boolean;
 	warn: (message: string) => void;
 };
 
@@ -18,6 +20,7 @@ export const pluginObserver = ({
 	notifier,
 	sweep,
 	briefer,
+	unbriefed,
 	warn,
 }: Deps): Observer => ({
 	task: (task, core, roles, quiet) => {
@@ -31,13 +34,15 @@ export const pluginObserver = ({
 			selfHealing: quiet,
 		});
 
-		briefer?.task({
-			taskId: task.id,
-			counter: core.counter,
-			attention: roles.attention,
-			quiet,
-			busy: Boolean(core.effectName),
-		});
+		if (!unbriefed?.(task.id)) {
+			briefer?.task({
+				taskId: task.id,
+				counter: core.counter,
+				attention: roles.attention,
+				quiet,
+				busy: Boolean(core.effectName),
+			});
+		}
 
 		if (roles.builder && core.data.threadId) {
 			sweep.building(core.data.threadId);
