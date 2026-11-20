@@ -11,13 +11,18 @@ import {
 } from "../board/index.js";
 import type { BoardPorts } from "../board/types.js";
 import { registerCli } from "../cli/index.js";
-import { pluginPlace } from "../core/index.js";
+import { getRuntime, pluginPlace } from "../core/index.js";
 import {
 	createDigest,
 	DIGEST_SETTINGS,
 	digestReads,
 	digestTimeOf,
 } from "../digest/index.js";
+import {
+	countedHostCall,
+	createLinkLog,
+	engineHealth,
+} from "../engine-health/index.js";
 import { bindGit, realExec } from "../git/index.js";
 import { IMPORT_SETTINGS } from "../import/settings.js";
 import { lifecycleHandlers } from "../lifecycle/index.js";
@@ -70,12 +75,15 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	const { ref, current } = engineRef();
 	// Gaffer's host entry (host.ts) on the machine of a project that lives elsewhere.
 	const client = bb.hosts.experimental_client({ contract: hostContract });
-	const hostCall: HostCall = {
+	// Lost host calls per machine over the last hour, for the health strip (ADR 0076).
+	const links = createLinkLog(Date.now);
+	const rawHostCall: HostCall = {
 		run: (input, options) => client.call("run", input, options),
 		exists: async (path, hostId) =>
 			(await client.call("exists", { path }, { hostId, timeoutMs: 30_000 }))
 				.exists,
 	};
+	const hostCall = countedHostCall(rawHostCall, links);
 	const machines = remoteMachines(hostCall);
 	const localGit = bindGit(realExec);
 	const warn = (message: string) => bb.log.warn(message);
@@ -200,6 +208,24 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		intervalMs: PASS_INTERVAL_MS,
 	});
 
+	const machineOf = (projectId: string) => {
+		try {
+			return store.getSettings(projectId).machineId;
+		} catch {
+			return null;
+		}
+	};
+	const healthNow = () =>
+		engineHealth({
+			runtime: getRuntime,
+			engine: current,
+			projects: () => store.listProjects(),
+			machineOf,
+			links,
+			hostNames,
+			warn,
+		});
+
 	registerRpc(bb, current);
 	const boardPorts: BoardPorts = {
 		store,
@@ -224,6 +250,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		sync,
 		digest,
 		reviewers,
+		engineHealth: healthNow,
 		hostNames,
 	};
 
@@ -248,6 +275,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		engine: current,
 		threads,
 		health,
+		engineHealth: healthNow,
 		machine: {
 			sourcePath: sourcePathOf(bb),
 			sourceHosts: sourceHostsOf(bb),

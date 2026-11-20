@@ -21,7 +21,15 @@ export enum CoreStatus {
 	Stopped = "stopped",
 }
 
-export type CoreRuntime = { status: CoreStatus; message: string | null };
+// Which start this is (1 the first) and, while waiting after a failed one, when the next begins (ms).
+export type CoreRetry = { attempt: number; at: number | null };
+
+export type CoreRuntime = {
+	status: CoreStatus;
+	message: string | null;
+	// Absent on the first start; set from the second one on (ADR 0076).
+	retry?: CoreRetry | null;
+};
 
 export type CoreSteps = {
 	load: () => Promise<Pick<Core, "startCore">>;

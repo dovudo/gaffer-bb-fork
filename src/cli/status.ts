@@ -1,11 +1,17 @@
 import { cliCommand } from "@get-bb/plugin-sdk";
+import { healthLines } from "../ui/health-strip.js";
 import { guarded } from "./errors.js";
 import { detail, reply } from "./format.js";
 import { liveStages, stageOfTask } from "./live-stage.js";
 import { JSON_OPTION } from "./options.js";
 import type { CliDeps } from "./types.js";
 
-export const statusCommand = ({ store, engine, engineStatus }: CliDeps) =>
+export const statusCommand = ({
+	store,
+	engine,
+	engineStatus,
+	engineHealth,
+}: CliDeps) =>
 	cliCommand({
 		summary: "Show the engine state and task counts",
 		options: { json: JSON_OPTION },
@@ -21,6 +27,8 @@ export const statusCommand = ({ store, engine, engineStatus }: CliDeps) =>
 					counts[stage] = (counts[stage] ?? 0) + 1;
 				}
 
+				const health = engineHealth ? await engineHealth() : null;
+				const lines = health ? healthLines(health) : [];
 				const stages = Object.entries(counts).map(
 					([stage, count]) => `${stage}=${count}`,
 				);
@@ -33,11 +41,14 @@ export const statusCommand = ({ store, engine, engineStatus }: CliDeps) =>
 					],
 					["Projects", store.listProjects().length],
 					["Tasks", stages.join(" ") || "none"],
+					...(health
+						? [["Health", lines.join("; ") || "ok"] satisfies [string, string]]
+						: []),
 				]);
 
 				return reply(
 					input.options.json,
-					{ engine: state, tasks: counts },
+					{ engine: state, tasks: counts, ...(health ? { health } : {}) },
 					text,
 				);
 			}),

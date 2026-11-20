@@ -14,6 +14,10 @@ const CHECK = new RegExp(`^machine \\S+: [^\\n]*${CONNECTION}[^\\n]*$`, "i");
 // A git step as gitOut throws it: `git <args>: machine <id>: <error>`.
 const STEP = new RegExp(`^[^\\n]*: machine \\S+: [^\\n]*${CONNECTION}`, "i");
 
+// Any message that says the host call never got an answer (the link log counts these, ADR 0076).
+export const connectionLost = (message: string) =>
+	new RegExp(CONNECTION, "i").test(message);
+
 export const checkUnreachable = (output: string) => CHECK.test(output.trim());
 
 export const stepUnreachable = (message: string) => STEP.test(message);

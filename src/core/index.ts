@@ -16,6 +16,7 @@ export { runCore } from "./start.js";
 export { getRuntime, isReady, isRunning } from "./state.js";
 export {
 	type Core,
+	type CoreRetry,
 	type CoreRuntime,
 	CoreStatus,
 	type CoreSteps,

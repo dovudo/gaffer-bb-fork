@@ -18,8 +18,12 @@ const untilAborted = (signal: AbortSignal) =>
 export const runCore = async (
 	steps: CoreSteps,
 	signal: AbortSignal,
+	// Which start this is; from the second one on the status says so (ADR 0076).
+	attempt = 1,
 ): Promise<string | null> => {
-	setRuntime(CoreStatus.Starting, "starting");
+	const retry = attempt > 1 ? { attempt, at: null } : null;
+
+	setRuntime(CoreStatus.Starting, "starting", retry);
 
 	try {
 		const core = await steps.load();
@@ -41,7 +45,7 @@ export const runCore = async (
 		return null;
 	} catch (error) {
 		const text = `failed: ${error instanceof Error ? error.message : String(error)}`;
-		setRuntime(CoreStatus.Failed, text);
+		setRuntime(CoreStatus.Failed, text, retry);
 
 		return text;
 	}

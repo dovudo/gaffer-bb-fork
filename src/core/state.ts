@@ -1,4 +1,4 @@
-import { type CoreRuntime, CoreStatus } from "./types.js";
+import { type CoreRetry, type CoreRuntime, CoreStatus } from "./types.js";
 
 // On globalThis: Node keeps the core module across a plugin reload, so a reload must see the core that already runs.
 declare global {
@@ -12,8 +12,11 @@ export const getRuntime = (): CoreRuntime => globalThis.gafferBbCore ?? initial;
 export const setRuntime = (
 	status: CoreStatus,
 	message: string | null = null,
+	retry: CoreRetry | null = null,
 ) => {
-	globalThis.gafferBbCore = { status, message };
+	globalThis.gafferBbCore = retry
+		? { status, message, retry }
+		: { status, message };
 };
 
 export const isReady = () => getRuntime().status === CoreStatus.Ready;

@@ -1,5 +1,6 @@
 import type { DigestService } from "../digest/index.js";
 import type { Engine } from "../engine/index.js";
+import type { EngineHealthView } from "../engine-health/index.js";
 import type { Git } from "../git/index.js";
 import type { HermesService } from "../hermes/index.js";
 import type { IntakeService } from "../intake/service.js";
@@ -53,6 +54,8 @@ export type BoardPorts = {
 	digest?: DigestService;
 	// Reviewers that are down (ADR 0076); absent reads as nobody down.
 	reviewers?: Pick<ReviewerHealth, "view" | "probe">;
+	// The engine's and the project machines' health (ADR 0076); absent refuses `health`.
+	engineHealth?: () => Promise<EngineHealthView>;
 };
 
 // One bb project as the SDK lists it, trimmed to what Gaffer shows.

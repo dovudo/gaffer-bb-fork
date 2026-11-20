@@ -9,7 +9,9 @@ Proposed. Branch `feat/health`. Extends [0043](0043-fallback-reviewer-and-stage-
 
 In one week of the live board 35 of 49 AI reviews and 34 of 38 evaluations ran on the fallback reviewer, and 81
 reviewer threads ended as errors: Codex on the project's machine was not logged in. Every review first started a
-thread that failed, then Claude reviewed Claude's own work, and nobody was told.
+thread that failed, then Claude reviewed Claude's own work, and nobody was told. 26 of 60 stops were lost
+connections (the bb server sleeps with the owner's laptop; the project machine drops its link 100-350 times an
+hour), and the tasks just stopped moving without a word on the board.
 
 ## Decision
 
@@ -36,8 +38,25 @@ thread that failed, then Claude reviewed Claude's own work, and nobody was told.
 - A decision card of a task whose last review or evaluation ran on the fallback says so in its folded facts
   («Подробности» / «Технические детали»), never above the fold.
 
+### Engine and link health
+
+- `src/engine-health/` builds one view: the core's state with the attempt and the time of its next start (the core
+  status now carries `retry: { attempt, at }`), and per project machine the tasks parked on a lost connection that
+  Gaffer still retries by itself (outage reason that names a lost connection, retries of this plugin start not used
+  up; since the first was seen), and the lost host calls of the last hour.
+- Lost calls are counted where every host call passes: a wrapper around the host entry's client
+  (`countedHostCall`) records a failure whose message is a lost connection (`connectionLost`, the pattern of
+  `src/effects/verify-lost.ts`) per host id. In memory only, a rolling hour; a restart starts the count again.
+- The board shows one line above the view while something is wrong, nothing when all is well: «Движок запускается
+  (попытка 3, следующая в 19:24)», «Машина проекта dov-server недоступна с 11:44 — 3 задачи ждут связи, Gaffer
+  повторит сам», «Связь с dov-server рвалась 14 раз за час» (from 5 an hour). A click opens the machines' projects,
+  waiting tasks, lost calls and newest errors. It polls every 30 s, since a sleeping engine sends no events.
+- `bb gaffer-bb status` prints the same lines as `Health`.
+
 ## Consequences
 
+- The strip reads the engine only through the outage state of this plugin start: after a restart a parked task
+  counts from its last change until the projection has seen it.
 - The fallback is no longer silent and costs one failing thread per 30 minutes instead of one per review.
 - A thread that ends as an error for a reason of its own (rare for a reviewer) also holds its reviewer for 30
   minutes; the fallback reviews meanwhile.

@@ -29,6 +29,7 @@ export * from "./danger-copy.js";
 export { decisionBrief } from "./decision-brief.js";
 export { clipLine } from "./decision-happened.js";
 export * from "./decision-owner.js";
+export { clockTime } from "./decision-retry.js";
 export * from "./decision-shown.js";
 export * from "./decision-submit.js";
 export * from "./decision-types.js";
@@ -52,6 +53,7 @@ export * from "./goal-decision.js";
 export * from "./goal-fold.js";
 export * from "./goal-lane.js";
 export * from "./goal-tasks.js";
+export * from "./health-strip.js";
 export {
 	choiceAnswer,
 	defaultPicks,

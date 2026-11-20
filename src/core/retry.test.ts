@@ -87,6 +87,28 @@ describe("runCoreRetrying", () => {
 		expect(getRuntime().status).toBe(CoreStatus.Stopped);
 	});
 
+	it("says which start comes next and when, while it waits (ADR 0076)", async () => {
+		const controller = new AbortController();
+		const retries: unknown[] = [];
+		const clock: RetryClock = {
+			now: () => 1_000,
+			sleep: async () => {
+				retries.push(getRuntime().retry);
+
+				if (retries.length === 2) {
+					controller.abort();
+				}
+			},
+		};
+
+		await runCoreRetrying(flakySteps(99, []), controller.signal, clock);
+
+		expect(retries).toEqual([
+			{ attempt: 2, at: 6_000 },
+			{ attempt: 3, at: 16_000 },
+		]);
+	});
+
 	it("stops retrying when the plugin stops", async () => {
 		const controller = new AbortController();
 		const { clock, slept } = fakeClock(() => controller.abort());
