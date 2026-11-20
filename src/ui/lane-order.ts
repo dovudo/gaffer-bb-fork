@@ -1,6 +1,22 @@
 import type { BoardRow, Priority } from "../board/ui.js";
+import { LaneId } from "./lane-table.js";
 import { needsYou } from "./needs-you.js";
 import { PRIORITIES } from "./priorities.js";
+
+// The list's sections: what waits for the owner, then what gaffer drives, then the rest.
+export const LIST_LANE_ORDER: readonly LaneId[] = [
+	LaneId.NeedsYou,
+	LaneId.Working,
+	LaneId.Checking,
+	LaneId.Pr,
+	LaneId.Waiting,
+	LaneId.Planning,
+	LaneId.Start,
+	LaneId.Backlog,
+	LaneId.Goals,
+	LaneId.Done,
+	LaneId.Canceled,
+];
 
 const rank = (priority: Priority) => PRIORITIES.indexOf(priority);
 

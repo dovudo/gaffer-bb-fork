@@ -4,6 +4,7 @@ import { LabelChip, type SelectionProps } from "../shared/index.js";
 import { EpicChip } from "../task-card/index.js";
 import { CycleChip } from "./cycle-chip.js";
 import { RowButton } from "./row-button.js";
+import { RowQuestion } from "./row-question.js";
 import { useScrollIfSelected } from "./use-scroll-if-selected.js";
 
 type RowProps = {
@@ -13,6 +14,8 @@ type RowProps = {
 	stageTitle: string;
 	selected: boolean;
 	highlighted: boolean;
+	// Under Needs you: the question the task asks the owner, shown under the title.
+	question: string | null;
 	onEpic: (key: string) => void;
 } & Pick<SelectionProps, "onOpen">;
 
@@ -32,26 +35,34 @@ export const Row = memo(function Row(props: RowProps) {
 		<div
 			ref={ref}
 			data-key={row.key}
-			className={`relative flex h-9 cursor-pointer items-center gap-2.5 border-b border-border px-4 text-[13px] transition-colors duration-700 motion-reduce:transition-none ${stateClass(props)}`}
+			className={`relative cursor-pointer border-b border-border px-4 text-[13px] transition-colors duration-700 motion-reduce:transition-none ${stateClass(props)}`}
 		>
-			<RowButton
-				row={row}
-				stageIcon={props.stageIcon}
-				stageTitle={props.stageTitle}
-				selected={props.selected}
-				onOpen={props.onOpen}
-			/>
-			<span className="relative flex shrink-0 gap-1">
-				<EpicChip row={row} onEpic={props.onEpic} />
-				{row.labels.map((label) => (
-					<LabelChip key={label} label={label} />
-				))}
-			</span>
-			<CycleChip row={row} />
-			{row.ledger && row.ledger.attempt > 0 && (
-				<span className="w-8 shrink-0 text-right font-mono text-[11px] text-muted-foreground">
-					#{row.ledger.attempt}
+			<div className="flex h-9 items-center gap-2.5">
+				<RowButton
+					row={row}
+					stageIcon={props.stageIcon}
+					stageTitle={props.stageTitle}
+					selected={props.selected}
+					onOpen={props.onOpen}
+				/>
+				<span className="relative flex shrink-0 gap-1">
+					<EpicChip row={row} onEpic={props.onEpic} />
+					{row.labels.map((label) => (
+						<LabelChip key={label} label={label} />
+					))}
 				</span>
+				<CycleChip row={row} />
+				{row.ledger && row.ledger.attempt > 0 && (
+					<span className="w-8 shrink-0 text-right font-mono text-[11px] text-muted-foreground">
+						#{row.ledger.attempt}
+					</span>
+				)}
+			</div>
+			{props.question !== null && (
+				<RowQuestion
+					question={props.question}
+					waitingSince={row.waitingSince ?? null}
+				/>
 			)}
 		</div>
 	);

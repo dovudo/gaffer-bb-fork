@@ -1,5 +1,5 @@
 import type { BoardRow } from "../../src/board/ui.js";
-import type { LaneGroup } from "../../src/ui/index.js";
+import { cardQuestion, type LaneGroup, LaneId } from "../../src/ui/index.js";
 import { LaneAvg } from "../flow/index.js";
 import {
 	type SelectionProps,
@@ -52,6 +52,9 @@ export const Section = (props: {
 					stageTitle={stageOf(props.lane, row.stage).title}
 					selected={row.key === props.selected}
 					highlighted={props.highlighted.has(row.key)}
+					question={
+						props.lane.id === LaneId.NeedsYou ? cardQuestion(row) : null
+					}
 					onEpic={props.onEpic}
 					onOpen={props.onOpen}
 				/>

@@ -54,11 +54,14 @@ describe("needsYouCount", () => {
 		},
 	];
 
-	it("is the lane's cards plus the effect-error cards of other lanes, once each", () => {
+	it("is the lane's cards, the effect-error cards of other stages among them, once each", () => {
 		const groups = groupByLane(layout, rows);
 
-		expect(groups.find((g) => g.id === "needsYou")?.rows).toHaveLength(3);
-		expect(needsYouCount(groups, rows)).toBe(4);
+		expect(
+			groups.find((g) => g.id === "needsYou")?.rows.map((row) => row.key),
+		).toEqual(["P-5", "P-4", "P-2", "P-1"]);
+		expect(groups.find((g) => g.id === "working")?.rows).toHaveLength(1);
+		expect(needsYouCount(groups)).toBe(4);
 		expect(needsYouTotal(layout, rows)).toBe(4);
 		expect(needsYouTotal(null, rows)).toBe(2);
 	});
@@ -76,7 +79,7 @@ describe("needsYouCount with proposals", () => {
 		];
 		const groups = groupByLane(layout, rows);
 
-		expect(needsYouCount(groups, rows)).toBe(2);
+		expect(needsYouCount(groups)).toBe(2);
 		expect(needsYouTotal(layout, rows)).toBe(2);
 		expect(needsYouTotal(null, rows)).toBe(2);
 	});

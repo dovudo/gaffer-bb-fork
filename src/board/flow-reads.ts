@@ -4,6 +4,7 @@ import { engineTasks } from "./engine-tasks.js";
 import { flowStatsOf } from "./flow-stats.js";
 import { DAY_MS } from "./flow-time.js";
 import type { FlowStatsInput } from "./input-types.js";
+import { ownerWaiters } from "./owner-waiters.js";
 import { queueViews } from "./queue.js";
 import { DEFAULT_FLOW_DAYS, type FlowStats } from "./schema-flow.js";
 import type { BoardPorts } from "./types.js";
@@ -20,12 +21,19 @@ export const flowStatsRead = async (
 		since: now - days * DAY_MS,
 		...(all ? { activeProjects: true } : { projectId: input.trackerId }),
 	});
-	const views = await queueViews(ports, await engineTasks(ports));
+	const cores = await engineTasks(ports);
+	const views = await queueViews(ports, cores);
 	const slotWaiters = new Set(
 		[...views]
 			.filter(([, view]) => view?.reason.startsWith(WAITS_FOR_SLOT))
 			.map(([taskId]) => taskId),
 	);
 
-	return flowStatsOf({ visits, now, days, slotWaiters });
+	return flowStatsOf({
+		visits,
+		now,
+		days,
+		slotWaiters,
+		ownerWaiters: ownerWaiters(ports, cores),
+	});
 };
