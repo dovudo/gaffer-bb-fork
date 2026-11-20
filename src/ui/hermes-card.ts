@@ -91,3 +91,20 @@ export const choiceAnswer = (
 	message.trim() === renderMessage(view, picks)
 		? { choices: { ...picks }, text: null }
 		: { choices: {}, text: message.trim() };
+
+// The card's choice for option `index` of the first decision (null: the owner's own answer), the other decisions
+// at `picks`: the picks it sends, the message as rendered or `edited`, and what «Ответить» sends. The card and
+// «Принять все рекомендации» (ADR 0074) answer through it alike.
+export const pickAnswer = (
+	view: HermesCardView,
+	picks: Readonly<Record<string, number>>,
+	index: number | null,
+	edited: string | null,
+) => {
+	const main = view.decisions[0];
+	const current =
+		main && index !== null ? { ...picks, [main.id]: index } : picks;
+	const message = edited ?? renderMessage(view, current);
+
+	return { current, message, answer: choiceAnswer(view, current, message) };
+};

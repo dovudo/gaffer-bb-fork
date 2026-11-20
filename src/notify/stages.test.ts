@@ -5,8 +5,8 @@ import { NotifyMode } from "./types.js";
 
 describe("notify stages", () => {
 	it("announces a stage the pinned spec marks as calling for a person, whatever its name", () => {
-		expect(noticeOf("review", true)?.label).toBe("review");
-		expect(noticeOf("plan_review", true)?.label).toBe("plan awaiting approval");
+		expect(noticeOf("review", true)?.label).toBe("Принять результат?");
+		expect(noticeOf("plan_review", true)?.label).toBe("Утвердить план?");
 		expect(noticeOf("check", true)).toMatchObject({
 			level: NotifyMode.Attention,
 			waits: true,
@@ -53,20 +53,38 @@ describe("notification text", () => {
 		};
 	};
 
-	it("names the task, what it waits for and links the board", () => {
+	it("names the task and what it waits for, with the task's title when nothing is recommended", () => {
 		expect(messageOf([entry("pr_open")])).toEqual({
-			title: "ABC-1 is waiting for you: PR open",
-			body: "Add sum · /plugins/gaffer-bb/task/ABC-1",
+			title: "ABC-1: PR открыт — посмотреть?",
+			body: "Add sum",
 		});
 		expect(messageOf([entry("plan_review")]).title).toBe(
-			"ABC-1 is waiting for you: plan awaiting approval",
+			"ABC-1: Утвердить план?",
 		);
 		expect(messageOf([entry("needs_human", "tests\nfail")]).title).toBe(
-			"ABC-1 is waiting for you: tests fail",
+			"ABC-1: tests fail",
 		);
 		expect(messageOf([entry("check")]).title).toBe(
-			"ABC-1 is waiting for you: needs your action",
+			"ABC-1: нужно ваше действие",
 		);
+	});
+
+	it("says the recommendation and the first sentence of now, cut to bb's limits", () => {
+		const long = "Очень длинный вопрос владельцу ".repeat(6);
+		const message = messageOf([
+			{
+				...entry("needs_human"),
+				ask: {
+					question: long,
+					recommended: "Принять.",
+					now: `${"Сделано всё. ".repeat(1)}Второе предложение.`,
+				},
+			},
+		]);
+
+		expect(message.title.length).toBeLessThanOrEqual(80);
+		expect(message.title.startsWith("ABC-1: Очень длинный вопрос")).toBe(true);
+		expect(message.body).toBe("Рекомендую: Принять. Сделано всё.");
 	});
 
 	it("words a report without the waits wording", () => {
@@ -75,7 +93,7 @@ describe("notification text", () => {
 		expect(
 			messageOf([{ ...entry("done"), label: done?.label ?? "", waits: false }])
 				.title,
-		).toBe("ABC-1: done");
+		).toBe("ABC-1: готово");
 	});
 
 	it("keeps the body inside bb's limit", () => {
@@ -85,6 +103,6 @@ describe("notification text", () => {
 		}));
 
 		expect(messageOf(many).body.length).toBeLessThanOrEqual(180);
-		expect(messageOf(many).title).toBe("30 task(s) waiting for you");
+		expect(messageOf(many).title).toBe("Ждут вас: 30 задач");
 	});
 });

@@ -1,4 +1,5 @@
 import { LaneId, laneRefusalIn } from "../../src/ui/index.js";
+import { AcceptAllButton } from "../attention/index.js";
 import { LaneAvg } from "../flow/index.js";
 import { useBoardLayout } from "../shared/index.js";
 import { ColumnCards } from "./column-cards.js";
@@ -50,6 +51,11 @@ export const BoardColumn = (props: ColumnProps) => {
 				tone={lane.id === LaneId.NeedsYou ? "amber" : undefined}
 				extra={<LaneAvg lane={lane.id} />}
 			/>
+			{lane.id === LaneId.NeedsYou && !props.collapsed && (
+				<div className="px-2 pb-1">
+					<AcceptAllButton rows={props.rows} />
+				</div>
+			)}
 			{!props.collapsed && <ColumnCards {...props} />}
 		</section>
 	);

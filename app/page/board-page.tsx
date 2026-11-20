@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Screen } from "../../src/ui/index.js";
+import { AcceptAllProvider } from "../attention/index.js";
 import {
 	FlowProvider,
 	ProjectsProvider,
@@ -55,41 +56,43 @@ export const BoardPage = (props: BoardPageProps) => {
 			openSettings={openSettings}
 		>
 			<FlowProvider stats={flow}>
-				<PageShell root={root} nav={panel}>
-					<PageHeader
-						page={props}
-						data={data}
-						search={search}
-						taskKey={taskKey}
-						screen={screen}
-						newTask={newTask}
-					/>
-					<PageBody
-						trackerId={tracker?.id ?? null}
-						screen={screen}
-						view={view}
-						message={loadMessage(props)}
-						rows={rows}
-						layout={layout}
-						visible={filters.visible}
-						events={activity.events}
-						locked={locked}
-						highlighted={board.highlighted}
-						store={board.store}
-						approval={taskKey === null ? undefined : board.approvals[taskKey]}
-						onEpic={filters.filterEpic}
-						attentionOn={filters.filters.attention}
-						showAttention={() =>
-							filters.setFilters({ ...filters.filters, attention: true })
-						}
-						selection={panel.selection}
-						panel={{ ...prefs, ...panel }}
-						tracker={tracker}
-						trackers={props.trackers}
-						newTaskOpen={newTaskOpen}
-						closeNewTask={() => setNewTaskOpen(false)}
-					/>
-				</PageShell>
+				<AcceptAllProvider rows={rows} board={board.store} layout={layout}>
+					<PageShell root={root} nav={panel}>
+						<PageHeader
+							page={props}
+							data={data}
+							search={search}
+							taskKey={taskKey}
+							screen={screen}
+							newTask={newTask}
+						/>
+						<PageBody
+							trackerId={tracker?.id ?? null}
+							screen={screen}
+							view={view}
+							message={loadMessage(props)}
+							rows={rows}
+							layout={layout}
+							visible={filters.visible}
+							events={activity.events}
+							locked={locked}
+							highlighted={board.highlighted}
+							store={board.store}
+							approval={taskKey === null ? undefined : board.approvals[taskKey]}
+							onEpic={filters.filterEpic}
+							attentionOn={filters.filters.attention}
+							showAttention={() =>
+								filters.setFilters({ ...filters.filters, attention: true })
+							}
+							selection={panel.selection}
+							panel={{ ...prefs, ...panel }}
+							tracker={tracker}
+							trackers={props.trackers}
+							newTaskOpen={newTaskOpen}
+							closeNewTask={() => setNewTaskOpen(false)}
+						/>
+					</PageShell>
+				</AcceptAllProvider>
 			</FlowProvider>
 		</ProjectsProvider>
 	);

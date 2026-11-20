@@ -65,9 +65,7 @@ describe("1. full path of a goal", () => {
 		await w.time(59_000);
 		expect(w.pushed).toEqual([]);
 		await w.time(1_000);
-		expect(titles()).toEqual([
-			"ABC-1 is waiting for you: plan awaiting approval",
-		]);
+		expect(titles()).toEqual(["ABC-1: Утвердить план?"]);
 
 		// -- "Approve and start": only A starts
 		expect((await w.act(epic, "approvePlanStart")).ok).toBe(true);
@@ -143,8 +141,8 @@ describe("1. full path of a goal", () => {
 		// -- pr_open: one notification
 		await w.time(MINUTE);
 		expect(titles()).toEqual([
-			"ABC-1 is waiting for you: plan awaiting approval",
-			"ABC-2 is waiting for you: PR open",
+			"ABC-1: Утвердить план?",
+			"ABC-2: PR открыт — посмотреть?",
 		]);
 
 		// -- checkPr while the PR is open changes nothing
@@ -241,8 +239,8 @@ describe("1. full path of a goal", () => {
 		await w.time(5 * MINUTE);
 		// B and C left pr_open inside the batching window, so nobody needs to hear of them.
 		expect(titles()).toEqual([
-			"ABC-1 is waiting for you: plan awaiting approval",
-			"ABC-2 is waiting for you: PR open",
+			"ABC-1: Утвердить план?",
+			"ABC-2: PR открыт — посмотреть?",
 		]);
 		expect(w.ghCreates()).toBe(3);
 	});
@@ -325,7 +323,7 @@ describe("2. the agent asks a question in the middle", () => {
 		await w.time(MINUTE);
 		expect(
 			w.pushed.slice(pushedBefore).map((message) => message.title),
-		).toEqual([`ABC-3 is waiting for you: ${question}`]);
+		).toEqual([`ABC-3: ${question}`]);
 
 		// -- the agent ends its turn: the idle thread completes nothing
 		await w.agentIdle("ABC-3", 1500);
@@ -558,7 +556,7 @@ describe("4. token budget", () => {
 		});
 		// One notification for the stop.
 		expect(w.pushed.map((message) => message.title)).toContain(
-			"ABC-2 is waiting for you: Token budget exceeded: 6000 of 5000",
+			"ABC-2: Token budget exceeded: 6000 of 5000",
 		);
 
 		// -- a limit that is not above the use is refused
@@ -669,7 +667,7 @@ describe("5. a dependency is canceled", () => {
 
 		// Two tasks entered needs_human together: one summary, not two pushes.
 		expect(w.pushed.slice(before)).toHaveLength(1);
-		expect(w.pushed[before]?.title).toBe("2 task(s) waiting for you");
+		expect(w.pushed[before]?.title).toBe("Ждут вас: 2 задачи");
 
 		// Starting by hand is refused with the reason.
 		const retry = await w.act("ABC-3", "retry");
@@ -719,7 +717,7 @@ describe("6. no auto-approval", () => {
 		expect(w.world.ran).not.toContain("openPr@pr_opening");
 		await w.time(MINUTE);
 		expect(w.pushed.map((message) => message.title)).toEqual([
-			"ABC-1 is waiting for you: review",
+			"ABC-1: Принять результат?",
 		]);
 
 		expect((await w.act("ABC-1", "approve")).ok).toBe(true);
@@ -784,7 +782,9 @@ const single = async (options?: Parameters<typeof createE2e>[0]) => {
 	await w.act("ABC-1", "start");
 };
 const prNotices = () =>
-	w.pushed.filter((message) => message.title.endsWith("PR open"));
+	w.pushed.filter((message) =>
+		message.title.endsWith("PR открыт — посмотреть?"),
+	);
 
 describe("7. restart and replay", () => {
 	it("push done, process dies before the PR step is stored: no second PR, no second notification", async () => {
@@ -863,7 +863,7 @@ describe("7. restart and replay", () => {
 		await w.time(MINUTE);
 		expect(w.pushed.map((message) => message.title)).toEqual([
 			expect.stringContaining("gh pr create"),
-			"ABC-1 is waiting for you: PR open",
+			"ABC-1: PR открыт — посмотреть?",
 		]);
 	});
 

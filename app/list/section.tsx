@@ -1,5 +1,6 @@
 import type { BoardRow } from "../../src/board/ui.js";
 import { cardQuestion, type LaneGroup, LaneId } from "../../src/ui/index.js";
+import { AcceptAllButton } from "../attention/index.js";
 import { LaneAvg } from "../flow/index.js";
 import {
 	type SelectionProps,
@@ -27,22 +28,27 @@ export const Section = (props: {
 	onOpen: SelectionProps["onOpen"];
 }) => (
 	<section aria-label={props.lane.title}>
-		<button
-			type="button"
-			aria-expanded={props.open}
-			onClick={props.onToggle}
-			className="sticky top-0 z-10 flex h-8 w-full items-center gap-2 border-b border-border bg-card px-4 text-left text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-		>
-			<span
-				className={`text-[9px] text-muted-foreground transition-transform ${props.open ? "rotate-90" : ""}`}
+		<div className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-card pr-4">
+			<button
+				type="button"
+				aria-expanded={props.open}
+				onClick={props.onToggle}
+				className="flex h-8 min-w-0 flex-1 items-center gap-2 px-4 text-left text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 			>
-				▶
-			</span>
-			<StatusIcon icon={props.lane.icon} title={props.lane.title} />
-			<span>{props.lane.title}</span>
-			<span className="text-muted-foreground">{props.rows.length}</span>
-			<LaneAvg lane={props.lane.id} />
-		</button>
+				<span
+					className={`text-[9px] text-muted-foreground transition-transform ${props.open ? "rotate-90" : ""}`}
+				>
+					▶
+				</span>
+				<StatusIcon icon={props.lane.icon} title={props.lane.title} />
+				<span>{props.lane.title}</span>
+				<span className="text-muted-foreground">{props.rows.length}</span>
+				<LaneAvg lane={props.lane.id} />
+			</button>
+			{props.lane.id === LaneId.NeedsYou && (
+				<AcceptAllButton rows={props.rows} />
+			)}
+		</div>
 		{props.open &&
 			props.shown.map((row) => (
 				<Row

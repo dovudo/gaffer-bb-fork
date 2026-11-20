@@ -75,7 +75,7 @@ describe("an exception in gate (approval)", () => {
 
 		await w.time(MINUTE);
 		expect(w.pushed.map((message) => message.title)).toEqual([
-			`${KEY} is waiting for you: ${reason}`,
+			`${KEY}: ${reason}`,
 		]);
 		expect((await rowOf())?.effectError).toEqual({
 			effect: "gate",

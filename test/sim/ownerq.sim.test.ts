@@ -393,6 +393,7 @@ describe("the digest", () => {
 				key: w.task.key,
 				title: w.task.title,
 				stage: w.core.stageName,
+				counter: w.core.counter,
 				attention: false,
 				reason: null,
 				selfHealing: false,

@@ -1,0 +1,27 @@
+import { z } from "zod";
+
+const digestTask = z.object({ key: z.string(), title: z.string() });
+
+// «Сводка» as the panel reads it (ADR 0074, src/digest/).
+export const digestView = z.object({
+	since: z.number(),
+	until: z.number(),
+	done: z.array(digestTask),
+	waiting: z.array(
+		digestTask.extend({
+			question: z.string(),
+			recommended: z.string().nullable(),
+			since: z.number(),
+		}),
+	),
+	handled: z.object({
+		outages: z.number(),
+		conflicts: z.number(),
+		briefs: z.number(),
+	}),
+	stuck: z.array(digestTask.extend({ lane: z.string(), since: z.number() })),
+	tokens: z.array(z.object({ project: z.string(), tokens: z.number() })),
+	tokensExact: z.boolean(),
+});
+
+export type DigestView = z.infer<typeof digestView>;

@@ -57,6 +57,7 @@ const rig = () => {
 				key: taskId.toUpperCase(),
 				title: "t",
 				stage: state.stage.get(taskId) ?? "working",
+				counter: 0,
 				attention: false,
 				reason: null,
 				selfHealing: false,

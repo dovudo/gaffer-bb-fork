@@ -3,13 +3,12 @@
 import { useState } from "react";
 import type { HermesCardData } from "../../../src/board/contract-hermes.js";
 import {
-	choiceAnswer,
 	defaultPicks,
 	HermesMode,
 	hermesMode,
 	hermesOwner,
 	hermesTitle,
-	renderMessage,
+	pickAnswer,
 } from "../../../src/ui/index.js";
 import { BriefedFolds } from "../banner/briefed-folds.js";
 import { BriefedHead } from "../banner/briefed-head.js";
@@ -35,19 +34,22 @@ export const HermesCard = (props: {
 	const mode = hermesMode(view);
 	const base = hermesOwner(view);
 	const owner = { ...base, question: QUESTION[mode] ?? base.question };
-	const main = view.decisions[0];
 	const [picked, setPicked] = useState<Picked>(owner.recommended);
 	const [picks, setPicks] = useState(defaultPicks(view));
 	const [text, setText] = useState("");
 	const [edited, setEdited] = useState<string | null>(null);
 	const [menu, setMenu] = useState(false);
-	const current =
-		main && picked !== OWN ? { ...picks, [main.id]: picked } : picks;
-	const message = edited ?? renderMessage(view, current);
+	const choice = pickAnswer(
+		view,
+		picks,
+		picked === OWN ? null : picked,
+		edited,
+	);
+	const { message } = choice;
 	const choosing = mode === HermesMode.Choose && picked !== OWN;
 	const send = async () => {
 		const answer = choosing
-			? choiceAnswer(view, current, message)
+			? choice.answer
 			: { choices: {}, text: text.trim() };
 
 		if (await calls.answer(answer.choices, answer.text)) {

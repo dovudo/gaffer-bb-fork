@@ -1,3 +1,4 @@
+import type { DigestService } from "../digest/index.js";
 import type { Engine } from "../engine/index.js";
 import type { Git } from "../git/index.js";
 import type { HermesService } from "../hermes/index.js";
@@ -47,6 +48,8 @@ export type BoardPorts = {
 	hermes?: HermesService;
 	// Sync boards (ADR 0073); absent refuses the Inbox RPCs.
 	sync?: SyncService;
+	// «Сводка» (ADR 0074); absent refuses the digest RPCs.
+	digest?: DigestService;
 };
 
 // One bb project as the SDK lists it, trimmed to what Gaffer shows.

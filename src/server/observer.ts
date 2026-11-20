@@ -1,5 +1,6 @@
 import type { createSweep } from "../autonomy/index.js";
 import type { Briefer } from "../briefer/index.js";
+import type { DigestService } from "../digest/index.js";
 import type { Observer } from "../engine/index.js";
 import { StageName } from "../flow/index.js";
 import type { Notifier } from "../notify/index.js";
@@ -14,6 +15,8 @@ type Deps = {
 	unbriefed?: (taskId: string) => boolean;
 	// Absent archives no threads (ADR 0072).
 	tidy?: Tidy;
+	// Absent sends no daily digest (ADR 0074).
+	digest?: Pick<DigestService, "pass">;
 	warn: (message: string) => void;
 };
 
@@ -26,6 +29,7 @@ export const pluginObserver = ({
 	briefer,
 	unbriefed,
 	tidy,
+	digest,
 	warn,
 }: Deps): Observer => ({
 	task: (task, core, roles, quiet) => {
@@ -34,6 +38,7 @@ export const pluginObserver = ({
 			key: task.key,
 			title: task.title,
 			stage: core.stageName,
+			counter: core.counter,
 			attention: roles.attention,
 			reason: core.data.reason ?? null,
 			selfHealing: quiet,
@@ -70,6 +75,7 @@ export const pluginObserver = ({
 			["sweep", sweep.pass],
 			["briefer", briefer?.pass ?? (async () => {})],
 			["tidy", tidy?.pass ?? (async () => {})],
+			["digest", digest?.pass ?? (async () => {})],
 		] as const) {
 			try {
 				await run();

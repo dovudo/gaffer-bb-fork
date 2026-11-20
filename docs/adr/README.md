@@ -77,3 +77,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0071](0071-hermes-in-gaffer.md) | Hermes review cards mirrored into Gaffer | Proposed |
 | [0072](0072-tidy-agent-threads.md) | Gaffer keeps bb's sidebar to the work in progress: hidden service threads, closed tasks' threads archived | Proposed |
 | [0073](0073-sync-boards-linear-inbox.md) | Sync boards: Linear issues offered in an Inbox | Proposed |
+| [0074](0074-owner-attention.md) | A push that asks, accept all recommendations, a daily digest, reminders of long waits | Proposed |
