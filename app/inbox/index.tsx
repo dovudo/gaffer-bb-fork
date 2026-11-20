@@ -1,0 +1,98 @@
+import { useState } from "react";
+import { INBOX_TITLE, inboxSyncLine } from "../../src/ui/index.js";
+import { Button, usePersistentState } from "../shared/index.js";
+import { InboxBar } from "./inbox-bar.js";
+import { InboxRow } from "./inbox-row.js";
+import { useInbox } from "./use-inbox.js";
+
+export { LinearChip } from "./linear-link.js";
+
+const isBoolean = (value: unknown): value is boolean =>
+	typeof value === "boolean";
+
+// Sync boards (ADR 0073): suggestions from Linear above the board and the list, collapsed by default with a
+// count; «Синхронизировать» reads Linear now. Hidden when the server has no sync.
+export const InboxSection = () => {
+	const state = useInbox();
+	const [open, setOpen] = usePersistentState("inbox-open", false, isBoolean);
+	const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+	const [projectId, setProjectId] = useState<string | null>(null);
+	const { inbox } = state;
+
+	if (inbox === null) {
+		return null;
+	}
+
+	const pickedItems = inbox.items.filter((item) => picked.has(item.identifier));
+	const pick = (identifier: string, on: boolean) =>
+		setPicked((current) => {
+			const next = new Set(current);
+
+			on ? next.add(identifier) : next.delete(identifier);
+
+			return next;
+		});
+	const clear = () => setPicked(new Set());
+
+	return (
+		<section
+			aria-label={INBOX_TITLE}
+			className="mx-3 mt-2 rounded-md border border-border bg-card px-3 py-1.5"
+		>
+			<header className="flex items-center gap-2 text-[13px]">
+				<button
+					type="button"
+					aria-expanded={open}
+					className="flex items-center gap-1.5 font-medium"
+					onClick={() => setOpen(!open)}
+				>
+					<span aria-hidden="true">{open ? "▾" : "▸"}</span>
+					{INBOX_TITLE}
+					<span className="rounded bg-muted px-1.5 text-[11px] text-muted-foreground">
+						{inbox.items.length}
+					</span>
+				</button>
+				<span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">
+					{inboxSyncLine(inbox.last, inbox.running, Date.now())}
+				</span>
+				<Button
+					tone="ghost"
+					loading={state.busy && inbox.running}
+					disabled={state.busy}
+					onClick={() => void state.sync()}
+				>
+					Синхронизировать
+				</Button>
+			</header>
+			{state.notice && (
+				<p className="text-[12px] text-muted-foreground">{state.notice}</p>
+			)}
+			{open && inbox.items.length > 0 && (
+				<>
+					<InboxBar
+						inbox={inbox}
+						state={state}
+						picked={pickedItems}
+						projectId={projectId}
+						onProject={setProjectId}
+						onDone={clear}
+					/>
+					<ul className="flex flex-col divide-y divide-border">
+						{inbox.items.map((item) => (
+							<InboxRow
+								key={item.identifier}
+								item={item}
+								picked={picked.has(item.identifier)}
+								onPick={(on) => pick(item.identifier, on)}
+								projectId={projectId}
+								busy={state.busy}
+								onAccept={() => void state.accept([item.identifier], projectId)}
+								onDismiss={() => void state.dismiss([item.identifier])}
+							/>
+						))}
+					</ul>
+				</>
+			)}
+		</section>
+	);
+};

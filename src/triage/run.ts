@@ -1,6 +1,7 @@
 import { newHermesPart } from "../hermes/index.js";
 import { each, pickModel } from "../import/index.js";
 import { TriageVerdict } from "../store/index.js";
+import { newSyncPart } from "../sync/index.js";
 import { batchesOf, triageBatch } from "./cheap.js";
 import type { TriageDeps } from "./deps.js";
 import { digestMessage } from "./digest.js";
@@ -57,6 +58,7 @@ export const newRun = (
 	errors: [],
 	stale: false,
 	hermes: deps.hermes ? newHermesPart() : null,
+	linear: deps.linear ? newSyncPart() : null,
 });
 
 const markOf = (deps: TriageDeps, source: Source, verdict: TriageVerdict) =>

@@ -1,5 +1,6 @@
 import { HermesPhase } from "../hermes/index.js";
 import { pickModel } from "../import/index.js";
+import { SyncPhase } from "../sync/index.js";
 import type { TriageDeps } from "./deps.js";
 import { gather } from "./gather.js";
 import { newRun, runTriage } from "./run.js";
@@ -13,7 +14,8 @@ export const RUNNING = "поиск незаконченного уже идёт"
 const busy = (run: TriageRun | undefined) =>
 	run !== undefined &&
 	((run.phase !== Phase.Done && run.phase !== Phase.Failed) ||
-		run.hermes?.phase === HermesPhase.Running);
+		run.hermes?.phase === HermesPhase.Running ||
+		run.linear?.phase === SyncPhase.Running);
 
 export type Preview = {
 	days: number;
@@ -31,6 +33,8 @@ export type Preview = {
 	busy: boolean;
 	// The run has a Hermes half (ADR 0071): it goes on without models or threads.
 	hermes: boolean;
+	// The run has a Linear half (ADR 0073), the same way.
+	linear: boolean;
 };
 
 export const triageService = (deps: TriageDeps) => {
@@ -46,6 +50,7 @@ export const triageService = (deps: TriageDeps) => {
 			? {
 					...run,
 					hermes: run.hermes ?? null,
+					linear: run.linear ?? null,
 					stale: busy(run) && !live.has(run.runId),
 				}
 			: null;
@@ -90,6 +95,7 @@ export const triageService = (deps: TriageDeps) => {
 				problem,
 				busy: going,
 				hermes: deps.hermes !== undefined,
+				linear: deps.linear !== undefined,
 			};
 		},
 		// The one click: returns at once, the run goes on in the background and the person polls `last`.
@@ -131,7 +137,16 @@ export const triageService = (deps: TriageDeps) => {
 								)
 						: Promise.resolve();
 
-				void Promise.all([threads, hermes]).finally(() =>
+				const linear =
+					deps.linear && run.linear
+						? deps
+								.linear(run.linear, () => save(run))
+								.catch((error) =>
+									deps.warn(`triage ${run.runId} linear: ${String(error)}`),
+								)
+						: Promise.resolve();
+
+				void Promise.all([threads, hermes, linear]).finally(() =>
 					live.delete(run.runId),
 				);
 

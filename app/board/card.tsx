@@ -1,6 +1,7 @@
 import { memo } from "react";
 import type { BoardRow } from "../../src/board/ui.js";
 import { needsYou } from "../../src/ui/index.js";
+import { LinearChip } from "../inbox/index.js";
 import { useScrollIfSelected } from "../list/index.js";
 import {
 	LabelChip,
@@ -97,7 +98,7 @@ export const Card = memo(function Card(props: CardProps) {
 					{props.question}
 				</p>
 			)}
-			{(chip || row.labels.length > 0 || row.epic || row.pr) && (
+			{(chip || row.labels.length > 0 || row.epic || row.pr || row.linear) && (
 				<div className="relative flex flex-wrap gap-1 self-start">
 					{chip && (
 						<span className="rounded bg-muted px-1.5 text-[11px] text-muted-foreground">
@@ -105,6 +106,7 @@ export const Card = memo(function Card(props: CardProps) {
 						</span>
 					)}
 					{row.pr && <PrChip pr={row.pr} />}
+					{row.linear && <LinearChip linear={row.linear} />}
 					{/* A goal shows its progress above; the chip names the goal a task belongs to. */}
 					{!row.progress && <EpicChip row={row} onEpic={props.onEpic} />}
 					{row.labels.map((label) => (

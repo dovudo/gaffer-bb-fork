@@ -1,0 +1,154 @@
+{
+	"data": {
+		"viewer": {
+			"id": "00000000-0000-4000-8000-0000000000aa",
+			"name": "Owner"
+		},
+		"issues": {
+			"nodes": [
+				{
+					"id": "00000000-0000-4000-8000-000000000001",
+					"identifier": "TRA-101",
+					"title": "Sample issue 1",
+					"description": "Sample description 1.",
+					"url": "https://linear.app/example/issue/TRA-101/sample-issue-1",
+					"priority": 2,
+					"createdAt": "2026-11-01T10:00:00.000Z",
+					"updatedAt": "2026-11-10T12:00:00.000Z",
+					"state": {
+						"name": "Backlog",
+						"type": "backlog"
+					},
+					"team": {
+						"key": "TRA"
+					},
+					"project": null,
+					"labels": {
+						"nodes": [
+							{
+								"name": "label-0"
+							}
+						]
+					}
+				},
+				{
+					"id": "00000000-0000-4000-8000-000000000002",
+					"identifier": "TRA-102",
+					"title": "Sample issue 2",
+					"description": "Sample description 2.",
+					"url": "https://linear.app/example/issue/TRA-102/sample-issue-2",
+					"priority": 2,
+					"createdAt": "2026-11-02T10:00:00.000Z",
+					"updatedAt": "2026-11-11T12:00:00.000Z",
+					"state": {
+						"name": "In Progress",
+						"type": "started"
+					},
+					"team": {
+						"key": "TRA"
+					},
+					"project": null,
+					"labels": {
+						"nodes": []
+					}
+				},
+				{
+					"id": "00000000-0000-4000-8000-000000000003",
+					"identifier": "TRA-103",
+					"title": "Sample issue 3",
+					"description": "Sample description 3.",
+					"url": "https://linear.app/example/issue/TRA-103/sample-issue-3",
+					"priority": 2,
+					"createdAt": "2026-11-03T10:00:00.000Z",
+					"updatedAt": "2026-11-12T12:00:00.000Z",
+					"state": {
+						"name": "In Progress",
+						"type": "started"
+					},
+					"team": {
+						"key": "TRA"
+					},
+					"project": null,
+					"labels": {
+						"nodes": [
+							{
+								"name": "label-0"
+							}
+						]
+					}
+				},
+				{
+					"id": "00000000-0000-4000-8000-000000000004",
+					"identifier": "TRA-104",
+					"title": "Sample issue 4",
+					"description": "Sample description 4.",
+					"url": "https://linear.app/example/issue/TRA-104/sample-issue-4",
+					"priority": 3,
+					"createdAt": "2026-11-04T10:00:00.000Z",
+					"updatedAt": "2026-11-13T12:00:00.000Z",
+					"state": {
+						"name": "Backlog",
+						"type": "backlog"
+					},
+					"team": {
+						"key": "TRA"
+					},
+					"project": null,
+					"labels": {
+						"nodes": []
+					}
+				},
+				{
+					"id": "00000000-0000-4000-8000-000000000005",
+					"identifier": "TRA-105",
+					"title": "Sample issue 5",
+					"description": "Sample description 5.",
+					"url": "https://linear.app/example/issue/TRA-105/sample-issue-5",
+					"priority": 2,
+					"createdAt": "2026-11-05T10:00:00.000Z",
+					"updatedAt": "2026-11-14T12:00:00.000Z",
+					"state": {
+						"name": "In Progress",
+						"type": "started"
+					},
+					"team": {
+						"key": "TRA"
+					},
+					"project": null,
+					"labels": {
+						"nodes": []
+					}
+				},
+				{
+					"id": "00000000-0000-4000-8000-000000000006",
+					"identifier": "TRA-106",
+					"title": "Sample issue 6",
+					"description": "Sample description 6.",
+					"url": "https://linear.app/example/issue/TRA-106/sample-issue-6",
+					"priority": 2,
+					"createdAt": "2026-11-06T10:00:00.000Z",
+					"updatedAt": "2026-11-15T12:00:00.000Z",
+					"state": {
+						"name": "In Progress",
+						"type": "started"
+					},
+					"team": {
+						"key": "TRA"
+					},
+					"project": null,
+					"labels": {
+						"nodes": [
+							{
+								"name": "label-0"
+							}
+						]
+					}
+				}
+			],
+			"pageInfo": {
+				"hasNextPage": true,
+				"endCursor": "cursor-1"
+			}
+		}
+	}
+}

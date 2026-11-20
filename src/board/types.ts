@@ -6,6 +6,7 @@ import type { ProjectHealth } from "../project-health/index.js";
 import type { QueueConfig } from "../queue/index.js";
 import type { SetupPorts } from "../setup/index.js";
 import type { Store } from "../store/index.js";
+import type { SyncService } from "../sync/index.js";
 import type { Threads } from "../threads/index.js";
 import type { TriageService } from "../triage/index.js";
 import type { PinnedSpec } from "../versions/index.js";
@@ -44,6 +45,8 @@ export type BoardPorts = {
 	intake?: IntakeService;
 	// Hermes cards mirrored into Gaffer (ADR 0071); absent reads no card and refuses their actions.
 	hermes?: HermesService;
+	// Sync boards (ADR 0073); absent refuses the Inbox RPCs.
+	sync?: SyncService;
 };
 
 // One bb project as the SDK lists it, trimmed to what Gaffer shows.

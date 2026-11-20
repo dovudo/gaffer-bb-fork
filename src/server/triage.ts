@@ -37,6 +37,8 @@ export const triageWiring = (
 	send: Send,
 	// The Hermes half of each run (ADR 0071).
 	hermes: TriageDeps["hermes"],
+	// The Linear half (ADR 0073).
+	linear: TriageDeps["linear"],
 ) => {
 	// Analysts need no repository: they run on this machine in an empty directory of the plugin's data, filed
 	// under the configured project's bb project (else the first linked, configured one).
@@ -121,5 +123,6 @@ export const triageWiring = (
 		now: () => Date.now(),
 		newId: () => randomUUID().slice(0, 8),
 		...(hermes ? { hermes } : {}),
+		...(linear ? { linear } : {}),
 	});
 };

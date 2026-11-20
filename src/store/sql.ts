@@ -12,6 +12,7 @@ import { questionBriefMigrations } from "./sql-migrations-question-brief.js";
 import { questionMigrations } from "./sql-migrations-questions.js";
 import { replyMigrations } from "./sql-migrations-replies.js";
 import { threadTidyMigrations } from "./sql-migrations-thread-tidy.js";
+import { syncMigrations } from "./sql-migrations-sync.js";
 import { triageMigrations } from "./sql-migrations-triage.js";
 import { usageMigrations } from "./sql-migrations-usage.js";
 import { verdictMigrations } from "./sql-migrations-verdicts.js";
@@ -37,6 +38,7 @@ export const migrations: string[] = [
 	...hermesMigrations,
 	...briefStopMigrations,
 	...threadTidyMigrations,
+	...syncMigrations,
 ];
 
 export const projectColumns = `id, prefix, name, next_task_number AS nextTaskNumber,

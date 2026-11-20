@@ -7,6 +7,7 @@ import { queueView } from "./queue-view.js";
 import { cycleBrief } from "./schema-cycle.js";
 import { ledgerSummary } from "./schema-ledger.js";
 import { rowStageFields } from "./schema-stage.js";
+import { linearLink } from "./schema-sync.js";
 import { waitingView } from "./waiting-view.js";
 
 // Split by responsibility; re-exported so importers stay unchanged.
@@ -93,6 +94,8 @@ export const boardRow = taskRow.extend({
 	stopReason: z.string().optional(),
 	// A mirrored Hermes card (ADR 0071): the line its card shows in Needs you; absent for every other task.
 	hermes: z.object({ line: z.string() }).optional(),
+	// The Linear issue the task carries (ADR 0073); absent for every other task.
+	linear: linearLink.optional(),
 	// Tokens the task's Gaffer-launched threads used, and the limit that applies; null before any report.
 	tokens: z.number().nullable().optional(),
 	tokenLimit: z.number().nullable().optional(),

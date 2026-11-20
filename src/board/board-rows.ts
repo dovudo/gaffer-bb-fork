@@ -18,6 +18,7 @@ import {
 import { queueViews } from "./queue.js";
 import { taskRowOf } from "./rows.js";
 import type { BoardRow } from "./schema-row.js";
+import { linearRows } from "./sync-rows.js";
 import { tokenFields } from "./token-fields.js";
 import type { BoardPorts } from "./types.js";
 import { waitingOf } from "./waiting.js";
@@ -41,6 +42,7 @@ export const boardRows = async (
 	const proposals = pendingProposals(ports);
 	const hermes = hermesRows(ports.store);
 	const waits = waitingSinceOf(ports, trackerId);
+	const linear = linearRows(ports.store);
 
 	return tasks.map((task) => {
 		const core = cores.get(task.id);
@@ -72,6 +74,7 @@ export const boardRows = async (
 			),
 			...briefQuestionOf(briefs.get(task.id), core),
 			...hermes.get(task.id),
+			...linear.get(task.id),
 			ledger: ledgerOf(core),
 			pr: prOf(core),
 			waiting: waitingOf(pinned, core),

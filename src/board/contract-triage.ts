@@ -2,6 +2,7 @@ import { z } from "zod";
 import { HermesPhase } from "../hermes/index.js";
 import { type Brief, brief, validateBrief } from "../intake/index.js";
 import { ProposalKind, ProposalStatus } from "../store/index.js";
+import { SyncPhase } from "../sync/index.js";
 import { Phase, SourceKind } from "../triage/index.js";
 import { identifier } from "./inputs.js";
 
@@ -68,6 +69,15 @@ export const triageRunView = z
 				created: z.number(),
 			})
 			.nullable(),
+		// The Linear half (ADR 0073); null without it.
+		linear: z
+			.object({
+				phase: z.enum(SyncPhase),
+				note: z.string().nullable(),
+				created: z.number(),
+				pending: z.number(),
+			})
+			.nullable(),
 	})
 	.nullable();
 
@@ -84,6 +94,7 @@ export const triagePreviewView = z.object({
 	problem: z.string().nullable(),
 	busy: z.boolean(),
 	hermes: z.boolean(),
+	linear: z.boolean(),
 });
 
 export const proposalSchema = z.object({

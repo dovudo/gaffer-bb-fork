@@ -17,6 +17,7 @@ import { projectFunctions } from "./projects.js";
 import { replyFunctions } from "./replies.js";
 import { settingFunctions } from "./settings.js";
 import { stageVisitFunctions } from "./stage-visits.js";
+import { syncFunctions } from "./sync.js";
 import { taskPinFunctions } from "./task-pins.js";
 import { taskFunctions } from "./tasks.js";
 import { threadTidyFunctions } from "./thread-tidy.js";
@@ -41,6 +42,7 @@ export {
 export { isInvalidSettings } from "./settings-error.js";
 export { migrations } from "./sql.js";
 export type { StageVisit } from "./stage-visits.js";
+export { type NewSyncItem, type SyncItem, SyncStatus } from "./sync.js";
 export {
 	ProposalKind,
 	type ProposalRow,
@@ -95,6 +97,7 @@ export const createStore = (db: Database.Database) => {
 		...triageFunctions(db),
 		...hermesFunctions(db),
 		...hermesMirrorFunctions(db),
+		...syncFunctions(db),
 	};
 };
 
