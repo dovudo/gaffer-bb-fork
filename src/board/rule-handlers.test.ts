@@ -32,6 +32,19 @@ describe("the rules RPCs (ADR 0077)", () => {
 			"№1 Порт 9090.",
 		);
 		await board.handlers.ruleRemove({ id: added.id });
+		const orphan = board.store.addRule({
+			scope: "deleted-project",
+			text: "Старое.",
+			prefer: "",
+			sourceTask: null,
+			sourceAt: null,
+			at: 1,
+		});
+
+		expect((await board.handlers.rulesList())[0]?.project?.name).toBe(
+			"удалённый проект",
+		);
+		board.store.removeRule(orphan.id);
 		expect(await board.handlers.rulesList()).toEqual([]);
 		await expect(
 			board.handlers.ruleEdit({ id: added.id, text: "x" }),

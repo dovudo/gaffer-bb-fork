@@ -6,18 +6,27 @@ import {
 	saveRule,
 	type WrongChoice,
 } from "../rules/index.js";
-import type { Rule } from "../store/index.js";
+import { GLOBAL_SCOPE, type Rule } from "../store/index.js";
 import type { RuleView } from "./contract-rules.js";
 import type { BoardPorts } from "./types.js";
 
 const viewOf = (ports: BoardPorts, rule: Rule): RuleView => {
 	const project = ports.store.getProject(rule.scope);
+	// A rule of a project that was deleted applies nowhere; it must not read as a rule of every project.
+	const gone = {
+		id: rule.scope,
+		prefix: "удалённый проект",
+		name: "удалённый проект",
+	};
 
 	return {
 		id: rule.id,
-		project: project
-			? { id: project.id, prefix: project.prefix, name: project.name }
-			: null,
+		project:
+			rule.scope === GLOBAL_SCOPE
+				? null
+				: project
+					? { id: project.id, prefix: project.prefix, name: project.name }
+					: gone,
 		text: rule.text,
 		prefer: rule.prefer,
 		sourceTask: rule.sourceTask,
