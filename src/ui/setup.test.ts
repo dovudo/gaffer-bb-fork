@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DraftState, type FlowDraft } from "../board/ui.js";
 import { AutoApprove, Delivery } from "../settings/delivery.js";
-import { Autonomy, HumanCheck } from "../settings/index.js";
+import { Autonomy, HumanCheck, ThreadsMode } from "../settings/index.js";
 import {
 	boardControlsShown,
 	canRecheck,
@@ -117,6 +117,7 @@ const loaded: LoadedSettings = {
 	maxRunning: 2,
 	autonomy: Autonomy.Strict,
 	humanCheck: HumanCheck.Always,
+	threads: ThreadsMode.Tidy,
 	runbook: null,
 };
 
@@ -169,6 +170,14 @@ describe("settings form", () => {
 		});
 		expect(edit({ humanCheck: "" })).toHaveProperty("issues");
 		expect(edit({})).toEqual({ patch: {} });
+	});
+
+	it("reads the threads mode: tidy or keep, anything else is an issue", () => {
+		expect(settingsDraft(loaded).threads).toBe("tidy");
+		expect(edit({ threads: "keep" })).toEqual({ patch: { threads: "keep" } });
+		expect(edit({ threads: "hide" })).toEqual({
+			issues: [{ field: "threads", message: "must be tidy or keep" }],
+		});
 	});
 
 	it("explains the human check in the words of the owner", () => {

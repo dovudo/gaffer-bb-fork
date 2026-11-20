@@ -1,7 +1,9 @@
 import type { createSweep } from "../autonomy/index.js";
 import type { Briefer } from "../briefer/index.js";
 import type { Observer } from "../engine/index.js";
+import { StageName } from "../flow/index.js";
 import type { Notifier } from "../notify/index.js";
+import type { Tidy } from "../tidy/index.js";
 
 type Deps = {
 	notifier: Notifier;
@@ -10,6 +12,8 @@ type Deps = {
 	briefer?: Briefer;
 	// Tasks the briefer leaves alone: a mirrored Hermes card has its card already (ADR 0071).
 	unbriefed?: (taskId: string) => boolean;
+	// Absent archives no threads (ADR 0072).
+	tidy?: Tidy;
 	warn: (message: string) => void;
 };
 
@@ -21,6 +25,7 @@ export const pluginObserver = ({
 	sweep,
 	briefer,
 	unbriefed,
+	tidy,
 	warn,
 }: Deps): Observer => ({
 	task: (task, core, roles, quiet) => {
@@ -46,6 +51,15 @@ export const pluginObserver = ({
 			});
 		}
 
+		tidy?.task({
+			taskId: task.id,
+			projectId: task.projectId,
+			closed:
+				core.stageName === StageName.Done ||
+				core.stageName === StageName.Canceled,
+			builderThreadId: core.data.threadId ?? null,
+		});
+
 		if (roles.builder && core.data.threadId) {
 			sweep.building(core.data.threadId);
 		}
@@ -55,6 +69,7 @@ export const pluginObserver = ({
 			["notify", notifier.pass],
 			["sweep", sweep.pass],
 			["briefer", briefer?.pass ?? (async () => {})],
+			["tidy", tidy?.pass ?? (async () => {})],
 		] as const) {
 			try {
 				await run();

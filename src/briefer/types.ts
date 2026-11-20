@@ -71,6 +71,8 @@ export type BriefPlace = {
 	bbProjectId: string;
 	directory: string;
 	machineId: string | null;
+	// The briefer thread starts hidden in bb: the project's `threads` setting is tidy (ADR 0072).
+	hidden: boolean;
 };
 
 export type Gathered = { facts: BriefFacts; place: BriefPlace };

@@ -4,6 +4,7 @@ import type { Briefer, Seen } from "../briefer/index.js";
 import type { BoardData } from "../flow/index.js";
 import type { Notifier } from "../notify/index.js";
 import type { Task as StoreTask } from "../store/index.js";
+import type { TidyTask } from "../tidy/index.js";
 import { pluginObserver } from "./observer.js";
 
 const core = (effectName: string | null): Task<BoardData> => ({
@@ -104,5 +105,34 @@ describe("pluginObserver and Hermes cards (ADR 0071)", () => {
 
 		expect(seen).toEqual([]);
 		expect(announced).toEqual(["ABC-1"]);
+	});
+});
+
+describe("pluginObserver and the thread tidy (ADR 0072)", () => {
+	it("tells the tidy whether each task is closed and its builder thread, and runs its pass", async () => {
+		const seen: TidyTask[] = [];
+		const pass = vi.fn(async () => {});
+		const observer = pluginObserver({
+			notifier: { task: () => {}, pass: async () => {} },
+			sweep: { building: () => {}, pass: async () => {} },
+			tidy: { task: (item) => seen.push(item), pass },
+			warn: () => {},
+		});
+		const done = { ...core(null), stageName: "done" };
+		const canceled = { ...core(null), stageName: "canceled" };
+
+		done.data = { taskId: "t1", threadId: "thr_b" };
+		observer.task(task, done, { builder: false, attention: false }, false);
+		observer.task(task, canceled, { builder: false, attention: false }, false);
+		observer.task(task, core(null), { builder: false, attention: true }, false);
+		await observer.pass();
+
+		expect(seen.map((item) => [item.closed, item.builderThreadId])).toEqual([
+			[true, "thr_b"],
+			[true, null],
+			[false, null],
+		]);
+		expect(seen[0]?.projectId).toBe("p1");
+		expect(pass).toHaveBeenCalledOnce();
 	});
 });

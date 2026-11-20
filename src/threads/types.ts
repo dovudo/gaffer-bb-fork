@@ -10,6 +10,9 @@ export type SpawnInput = {
 	hostId: string;
 	// Plugin metadata seeded on the thread; bb.agents.configure reads it to pick the thread's rules and tools.
 	metadata?: Record<string, string | number | boolean>;
+	// A service thread (AI review, evaluator, briefer, planner, investigator) starts hidden from bb's sidebar; it
+	// still opens from a link (ADR 0072).
+	hidden?: boolean;
 };
 
 // What bb says a provider can run right now (bb provider models <provider>).
@@ -37,6 +40,8 @@ export type Threads = {
 	stop: (threadId: string) => Promise<void>;
 	// Archives the thread in bb: it leaves the sidebar and takes no more messages.
 	archive: (threadId: string) => Promise<void>;
+	// Brings an archived thread back to the sidebar and lets it take messages again.
+	unarchive: (threadId: string) => Promise<void>;
 	get: (threadId: string) => Promise<ThreadInfo>;
 	output: (threadId: string) => Promise<string | null>;
 	// How many interactions (approvals, questions) wait for an answer.

@@ -51,7 +51,12 @@ describe("the owner brief on the board (ADR 0069)", () => {
 		const gathered = await gatherBrief(board.ports, task.id);
 
 		expect(gathered).toMatchObject({
-			place: { bbProjectId: "bb-1", directory: "/wt/ABC-1", machineId: null },
+			place: {
+				bbProjectId: "bb-1",
+				directory: "/wt/ABC-1",
+				machineId: null,
+				hidden: true,
+			},
 			facts: {
 				key: task.key,
 				parked: true,

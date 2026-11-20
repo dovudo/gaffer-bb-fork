@@ -10,5 +10,6 @@ export {
 	RUNBOOK_LIMIT,
 	settingsPatch,
 	settingsSchema,
+	ThreadsMode,
 } from "./schema.js";
 export type { Settings, SettingsPatch, VerifyCommand } from "./types.js";

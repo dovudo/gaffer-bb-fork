@@ -77,4 +77,5 @@ export const settingsRows = (
 	["Max wait hours", settings.maxWaitHours],
 	["Max running", settings.maxRunning],
 	["Human check", settings.humanCheck],
+	["Threads", settings.threads],
 ];

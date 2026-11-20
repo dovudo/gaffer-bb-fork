@@ -13,6 +13,7 @@ import {
 	NotifyMode,
 	type Send,
 } from "../notify/index.js";
+import { ThreadsMode } from "../settings/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
 import {
@@ -61,7 +62,12 @@ export const triageWiring = (
 
 		await mkdir(analystDir, { recursive: true });
 
-		return { projectId: project.bbProjectId, hostId, path: analystDir };
+		return {
+			projectId: project.bbProjectId,
+			hostId,
+			path: analystDir,
+			hidden: store.getSettings(project.id).threads === ThreadsMode.Tidy,
+		};
 	};
 
 	const ports = (): TriagePorts => ({

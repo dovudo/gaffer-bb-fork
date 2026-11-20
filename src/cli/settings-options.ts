@@ -5,7 +5,12 @@ import type {
 	PluginCliIntegerOption,
 	PluginCliStringOption,
 } from "@get-bb/plugin-sdk";
-import { AutoApprove, Delivery, HumanCheck } from "../settings/index.js";
+import {
+	AutoApprove,
+	Delivery,
+	HumanCheck,
+	ThreadsMode,
+} from "../settings/index.js";
 
 const text = (placeholder: string, description: string) =>
 	({
@@ -113,6 +118,12 @@ export const settingsFields = {
 		values: Object.values(HumanCheck),
 		description:
 			"gated: a person checks only when the evaluator found a gate; always: every finished task waits for you (default)",
+	} satisfies PluginCliEnumOption,
+	threads: {
+		type: "enum",
+		values: Object.values(ThreadsMode),
+		description:
+			"tidy (default): AI review, evaluator, briefer, planner, investigator and triage threads start hidden in bb, and a done or canceled task's threads are archived 10 minutes later (reopening the task unarchives its builder thread); keep: every thread stays visible, as before",
 	} satisfies PluginCliEnumOption,
 	autonomy: {
 		type: "enum",

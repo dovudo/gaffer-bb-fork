@@ -49,6 +49,7 @@ export const settingsPatchOf = (
 		maxWaitHours: options["max-wait-hours"],
 		maxRunning: options["max-running"],
 		humanCheck: options["human-check"],
+		threads: options.threads,
 	};
 
 	return Object.fromEntries(

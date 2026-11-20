@@ -1,6 +1,7 @@
 import { askedOf, factsOf, type Gathered } from "../briefer/index.js";
 import { readContract } from "../contract/index.js";
 import { StageName } from "../flow/index.js";
+import { ThreadsMode } from "../settings/index.js";
 import { lastStopReason } from "../ui/timeline.js";
 import { detailOf } from "./detail.js";
 import { engineTaskOf, stageOf } from "./engine-tasks.js";
@@ -87,6 +88,7 @@ export const gatherBrief = async (
 			bbProjectId: project.bbProjectId,
 			directory,
 			machineId: settings?.machineId ?? null,
+			hidden: (settings?.threads ?? ThreadsMode.Tidy) === ThreadsMode.Tidy,
 		},
 	};
 };

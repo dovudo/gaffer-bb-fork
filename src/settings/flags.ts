@@ -22,4 +22,5 @@ export const settingFlags: Record<keyof Settings, string> = {
 	autonomy: "--autonomy",
 	humanCheck: "--human-check",
 	runbook: "--runbook",
+	threads: "--threads",
 };

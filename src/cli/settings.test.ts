@@ -250,6 +250,8 @@ describe("settings", () => {
 				"when-green",
 				"--autonomy",
 				"off",
+				"--threads",
+				"keep",
 			),
 		);
 
@@ -273,6 +275,7 @@ describe("settings", () => {
 			maxRunning: 2,
 			humanCheck: "always",
 			autonomy: "off",
+			threads: "keep",
 			runbook: null,
 		});
 	});

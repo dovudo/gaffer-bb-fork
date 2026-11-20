@@ -53,4 +53,5 @@ export const settingsDraft = (settings: LoadedSettings): SettingsDraft => ({
 	maxWaitHours: String(settings.maxWaitHours),
 	maxRunning: String(settings.maxRunning),
 	humanCheck: settings.humanCheck,
+	threads: settings.threads,
 });

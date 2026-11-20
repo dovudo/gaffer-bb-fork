@@ -24,7 +24,12 @@ const setup = async () => {
 		threads: fake.threads,
 		gather: async () => ({
 			facts: { ...TPOPS8_FACTS, key: "OC-7" },
-			place: { bbProjectId: "bb-1", directory: "/wt/OC-7", machineId: null },
+			place: {
+				bbProjectId: "bb-1",
+				directory: "/wt/OC-7",
+				machineId: null,
+				hidden: true,
+			},
 		}),
 		now: () => clock.now,
 		warn: () => {},
