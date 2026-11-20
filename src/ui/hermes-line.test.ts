@@ -19,6 +19,18 @@ describe("a Hermes card's line on the board", () => {
 		expect(hermesLine(waiting())).toBe("Когда запускать бэкап?");
 	});
 
+	it("is cleaned of file names and code when it fails the plain check", () => {
+		const item = waiting();
+		const decisions = item.decisions.map((decision) => ({
+			...decision,
+			question: "TRA-534: оставить проверку в src/route/summary.ts:12?",
+		}));
+
+		expect(hermesLine({ ...item, decisions })).toBe(
+			"TRA-534: оставить проверку?",
+		);
+	});
+
 	it("is the recommendation's first sentence without a decision", () => {
 		expect(hermesLine({ ...waiting(), decisions: [] })).toBe(
 			"Включить расписание на 03:00.",
