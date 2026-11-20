@@ -5,6 +5,7 @@ export * from "./action-toast.js";
 export { activityRows } from "./activity-rows.js";
 export { isInlineImageRef } from "./attachment-ref.js";
 export { isImageAttachment } from "./attachments.js";
+export * from "./backlog-review.js";
 export { applyMove, rollbackMove } from "./board-move.js";
 export {
 	type BriefReview,

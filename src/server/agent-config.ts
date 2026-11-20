@@ -1,5 +1,6 @@
 import type { PluginAgentConfiguration } from "@get-bb/plugin-sdk";
 import { autonomyConfiguration } from "../autonomy/index.js";
+import { REVIEW_ROLE, REVIEW_TOOL } from "../backlog-review/index.js";
 import { BRIEF_TOOL, BRIEFER_ROLE } from "../briefer/index.js";
 import { EVALUATOR_PRESET, VERDICT_TOOL } from "../evaluator/index.js";
 import {
@@ -35,6 +36,11 @@ export const agentConfiguration = (metadata: {
 	// The briefer (ADR 0069) gets its brief tool and nothing else.
 	if (metadata[ROLE_KEY] === BRIEFER_ROLE) {
 		return { tools: [BRIEF_TOOL], skills: [] };
+	}
+
+	// The backlog review (ADR 0079) gets its report tool and nothing else.
+	if (metadata[ROLE_KEY] === REVIEW_ROLE) {
+		return { tools: [REVIEW_TOOL], skills: [] };
 	}
 
 	if (metadata[ROLE_KEY] === INTAKE_ROLE) {

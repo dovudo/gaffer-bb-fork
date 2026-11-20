@@ -35,6 +35,7 @@ export {
 } from "./all-tracker.js";
 export { BUTTON_EFFECTS, ButtonId } from "./button-effects.js";
 export { Column, columnOfStageId } from "./column.js";
+export type { BacklogCardView } from "./contract-backlog.js";
 export { GoalPrAct } from "./goal-act-kind.js";
 export type { GoalBranchView } from "./goal-rows.js";
 export type { CycleBrief, CycleView } from "./schema-cycle.js";

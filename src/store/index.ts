@@ -1,4 +1,6 @@
 import type Database from "better-sqlite3";
+import { backlogFlagFunctions } from "./backlog-flags.js";
+import { backlogReviewFunctions } from "./backlog-reviews.js";
 import { briefFunctions } from "./briefs.js";
 import { commentFunctions } from "./comments.js";
 import { contractFunctions } from "./contracts.js";
@@ -29,6 +31,12 @@ import { threadFunctions } from "./threads.js";
 import { triageFunctions } from "./triage.js";
 import { verdictFunctions } from "./verdicts.js";
 
+export {
+	type BacklogFlag,
+	BacklogFlagState,
+	type NewBacklogFlag,
+} from "./backlog-flags.js";
+export { type BacklogReview, BacklogReviewState } from "./backlog-reviews.js";
 export { BriefState } from "./brief-state.js";
 export type { TaskBrief } from "./briefs.js";
 export type { GoalBranchRow, PrStatusRow } from "./goal-branches.js";
@@ -116,6 +124,8 @@ export const createStore = (db: Database.Database) => {
 		...ruleFunctions(db),
 		...ruleUseFunctions(db),
 		...taskFileFunctions(db),
+		...backlogReviewFunctions(db),
+		...backlogFlagFunctions(db),
 	};
 };
 

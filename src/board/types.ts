@@ -1,3 +1,4 @@
+import type { BacklogReviewService } from "../backlog-review/index.js";
 import type { DigestService } from "../digest/index.js";
 import type { Engine } from "../engine/index.js";
 import type { EngineHealthView } from "../engine-health/index.js";
@@ -52,6 +53,8 @@ export type BoardPorts = {
 	sync?: SyncService;
 	// «Сводка» (ADR 0074); absent refuses the digest RPCs.
 	digest?: DigestService;
+	// The weekly backlog review (ADR 0079); absent refuses its RPCs.
+	backlogReview?: BacklogReviewService;
 	// Reviewers that are down (ADR 0076); absent reads as nobody down.
 	reviewers?: Pick<ReviewerHealth, "view" | "probe">;
 	// The engine's and the project machines' health (ADR 0076); absent refuses `health`.

@@ -82,3 +82,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0076](0076-owner-sees-what-is-wrong.md) | The owner sees what is wrong: a reviewer that is down, engine and link health, spend per goal | Proposed |
 | [0077](0077-owner-rules.md) | Owner rules: "do not ask me about this again" | Proposed |
 | [0078](0078-same-files-not-side-by-side.md) | Tasks of one goal that change the same files do not run side by side | Proposed |
+| [0079](0079-weekly-backlog-review.md) | A weekly look at the backlog for stale tasks | Proposed |

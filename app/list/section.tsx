@@ -2,6 +2,7 @@ import type { BoardRow } from "../../src/board/ui.js";
 import { cardQuestion, type LaneGroup, LaneId } from "../../src/ui/index.js";
 import { AcceptAllButton } from "../attention/index.js";
 import { LaneAvg } from "../flow/index.js";
+import { BacklogReviewButton } from "../inbox/index.js";
 import {
 	type SelectionProps,
 	ShowMorePill,
@@ -48,6 +49,7 @@ export const Section = (props: {
 			{props.lane.id === LaneId.NeedsYou && (
 				<AcceptAllButton rows={props.rows} />
 			)}
+			{props.lane.id === LaneId.Backlog && <BacklogReviewButton />}
 		</div>
 		{props.open &&
 			props.shown.map((row) => (

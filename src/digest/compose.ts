@@ -92,6 +92,7 @@ export const composeDigest = async (
 			})),
 		...tokensSince(reads, mark, since),
 		goals: reads.goalTokens(iso(since)),
+		backlog: reads.backlogFlaggedSince(since),
 	};
 };
 
@@ -100,6 +101,7 @@ export const quiet = (digest: Digest) =>
 	digest.done.length === 0 &&
 	digest.waiting.length === 0 &&
 	digest.stuck.length === 0 &&
+	digest.backlog === 0 &&
 	digest.handled.outages +
 		digest.handled.conflicts +
 		digest.handled.briefs +

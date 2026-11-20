@@ -25,6 +25,8 @@ export const digestView = z.object({
 	stuck: z.array(digestTask.extend({ lane: z.string(), since: z.number() })),
 	tokens: z.array(z.object({ project: z.string(), tokens: z.number() })),
 	goals: z.array(digestTask.extend({ tokens: z.number() })),
+	// Backlog tasks the weekly review flagged in the period (ADR 0079).
+	backlog: z.number(),
 	tokensExact: z.boolean(),
 });
 

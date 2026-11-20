@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { DigestView } from "../../src/board/schema-digest.js";
-import { handledText, tokensText } from "../../src/digest/text.js";
+import { backlogLine, handledText, tokensText } from "../../src/digest/text.js";
 import { LANES, waitedRu } from "../../src/ui/index.js";
 import { TaskLink } from "../shared/index.js";
 
@@ -51,6 +51,11 @@ export const DigestSections = (props: { digest: DigestView }) => {
 							</li>
 						))}
 					</ul>
+				</Part>
+			)}
+			{digest.backlog > 0 && (
+				<Part title="Проверка бэклога">
+					<p className="text-muted-foreground">{backlogLine(digest)}</p>
 				</Part>
 			)}
 			<Part title="Gaffer справился сам">

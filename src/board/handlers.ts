@@ -1,6 +1,7 @@
 import { setupHandlers } from "../setup/index.js";
 import { buildActions } from "./actions.js";
 import { specActionHandlers } from "./actions-flow.js";
+import { backlogHandlers } from "./backlog-handlers.js";
 import { briefHandlers } from "./brief-handlers.js";
 import { budgetActions } from "./budget-actions.js";
 import { closeActions } from "./close-actions.js";
@@ -48,6 +49,7 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...hermesHandlers(ports),
 		...goalHandlers(ports),
 		...syncHandlers(ports),
+		...backlogHandlers(ports),
 		...relationHandlers(ports),
 		...plans,
 		...taskContractHandlers(ports),
