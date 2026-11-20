@@ -37,6 +37,42 @@ describe("taskSettings", () => {
 	});
 });
 
+describe("taskSettings of a task in a goal with a branch (ADR 0075)", () => {
+	it("sees the goal's branch as its base and the local merge as its delivery; other tasks see the project's", () => {
+		const { store, project, task, settings } = setup();
+		const goal = store.createTask({ projectId: project.id, title: "goal" });
+		const child = store.createTask({
+			projectId: project.id,
+			title: "child",
+			parentTaskId: goal.id,
+		});
+
+		store.updateSettings(project.id, {
+			base: "main",
+			delivery: "pr",
+			goalDelivery: "pr",
+		});
+		expect(settings(child.id)).toMatchObject({ base: "main", delivery: "pr" });
+		expect(settings(child.id).goal).toBeUndefined();
+
+		store.putGoalBranch(goal.id, "gaffer/goal-abc-2", false, "{}", 1);
+
+		expect(settings(child.id)).toMatchObject({
+			base: "gaffer/goal-abc-2",
+			delivery: "merge",
+			goal: {
+				goalId: goal.id,
+				goalKey: "ABC-2",
+				branch: "gaffer/goal-abc-2",
+				ownerSet: false,
+				project: { base: "main", delivery: "pr", remote: "origin" },
+			},
+		});
+		expect(settings(task.id)).toMatchObject({ base: "main", delivery: "pr" });
+		expect(settings(goal.id).base).toBe("main");
+	});
+});
+
 describe("readSettings", () => {
 	it("returns the settings or the getter's error", async () => {
 		const found = await readSettings(

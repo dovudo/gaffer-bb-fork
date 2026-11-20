@@ -1,4 +1,5 @@
 import { pinResolver, shownFailure, taskPinned } from "../engine/index.js";
+import { readPrStatus } from "../goals/index.js";
 import { Stage } from "../store/index.js";
 import { askFields } from "./ask-fields.js";
 import { briefQuestionOf } from "./brief-view.js";
@@ -6,6 +7,7 @@ import { columnOfStage } from "./columns.js";
 import { briefOf, cycleOf } from "./cycle.js";
 import { rowStageOf } from "./detail-stage.js";
 import { engineTasks, stageFor, stageIdFor } from "./engine-tasks.js";
+import { goalRowFields } from "./goal-rows.js";
 import { hermesRows } from "./hermes-rows.js";
 import { ledgerOf } from "./ledger.js";
 import { prOf } from "./pr.js";
@@ -56,6 +58,7 @@ export const boardRows = async (
 		const row = taskRowOf(ports.store, task, core);
 		const cycle = cycleOf(ports, task, core, pinned);
 		const stageFields = rowStageOf(pinned, stageIdFor(task, core));
+		const goal = goalRowFields(ports.store, task, children);
 		const asked = questionFields(
 			questions.get(task.id),
 			stageFields.stage,
@@ -76,7 +79,7 @@ export const boardRows = async (
 			...hermes.get(task.id),
 			...linear.get(task.id),
 			ledger: ledgerOf(core),
-			pr: prOf(core),
+			pr: prOf(core, readPrStatus(ports.store, task.id)),
 			waiting: waitingOf(pinned, core),
 			waitingSince: waits.get(task.id) ?? null,
 			queue: queues.get(task.id) ?? null,
@@ -87,6 +90,7 @@ export const boardRows = async (
 			...(cycle ? { cycle: briefOf(cycle) } : {}),
 			...(parentKey ? { epic: parentKey } : {}),
 			...(row.blockedBy.length > 0 ? { blockedOn: row.blockedBy } : {}),
+			...goal,
 			...(children.length > 0
 				? {
 						progress: {

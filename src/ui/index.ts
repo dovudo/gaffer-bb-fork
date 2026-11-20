@@ -48,7 +48,9 @@ export * from "./filters.js";
 export { flowActions } from "./flow-actions.js";
 export { flowPick, flowSettled } from "./flow-form.js";
 export * from "./flow-text.js";
+export * from "./goal-decision.js";
 export * from "./goal-fold.js";
+export * from "./goal-lane.js";
 export * from "./goal-tasks.js";
 export {
 	choiceAnswer,

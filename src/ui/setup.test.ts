@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { DraftState, type FlowDraft } from "../board/ui.js";
-import { AutoApprove, Delivery } from "../settings/delivery.js";
+import {
+	AutoApprove,
+	Delivery,
+	GoalDelivery,
+	MergeMethod,
+} from "../settings/delivery.js";
 import { Autonomy, HumanCheck, ThreadsMode } from "../settings/index.js";
 import {
 	boardControlsShown,
@@ -111,6 +116,8 @@ const loaded: LoadedSettings = {
 	delivery: Delivery.Merge,
 	remote: "origin",
 	autoApprove: AutoApprove.Off,
+	goalDelivery: GoalDelivery.Local,
+	prMergeMethod: MergeMethod.Merge,
 	tokenBudget: null,
 	roundTokenLimit: 3_000_000,
 	maxWaitHours: 24,

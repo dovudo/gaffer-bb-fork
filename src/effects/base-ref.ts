@@ -5,7 +5,9 @@ import type { Ports } from "./ports.js";
 // checkout. A task must start from the fetched remote base, and its diff is read against the same ref, or a
 // dependent task builds without the code of the task it depends on (ADR 0042). With a local merge the local
 // base is the truth.
-export const baseRefOf = (settings: Settings): string =>
+export const baseRefOf = (
+	settings: Pick<Settings, "delivery" | "remote" | "base">,
+): string =>
 	settings.delivery === Delivery.Pr
 		? `${settings.remote}/${settings.base}`
 		: settings.base;
@@ -17,7 +19,7 @@ const LOCK_RACE = /cannot lock ref|unable to update local ref/;
 export const fetchBase = async (
 	ports: Pick<Ports, "git">,
 	repoPath: string,
-	settings: Settings,
+	settings: Pick<Settings, "delivery" | "remote" | "base">,
 	signal?: AbortSignal,
 ): Promise<void> => {
 	if (settings.delivery !== Delivery.Pr) {

@@ -1,3 +1,4 @@
+import { advanceBranch, checkedOutAt, createBranch } from "./advance.js";
 import { branchOf, isClean } from "./checkout.js";
 import {
 	aheadCount,
@@ -47,6 +48,9 @@ export const bindGit = (exec: Exec) => ({
 	revertRange: bind(revertRange, exec),
 	isClean: bind(isClean, exec),
 	branchOf: bind(branchOf, exec),
+	checkedOutAt: bind(checkedOutAt, exec),
+	advanceBranch: bind(advanceBranch, exec),
+	createBranch: bind(createBranch, exec),
 });
 
 export type Git = ReturnType<typeof bindGit>;

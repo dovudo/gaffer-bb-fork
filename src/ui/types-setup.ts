@@ -24,6 +24,10 @@ export interface SettingsDraft {
 	delivery: string;
 	remote: string;
 	autoApprove: string;
+	// local or pr (ADR 0075).
+	goalDelivery: string;
+	// merge, squash or rebase.
+	prMergeMethod: string;
 	tokenBudget: string;
 	roundTokenLimit: string;
 	// Multi-line text; emptied is null (ADR 0055).

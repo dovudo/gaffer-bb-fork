@@ -1,12 +1,13 @@
-import type { Settings } from "../settings/index.js";
 import { baseRefOf, fetchBase } from "./base-ref.js";
+import { ensureGoalBranch } from "./goal-branch.js";
 import type { Ports } from "./ports.js";
 import { type Run, say } from "./say.js";
+import type { TaskSettings } from "./types.js";
 
 export const claimSteps = async (
 	ports: Ports,
 	run: Run,
-	settings: Settings,
+	settings: TaskSettings,
 ) => {
 	const { git } = ports;
 	const located = await run.step("resolve repo", (signal) =>
@@ -25,6 +26,23 @@ export const claimSteps = async (
 	const worktreePath = `${settings.worktreeRoot}/${located.key}`;
 
 	const base = baseRefOf(settings);
+	const { goal } = settings;
+
+	if (goal) {
+		const how = await run.step("goal branch", (signal) =>
+			ensureGoalBranch(ports, repoPath, goal, signal),
+		);
+
+		if (how !== "found") {
+			await say(
+				ports,
+				run,
+				how === "fetched"
+					? `took goal ${goal.goalKey}'s branch ${goal.branch} from ${goal.project.remote}`
+					: `made goal ${goal.goalKey}'s branch ${goal.branch} from ${baseRefOf(goal.project)}`,
+			);
+		}
+	}
 
 	await run.step("fetch base", async (signal) => {
 		await fetchBase(ports, repoPath, settings, signal);

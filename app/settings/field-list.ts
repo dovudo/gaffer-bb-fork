@@ -32,6 +32,15 @@ export const INPUT_FIELDS: readonly { field: InputField; label: string }[] = [
 		label:
 			"Auto-approve: off, or when-green (checks green and AI review passed; only with delivery pr)",
 	},
+	{
+		field: "goalDelivery",
+		label:
+			"Goal delivery: local (a goal's branch stays on the machine) or pr (push it, one draft pull request per goal)",
+	},
+	{
+		field: "prMergeMethod",
+		label: "Merge method of a goal's pull request: merge, squash or rebase",
+	},
 	{ field: "tokenBudget", label: "Token budget per task (empty: no limit)" },
 	{
 		field: "roundTokenLimit",

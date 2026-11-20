@@ -1,6 +1,11 @@
 import { isAbsolute } from "node:path";
 import { z } from "zod";
-import { AutoApprove, Delivery } from "./delivery.js";
+import {
+	AutoApprove,
+	Delivery,
+	GoalDelivery,
+	MergeMethod,
+} from "./delivery.js";
 
 // How much a builder agent may ask a person (ADR 0045): strict hands it the autonomy rules, off leaves it as before.
 export enum Autonomy {
@@ -56,6 +61,10 @@ export const settingsSchema = z.strictObject({
 		.regex(/^[A-Za-z0-9._-]+$/, "must be a git remote name such as origin"),
 	// `when-green` sends a task whose checks and AI review passed straight to delivery; only with delivery pr.
 	autoApprove: z.enum(AutoApprove),
+	// `pr`: a goal's branch is pushed and has one draft pull request into the base (ADR 0075); `local` pushes nothing.
+	goalDelivery: z.enum(GoalDelivery),
+	// The method of «Слить сейчас» on a goal's pull request.
+	prMergeMethod: z.enum(MergeMethod),
 	// Tokens one task may use across its Gaffer-launched threads (builder, reviewer, investigate); null is off.
 	tokenBudget: z.number().int().min(1).nullable(),
 	// Tokens one builder round may use when the task has no budget to take a third of (ADR 0052).

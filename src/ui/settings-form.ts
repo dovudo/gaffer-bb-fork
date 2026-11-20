@@ -1,5 +1,10 @@
 import type { SettingsIssue } from "../board/ui.js";
-import { AutoApprove, Delivery } from "../settings/delivery.js";
+import {
+	AutoApprove,
+	Delivery,
+	GoalDelivery,
+	MergeMethod,
+} from "../settings/delivery.js";
 import { HumanCheck } from "../settings/human-check.js";
 import { ThreadsMode } from "../settings/threads-mode.js";
 import {
@@ -67,6 +72,29 @@ export const settingsPatchOf = (
 		patch.autoApprove = autoApprove;
 	} else if (changed("autoApprove")) {
 		issues.push({ field: "autoApprove", message: "must be off or when-green" });
+	}
+
+	const goalDelivery = Object.values(GoalDelivery).find(
+		(value) => value === draft.goalDelivery.trim(),
+	);
+
+	if (changed("goalDelivery") && goalDelivery) {
+		patch.goalDelivery = goalDelivery;
+	} else if (changed("goalDelivery")) {
+		issues.push({ field: "goalDelivery", message: "must be local or pr" });
+	}
+
+	const mergeMethod = Object.values(MergeMethod).find(
+		(value) => value === draft.prMergeMethod.trim(),
+	);
+
+	if (changed("prMergeMethod") && mergeMethod) {
+		patch.prMergeMethod = mergeMethod;
+	} else if (changed("prMergeMethod")) {
+		issues.push({
+			field: "prMergeMethod",
+			message: "must be merge, squash or rebase",
+		});
 	}
 
 	const humanCheck = Object.values(HumanCheck).find(

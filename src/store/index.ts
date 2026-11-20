@@ -6,6 +6,7 @@ import { coreTaskFunctions } from "./core-tasks.js";
 import { edgeFunctions } from "./edges.js";
 import { flowMigrationFunctions } from "./flow-migrations.js";
 import { flowVersionFunctions } from "./flow-versions.js";
+import { goalBranchFunctions } from "./goal-branches.js";
 import { hermesFunctions } from "./hermes.js";
 import { hermesMirrorFunctions } from "./hermes-mirror.js";
 import { intakeFunctions } from "./intake.js";
@@ -27,6 +28,7 @@ import { verdictFunctions } from "./verdicts.js";
 
 export { BriefState } from "./brief-state.js";
 export type { TaskBrief } from "./briefs.js";
+export type { GoalBranchRow, PrStatusRow } from "./goal-branches.js";
 export type { HermesLink } from "./hermes.js";
 export type { IntakePatch, IntakeRow } from "./intake.js";
 export type {
@@ -98,6 +100,7 @@ export const createStore = (db: Database.Database) => {
 		...hermesFunctions(db),
 		...hermesMirrorFunctions(db),
 		...syncFunctions(db),
+		...goalBranchFunctions(db),
 	};
 };
 

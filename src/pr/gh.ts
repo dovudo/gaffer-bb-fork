@@ -116,6 +116,7 @@ export const createPr = async (
 			input.title,
 			"--body",
 			input.body,
+			...(input.draft ? ["--draft"] : []),
 		],
 		cwd,
 		signal,

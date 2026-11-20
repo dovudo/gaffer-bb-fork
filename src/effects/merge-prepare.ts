@@ -1,8 +1,9 @@
-import type { Settings, VerifyCommand } from "../settings/index.js";
-import { mainBlocker } from "./main-ready.js";
+import type { VerifyCommand } from "../settings/index.js";
 import type { Paths } from "./merge-attempt.js";
+import { targetBlocker } from "./merge-target.js";
 import type { Ports } from "./ports.js";
 import type { Run } from "./say.js";
+import type { TaskSettings } from "./types.js";
 
 // Name of the first failing verify command, or null when all pass.
 const verifyFailure = async (
@@ -26,7 +27,7 @@ export const prepare = async (
 	run: Run,
 	paths: Paths,
 	count: number,
-	settings: Settings,
+	settings: TaskSettings,
 ) => {
 	const { repoPath, worktreePath } = paths;
 	const rebase = await run.step(`rebase ${count}`, (signal) =>
@@ -49,6 +50,6 @@ export const prepare = async (
 	}
 
 	return run.step(`main ready ${count}`, (signal) =>
-		mainBlocker(ports, settings.base, repoPath, signal),
+		targetBlocker(ports, settings, repoPath, signal),
 	);
 };

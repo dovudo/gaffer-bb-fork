@@ -4,7 +4,10 @@ import type { attention, tracker } from "./schema-row.js";
 export { kanbanMove } from "../flow/moves.js";
 export { isStageName } from "../flow/rules.js";
 export { EffectName, Tone } from "../flow/types.js";
+export { GoalPhase } from "../goals/types.js";
+export { ChecksState } from "../pr/checks-state.js";
 export { HealthState } from "../project-health/state.js";
+export { GoalDelivery, MergeMethod } from "../settings/delivery.js";
 export { DraftState } from "../setup/draft-state.js";
 export type {
 	DescribeFlowResult,
@@ -32,6 +35,8 @@ export {
 } from "./all-tracker.js";
 export { BUTTON_EFFECTS, ButtonId } from "./button-effects.js";
 export { Column, columnOfStageId } from "./column.js";
+export { GoalPrAct } from "./goal-act-kind.js";
+export type { GoalBranchView } from "./goal-rows.js";
 export type { CycleBrief, CycleView } from "./schema-cycle.js";
 export type { TaskDetail, WriteResult } from "./schema-detail.js";
 export type { Bottleneck, FlowStats, LaneFlow } from "./schema-flow.js";

@@ -15,6 +15,8 @@ export const settingFlags: Record<keyof Settings, string> = {
 	delivery: "--delivery",
 	remote: "--remote",
 	autoApprove: "--auto-approve",
+	goalDelivery: "--goal-delivery",
+	prMergeMethod: "--pr-merge-method",
 	tokenBudget: "--token-budget",
 	roundTokenLimit: "--round-token-limit",
 	maxWaitHours: "--max-wait-hours",

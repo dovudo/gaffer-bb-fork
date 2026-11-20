@@ -1,11 +1,12 @@
 import type { Result } from "gaffer";
 import type { BoardData } from "../flow/index.js";
-import type { Settings } from "../settings/index.js";
 import { mergeDone } from "./merge-done.js";
 import { prepare } from "./merge-prepare.js";
+import { forwardTarget } from "./merge-target.js";
 import type { Ports } from "./ports.js";
 import type { Run } from "./say.js";
 import { needsHuman } from "./shared.js";
+import type { TaskSettings } from "./types.js";
 
 export type Paths = { repoPath: string; worktreePath: string; branch: string };
 
@@ -15,7 +16,7 @@ export const attempt = async (
 	run: Run,
 	paths: Paths,
 	count: number,
-	settings: Settings,
+	settings: TaskSettings,
 	done: string,
 ): Promise<Result<BoardData> | null> => {
 	const { git } = ports;
@@ -30,7 +31,7 @@ export const attempt = async (
 		git.headOf(repoPath, settings.base, signal),
 	);
 	const forward = await run.step(`fast-forward ${count}`, (signal) =>
-		git.fastForward(repoPath, branch, signal),
+		forwardTarget(ports, settings, repoPath, branch, signal),
 	);
 	const mergedSha = await run.step(`main head ${count}`, (signal) =>
 		git.headOf(repoPath, settings.base, signal),

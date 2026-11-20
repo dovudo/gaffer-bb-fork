@@ -4,6 +4,7 @@ import { backfill } from "./backfill.js";
 import { CHANGED_CHANNEL } from "./call.js";
 import { watchConflicts } from "./conflict.js";
 import { followStage } from "./follow.js";
+import { goalWatchState, watchGoals } from "./goal-watch.js";
 import { outageState, watchOutages } from "./outage.js";
 import { parkFailed } from "./park-failed.js";
 import { prWatchState, watchPrs } from "./pr-watch.js";
@@ -37,6 +38,7 @@ export const createProjection = (engine: Engine) => {
 	const stages = new Map<string, string>();
 	const warned = new Set<string>();
 	const prWatch = prWatchState();
+	const goalWatch = goalWatchState();
 	const wakes = wakeState();
 	const outages = engine.outages ?? outageState();
 	const queue = queueState();
@@ -143,6 +145,7 @@ export const createProjection = (engine: Engine) => {
 		await scheduleDependencies(engine, warned).catch(engine.onError);
 		await watchQueue(engine, queue, cores).catch(engine.onError);
 		await watchPrs(engine, prWatch, cores).catch(engine.onError);
+		await watchGoals(engine, goalWatch).catch(engine.onError);
 		await watchWakes(engine, wakes, cores).catch(engine.onError);
 		await watchOutages(
 			engine,

@@ -1,3 +1,4 @@
+export { advanceBranch, checkedOutAt, createBranch } from "./advance.js";
 export { bindGit, type Git } from "./bind.js";
 export { branchOf, isClean } from "./checkout.js";
 export { realExec } from "./exec.js";

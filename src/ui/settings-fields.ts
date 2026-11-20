@@ -46,6 +46,8 @@ export const settingsDraft = (settings: LoadedSettings): SettingsDraft => ({
 	delivery: settings.delivery,
 	remote: settings.remote,
 	autoApprove: settings.autoApprove,
+	goalDelivery: settings.goalDelivery,
+	prMergeMethod: settings.prMergeMethod,
 	tokenBudget:
 		settings.tokenBudget === null ? "" : String(settings.tokenBudget),
 	roundTokenLimit: String(settings.roundTokenLimit),

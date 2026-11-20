@@ -4,6 +4,7 @@ import { briefStopMigrations } from "./sql-migrations-brief-stop.js";
 import { briefMigrations } from "./sql-migrations-briefs.js";
 import { contractMigrations } from "./sql-migrations-contracts.js";
 import { flowMigrations } from "./sql-migrations-flow.js";
+import { goalBranchMigrations } from "./sql-migrations-goal-branches.js";
 import { hermesMigrations } from "./sql-migrations-hermes.js";
 import { intakeMigrations } from "./sql-migrations-intake.js";
 import { plannerMigrations } from "./sql-migrations-planner.js";
@@ -39,6 +40,7 @@ export const migrations: string[] = [
 	...briefStopMigrations,
 	...threadTidyMigrations,
 	...syncMigrations,
+	...goalBranchMigrations,
 ];
 
 export const projectColumns = `id, prefix, name, next_task_number AS nextTaskNumber,

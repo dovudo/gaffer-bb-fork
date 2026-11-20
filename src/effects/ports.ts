@@ -1,9 +1,9 @@
 import type { Git } from "../git/index.js";
 import type { Catalog, ModelChoice } from "../import/index.js";
 import type { Scripts } from "../script/index.js";
-import type { Settings } from "../settings/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
+import type { TaskSettings } from "./types.js";
 
 // What effects need from the outside; later stages add real implementations.
 export type TaskThreads = {
@@ -54,6 +54,9 @@ export type PortStore = Pick<
 	| "addOwnerQuestion"
 	| "listOwnerQuestions"
 	| "answerOpenBlocking"
+	| "getGoalBranch"
+	| "putGoalBranch"
+	| "saveGoalState"
 >;
 
 // What the planner needs from the plugin: its models in order of preference, what bb offers, the task limit.
@@ -74,7 +77,7 @@ export type Ports = {
 	// Runs custom effects in a child process (ADR 0034).
 	scripts: Scripts;
 	// Settings of the task's project, by plugin store task id; throws when not configured or invalid.
-	settings: (taskId: string) => Settings;
+	settings: (taskId: string) => TaskSettings;
 	plans: Plans;
 	// The wall clock in milliseconds; absent is Date.now (tests fix it).
 	now?: () => number;

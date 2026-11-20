@@ -13,6 +13,30 @@ describe("pull request text", () => {
 		expect(prChipText({ number: 12, state: "OPEN" })).toBe("PR #12 · open");
 	});
 
+	it("writes a checked open PR's draft flag, checks and conflict (ADR 0075)", () => {
+		expect(
+			prChipText({
+				number: 644,
+				state: "OPEN",
+				draft: true,
+				checks: "pending",
+				mergeable: "MERGEABLE",
+			}),
+		).toBe("PR #644 · draft · checks running");
+		expect(
+			prChipText({
+				number: 644,
+				state: "OPEN",
+				draft: false,
+				checks: "failing",
+				mergeable: "CONFLICTING",
+			}),
+		).toBe("PR #644 · ready · checks failing · conflicts with base");
+		expect(
+			prChipText({ number: 644, state: "OPEN", draft: false, checks: "none" }),
+		).toBe("PR #644 · ready");
+	});
+
 	it("captions the waiting stage and no other", () => {
 		expect(stageCaption("pr_open")).toBe("PR waits for a check");
 		expect(stageCaption("review")).toBe("");

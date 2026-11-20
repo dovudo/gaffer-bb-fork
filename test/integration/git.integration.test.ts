@@ -12,10 +12,13 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	addDetachedWorktree,
+	advanceBranch,
 	aheadCount,
 	branchOf,
+	checkedOutAt,
 	commitAll,
 	commitLines,
+	createBranch,
 	ensureWorktree,
 	fastForward,
 	headOf,
@@ -313,5 +316,49 @@ describe("realExec", () => {
 		await expect(realExec("true", [], repo, controller.signal)).rejects.toThrow(
 			"gone",
 		);
+	});
+});
+
+describe("a goal's branch (ADR 0075)", () => {
+	it("is made once from a base, says where it is checked out, and moves only forward from what was read", async () => {
+		expect(
+			await createBranch(realExec, repo, "gaffer/goal-abc-1", "main"),
+		).toBe(true);
+		expect(
+			await createBranch(realExec, repo, "gaffer/goal-abc-1", "main"),
+		).toBe(false);
+		expect(await checkedOutAt(realExec, repo, "gaffer/goal-abc-1")).toBeNull();
+		expect(await checkedOutAt(realExec, repo, "main")).toBe(
+			sh(repo, "rev-parse", "--show-toplevel"),
+		);
+
+		const wt = path.join(root, "wt", "ABC-2");
+
+		await ensureWorktree(
+			realExec,
+			repo,
+			wt,
+			"gaffer/abc-2",
+			"gaffer/goal-abc-1",
+		);
+		commitFile(wt, "b.txt", "two\n");
+
+		expect(
+			await advanceBranch(realExec, repo, "gaffer/goal-abc-1", "gaffer/abc-2"),
+		).toMatchObject({ ok: true });
+		expect(await headOf(realExec, repo, "gaffer/goal-abc-1")).toBe(
+			sh(wt, "rev-parse", "HEAD"),
+		);
+		expect(sh(repo, "rev-parse", "--abbrev-ref", "HEAD")).toBe("main");
+		expect(await isClean(realExec, repo)).toBe(true);
+
+		// main moved on its own: not a fast-forward of the goal's branch, refused and nothing moves
+		commitFile(repo, "c.txt", "three\n");
+		const before = await headOf(realExec, repo, "gaffer/goal-abc-1");
+
+		expect(
+			await advanceBranch(realExec, repo, "gaffer/goal-abc-1", "main"),
+		).toMatchObject({ ok: false });
+		expect(await headOf(realExec, repo, "gaffer/goal-abc-1")).toBe(before);
 	});
 });

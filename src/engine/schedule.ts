@@ -5,6 +5,7 @@ import { CommentKind, Stage } from "../store/index.js";
 import { InternalEffect } from "../versions/index.js";
 import { CHANGED_CHANNEL, callEffect } from "./call.js";
 import { ensureCoreTask } from "./create.js";
+import { publishesGoal } from "./goal-publishes.js";
 import { joinQueue } from "./schedule-queue.js";
 import type { Engine } from "./types.js";
 import type { CallResult } from "./types-state.js";
@@ -156,7 +157,8 @@ const startReady = async (engine: Engine, warned: Set<string>) => {
 	}
 };
 
-// A goal whose tasks are all done (canceled ones do not count) is closed by its own action.
+// A goal whose tasks are all done (canceled ones do not count) is closed by its own action; a published goal
+// (ADR 0075) waits for its pull request instead, and the goal watch closes it once that is merged.
 const finishEpics = async (engine: Engine) => {
 	for (const epicId of engine.store.planEpicIds()) {
 		const epic = engine.store.getTaskById(epicId);
@@ -178,7 +180,9 @@ const finishEpics = async (engine: Engine) => {
 
 		if (
 			closed ||
-			(finished && (await callEffect(engine, epicId, EPIC_DONE)).ok)
+			(finished &&
+				!publishesGoal(engine, epicId) &&
+				(await callEffect(engine, epicId, EPIC_DONE)).ok)
 		) {
 			updateRecord(engine.store, epicId, (current) => ({
 				...current,

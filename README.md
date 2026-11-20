@@ -142,6 +142,7 @@ bb plugin install <path-to-this-repo>
 | `ask <key> --question "…"` | For a builder agent, from its own thread: records the question, moves the task to `needs_human` and waits; the answer arrives in the thread ([ADR 0045](docs/adr/0045-agent-autonomy-and-attention.md)). Refused for any other thread or task, and when the task's flow lacks the `ask` action. |
 | `action <key> <effect> [--comment]` | Run any action the task's stage lists, custom ones included. A change request (a `rework` block) needs `--comment`, stored as a user comment; any other action takes none. A refusal exits 1 with its reason. |
 | `move <key> <stage>` | Move to any stage of the task's flow through the move rules (see [Board](#board)). |
+| `goal-branch <goal> [--branch <name>]` | Show the branch a goal's tasks start from and merge into, or adopt one (an existing branch, also one only the remote has, or a new name made from the base by the next task) ([ADR 0075](docs/adr/0075-a-pull-request-per-goal.md)). |
 | `preset create\|list\|show\|update\|delete` | How agent threads are started. |
 | `settings show\|set` | Per-project pipeline settings; see [Settings](#settings). |
 | `flow show\|history\|validate\|apply\|migrate\|rollback` | The project's flow versions; see [Flow versions](#flow-versions). |
@@ -332,12 +333,15 @@ Each project has its own settings in the plugin database ([ADR 0013](docs/adr/00
 | `threads` | `--threads tidy\|keep` | `tidy`: AI review, evaluator, briefer, planner, investigator and triage threads start hidden in bb (they open from the task panel), and a done or canceled task's threads are archived 10 minutes later; reopening the task unarchives its builder thread ([ADR 0072](docs/adr/0072-tidy-agent-threads.md)). `keep`: every thread stays visible. | `tidy` |
 | `maxWaitHours` | `--max-wait-hours` | Longest single wait of the evaluator loop, 1–24 ([ADR 0053](docs/adr/0053-waiting.md)). | 24 |
 | `roundTokenLimit` | `--round-token-limit` | Tokens one builder round may use when the task has no budget; with a budget a round gets a third of it ([ADR 0052](docs/adr/0052-evaluator-loop-and-drift.md)). | 3 000 000 |
+| `goalDelivery` | `--goal-delivery local\|pr` | `pr`: every goal gets its own branch at plan approval; after each merge into it Gaffer pushes it and keeps one draft pull request per goal into `base`, and the goal waits in PR / merge until it is merged ([ADR 0075](docs/adr/0075-a-pull-request-per-goal.md)). `local`: nothing is pushed; a goal has a branch only when you name one (`goal-branch <goal> --branch <name>`). | `local` |
+| `prMergeMethod` | `--pr-merge-method merge\|squash\|rebase` | How «Слить сейчас» merges a goal's pull request on GitHub. | `merge` |
 | `runbook` | `--runbook`, `--runbook-file`, `--clear-runbook` | How to run and verify the project; the interviewer, builders and the evaluator read it ([ADR 0055](docs/adr/0055-project-runbook.md)). | none |
 
 - A project must be configured before its effects run. Until `settings set` has run once for it, claim, build, verify and merge park its tasks in `needs_human` with the command to run; `--reset` alone accepts the defaults.
 - An empty verify list means verify and the re-check before the merge run no commands.
 - Repeated `--verify` replaces the whole list; `--clear-verify` empties it. `--reset` starts from the defaults and can be combined with field options.
 - Agent work needs a linked bb project and a preset. `repoPath` is only the fallback repository when the linked project has no source path.
+- A task of a goal with its own branch starts from, rebases onto and merges into that branch instead of `base`; `base` stays the target of the goal's pull request ([ADR 0075](docs/adr/0075-a-pull-request-per-goal.md)).
 - Each effect launch reads the settings once, so a change applies from the next launch. Revert targets the branch the merge went to (`main` for merges made before settings existed).
 - A stored row that fails validation blocks the project's effects; its error names the flag to fix it, or `--reset`.
 - The Settings view edits the same fields ([ADR 0028](docs/adr/0028-settings-over-board-rpc.md)). Save sends only the changed fields; verify is one `name=run` line per command, read-only when a command cannot round-trip that way. Issues show next to their field. An invalid stored row shows its issue with only Reset to defaults.

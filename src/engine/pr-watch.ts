@@ -1,7 +1,8 @@
 import type { Task } from "gaffer";
 import { type BoardData, FLOW_NAME } from "../flow/index.js";
-import { findPr, type PrWatchConfig } from "../pr/index.js";
-import { callEffect } from "./call.js";
+import { savePrStatus } from "../goals/index.js";
+import { type PrWatchConfig, viewStatus } from "../pr/index.js";
+import { CHANGED_CHANNEL, callEffect } from "./call.js";
 import { checkActionOf } from "./pr-watch-action.js";
 import { parkUnchecked } from "./pr-watch-block.js";
 import type { Engine, PrWatch } from "./types.js";
@@ -83,7 +84,7 @@ const checkOne = async (
 	item: Waiting,
 ) => {
 	try {
-		const pr = await findPr(
+		const pr = await viewStatus(
 			watch.git(item.taskId),
 			item.cwd,
 			item.ref,
@@ -96,7 +97,12 @@ const checkOne = async (
 
 		state.errors.delete(item.taskId);
 
+		// An open PR changes nothing in the task; its checks, draft flag and conflicts are kept for the card (ADR 0075).
 		if (pr !== null && pr.state === "OPEN") {
+			if (savePrStatus(engine.store, item.taskId, pr, watch.now())) {
+				engine.publish(CHANGED_CHANNEL, {});
+			}
+
 			return;
 		}
 

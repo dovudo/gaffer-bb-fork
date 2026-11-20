@@ -1,5 +1,6 @@
 import { pinResolver, shownFailure, taskPinned } from "../engine/index.js";
 import { StageName } from "../flow/index.js";
+import { readPrStatus } from "../goals/index.js";
 import type { Task } from "../store/index.js";
 import { briefViewOf } from "./brief-view.js";
 import { columnOfStage } from "./columns.js";
@@ -7,6 +8,7 @@ import { cycleOf } from "./cycle.js";
 import { commentView, revertOf, threadOf } from "./detail-parts.js";
 import { taskStageFields } from "./detail-stage.js";
 import { engineTaskOf, stageFor, stageOf } from "./engine-tasks.js";
+import { goalRowFields } from "./goal-rows.js";
 import { hermesDetailOf } from "./hermes-rows.js";
 import { historyOf } from "./history.js";
 import { ledgerRowOf } from "./ledger-row.js";
@@ -42,6 +44,10 @@ export const detailOf = async (
 		? taskPinned(store, pinResolver(store, ports.engine()), task, core)
 		: undefined;
 	const cycle = pinned ? cycleOf(ports, task, core, pinned) : null;
+	const kids = store
+		.listTasks({ projectId: task.projectId })
+		.filter((child) => child.parentTaskId === task.id);
+	const goal = goalRowFields(store, task, kids);
 
 	return {
 		task: taskRowOf(store, task, core),
@@ -51,7 +57,8 @@ export const detailOf = async (
 		...linearDetailOf(store, task.id),
 		comments: store.listComments(task.id).map(commentView),
 		ledger: ledgerRowOf(task, core),
-		pr: prOf(core),
+		pr: goal?.pr ?? prOf(core, readPrStatus(store, task.id)),
+		...(goal ? { goalBranch: goal.goalBranch } : {}),
 		...(await reviewOf(ports, task, core)),
 		history: historyOf(core, Date.parse(task.updatedAt)),
 		deps: store.blockersOf(task.id).map((blocker) => ({
@@ -76,14 +83,11 @@ export const detailOf = async (
 		tokenUsage: tokenUsageOf(ports, task, core),
 		brief: briefViewOf(store.getBrief(task.id), core),
 		...(cycle ? { cycle } : {}),
-		children: store
-			.listTasks({ projectId: task.projectId })
-			.filter((child) => child.parentTaskId === task.id)
-			.map((child) => ({
-				key: child.key,
-				title: child.title,
-				status: child.stage,
-			})),
+		children: kids.map((child) => ({
+			key: child.key,
+			title: child.title,
+			status: child.stage,
+		})),
 		childEdges: null,
 		revert: revertOf(core),
 	};
