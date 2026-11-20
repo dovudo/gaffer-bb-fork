@@ -23,9 +23,14 @@ export type BriefAction = {
 };
 
 // What the tool checks a report against, stored with the running brief.
+// `rules`: the ids of the owner rules the brief was given (ADR 0077); absent from an older row.
 export type BriefContext = {
 	actions: { effect: string; takesText: boolean }[];
+	rules: number[];
 };
+
+// An enabled owner rule that may cover the task's stop (ADR 0077): the global ones and the project's own.
+export type BriefRule = { id: number; text: string };
 
 export type BriefCriterion = {
 	id: string;
@@ -64,6 +69,7 @@ export type BriefFacts = {
 	branch: string | null;
 	workerThreadId: string | null;
 	workerTail: string | null;
+	rules: BriefRule[];
 };
 
 // Where the briefer runs: the bb project, the task's directory and its machine.

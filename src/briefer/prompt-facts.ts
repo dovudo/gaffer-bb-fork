@@ -77,6 +77,17 @@ export const questionsSection = (facts: BriefFacts) => {
 	];
 };
 
+// The owner's standing decisions (ADR 0077) and the one way the briefer may use them.
+export const rulesSection = (facts: BriefFacts) => [
+	"## The owner's rules (decisions the owner made once for stops like this)",
+	...(facts.rules.length === 0
+		? ["None."]
+		: [
+				...facts.rules.map((rule) => `- rule ${rule.id}: ${rule.text}`),
+				"Apply a rule (`appliedRule`) only when this stop plainly matches the rule's condition as written. Never stretch a rule to a stop it does not plainly describe, never combine rules, and when in doubt do not apply any: leave `appliedRule` null and write the card as usual. Gaffer runs the option you name without asking the owner, so that option must do exactly what the rule says.",
+			]),
+];
+
 export const commentsSection = (facts: BriefFacts) => [
 	"## The newest comments on the task (oldest first)",
 	...(facts.comments.length === 0

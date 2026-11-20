@@ -26,7 +26,7 @@ export const questionHandlers = (ports: BoardPorts) => ({
 		const answered = await answerQuestion(ports, {
 			id: input.id,
 			answer: input.answer,
-			author: PERSON,
+			author: ports.actor ?? PERSON,
 		});
 
 		if (!answered.ok) {

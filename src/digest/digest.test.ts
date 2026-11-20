@@ -55,7 +55,13 @@ describe("«Сводка» (ADR 0074)", () => {
 					since: MORNING + HOUR,
 				},
 			],
-			handled: { outages: 1, conflicts: 1, briefs: 0 },
+			handled: {
+				outages: 1,
+				conflicts: 1,
+				briefs: 0,
+				rules: 0,
+				ruleIds: [],
+			},
 			stuck: [
 				{
 					key: "ABC-4",
@@ -122,6 +128,44 @@ describe("«Сводка» (ADR 0074)", () => {
 		});
 		expect(tokensText(1_250_000)).toBe("1,3M");
 	});
+	it("counts the stops decided by the owner's rules with the rules' numbers (ADR 0077)", async () => {
+		const { w, done, waiting } = await busyDay();
+		const rule = (text: string) =>
+			w.store.addRule({
+				scope: "global",
+				text,
+				prefer: "",
+				sourceTask: null,
+				sourceAt: null,
+				at: MORNING,
+			}).id;
+		const first = rule("Первое.");
+		const second = rule("Второе.");
+		const decided = (ruleId: number, taskId: string, at: number) =>
+			w.store.recordRuleUse({
+				ruleId,
+				taskId,
+				counter: 1,
+				stage: "needs_human",
+				reason: null,
+				optionLabel: "Ответить",
+				action: "answer",
+				at,
+			});
+
+		decided(second, done.id, MORNING - HOUR);
+		decided(second, done.id, MORNING + HOUR);
+		decided(first, waiting.id, MORNING + HOUR);
+		decided(second, waiting.id, MORNING + HOUR);
+
+		const view = await w.boot().view();
+
+		expect(view.handled).toMatchObject({ rules: 3, ruleIds: [first, second] });
+		expect(digestMessage(view).body).toContain(
+			`Gaffer сам: 1 повтор после сбоя, 1 конфликт отдан агенту, по правилам: 3 (№${first}, №${second})`,
+		);
+	});
+
 	it("counts from the later of the last push and the owner's last look", async () => {
 		const { w } = await busyDay();
 		const digest = w.boot();

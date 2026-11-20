@@ -29,5 +29,6 @@ export const WRITING_RULES = [
 	"- details: the technical facts — file paths, identifiers, ticket numbers, commits, command output. Only here.",
 	"- stale and staleReason: true with a short reason when the task is done elsewhere, overtaken or not needed.",
 	"- rule (optional): a general rule Gaffer could apply next time instead of asking, e.g. «конфликт только в файлах заметок — разрешать самому».",
+	"- appliedRule (optional): when one of the owner's rules below plainly covers this stop: its number (`id`), the 0-based index of the option it picks (`option`), and in `why` one plain Russian sentence why the stop matches the rule. Null when no rule plainly covers the stop or you are in doubt. Write the whole card anyway: the owner sees it if Gaffer still has to ask.",
 	"- In goal, now, question, the labels, the outcomes, why and staleReason: no file paths, no code identifiers (camelCase, snake_case, dotted names, anything in backticks), no ticket ids of other trackers (like TRA-413), no commit hashes, no command flags, and no English jargon where a plain Russian word exists (слияние, ветка, проверка, черновик, задача). A task of this board may be named only with a few words about it right after the key: «TP-10 (разбор ошибок в письмах)». Say what a thing is for, not what it is called in the code.",
 ].join("\n");

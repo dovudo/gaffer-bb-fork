@@ -3,6 +3,7 @@ import {
 	commentsSection,
 	contractSection,
 	questionsSection,
+	rulesSection,
 	stopSection,
 	workerSection,
 } from "./prompt-facts.js";
@@ -31,6 +32,8 @@ export const buildBriefPrompt = (facts: BriefFacts): string =>
 		...actionsSection(facts),
 		"",
 		...questionsSection(facts),
+		"",
+		...rulesSection(facts),
 		"",
 		...commentsSection(facts),
 		"",

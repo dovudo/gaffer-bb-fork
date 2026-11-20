@@ -4,6 +4,7 @@ import type { DigestService } from "../digest/index.js";
 import type { Observer } from "../engine/index.js";
 import { StageName } from "../flow/index.js";
 import type { Notifier } from "../notify/index.js";
+import type { RuleApplier } from "../rules/index.js";
 import type { Tidy } from "../tidy/index.js";
 
 type Deps = {
@@ -17,11 +18,14 @@ type Deps = {
 	tidy?: Tidy;
 	// Absent sends no daily digest (ADR 0074).
 	digest?: Pick<DigestService, "pass">;
+	// Absent decides no stop by an owner rule (ADR 0077).
+	rules?: Pick<RuleApplier, "pass">;
 	warn: (message: string) => void;
 };
 
 // What the plugin does around the projection pass (ADR 0045): announce tasks that wait for a person, look
-// for builder threads that wait for an answer, and brief the owner on each new stop (ADR 0069). Both follow the roles of the stage under the task's own
+// for builder threads that wait for an answer, brief the owner on each new stop (ADR 0069), and decide a stop
+// by an owner rule the brief named (ADR 0077). Both follow the roles of the stage under the task's own
 // pin, so a flow with other stage names (ops: working, check) gets the same care. Each part fails on its own, never the pass.
 export const pluginObserver = ({
 	notifier,
@@ -30,9 +34,10 @@ export const pluginObserver = ({
 	unbriefed,
 	tidy,
 	digest,
+	rules,
 	warn,
 }: Deps): Observer => ({
-	task: (task, core, roles, quiet) => {
+	task: (task, core, roles, quiet, held) => {
 		notifier.task({
 			taskId: task.id,
 			key: task.key,
@@ -41,7 +46,7 @@ export const pluginObserver = ({
 			counter: core.counter,
 			attention: roles.attention,
 			reason: core.data.reason ?? null,
-			selfHealing: quiet,
+			selfHealing: held ?? quiet,
 		});
 
 		if (!unbriefed?.(task.id)) {
@@ -74,6 +79,7 @@ export const pluginObserver = ({
 			["notify", notifier.pass],
 			["sweep", sweep.pass],
 			["briefer", briefer?.pass ?? (async () => {})],
+			["rules", rules?.pass ?? (async () => {})],
 			["tidy", tidy?.pass ?? (async () => {})],
 			["digest", digest?.pass ?? (async () => {})],
 		] as const) {

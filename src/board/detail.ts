@@ -2,7 +2,7 @@ import { pinResolver, shownFailure, taskPinned } from "../engine/index.js";
 import { StageName } from "../flow/index.js";
 import { readPrStatus } from "../goals/index.js";
 import type { Task } from "../store/index.js";
-import { briefViewOf } from "./brief-view.js";
+import { briefViewOf, ruleUseOf } from "./brief-view.js";
 import { columnOfStage } from "./columns.js";
 import { cycleOf } from "./cycle.js";
 import { commentView, revertOf, threadOf } from "./detail-parts.js";
@@ -95,6 +95,7 @@ export const detailOf = async (
 		queue: await queueViewOf(ports, task, core, pinned),
 		tokenUsage: tokenUsageOf(ports, task, core),
 		brief: briefViewOf(store.getBrief(task.id), core),
+		ruleUse: ruleUseOf(store, task.id),
 		...(cycle ? { cycle } : {}),
 		children: kids.map((child) => ({
 			key: child.key,

@@ -3,7 +3,7 @@ import { goalBranchView } from "./goal-rows.js";
 import { goalSpendView } from "./goal-spend.js";
 import { prView } from "./pr.js";
 import { queueView } from "./queue-view.js";
-import { briefView } from "./schema-brief.js";
+import { briefView, ruleUseView } from "./schema-brief.js";
 import { cycleView } from "./schema-cycle.js";
 import { reviewPacket, reviewRecord } from "./schema-review.js";
 import { column, effectError, ledgerSummary, taskRow } from "./schema-row.js";
@@ -144,6 +144,9 @@ export const taskDetail = z.object({
 	tokenUsage: tokenUsage.optional(),
 	// The owner brief of the current stop (ADR 0069); null without one, absent from an older server.
 	brief: briefView.nullable().optional(),
+	// The task's newest decision Gaffer took by an owner rule (ADR 0077); null without one, absent from an older
+	// server.
+	ruleUse: ruleUseView.nullable().optional(),
 	// The evaluator loop (ADR 0054); absent for a task without a contract or a flow without an evaluate stage.
 	cycle: cycleView.nullable().optional(),
 	children: z.array(

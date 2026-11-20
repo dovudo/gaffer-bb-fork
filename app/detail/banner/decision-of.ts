@@ -1,16 +1,9 @@
 import type { QuestionViewData } from "../../../src/board/contract-questions.js";
-import {
-	type BoardLayout,
-	Column,
-	type TaskDetail,
-} from "../../../src/board/ui.js";
+import type { BoardLayout, TaskDetail } from "../../../src/board/ui.js";
 import {
 	type DecisionBrief,
-	decisionBrief,
-	kanbanColumnOf,
+	decisionBriefOf,
 	laneOfStage,
-	lastStopReason,
-	showsConflictActions,
 	showsDecisionCard,
 } from "../../../src/ui/index.js";
 
@@ -23,20 +16,7 @@ export const decisionOf = (
 ): DecisionBrief | null => {
 	const lane = layout ? laneOfStage(layout, detail.stage) : undefined;
 
-	if (!showsDecisionCard(detail, lane)) {
-		return null;
-	}
-
-	const brief = decisionBrief({
-		parked: kanbanColumnOf(detail) === Column.NeedsHuman,
-		reason: lastStopReason(detail.history),
-		actions: detail.actions,
-		questions,
-		comments: detail.comments,
-		conflict: showsConflictActions(detail.ledger),
-		retry: detail.outageRetry ?? null,
-	});
-
-	// The briefer's brief of this stop, when there is one (ADR 0069).
-	return { ...brief, owner: detail.brief ?? null, taskKey: detail.task.key };
+	return showsDecisionCard(detail, lane)
+		? decisionBriefOf(detail, questions)
+		: null;
 };

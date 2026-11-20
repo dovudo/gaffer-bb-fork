@@ -27,7 +27,9 @@ export const tokensText = (tokens: number) =>
 			? `${Math.round(tokens / 1000)}k`
 			: String(tokens);
 
-const KINDS: readonly [keyof DigestHandled, string, string, string][] = [
+type CountedKind = Exclude<keyof DigestHandled, "rules" | "ruleIds">;
+
+const KINDS: readonly [CountedKind, string, string, string][] = [
 	["outages", "повтор после сбоя", "повтора после сбоя", "повторов после сбоя"],
 	[
 		"conflicts",
@@ -38,13 +40,24 @@ const KINDS: readonly [keyof DigestHandled, string, string, string][] = [
 	["briefs", "разбор написан", "разбора написано", "разборов написано"],
 ];
 
-// What Gaffer did by itself, as one phrase; empty when nothing.
-export const handledText = (digest: Digest) =>
-	KINDS.flatMap(([kind, one, few, many]) => {
-		const count = digest.handled[kind];
+// «по правилам: 3 (№1, №4)» (ADR 0077); empty when no stop was decided by a rule.
+export const rulesText = (handled: Pick<DigestHandled, "rules" | "ruleIds">) =>
+	handled.rules > 0
+		? `по правилам: ${handled.rules} (${handled.ruleIds.map((id) => `№${id}`).join(", ")})`
+		: "";
 
-		return count > 0 ? [`${count} ${plural(count, one, few, many)}`] : [];
-	}).join(", ");
+// What Gaffer did by itself, as one phrase; empty when nothing.
+export const handledText = (digest: Pick<Digest, "handled">) =>
+	[
+		...KINDS.flatMap(([kind, one, few, many]) => {
+			const count = digest.handled[kind];
+
+			return count > 0 ? [`${count} ${plural(count, one, few, many)}`] : [];
+		}),
+		rulesText(digest.handled),
+	]
+		.filter((part) => part !== "")
+		.join(", ");
 
 // The daily push (ADR 0074): the counts in the title, a few lines in the body, inside bb's limits.
 export const digestMessage = (digest: Digest): Message => {

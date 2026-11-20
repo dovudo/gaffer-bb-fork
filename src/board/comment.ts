@@ -50,7 +50,7 @@ export const addUserComment = async (
 	ports.store.addComment({
 		taskId: task.id,
 		kind: CommentKind.User,
-		authorName: PERSON,
+		authorName: ports.actor ?? PERSON,
 		body,
 	});
 	ports.changed();

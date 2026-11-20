@@ -16,6 +16,8 @@ import { planFunctions } from "./plans.js";
 import { presetFunctions } from "./presets.js";
 import { projectFunctions } from "./projects.js";
 import { replyFunctions } from "./replies.js";
+import { ruleUseFunctions } from "./rule-uses.js";
+import { ruleFunctions } from "./rules.js";
 import { settingFunctions } from "./settings.js";
 import { stageVisitFunctions } from "./stage-visits.js";
 import { syncFunctions } from "./sync.js";
@@ -41,6 +43,15 @@ export {
 	type OwnerQuestion,
 	QuestionSource,
 } from "./owner-questions.js";
+export {
+	type RuleOutcome,
+	RuleOutcomeKind,
+	ruleOutcomeOf,
+	ruleOutcomeText,
+	ruleUndecided,
+} from "./rule-outcome.js";
+export type { NewRuleUse, RuleUse } from "./rule-uses.js";
+export { GLOBAL_SCOPE, type NewRule, type Rule } from "./rules.js";
 export { isInvalidSettings } from "./settings-error.js";
 export { migrations } from "./sql.js";
 export type { StageVisit } from "./stage-visits.js";
@@ -101,6 +112,8 @@ export const createStore = (db: Database.Database) => {
 		...hermesMirrorFunctions(db),
 		...syncFunctions(db),
 		...goalBranchFunctions(db),
+		...ruleFunctions(db),
+		...ruleUseFunctions(db),
 	};
 };
 

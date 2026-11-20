@@ -14,6 +14,7 @@ import type { PluginCliContext } from "@get-bb/plugin-sdk";
 import { type Task as CoreTask, EffectState } from "gaffer";
 import { createSweep, escalateWaiting } from "../../src/autonomy/index.js";
 import { boardHandlers } from "../../src/board/handlers.js";
+import { rulePort } from "../../src/board/rule-port.js";
 import type { BbProjectSource, BoardPorts } from "../../src/board/types.js";
 import { cliSpec } from "../../src/cli/index.js";
 import type { Ports } from "../../src/effects/index.js";
@@ -35,6 +36,7 @@ import {
 	type PrWatchConfig,
 } from "../../src/pr/index.js";
 import { projectHealth } from "../../src/project-health/index.js";
+import { createRuleApplier } from "../../src/rules/index.js";
 import { pluginObserver } from "../../src/server/observer.js";
 import { parseFlowSpec } from "../../src/spec/index.js";
 import {
@@ -122,6 +124,8 @@ export const createE2e = (
 		sources?: Record<string, string[]>;
 		// Turns the queue's auto-start on (ADR 0059) with this global limit (default 4); absent leaves it out.
 		queue?: { maxTotal?: number };
+		// Decides stops by the owner's rules (ADR 0077), as the server does; absent leaves it out.
+		rules?: boolean;
 	} = {},
 ) => {
 	const dir = mkdtempSync(join(tmpdir(), "gaffer-e2e-"));
@@ -415,7 +419,27 @@ export const createE2e = (
 			warn,
 			every: 1,
 		});
-		const observer: Observer = pluginObserver({ notifier, sweep, warn });
+		const observer: Observer = pluginObserver({
+			notifier,
+			sweep,
+			warn,
+			...(options.rules
+				? {
+						rules: createRuleApplier({
+							store: v.store,
+							// The board's ports are set up below, as in the server.
+							port: {
+								stop: (taskId) => rulePort(boardPorts).stop(taskId),
+								run: (taskId, option) =>
+									rulePort(boardPorts).run(taskId, option),
+							},
+							now: () => world.now,
+							changed: () => {},
+							warn,
+						}),
+					}
+				: {}),
+		});
 
 		v.engine.observer = observer;
 

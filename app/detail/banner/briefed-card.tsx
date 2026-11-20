@@ -2,17 +2,21 @@
 // one question, the options with what each leads to (the recommended one picked), the own answer, [Ответить]
 // [Позже] and "⋯"; what it checked and the technical facts are folded. Text wraps and is never cut.
 import { useState } from "react";
+import type { LayoutAction } from "../../../src/board/ui.js";
 import {
 	type BriefOption,
 	type DecisionBrief,
+	hardAction,
 	OptionRun,
 	type OwnerBrief,
 	ownerSubmission,
+	ruleNote,
 	type Submission,
 	SubmitCall,
 	stageOptions,
 	submission,
 } from "../../../src/ui/index.js";
+import { offerRule } from "../../rules/index.js";
 import { BriefedActions } from "./briefed-actions.js";
 import { BriefedFolds } from "./briefed-folds.js";
 import { BriefedHead } from "./briefed-head.js";
@@ -27,11 +31,19 @@ const effectCall = (option: BriefOption): Submission | null =>
 		? { call: SubmitCall.Effect, effect: option.effect }
 		: null;
 
+// An option no rule may take (ADR 0077): «Всегда так» is not offered for it.
+const hardOption = (actions: readonly LayoutAction[], effect: string) => {
+	const action = actions.find((item) => item.effect === effect);
+
+	return !action || hardAction(action);
+};
+
 export const BriefedCard = (
 	props: BannerFacts & {
 		brief: DecisionBrief;
 		owner: OwnerBrief;
 		since: number | null;
+		project: { id: string; name: string | null };
 	},
 ) => {
 	const { brief, owner, actions } = props;
@@ -53,15 +65,34 @@ export const BriefedCard = (
 	const sent = option
 		? ownerSubmission(brief, actions, option, message)
 		: submission(brief, OWN, text);
-	const send = async (what: Submission | null, which: string) => {
+	// After the owner's answer with an option of the brief, «Не спрашивать о таком?» proposes a rule (ADR 0077).
+	const send = async (
+		what: Submission | null,
+		which: string,
+		asked = false,
+	) => {
 		if (what && run.busy === null && (await run.send(what, which))) {
 			setText("");
+
+			if (option && brief.taskKey && which === "submit") {
+				offerRule({
+					taskKey: brief.taskKey,
+					projectId: props.project.id,
+					projectName: props.project.name,
+					owner,
+					option,
+					actions,
+					asked,
+				});
+			}
 		}
 	};
+	const note = ruleNote(props.brief.owner?.ruleOutcome ?? null);
 
 	return (
 		<section className="mx-4 mb-3 space-y-3 rounded-md border-2 border-amber-400/60 bg-amber-400/10 p-3 text-sm">
 			<BriefedHead owner={owner} since={props.since} />
+			{note && <p className="text-xs text-muted-foreground">{note}</p>}
 			<BriefedOptions
 				owner={owner}
 				ownAnswer={brief.freeText}
@@ -99,6 +130,11 @@ export const BriefedCard = (
 					stage={stage}
 					busy={run.busy}
 					again={again}
+					always={
+						option && !hardOption(actions, option.action)
+							? () => void send(sent, "submit", true)
+							: null
+					}
 					onRun={(item) => void send(effectCall(item), item.id)}
 				/>
 			)}

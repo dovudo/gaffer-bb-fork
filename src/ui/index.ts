@@ -28,8 +28,10 @@ export * from "./cycle-stop.js";
 export * from "./danger-copy.js";
 export { decisionBrief } from "./decision-brief.js";
 export { clipLine } from "./decision-happened.js";
+export * from "./decision-of.js";
 export * from "./decision-owner.js";
 export { clockTime } from "./decision-retry.js";
+export * from "./decision-run.js";
 export * from "./decision-shown.js";
 export * from "./decision-submit.js";
 export * from "./decision-types.js";
@@ -53,6 +55,7 @@ export * from "./goal-decision.js";
 export * from "./goal-fold.js";
 export * from "./goal-lane.js";
 export * from "./goal-tasks.js";
+export * from "./hard-list.js";
 export * from "./health-strip.js";
 export {
 	choiceAnswer,
@@ -117,6 +120,7 @@ export { relativeTime } from "./relative-time.js";
 export * from "./reviewer-notice.js";
 export * from "./route.js";
 export { flipDeltas, mergeRows, statusChanges } from "./row-diff.js";
+export * from "./rule-text.js";
 export { runActionCall } from "./run-action-call.js";
 export * from "./screen.js";
 export * from "./screen-of.js";

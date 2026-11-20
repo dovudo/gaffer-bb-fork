@@ -5,6 +5,7 @@ import {
 	AcceptState,
 	CHECK_YOURSELF,
 } from "../../src/ui/index.js";
+import { RuleOfferLine } from "../rules/index.js";
 import { Button, CONTROL, TaskLink } from "../shared/index.js";
 
 const ResultLine = (props: { result: AcceptResult | undefined }) => {
@@ -85,6 +86,7 @@ export const AcceptRowView = (props: {
 					</Button>
 				</div>
 				<ResultLine result={result} />
+				{done && <RuleOfferLine taskKey={row.key} />}
 			</div>
 		</li>
 	);

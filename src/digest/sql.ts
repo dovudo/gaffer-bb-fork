@@ -15,6 +15,7 @@ const visitRow = taskRow.extend({
 const countRow = z.object({ count: z.number() });
 const tokenRow = z.object({ project: z.string(), tokens: z.number() });
 const goalRow = taskRow.extend({ tokens: z.number() });
+const ruleRow = z.object({ ruleId: z.number() });
 
 // The digest's reads (ADR 0074): read-only queries over the tables the store keeps.
 export const digestReads = (db: Database.Database) => {
@@ -81,7 +82,24 @@ export const digestReads = (db: Database.Database) => {
 			.map((row) => goalRow.parse(row))
 			.filter((row) => row.tokens > 0);
 
-	return { doneSince, openIn, saidSince, briefsSince, tokens, goalTokens };
+	// The rules of the decisions Gaffer took by an owner rule since then (ms), one entry per decision (ADR 0077).
+	const ruleUsesSince = (since: number): number[] =>
+		db
+			.prepare(
+				"SELECT rule_id AS ruleId FROM rule_uses WHERE at >= ? ORDER BY at",
+			)
+			.all(since)
+			.map((row) => ruleRow.parse(row).ruleId);
+
+	return {
+		doneSince,
+		openIn,
+		saidSince,
+		briefsSince,
+		ruleUsesSince,
+		tokens,
+		goalTokens,
+	};
 };
 
 export type DigestReads = ReturnType<typeof digestReads>;

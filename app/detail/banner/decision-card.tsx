@@ -5,7 +5,13 @@ import { BriefedCard } from "./briefed-card.js";
 import { TodayCard } from "./today-card.js";
 import type { BannerFacts } from "./types.js";
 
-export const DecisionCard = (props: BannerFacts & { brief: DecisionBrief }) => {
+export const DecisionCard = (
+	props: BannerFacts & {
+		brief: DecisionBrief;
+		// The task's project, for «Не спрашивать о таком?» (ADR 0077).
+		project: { id: string; name: string | null };
+	},
+) => {
 	const owner = readyBrief(props.brief.owner);
 
 	return owner ? (

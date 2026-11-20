@@ -56,6 +56,9 @@ export type BoardPorts = {
 	reviewers?: Pick<ReviewerHealth, "view" | "probe">;
 	// The engine's and the project machines' health (ADR 0076); absent refuses `health`.
 	engineHealth?: () => Promise<EngineHealthView>;
+	// Who the board's writes are said to be by; absent is the person (PERSON). An owner rule's decision runs the
+	// card's own handlers as Gaffer (ADR 0077).
+	actor?: string;
 };
 
 // One bb project as the SDK lists it, trimmed to what Gaffer shows.

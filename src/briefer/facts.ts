@@ -64,6 +64,7 @@ export const contextOf = (facts: BriefFacts): BriefContext => ({
 		effect: action.effect,
 		takesText: action.takesText,
 	})),
+	rules: facts.rules.map((rule) => rule.id),
 });
 
 // Owner questions as the briefer reads them: the asker's option labels only.

@@ -18,6 +18,9 @@ export const digestView = z.object({
 		outages: z.number(),
 		conflicts: z.number(),
 		briefs: z.number(),
+		// Stops decided by the owner's rules and those rules' numbers (ADR 0077).
+		rules: z.number(),
+		ruleIds: z.array(z.number()),
 	}),
 	stuck: z.array(digestTask.extend({ lane: z.string(), since: z.number() })),
 	tokens: z.array(z.object({ project: z.string(), tokens: z.number() })),

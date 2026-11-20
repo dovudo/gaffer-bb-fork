@@ -29,6 +29,23 @@ export const briefOption = z.strictObject({
 		),
 });
 
+// An owner rule that plainly covers this stop (ADR 0077): which rule, the option it picks, and why it applies.
+export const appliedRule = z.strictObject({
+	id: z
+		.number()
+		.int()
+		.describe("The number of one of the owner's rules listed in your brief"),
+	option: z
+		.number()
+		.int()
+		.min(0)
+		.max(2)
+		.describe("0-based index of the option the rule picks"),
+	why: owner(160).describe(
+		"Russian: why this stop plainly matches the rule's condition, one sentence",
+	),
+});
+
 // The briefer's report: the decision card for a person who never saw the task.
 export const brief = z.strictObject({
 	goal: owner(160).describe("Russian: the task's goal in one plain sentence"),
@@ -69,5 +86,11 @@ export const brief = z.strictObject({
 		.default(null)
 		.describe(
 			"Russian, optional: a general rule Gaffer could apply next time instead of asking, e.g. «конфликт только в файлах заметок — разрешать самому»",
+		),
+	appliedRule: appliedRule
+		.nullable()
+		.default(null)
+		.describe(
+			"Only when one of the owner's rules plainly covers this stop; null when none does or you are in doubt",
 		),
 });

@@ -1,5 +1,9 @@
 import { z } from "zod";
-import type { Store } from "../store/index.js";
+import {
+	RuleOutcomeKind,
+	ruleOutcomeText,
+	type Store,
+} from "../store/index.js";
 import { BRIEF_TOOL, type BriefContext, MAX_REFUSALS } from "./types.js";
 import { judgeBrief } from "./validate.js";
 
@@ -17,6 +21,7 @@ export type Handed = { ok: boolean; text: string };
 
 const context = z.object({
 	actions: z.array(z.object({ effect: z.string(), takesText: z.boolean() })),
+	rules: z.array(z.number()).default([]),
 });
 
 const parseContext = (text: string | null): BriefContext | null => {
@@ -54,10 +59,19 @@ export const submitBrief = (
 	const judged = judgeBrief(input, checked, keys);
 
 	if (judged.ok) {
+		const applied = judged.brief.appliedRule;
+
 		store.finishBrief(
 			threadId,
 			JSON.stringify(judged.brief),
 			judged.brief.rule,
+			applied
+				? ruleOutcomeText({
+						ruleId: applied.id,
+						kind: RuleOutcomeKind.Pending,
+						reason: null,
+					})
+				: null,
 		);
 
 		return {

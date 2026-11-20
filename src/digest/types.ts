@@ -14,10 +14,13 @@ export type DigestWaiting = DigestTask & {
 export type DigestStuck = DigestTask & { lane: string; since: number };
 
 // The stops Gaffer handled by itself in the period, by kind.
+// `rules`: stops decided by the owner's rules, `ruleIds` the numbers of those rules (ADR 0077).
 export type DigestHandled = {
 	outages: number;
 	conflicts: number;
 	briefs: number;
+	rules: number;
+	ruleIds: number[];
 };
 
 export type DigestTokens = { project: string; tokens: number };

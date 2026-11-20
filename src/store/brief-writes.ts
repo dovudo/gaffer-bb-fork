@@ -26,7 +26,7 @@ export const briefWriteFunctions = (db: Database.Database) => {
 			ON CONFLICT (task_id) DO UPDATE SET counter = excluded.counter, state = excluded.state,
 				thread_id = NULL, model = NULL, context = NULL, started_at = NULL, nudged_at = NULL,
 				refusals = 0, body = NULL, rule = NULL, error = NULL, waiting_since = NULL,
-				stop = excluded.stop, updated_at = excluded.updated_at`,
+				rule_outcome = NULL, stop = excluded.stop, updated_at = excluded.updated_at`,
 			taskId,
 			counter,
 			stop,
@@ -112,14 +112,38 @@ export const briefWriteFunctions = (db: Database.Database) => {
 		return typeof row === "number" ? row : 0;
 	};
 
-	const finishBrief = (threadId: string, body: string, rule: string | null) =>
+	// `ruleOutcome`: the pending owner rule the brief names (ADR 0077), or null.
+	const finishBrief = (
+		threadId: string,
+		body: string,
+		rule: string | null,
+		ruleOutcome: string | null = null,
+	) =>
 		run(
-			`UPDATE task_briefs SET state = '${READY}', body = ?, rule = ?, error = NULL, updated_at = ?
-			WHERE thread_id = ? AND state = '${RUNNING}'`,
+			`UPDATE task_briefs SET state = '${READY}', body = ?, rule = ?, rule_outcome = ?, error = NULL,
+				updated_at = ? WHERE thread_id = ? AND state = '${RUNNING}'`,
 			body,
 			rule,
+			ruleOutcome,
 			stamp(),
 			threadId,
+		);
+
+	// Moves the rule outcome of a ready brief on from the one expected (ADR 0077); false when it is not that one.
+	const setRuleOutcome = (
+		taskId: string,
+		counter: number,
+		from: string,
+		to: string,
+	) =>
+		run(
+			`UPDATE task_briefs SET rule_outcome = ?, updated_at = ?
+			WHERE task_id = ? AND counter = ? AND state = '${READY}' AND rule_outcome = ?`,
+			to,
+			stamp(),
+			taskId,
+			counter,
+			from,
 		);
 
 	const failBrief = (taskId: string, counter: number, error: string) =>
@@ -141,6 +165,7 @@ export const briefWriteFunctions = (db: Database.Database) => {
 		nudgeBrief,
 		refuseBrief,
 		finishBrief,
+		setRuleOutcome,
 		failBrief,
 	};
 };
