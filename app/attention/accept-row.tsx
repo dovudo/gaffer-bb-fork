@@ -39,6 +39,7 @@ export const AcceptRowView = (props: {
 	const [picked, setPicked] = useState(row.recommended);
 	const best = row.options[row.recommended];
 	const done = result?.state === AcceptState.Done;
+	const pickedLabel = row.options[picked]?.label;
 
 	return (
 		<li className="flex gap-2 border-b border-border py-2 last:border-b-0">
@@ -63,10 +64,13 @@ export const AcceptRowView = (props: {
 						)}
 					</p>
 				)}
-				<div className="flex flex-wrap items-center gap-1">
+				<div className="flex min-w-0 max-w-full items-center gap-1">
+					{/* A long option is cut with an ellipsis and read in full from the title, so the panel never
+					widens (seen on a Hermes row). */}
 					<select
 						aria-label={`Вариант для ${row.key}`}
-						className={CONTROL}
+						title={pickedLabel}
+						className={`${CONTROL} min-w-0 max-w-full flex-1 truncate`}
 						value={picked}
 						disabled={props.busy || done}
 						onChange={(event) => setPicked(Number(event.target.value))}
@@ -79,6 +83,7 @@ export const AcceptRowView = (props: {
 						))}
 					</select>
 					<Button
+						className="shrink-0"
 						disabled={props.busy || done}
 						onClick={() => props.onAnswer(picked)}
 					>
