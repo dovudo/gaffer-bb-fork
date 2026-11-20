@@ -3,7 +3,7 @@ import { prChipText } from "../../../src/ui/index.js";
 
 // The task's pull request as a link chip; it opens GitHub, not the card.
 export const PrChip = (props: {
-	pr: { url: string; number: number; state: string | null };
+	pr: Parameters<typeof prChipText>[0] & { url: string };
 }) => {
 	const navigate = useBbNavigate();
 	const { pr } = props;
@@ -21,7 +21,7 @@ export const PrChip = (props: {
 				}
 			}}
 		>
-			{prChipText(pr)}
+			{prChipText(pr)} ↗
 		</a>
 	);
 };

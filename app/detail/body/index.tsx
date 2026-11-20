@@ -25,6 +25,7 @@ import { ContractSection } from "../contract/index.js";
 import { CycleSection } from "../cycle/index.js";
 import { Description } from "../description/index.js";
 import { TaskHeader } from "../editors/index.js";
+import { GoalSection } from "../goal/index.js";
 import { HermesSection, hermesStore } from "../hermes/index.js";
 import { PlanSection } from "../plan/index.js";
 import { ProposalSection } from "../proposal/index.js";
@@ -72,6 +73,7 @@ export const DetailBody = (props: {
 			)}
 			<ProposalSection taskKey={task.key} />
 			<HermesSection taskKey={task.key} />
+			<GoalSection detail={detail} />
 			<Description
 				key={task.key}
 				description={task.description}

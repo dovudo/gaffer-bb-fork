@@ -18,7 +18,13 @@ export type GhState = {
 		title: string;
 		body: string;
 		mergeSha: string | null;
+		// Absent on a PR made before these were faked: read as not a draft, mergeable, no checks.
+		draft?: boolean;
+		mergeable?: string;
+		checks?: { name: string; status: string; conclusion: string }[];
 	}[];
+	// The bare remote: `gh pr merge` merges the head into the base there for real (ADR 0075 scenarios).
+	bare?: string;
 };
 
 export type GhCall = { args: string[]; cwd: string };
@@ -49,7 +55,43 @@ if (args[0] === "pr" && args[1] === "view") {
   const ref = args[2];
   const found = [...state.prs].reverse().find((pr) => pr.head === ref || pr.url === ref || String(pr.number) === ref);
   if (!found) fail(1, 'no pull requests found for branch "' + ref + '"');
-  console.log(JSON.stringify({ url: found.url, number: found.number, state: found.state, mergeCommit: found.mergeSha ? { oid: found.mergeSha } : null, baseRefName: found.base }));
+  console.log(JSON.stringify({ url: found.url, number: found.number, state: found.state, mergeCommit: found.mergeSha ? { oid: found.mergeSha } : null, baseRefName: found.base, isDraft: found.draft === true, mergeable: found.mergeable || "MERGEABLE", statusCheckRollup: (found.checks || []).map((check) => ({ __typename: "CheckRun", ...check })) }));
+  process.exit(0);
+}
+const byNumber = () => state.prs.find((pr) => String(pr.number) === args[2]) || fail(1, "no pull requests found for " + args[2]);
+if (args[0] === "pr" && args[1] === "edit") {
+  const pr = byNumber();
+  pr.body = flag("--body");
+  save();
+  console.log(pr.url);
+  process.exit(0);
+}
+if (args[0] === "pr" && args[1] === "ready") {
+  const pr = byNumber();
+  pr.draft = false;
+  save();
+  process.exit(0);
+}
+if (args[0] === "pr" && args[1] === "merge") {
+  const pr = byNumber();
+  if (pr.state !== "OPEN") fail(1, "Pull request #" + pr.number + " is not open");
+  if (pr.draft) fail(1, "Pull request #" + pr.number + " is still a draft");
+  if (state.bare) {
+    const cp = require("node:child_process");
+    const os = require("node:os");
+    const path = require("node:path");
+    const git = (cwd, ...rest) => cp.execFileSync("git", ["-c", "user.name=GitHub", "-c", "user.email=gh@local", ...rest], { cwd, encoding: "utf8" }).trim();
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "gh-merge-"));
+    git(scratch, "clone", "-q", state.bare, ".");
+    git(scratch, "checkout", "-q", pr.base);
+    git(scratch, "merge", "--no-ff", "--no-edit", "origin/" + pr.head);
+    git(scratch, "push", "-q", "origin", "HEAD:" + pr.base);
+    pr.mergeSha = git(scratch, "rev-parse", "HEAD");
+    fs.rmSync(scratch, { recursive: true, force: true });
+  }
+  pr.state = "MERGED";
+  pr.mergedWith = args[3];
+  save();
   process.exit(0);
 }
 if (args[0] === "pr" && args[1] === "create") {
@@ -58,7 +100,7 @@ if (args[0] === "pr" && args[1] === "create") {
     fail(1, "a pull request for branch \\"" + head + "\\" already exists");
   }
   const number = state.nextNumber++;
-  const pr = { number, url: "https://github.com/acme/demo/pull/" + number, state: "OPEN", head, base: flag("--base"), title: flag("--title"), body: flag("--body"), mergeSha: null };
+  const pr = { number, url: "https://github.com/acme/demo/pull/" + number, state: "OPEN", head, base: flag("--base"), title: flag("--title"), body: flag("--body"), mergeSha: null, draft: args.includes("--draft") };
   state.prs.push(pr);
   save();
   if (state.createDropsAfterStoring) fail(1, "error connecting to api.github.com");
