@@ -112,6 +112,7 @@ export {
 export * from "./questions.js";
 export { queueLine } from "./queue-text.js";
 export { relativeTime } from "./relative-time.js";
+export * from "./reviewer-notice.js";
 export * from "./route.js";
 export { flipDeltas, mergeRows, statusChanges } from "./row-diff.js";
 export { runActionCall } from "./run-action-call.js";

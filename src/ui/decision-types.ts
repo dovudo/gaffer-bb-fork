@@ -65,8 +65,8 @@ export type DecisionBrief = {
 	// "Решу позже": the stage's backlog action, when it offers one.
 	later: BriefOption | null;
 	more: BriefOption[];
-	// The raw facts, shown folded.
-	folded: { reason: string | null };
+	// The raw facts, shown folded; `reviewer`: the last review ran on the fallback reviewer (ADR 0076).
+	folded: { reason: string | null; reviewer?: string | null };
 	// A merge conflict: the card shows the conflict buttons.
 	conflict: boolean;
 	retry: AutoRetry | null;

@@ -15,6 +15,7 @@ import { questionHandlers } from "./question-handlers.js";
 import { readHandlers } from "./reads.js";
 import { realProject } from "./real-project.js";
 import { relationHandlers } from "./relations.js";
+import { reviewerHandlers } from "./reviewer-handlers.js";
 import { stubHandlers } from "./stubs.js";
 import { syncHandlers } from "./sync-handlers.js";
 import { taskContractHandlers } from "./task-contract-handlers.js";
@@ -55,6 +56,7 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...questionHandlers(ports),
 		...briefHandlers(ports),
 		...digestHandlers(ports),
+		...reviewerHandlers(ports),
 		planCreate: realProject(plans.planCreate),
 		projectLink: realProject(link.projectLink),
 		projectArchive: realProject(projects.projectArchive),

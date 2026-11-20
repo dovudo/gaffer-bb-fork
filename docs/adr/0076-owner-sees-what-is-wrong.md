@@ -1,0 +1,45 @@
+# ADR 0076: The owner sees what is wrong: a reviewer that is down, engine and link health, spend per goal
+
+## Status
+
+Proposed. Branch `feat/health`. Extends [0043](0043-fallback-reviewer-and-stage-presets.md) (the fallback reviewer), [0044](0044-token-accounting-and-budget.md) and
+[0070](0070-raise-the-budget-and-continue.md) (the token budget), [0074](0074-owner-attention.md) (the digest).
+
+## Context
+
+In one week of the live board 35 of 49 AI reviews and 34 of 38 evaluations ran on the fallback reviewer, and 81
+reviewer threads ended as errors: Codex on the project's machine was not logged in. Every review first started a
+thread that failed, then Claude reviewed Claude's own work, and nobody was told.
+
+## Decision
+
+### A reviewer that is down
+
+- `src/reviewer-health/` keeps every reviewer (provider, model, machine) recorded as down in the plugin KV under
+  `reviewers-down`: the first line of its last error, first and last time seen, how many times, where a probe can run
+  (the bb project and the project's directory), and which pushes went out. No table: one small JSON value, and no
+  migration to order against the parallel branches.
+- The AI review and the evaluator (`src/effects/reviewer-gate.ts`, optional port `Ports.reviewers`) record a
+  failure that is not about the task: the provider or model is not offered (the catalog check), the thread could not
+  start, or the thread ended as an error (its first output line is the error). A reviewer that is the builder's own
+  model is not a failure. A reviewer recorded down and last seen failing less than 30 minutes ago is not started: the
+  next candidate reviews at once. After the hold the next review starts it again, as the probe; a reviewer that
+  answers clears its record. Each of these is a durable step, so a replay neither counts twice nor decides otherwise.
+  The skip reason says "provider not available", so when every candidate is down the stop stays the outage that
+  Gaffer retries by itself.
+- The board shows one plugin-level notice above the lanes (not a task) while a reviewer is down: what, where, since
+  when, and one line of what to do («Войдите в Codex на сервере: codex login»), with «Проверить снова», which starts a
+  short hidden thread with the reviewer's model (reply "OK"), then stops and archives it. Two or more down: the
+  notice says the reviews wait and are retried.
+- Two pushes through the notifier's `Send`, only while `notify` is not off: when a reviewer first goes down, and once
+  more when it has been down for a day. Marked as sent before sending, so nothing repeats in between.
+- A decision card of a task whose last review or evaluation ran on the fallback says so in its folded facts
+  («Подробности» / «Технические детали»), never above the fold.
+
+## Consequences
+
+- The fallback is no longer silent and costs one failing thread per 30 minutes instead of one per review.
+- A thread that ends as an error for a reason of its own (rare for a reviewer) also holds its reviewer for 30
+  minutes; the fallback reviews meanwhile.
+- The probe needs a review that failed in a known project; a reviewer only refused by the catalog is probed the
+  same way, in the project of that review.

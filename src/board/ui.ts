@@ -45,6 +45,7 @@ export type {
 	LayoutAction,
 	LayoutColumn,
 } from "./schema-layout.js";
+export type { ReviewersView } from "./schema-reviewers.js";
 export type { ActivityEvent, BoardRow, LedgerSummary } from "./schema-row.js";
 export type { DetailStageFields, RowStageFields } from "./schema-stage.js";
 export type { TaskSteps } from "./schema-stubs.js";

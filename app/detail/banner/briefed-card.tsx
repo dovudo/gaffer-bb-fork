@@ -102,7 +102,7 @@ export const BriefedCard = (
 					onRun={(item) => void send(effectCall(item), item.id)}
 				/>
 			)}
-			<BriefedFolds owner={owner} />
+			<BriefedFolds owner={owner} reviewer={brief.folded.reviewer ?? null} />
 		</section>
 	);
 };

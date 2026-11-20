@@ -9,6 +9,13 @@ import {
 import { type Clock, POLL_MS, waitForReviewer } from "./ai-review-wait.js";
 import { NUDGE, spawnEvaluator } from "./evaluate-steps.js";
 import type { Ports } from "./ports.js";
+import {
+	type Gate,
+	heldReason,
+	reviewerDown,
+	reviewerUp,
+	threadError,
+} from "./reviewer-gate.js";
 import type { Run } from "./say.js";
 import type { SpawnTarget } from "./target.js";
 import type { EvaluateParams } from "./types.js";
@@ -30,6 +37,8 @@ type Input = {
 	stalled: number;
 	majorDrift: number;
 	maxRounds: number;
+	// Where a later probe of a reviewer that is down can run (ADR 0076).
+	place?: Gate["place"];
 };
 
 const suffixOf = (index: number) => (index === 0 ? "" : ` #${index + 1}`);
@@ -65,23 +74,41 @@ export const evaluateWithFallback = async (
 	for (const [index, reviewer] of candidates.entries()) {
 		const suffix = suffixOf(index);
 		const name = reviewerName(reviewer);
+		const gate: Gate = {
+			prefix: "evaluate",
+			suffix,
+			reviewer,
+			machine: input.machineId,
+			place: input.place ?? null,
+		};
+		// Known to be down: not spawned again within the hold, the next candidate judges (ADR 0076).
+		const held = await heldReason(ports, run, gate);
+
+		if (held) {
+			passedOver.push(held);
+			continue;
+		}
+
 		const checked = await run.step(`evaluate: model${suffix}`, () =>
 			checkReviewer(ports, reviewer, builder),
 		);
 
 		if ("skip" in checked) {
+			await reviewerDown(ports, run, gate, checked.skip);
 			passedOver.push(checked.skip);
 			continue;
 		}
 
+		const { place: _place, ...spawnInput } = input;
 		const spawned = await spawnEvaluator(ports, run, {
-			...input,
+			...spawnInput,
 			target: input.target,
 			reviewer,
 			suffix,
 		});
 
 		if ("error" in spawned) {
+			await reviewerDown(ports, run, gate, spawned.error);
 			passedOver.push(`${name}: failed to start (${spawned.error})`);
 			continue;
 		}
@@ -121,6 +148,15 @@ export const evaluateWithFallback = async (
 
 			const detail = waited.detail ? ` (${waited.detail})` : "";
 
+			if (waited.outcome === "error") {
+				await reviewerDown(
+					ports,
+					run,
+					gate,
+					await threadError(ports, run, gate, threadId),
+				);
+			}
+
 			if (waited.outcome === "error" || waited.outcome === "gone") {
 				passedOver.push(`${name}: the thread ended as ${waited.outcome}`);
 				continue;
@@ -130,6 +166,8 @@ export const evaluateWithFallback = async (
 				error: `the evaluator thread ${threadId} ended as ${waited.outcome}${detail}`,
 			};
 		}
+
+		await reviewerUp(ports, run, gate);
 
 		const first = await stored(
 			ports,

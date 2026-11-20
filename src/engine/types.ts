@@ -12,6 +12,7 @@ import type { PrWatchConfig } from "../pr/index.js";
 import type { Health } from "../project-health/index.js";
 import type { QueueConfig } from "../queue/index.js";
 import type { HostCall } from "../remote/index.js";
+import type { ReviewerHealthPort } from "../reviewer-health/index.js";
 import type { StageRoles } from "../spec/index.js";
 import type { Project, Task as StoreTask } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
@@ -130,4 +131,6 @@ export type Host = {
 	plans?: Plans;
 	// The Hermes sync (ADR 0071); absent mirrors nothing.
 	mirror?: Mirror;
+	// Reviewers that are down (ADR 0076); absent records and holds nothing.
+	reviewers?: ReviewerHealthPort;
 };

@@ -230,6 +230,10 @@ export const aiReviewEffectWith =
 				{
 					target,
 					machineId: target.preset.machineId,
+					place: {
+						bbProjectId: target.bbProjectId,
+						path: settings.repoPath ?? target.worktreePath,
+					},
 					base: settings.base,
 					diff,
 					round,

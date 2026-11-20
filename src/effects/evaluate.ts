@@ -148,6 +148,10 @@ export const evaluateEffectWith =
 				{
 					target,
 					machineId: target.preset.machineId,
+					place: {
+						bbProjectId: target.bbProjectId,
+						path: settings.repoPath ?? target.worktreePath,
+					},
 					directory,
 					round,
 					pivoted: data.evalPivoted ?? false,

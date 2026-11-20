@@ -46,14 +46,21 @@ export const DecisionMore = (props: {
 		</details>
 	);
 
-export const DecisionDetails = (props: { reason: string | null }) =>
-	props.reason ? (
+export const DecisionDetails = (props: {
+	reason: string | null;
+	reviewer?: string | null | undefined;
+}) =>
+	props.reason || props.reviewer ? (
 		<details className="text-xs">
 			<summary className={SUMMARY}>Подробности</summary>
 			<div className="mt-2 space-y-1 rounded border border-border bg-background/60 p-2">
-				{reasonParts(props.reason).map((line) => (
-					<MarkdownBody key={line} source={line} />
-				))}
+				{props.reviewer && (
+					<p className="text-muted-foreground">{props.reviewer}</p>
+				)}
+				{props.reason &&
+					reasonParts(props.reason).map((line) => (
+						<MarkdownBody key={line} source={line} />
+					))}
 			</div>
 		</details>
 	) : null;

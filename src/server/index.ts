@@ -34,6 +34,7 @@ import { PR_WATCH_SETTINGS, prWatchConfig } from "../pr/index.js";
 import { QUEUE_SETTINGS, queueConfig } from "../queue/index.js";
 import { hostContract } from "../remote/contract.js";
 import { type HostCall, remoteMachines } from "../remote/index.js";
+import { createReviewerHealth } from "../reviewer-health/index.js";
 import { registerRpc } from "../rpc/index.js";
 import { createStore, migrations } from "../store/index.js";
 import { SYNC_SETTINGS } from "../sync/index.js";
@@ -148,6 +149,21 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	// Sync boards (ADR 0073): Linear issues offered in the Inbox; the background tick rides the projection pass
 	// (at most every 30 minutes, never awaited, so it never holds the pass up).
 	const sync = syncWiring(bb, store, () => boardPorts, settings, warn);
+	const hostNames = async () =>
+		new Map(
+			(await bb.sdk.hosts.list()).map((item) => [item.id, item.name] as const),
+		);
+	// Reviewers that are down (ADR 0076): held back by the reviews, shown on the board, pushed twice.
+	const reviewers = createReviewerHealth({
+		kv: bb.storage.kv,
+		threads,
+		send: bbSend(bb.sdk.plugins),
+		pushOn: async () =>
+			modeOf((await settings.get()).notify) !== NotifyMode.Off,
+		hostNames,
+		clock: { now: Date.now, sleep: sleepFor },
+		warn,
+	});
 	const engine = engineHost(
 		bb,
 		store,
@@ -170,8 +186,10 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		},
 		async (pass) => {
 			sync.tick();
+			reviewers.tick();
 			await hermes.watch(pass);
 		},
+		reviewers.port,
 	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);
@@ -205,12 +223,8 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		hermes,
 		sync,
 		digest,
-		hostNames: async () =>
-			new Map(
-				(await bb.sdk.hosts.list()).map(
-					(item) => [item.id, item.name] as const,
-				),
-			),
+		reviewers,
+		hostNames,
 	};
 
 	boardPorts.triage = triageWiring(
