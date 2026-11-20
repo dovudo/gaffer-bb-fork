@@ -27,6 +27,7 @@ const planFrom = (summary: string, steps: Step[]) => ({
 		acceptance: [`${step.ref} is proven by a command`],
 		dependsOn: step.dependsOn,
 		flow: "код" as const,
+		touches: "unknown" as const,
 	})),
 });
 

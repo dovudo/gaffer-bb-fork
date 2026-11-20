@@ -21,6 +21,7 @@ import { ruleFunctions } from "./rules.js";
 import { settingFunctions } from "./settings.js";
 import { stageVisitFunctions } from "./stage-visits.js";
 import { syncFunctions } from "./sync.js";
+import { taskFileFunctions } from "./task-files.js";
 import { taskPinFunctions } from "./task-pins.js";
 import { taskFunctions } from "./tasks.js";
 import { threadTidyFunctions } from "./thread-tidy.js";
@@ -114,6 +115,7 @@ export const createStore = (db: Database.Database) => {
 		...goalBranchFunctions(db),
 		...ruleFunctions(db),
 		...ruleUseFunctions(db),
+		...taskFileFunctions(db),
 	};
 };
 

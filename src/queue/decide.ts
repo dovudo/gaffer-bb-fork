@@ -1,5 +1,6 @@
 import { HealthState } from "../project-health/state.js";
 import { Priority } from "../store/types.js";
+import { overlap } from "../touches/index.js";
 import {
 	ARCHIVED,
 	BB_MISSING,
@@ -11,6 +12,7 @@ import {
 	NOT_SET_UP,
 	projectFullText,
 	STARTS_NEXT,
+	sameFilesText,
 	totalFullText,
 } from "./text.js";
 import type { Entry, Load, Verdict } from "./types.js";
@@ -60,8 +62,22 @@ const stuck = (entry: Entry): string | null => {
 		return MANUAL;
 	}
 
-	return entry.blockedBy.length > 0 ? blockedText(entry.blockedBy) : null;
+	if (entry.blockedBy.length > 0) {
+		return blockedText(entry.blockedBy);
+	}
+
+	return entry.sameFiles === null ? null : sameFilesText(entry.sameFiles);
 };
+
+// A task this pass already starts that is of the same goal and changes the same areas.
+const startedAlongside = (entry: Entry, started: readonly Entry[]) =>
+	entry.goalId === null
+		? undefined
+		: started.find(
+				(other) =>
+					other.goalId === entry.goalId &&
+					overlap(entry.touches, other.touches) !== null,
+			);
 
 // One verdict per entry, walking the queue in order and taking a slot for each task it starts, so the limits
 // hold for the whole pass. A task a person holds has no place in line. Pure: the engine starts what says `start`
@@ -73,6 +89,7 @@ export const decide = (
 	const verdicts = new Map<string, Verdict>();
 	const running = new Map(load.byProject);
 	const places = new Map<string, number>();
+	const started: Entry[] = [];
 	let total = [...running.values()].reduce((sum, count) => sum + count, 0);
 
 	for (const entry of [...entries].sort(byQueueOrder)) {
@@ -87,7 +104,11 @@ export const decide = (
 
 		const position = (places.get(entry.projectId) ?? 0) + 1;
 		const own = running.get(entry.projectId) ?? 0;
-		const reason = stuck(entry) ?? (load.maxTotal === 0 ? MANUAL : null);
+		const alongside = startedAlongside(entry, started);
+		const reason =
+			stuck(entry) ??
+			(load.maxTotal === 0 ? MANUAL : null) ??
+			(alongside ? sameFilesText(alongside.key) : null);
 
 		places.set(entry.projectId, position);
 
@@ -108,6 +129,7 @@ export const decide = (
 		} else {
 			running.set(entry.projectId, own + 1);
 			total += 1;
+			started.push(entry);
 			verdicts.set(entry.taskId, {
 				position,
 				reason: STARTS_NEXT,

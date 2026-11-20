@@ -1,4 +1,5 @@
-import { plan } from "./schema.js";
+import { overlapErrors } from "./overlap.js";
+import { proposedPlan } from "./schema.js";
 import type { Checked, PlanTask } from "./types.js";
 
 // The first dependency cycle as `a -> b -> a`, or null. Refs that do not exist are skipped.
@@ -78,9 +79,10 @@ const linkErrors = (tasks: readonly PlanTask[]): string[] => {
 };
 
 // The whole contract of a proposed plan: shape, unique refs, known dependencies, no cycle, at most
-// `maxTasks` tasks. Every problem is returned, so the planner can fix them in one go.
+// `maxTasks` tasks, and no two tasks that change the same area without a dependency between them (ADR 0078).
+// Every problem is returned, so the planner can fix them in one go.
 export const validatePlan = (input: unknown, maxTasks: number): Checked => {
-	const parsed = plan.safeParse(input);
+	const parsed = proposedPlan.safeParse(input);
 
 	if (!parsed.success) {
 		return {
@@ -102,6 +104,10 @@ export const validatePlan = (input: unknown, maxTasks: number): Checked => {
 
 	if (cycle) {
 		errors.push(`dependency cycle: ${cycle}`);
+	}
+
+	if (errors.length === 0) {
+		errors.push(...overlapErrors(tasks));
 	}
 
 	return errors.length === 0

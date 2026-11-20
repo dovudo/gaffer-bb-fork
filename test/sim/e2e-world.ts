@@ -102,6 +102,7 @@ export const planOf = (deps: Record<string, string[]>) => ({
 		acceptance: [`${ref} works`],
 		dependsOn,
 		flow: "код" as const,
+		touches: "unknown" as const,
 	})),
 });
 

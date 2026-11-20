@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { touches } from "../touches/index.js";
 import { PlanFlow, PlanStatus } from "./types.js";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -12,11 +13,19 @@ export const planTask = z.strictObject({
 	acceptance: z.array(text(1000)).min(1).max(20),
 	dependsOn: z.array(z.string()).max(30),
 	flow: z.enum(PlanFlow),
+	// Optional in what is stored: plans made before ADR 0078 have none, which reads as unknown.
+	touches: touches.optional(),
 });
 
 export const plan = z.strictObject({
 	summary: text(4000),
 	tasks: z.array(planTask).min(1),
+});
+
+// What the planner hands over: every task names the areas it will change (ADR 0078).
+export const proposedPlan = z.strictObject({
+	summary: text(4000),
+	tasks: z.array(planTask.extend({ touches })).min(1),
 });
 
 const model = z.strictObject({ provider: z.string(), model: z.string() });

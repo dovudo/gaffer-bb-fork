@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { PlanFlow } from "./types.js";
 import { findCycle, inOrder, validatePlan } from "./validate.js";
 
+// Typed wide, so a test can give a task its own areas.
+const unknownAreas = (): string[] | "unknown" => "unknown";
 const task = (ref: string, dependsOn: string[] = []) => ({
 	ref,
 	title: ref,
@@ -9,6 +11,7 @@ const task = (ref: string, dependsOn: string[] = []) => ({
 	acceptance: [`${ref} works`],
 	dependsOn,
 	flow: PlanFlow.Code,
+	touches: unknownAreas(),
 });
 const plan = (...tasks: ReturnType<typeof task>[]) => ({
 	summary: "s",
@@ -104,5 +107,67 @@ describe("findCycle and inOrder", () => {
 		expect(() => inOrder([task("a", ["b"]), task("b", ["a"])])).toThrow(
 			"cycle",
 		);
+	});
+});
+
+describe("validatePlan: the areas a task changes (ADR 0078)", () => {
+	const touching = (
+		ref: string,
+		touches: string[],
+		dependsOn: string[] = [],
+	) => ({
+		...task(ref, dependsOn),
+		touches,
+	});
+
+	it("refuses two parallel tasks that change the same area, naming both", () => {
+		const checked = validatePlan(
+			plan(
+				touching("runner", ["scripts/mail-driver-eval-runner.ts"]),
+				touching("replay", ["scripts/", "test/fixtures/replay/**"]),
+			),
+			15,
+		);
+
+		expect(!checked.ok && checked.errors).toEqual([
+			'tasks "runner" and "replay" both change scripts/mail-driver-eval-runner.ts: add a dependency (the later one depends on the earlier) and say so in the summary',
+		]);
+	});
+
+	it("accepts them chained, also through a task in between, and keeps the areas", () => {
+		const checked = validatePlan(
+			plan(
+				touching("a", ["src/plan/"]),
+				touching("b", ["docs/"], ["a"]),
+				touching("c", ["src/plan/view.ts"], ["b"]),
+			),
+			15,
+		);
+
+		expect(checked.ok && checked.plan.tasks[2]?.touches).toEqual([
+			"src/plan/view.ts",
+		]);
+	});
+
+	it("does not chain a task whose areas are unknown or separate", () => {
+		const checked = validatePlan(
+			plan(task("a"), touching("b", ["src/"]), touching("c", ["docs/"])),
+			15,
+		);
+
+		expect(checked.ok).toBe(true);
+	});
+
+	it.each([
+		["missing", undefined],
+		["empty", []],
+		["a word other than unknown", "all"],
+	])("refuses touches that are %s", (_name, touches) => {
+		const checked = validatePlan(
+			{ summary: "s", tasks: [{ ...task("a"), touches }] },
+			15,
+		);
+
+		expect(!checked.ok && checked.errors.join("\n")).toContain("touches");
 	});
 });

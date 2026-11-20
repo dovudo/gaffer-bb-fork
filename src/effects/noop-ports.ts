@@ -35,6 +35,10 @@ const noopStore: PortStore = {
 	getGoalBranch: () => undefined,
 	putGoalBranch: () => {},
 	saveGoalState: () => {},
+	listTasks: () => [],
+	setTaskTouches: () => {},
+	setChangedFiles: () => {},
+	changedFilesOf: () => null,
 };
 
 export const noopPorts: Ports = {

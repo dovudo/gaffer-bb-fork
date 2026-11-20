@@ -5,9 +5,9 @@ import {
 	acceptedMessage,
 	PLANNER_SETTINGS,
 	PROPOSE_TOOL,
-	plan,
 	plannerMaxTasks,
 	plannerModels,
+	proposedPlan,
 	proposePlan,
 } from "../plan/index.js";
 import type { Store } from "../store/index.js";
@@ -34,7 +34,7 @@ export const plannerWiring = (bb: BbPluginApi, store: Store): Plans => {
 		description:
 			"Hand over the plan for the goal you are decomposing: a summary and a list of tasks with their dependencies. The plan is checked at once; if it is refused, the answer lists what to fix.",
 		instructions: `Use ${PROPOSE_TOOL} exactly to hand over the plan; chat text is not read.`,
-		parameters: plan,
+		parameters: proposedPlan,
 		execute: async (params, context) => {
 			const result = proposePlan(
 				store,

@@ -5,6 +5,7 @@ import type { Health } from "../project-health/state.js";
 import { type FlowSpec, KANBAN_SPEC } from "../spec/index.js";
 import type { Project, Store, Task } from "../store/index.js";
 import { decide } from "./decide.js";
+import { sameFilesAs } from "./same-files.js";
 import { queueStageOf, runningStage } from "./stages.js";
 import type { Entry, Verdict } from "./types.js";
 
@@ -23,6 +24,7 @@ export type SnapshotDeps = {
 		| "settingsConfigured"
 		| "blockersOf"
 		| "getPlanData"
+		| "taskTouches"
 	>;
 	// The project's health; absent or throwing reads as unknown (never as missing).
 	health?: (project: Project) => Promise<Health>;
@@ -66,6 +68,7 @@ const entryOf = async (
 	project: Project,
 	item: Item,
 	cache: Map<string, Awaited<ReturnType<typeof healthOf>>>,
+	items: readonly Item[],
 ): Promise<Entry> => {
 	const maxRunning = maxRunningOf(deps, project.id);
 
@@ -82,6 +85,9 @@ const entryOf = async (
 		priority: item.task.priority,
 		since: sinceOf(item),
 		blockedBy: waitingOn(deps.store, item.task.id).keys,
+		goalId: item.task.parentTaskId,
+		touches: deps.store.taskTouches(item.task.id),
+		sameFiles: sameFilesAs(items, item.task, deps.store.taskTouches),
 		held: item.core.data.held === true,
 		goalOver: deps.goalHold?.(item.task) ?? false,
 		failed: item.core.data.queueError ?? null,
@@ -110,7 +116,7 @@ export const queueVerdicts = async (
 
 		// A start that is accepted and not yet run already holds its slot.
 		if (queued(item) && !item.core.effectName) {
-			entries.push(await entryOf(deps, project, item, health));
+			entries.push(await entryOf(deps, project, item, health, items));
 		} else if (
 			queued(item) ||
 			runningStage(item.spec ?? KANBAN_SPEC, item.core.stageName)

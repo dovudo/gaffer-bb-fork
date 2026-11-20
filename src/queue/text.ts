@@ -22,3 +22,7 @@ export const projectFullText = (running: number, max: number, prefix: string) =>
 
 export const totalFullText = (running: number, max: number) =>
 	`${WAITS_FOR_SLOT} (${running} of ${max} running in total)`;
+
+// Another task of the goal changes the same files; running both would end in merge conflicts (ADR 0078).
+export const sameFilesText = (key: string) =>
+	`ждёт ${key}: меняют одни и те же файлы`;

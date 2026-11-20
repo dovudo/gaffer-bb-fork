@@ -18,6 +18,9 @@ const entry = (over: Partial<Entry> = {}): Entry => {
 		priority: Priority.None,
 		since: counter,
 		blockedBy: [],
+		goalId: null,
+		touches: null,
+		sameFiles: null,
 		held: false,
 		goalOver: false,
 		failed: null,
@@ -168,5 +171,48 @@ describe("decide", () => {
 			reason: GOAL_OVER,
 			start: false,
 		});
+	});
+
+	it("holds a task while a running task of its goal changes the same files (ADR 0078)", () => {
+		const held = entry({ goalId: "g", touches: ["src/a"], sameFiles: "TP-6" });
+
+		expect(run([held])).toEqual([
+			{
+				position: 1,
+				reason: "ждёт TP-6: меняют одни и те же файлы",
+				start: false,
+			},
+		]);
+	});
+
+	it("starts only one of two queued tasks of a goal with overlapping areas; others run side by side", () => {
+		const first = entry({
+			key: "TP-6",
+			goalId: "g",
+			touches: ["scripts/"],
+			maxRunning: 9,
+		});
+		const second = entry({
+			goalId: "g",
+			touches: ["scripts/run.ts"],
+			maxRunning: 9,
+		});
+		const unknown = entry({ goalId: "g", touches: null, maxRunning: 9 });
+		const otherGoal = entry({
+			goalId: "h",
+			touches: ["scripts/"],
+			maxRunning: 9,
+		});
+
+		expect(
+			run([first, second, unknown, otherGoal], load({}, 9)).map(
+				(verdict) => verdict?.reason,
+			),
+		).toEqual([
+			"starts on the next pass",
+			"ждёт TP-6: меняют одни и те же файлы",
+			"starts on the next pass",
+			"starts on the next pass",
+		]);
 	});
 });
