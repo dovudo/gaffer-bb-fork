@@ -42,8 +42,8 @@ describe("groupByLane", () => {
 			"To start",
 			"Working",
 			"Checking",
-			"PR / merge",
 			"Needs you",
+			"PR / merge",
 			"Done",
 			"Canceled",
 		]);
@@ -110,26 +110,29 @@ describe("groupByLane", () => {
 		expect(idsOf(listLanes(held))).toEqual(["goals"]);
 	});
 
-	it("lists the lanes that wait on the owner first, then the ones gaffer drives, then the rest", () => {
+	it("lists Needs you first, then the lanes in flow order with PR / merge right before Done", () => {
 		const layout = layoutOf(flows["claude-sol.v8"] ?? KANBAN_SPEC);
 		const stages = layout.columns.map((column) => column.stage);
 		const rows = stages.map((stage, index) =>
 			boardRow(`P-${index + 1}`, stage, index + 1),
 		);
 
-		expect(idsOf(listLanes(groupByLane(layout, rows)))).toEqual([
+		const order = [
 			"needsYou",
+			"backlog",
+			"start",
+			"planning",
 			"working",
 			"checking",
-			"pr",
 			"waiting",
-			"planning",
-			"start",
-			"backlog",
 			"goals",
+			"pr",
 			"done",
 			"canceled",
-		]);
+		];
+
+		expect(idsOf(listLanes(groupByLane(layout, rows)))).toEqual(order);
+		expect(idsOf(boardLanes(groupByLane(layout, rows)))).toEqual(order);
 	});
 
 	it("puts a card whose effect threw into Needs you whatever its stage", () => {

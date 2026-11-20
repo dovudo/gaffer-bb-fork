@@ -1,7 +1,7 @@
 import type { BoardLayout, BoardRow } from "../board/ui.js";
 import { ColumnRole } from "../spec/column-role.js";
 import { newestFirst } from "./filter-rows.js";
-import { LIST_LANE_ORDER } from "./lane-order.js";
+import { SHOWN_LANE_ORDER } from "./lane-order.js";
 import { HIDDEN_WHEN_EMPTY, LANES, LaneId } from "./lane-table.js";
 import type { LaneGroup } from "./types-lanes.js";
 
@@ -50,27 +50,24 @@ export const groupByLane = (
 	}).filter((group) => group.columns.length > 0);
 };
 
-// The lanes the board draws, Needs you first so it is on screen without scrolling: Waiting and Goals only
-// while they hold a card.
-export const boardLanes = (groups: readonly LaneGroup[]): LaneGroup[] =>
-	groups
-		.filter(
-			(group) => group.rows.length > 0 || !HIDDEN_WHEN_EMPTY.has(group.id),
-		)
-		.sort(
-			(left, right) =>
-				Number(right.id === LaneId.NeedsYou) -
-				Number(left.id === LaneId.NeedsYou),
-		);
+const shownOrder = (groups: LaneGroup[]): LaneGroup[] =>
+	groups.sort(
+		(left, right) =>
+			SHOWN_LANE_ORDER.indexOf(left.id) - SHOWN_LANE_ORDER.indexOf(right.id),
+	);
 
-// The lanes the list draws, in LIST_LANE_ORDER: the ones that hold a card.
+// The lanes the board draws, in SHOWN_LANE_ORDER (Needs you first, so it is on screen without scrolling):
+// Waiting and Goals only while they hold a card.
+export const boardLanes = (groups: readonly LaneGroup[]): LaneGroup[] =>
+	shownOrder(
+		groups.filter(
+			(group) => group.rows.length > 0 || !HIDDEN_WHEN_EMPTY.has(group.id),
+		),
+	);
+
+// The lanes the list draws, in SHOWN_LANE_ORDER: the ones that hold a card.
 export const listLanes = (groups: readonly LaneGroup[]): LaneGroup[] =>
-	groups
-		.filter((group) => group.rows.length > 0)
-		.sort(
-			(left, right) =>
-				LIST_LANE_ORDER.indexOf(left.id) - LIST_LANE_ORDER.indexOf(right.id),
-		);
+	shownOrder(groups.filter((group) => group.rows.length > 0));
 
 // The title of the stage's own column, shown as a chip on a card of a lane that holds several stages.
 export const stageChip = (group: LaneGroup, stage: string): string | null =>
