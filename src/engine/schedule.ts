@@ -1,5 +1,6 @@
 import { startActionOf, waitingOn } from "../deps/index.js";
 import { StageName } from "../flow/index.js";
+import { goalHoldOf } from "../goal-budget/index.js";
 import { PlanStatus, readRecord, updateRecord } from "../plan/index.js";
 import { CommentKind, Stage } from "../store/index.js";
 import { InternalEffect } from "../versions/index.js";
@@ -79,6 +80,8 @@ const parkStranded = async (engine: Engine) => {
 // pin and the counter fence apply). The mark is cleared when the start is accepted, or when the task has
 // started some other way; a start that is refused is tried again on the next pass.
 const startReady = async (engine: Engine, warned: Set<string>) => {
+	const goalHold = goalHoldOf(engine.store);
+
 	for (const task of engine.store.autostartTasks()) {
 		// An archived project starts nothing by itself; its mark stays, so unarchive resumes the chain.
 		if (engine.store.getProject(task.projectId)?.archivedAt) {
@@ -109,6 +112,11 @@ const startReady = async (engine: Engine, warned: Set<string>) => {
 				task.id,
 				`Gaffer: goal ${goal.key} was cancelled, autostart removed`,
 			);
+			continue;
+		}
+
+		// A goal over its token budget starts nothing until the owner answers (ADR 0076); the mark stays.
+		if (goalHold(task)) {
 			continue;
 		}
 

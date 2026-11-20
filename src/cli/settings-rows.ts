@@ -83,6 +83,7 @@ export const settingsRows = (
 	["Goal delivery", goalDeliveryText(settings)],
 	["PR merge method", settings.prMergeMethod],
 	["Token budget", settings.tokenBudget ?? "- (no limit)"],
+	["Goal token budget", settings.goalTokenBudget ?? "- (no limit)"],
 	["Autonomy", settings.autonomy],
 	["Round token limit", settings.roundTokenLimit],
 	["Runbook", runbookText(settings.runbook)],

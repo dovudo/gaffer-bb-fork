@@ -18,6 +18,7 @@ export const settingFlags: Record<keyof Settings, string> = {
 	goalDelivery: "--goal-delivery",
 	prMergeMethod: "--pr-merge-method",
 	tokenBudget: "--token-budget",
+	goalTokenBudget: "--goal-token-budget",
 	roundTokenLimit: "--round-token-limit",
 	maxWaitHours: "--max-wait-hours",
 	maxRunning: "--max-running",

@@ -27,6 +27,8 @@ export type SnapshotDeps = {
 	// The project's health; absent or throwing reads as unknown (never as missing).
 	health?: (project: Project) => Promise<Health>;
 	maxTotal: number;
+	// Whether the task's goal used up its token budget (ADR 0076); absent is never.
+	goalHold?: (task: Task) => boolean;
 };
 
 export const queued = (item: Item) =>
@@ -81,6 +83,7 @@ const entryOf = async (
 		since: sinceOf(item),
 		blockedBy: waitingOn(deps.store, item.task.id).keys,
 		held: item.core.data.held === true,
+		goalOver: deps.goalHold?.(item.task) ?? false,
 		failed: item.core.data.queueError ?? null,
 		archived: project.archivedAt !== null,
 		configured: maxRunning !== null,

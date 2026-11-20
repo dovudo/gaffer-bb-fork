@@ -11,7 +11,8 @@ In one week of the live board 35 of 49 AI reviews and 34 of 38 evaluations ran o
 reviewer threads ended as errors: Codex on the project's machine was not logged in. Every review first started a
 thread that failed, then Claude reviewed Claude's own work, and nobody was told. 26 of 60 stops were lost
 connections (the bb server sleeps with the owner's laptop; the project machine drops its link 100-350 times an
-hour), and the tasks just stopped moving without a word on the board.
+hour), and the tasks just stopped moving without a word on the board. Task OC-7 spent 11.2M tokens against a budget of
+8M and stopped without warning; the tasks of goal TP-1 spent 8-11M each, and no goal showed its total.
 
 ## Decision
 
@@ -53,10 +54,31 @@ hour), and the tasks just stopped moving without a word on the board.
   waiting tasks, lost calls and newest errors. It polls every 30 s, since a sleeping engine sends no events.
 - `bb gaffer-bb status` prints the same lines as `Health`.
 
+### Spend per goal and a warning before the limit
+
+- A goal's card and panel show one line: the tokens of its tasks (the same per-thread totals as a task's Tokens
+  section), the goal budget when there is one, and how many of its tasks used 80% of their own budget or more
+  (`src/board/goal-spend.ts`, `app/board/goal-spend.tsx`, `app/detail/body/goal-spend-section.tsx`). «Сводка» lists
+  the totals of the goals whose tasks changed or started a thread in the period.
+- At 80% of its budget a task gets one system comment «Израсходовано 80% бюджета: 6.4M из 8M» (once per limit, after
+  an agent turn, also while an effect runs) and its card's token chip turns amber. No stop, no push; the stop at 100%
+  and «Поднять бюджет до N и продолжить» (ADR 0070) stay as they were.
+- Project setting `goalTokenBudget` (default none; stored settings without it read as none, no migration). When the
+  tasks of a goal used more, the projection pass asks the owner once per limit as a blocking owner question on the
+  goal (source `gaffer`): «Цель израсходовала N из M токенов. Продолжать?» with «Поднять на 50% (до X) и
+  продолжить» and «Остановить оставшиеся задачи». The goal shows in Needs you through its blocking question; the goal
+  task itself stays in its stage, since moving an epic to needs_human would need actions its pinned flow lacks.
+- While over, the goal's tasks that have not started do not start: the autostart of released tasks skips them (the
+  mark stays) and the queue keeps them with the reason «цель израсходовала бюджет токенов». Running tasks finish.
+- The goal's limit is derived, not stored: the setting, raised to half again above what was used or allowed by each
+  answer that is not "stop"; the exact numbers ride in the question's context. "Stop" holds the unstarted tasks
+  (`held`, autostart cleared) until a person presses Start.
+
 ## Consequences
 
 - The strip reads the engine only through the outage state of this plugin start: after a restart a parked task
   counts from its last change until the projection has seen it.
+- Any answer to the goal question other than one starting with «Остановить» counts as "raise and continue".
 - The fallback is no longer silent and costs one failing thread per 30 minutes instead of one per review.
 - A thread that ends as an error for a reason of its own (rare for a reviewer) also holds its reviewer for 30
   minutes; the fallback reviews meanwhile.

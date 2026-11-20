@@ -14,6 +14,7 @@ import { CardBody } from "./card-body.js";
 import { dragStartHandler } from "./card-drag.js";
 import { CardMenu } from "./card-menu.js";
 import { GoalProgress } from "./goal-progress.js";
+import { GoalSpend } from "./goal-spend.js";
 import { GoalTasks } from "./goal-tasks.js";
 import type { DangerFor, Drag, StopHandler } from "./types.js";
 
@@ -87,6 +88,7 @@ export const Card = memo(function Card(props: CardProps) {
 						progress={row.progress}
 						onEpic={props.onEpic}
 					/>
+					{row.goalSpend && <GoalSpend spend={row.goalSpend} />}
 					<GoalTasks goalKey={row.key} onOpen={props.onOpen} />
 				</>
 			)}

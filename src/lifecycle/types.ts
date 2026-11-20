@@ -12,6 +12,7 @@ export type Lifecycle = {
 		| "getTaskById"
 		| "takeReply"
 		| "addComment"
+		| "listComments"
 	>;
 	// Where bb's token totals come from; without it no tokens are counted and no budget is enforced.
 	// `output` reads the answer copied to the task after a person's comment (reply.ts).

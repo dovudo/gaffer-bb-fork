@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { goalBranchView } from "./goal-rows.js";
+import { goalSpendView } from "./goal-spend.js";
 import { prView } from "./pr.js";
 import { queueView } from "./queue-view.js";
 import { briefView } from "./schema-brief.js";
@@ -77,6 +78,8 @@ export const taskDetail = z.object({
 	pr: prView.optional(),
 	// A goal with its own branch (ADR 0075): the branch field and the merge decision of its panel read it.
 	goalBranch: goalBranchView.optional(),
+	// A goal's tokens (ADR 0076).
+	goalSpend: goalSpendView.optional(),
 	review: reviewRecord.nullable(),
 	history: z.array(
 		z.object({

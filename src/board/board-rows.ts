@@ -8,6 +8,7 @@ import { briefOf, cycleOf } from "./cycle.js";
 import { rowStageOf } from "./detail-stage.js";
 import { engineTasks, stageFor, stageIdFor } from "./engine-tasks.js";
 import { goalRowFields } from "./goal-rows.js";
+import { goalSpendOf } from "./goal-spend.js";
 import { hermesRows } from "./hermes-rows.js";
 import { ledgerOf } from "./ledger.js";
 import { prOf } from "./pr.js";
@@ -91,6 +92,7 @@ export const boardRows = async (
 			...(parentKey ? { epic: parentKey } : {}),
 			...(row.blockedBy.length > 0 ? { blockedOn: row.blockedBy } : {}),
 			...goal,
+			...goalSpendOf(ports, task, children, (taskId) => cores.get(taskId)),
 			...(children.length > 0
 				? {
 						progress: {

@@ -88,6 +88,7 @@ export const composeDigest = async (
 				since: at,
 			})),
 		...tokensSince(reads, mark, since),
+		goals: reads.goalTokens(iso(since)),
 	};
 };
 

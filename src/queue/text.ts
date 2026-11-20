@@ -4,6 +4,9 @@ export const NOT_SET_UP = "project not set up";
 export const BB_MISSING = "bb project missing";
 export const MANUAL = "auto-start is off (max running 0)";
 export const HELD = "stopped by you: press Start to run it";
+// Its goal used up the goal token budget; the owner is asked (ADR 0076).
+export const GOAL_OVER =
+	"цель израсходовала бюджет токенов: ждёт вашего ответа";
 
 export const failedText = (message: string) =>
 	`could not start (${message}): press Start to try again`;

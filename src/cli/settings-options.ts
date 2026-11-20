@@ -97,6 +97,14 @@ export const settingsFields = {
 			"Tokens one task may use across its threads; over it the task goes to needs_human",
 	} satisfies PluginCliIntegerOption,
 	"clear-token-budget": flag("Set no token budget"),
+	"goal-token-budget": {
+		type: "integer",
+		min: 1,
+		max: 10_000_000_000,
+		description:
+			"Tokens all tasks of one goal may use; over it the goal's tasks that have not started wait for the owner",
+	} satisfies PluginCliIntegerOption,
+	"clear-goal-token-budget": flag("Set no goal token budget"),
 	"round-token-limit": {
 		type: "integer",
 		min: 1,
@@ -154,6 +162,10 @@ export const settingsConstraints: PluginCliConstraint[] = [
 	{ kind: "at-most-one", options: ["preset", "clear-preset"] },
 	{ kind: "at-most-one", options: ["machine", "clear-machine"] },
 	{ kind: "at-most-one", options: ["token-budget", "clear-token-budget"] },
+	{
+		kind: "at-most-one",
+		options: ["goal-token-budget", "clear-goal-token-budget"],
+	},
 	{
 		kind: "at-most-one",
 		options: ["runbook", "runbook-file", "clear-runbook"],

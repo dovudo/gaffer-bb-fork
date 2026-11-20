@@ -29,6 +29,7 @@ export interface SettingsDraft {
 	// merge, squash or rebase.
 	prMergeMethod: string;
 	tokenBudget: string;
+	goalTokenBudget: string;
 	roundTokenLimit: string;
 	// Multi-line text; emptied is null (ADR 0055).
 	runbook: string;

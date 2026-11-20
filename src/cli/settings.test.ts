@@ -276,6 +276,7 @@ describe("settings", () => {
 			goalDelivery: "pr",
 			prMergeMethod: "squash",
 			tokenBudget: null,
+			goalTokenBudget: null,
 			roundTokenLimit: 3_000_000,
 			maxWaitHours: 24,
 			maxRunning: 2,
@@ -284,6 +285,19 @@ describe("settings", () => {
 			threads: "keep",
 			runbook: null,
 		});
+	});
+
+	it("sets and clears the goal token budget (ADR 0076)", async () => {
+		const cli = createTestCli();
+
+		await cli.run(set("--base", "dev", "--goal-token-budget", "30000000"));
+		expect((await cli.json(show)).body.settings.goalTokenBudget).toBe(
+			30_000_000,
+		);
+		expect((await cli.run(show)).stdout).toContain("Goal token budget");
+
+		await cli.run(set("--clear-goal-token-budget"));
+		expect((await cli.json(show)).body.settings.goalTokenBudget).toBeNull();
 	});
 
 	it("sets the human check, reads old rows as always and refuses other values", async () => {

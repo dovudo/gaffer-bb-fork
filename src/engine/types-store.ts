@@ -39,4 +39,6 @@ export type EngineStore = Pick<
 	| "saveGoalState"
 	| "getPrStatus"
 	| "savePrStatus"
+	| "listOwnerQuestions"
+	| "addOwnerQuestion"
 >;

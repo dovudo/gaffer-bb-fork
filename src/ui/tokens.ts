@@ -23,3 +23,23 @@ export const newLimitIssue = (text: string, used: number): string | null => {
 		? null
 		: `The limit must be above ${used} tokens already used`;
 };
+
+// A card's token chip turns amber from 80% of the task's budget (ADR 0076); no budget, never.
+export const tokensNear = (used: number, limit: number | null | undefined) =>
+	limit != null && used >= limit * 0.8;
+
+// A goal's tokens in one line (ADR 0076): «Токены цели: 23.4M из 30M · 2 задачи у предела бюджета».
+export const goalSpendLine = (spend: {
+	total: number;
+	nearLimit: number;
+	budget: number | null;
+}) => {
+	const budget =
+		spend.budget === null ? "" : ` из ${formatTokens(spend.budget)}`;
+	const near =
+		spend.nearLimit === 0
+			? ""
+			: ` · ${spend.nearLimit} ${spend.nearLimit === 1 ? "задача" : spend.nearLimit < 5 ? "задачи" : "задач"} у предела бюджета`;
+
+	return `Токены цели: ${formatTokens(spend.total)}${budget}${near}`;
+};

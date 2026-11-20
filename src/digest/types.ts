@@ -22,6 +22,9 @@ export type DigestHandled = {
 
 export type DigestTokens = { project: string; tokens: number };
 
+// A goal that changed in the period and the total tokens of its tasks (ADR 0076).
+export type DigestGoal = DigestTask & { tokens: number };
+
 // «Сводка»: what happened between `since` and `until` and what waits now.
 export type Digest = {
 	since: number;
@@ -31,6 +34,7 @@ export type Digest = {
 	handled: DigestHandled;
 	stuck: DigestStuck[];
 	tokens: DigestTokens[];
+	goals: DigestGoal[];
 	// Whether the token counts are differences of totals kept at `since` (exact) or the threads started since.
 	tokensExact: boolean;
 };

@@ -135,6 +135,21 @@ export const settingsPatchOf = (
 		}
 	}
 
+	if (changed("goalTokenBudget")) {
+		const value = draft.goalTokenBudget.trim();
+
+		if (value === "") {
+			patch.goalTokenBudget = null;
+		} else if (WHOLE_NUMBER.test(value) && Number(value) >= 1) {
+			patch.goalTokenBudget = Number(value);
+		} else {
+			issues.push({
+				field: "goalTokenBudget",
+				message: "целое число токенов или пусто, чтобы без лимита",
+			});
+		}
+	}
+
 	if (changed("roundTokenLimit")) {
 		const value = draft.roundTokenLimit.trim();
 

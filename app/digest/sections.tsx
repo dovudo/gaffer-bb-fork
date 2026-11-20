@@ -87,6 +87,15 @@ export const DigestSections = (props: { digest: DigestView }) => {
 								.join(", ")}
 				</p>
 			</Part>
+			{digest.goals.length > 0 && (
+				<Part title="Токены по целям">
+					<p className="text-muted-foreground">
+						{digest.goals
+							.map((goal) => `${goal.key} ${tokensText(goal.tokens)}`)
+							.join(", ")}
+					</p>
+				</Part>
+			)}
 		</>
 	);
 };

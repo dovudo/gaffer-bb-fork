@@ -32,6 +32,8 @@ export const defaultSettings: Settings = {
 	prMergeMethod: MergeMethod.Merge,
 	// Stored settings without it read as no budget, so old rows need no migration.
 	tokenBudget: null,
+	// Stored settings without it read as no goal budget (ADR 0076).
+	goalTokenBudget: null,
 	// Stored settings without it read as three million, so old rows need no migration (ADR 0052).
 	roundTokenLimit: 3_000_000,
 	// Stored settings without it read as a day, so old rows need no migration (ADR 0053).

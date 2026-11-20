@@ -14,6 +14,7 @@ const visitRow = taskRow.extend({
 });
 const countRow = z.object({ count: z.number() });
 const tokenRow = z.object({ project: z.string(), tokens: z.number() });
+const goalRow = taskRow.extend({ tokens: z.number() });
 
 // The digest's reads (ADR 0074): read-only queries over the tables the store keeps.
 export const digestReads = (db: Database.Database) => {
@@ -66,7 +67,21 @@ export const digestReads = (db: Database.Database) => {
 			.all(...[REFERENCE_PRESET, ...(attachedSince ? [attachedSince] : [])])
 			.map((row) => tokenRow.parse(row));
 
-	return { doneSince, openIn, saidSince, briefsSince, tokens };
+	// Per goal whose tasks changed or started a thread since then: the total tokens of its tasks (ADR 0076).
+	const goalTokens = (since: string) =>
+		db
+			.prepare(
+				`SELECT p.prefix || '-' || g.number AS key, g.title AS title, COALESCE(SUM(th.tokens), 0) AS tokens
+				FROM tasks g JOIN projects p ON p.id = g.project_id JOIN tasks c ON c.parent_task_id = g.id
+				LEFT JOIN task_threads th ON th.task_id = c.id AND th.preset_name != ? AND th.tokens IS NOT NULL
+				GROUP BY g.id HAVING MAX(c.updated_at) >= ? OR MAX(th.attached_at) >= ?
+				ORDER BY tokens DESC`,
+			)
+			.all(REFERENCE_PRESET, since, since)
+			.map((row) => goalRow.parse(row))
+			.filter((row) => row.tokens > 0);
+
+	return { doneSince, openIn, saidSince, briefsSince, tokens, goalTokens };
 };
 
 export type DigestReads = ReturnType<typeof digestReads>;

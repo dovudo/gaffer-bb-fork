@@ -14,6 +14,8 @@ export type Entry = {
 	blockedBy: string[];
 	// A person stopped the task: it stays until Start or another move.
 	held: boolean;
+	// Its goal used up the goal token budget (ADR 0076).
+	goalOver: boolean;
 	// The engine gave up starting it after repeated errors: the message.
 	failed: string | null;
 	archived: boolean;

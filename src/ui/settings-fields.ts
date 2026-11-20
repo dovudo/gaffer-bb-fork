@@ -50,6 +50,8 @@ export const settingsDraft = (settings: LoadedSettings): SettingsDraft => ({
 	prMergeMethod: settings.prMergeMethod,
 	tokenBudget:
 		settings.tokenBudget === null ? "" : String(settings.tokenBudget),
+	goalTokenBudget:
+		settings.goalTokenBudget === null ? "" : String(settings.goalTokenBudget),
 	roundTokenLimit: String(settings.roundTokenLimit),
 	runbook: settings.runbook ?? "",
 	maxWaitHours: String(settings.maxWaitHours),

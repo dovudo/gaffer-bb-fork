@@ -43,6 +43,10 @@ export const INPUT_FIELDS: readonly { field: InputField; label: string }[] = [
 	},
 	{ field: "tokenBudget", label: "Token budget per task (empty: no limit)" },
 	{
+		field: "goalTokenBudget",
+		label: "Бюджет токенов на цель (пусто: без лимита)",
+	},
+	{
 		field: "roundTokenLimit",
 		label:
 			"Token limit of one builder round (used when there is no task budget)",

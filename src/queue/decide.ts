@@ -5,6 +5,7 @@ import {
 	BB_MISSING,
 	blockedText,
 	failedText,
+	GOAL_OVER,
 	HELD,
 	MANUAL,
 	NOT_SET_UP,
@@ -33,6 +34,10 @@ export const byQueueOrder = (a: Entry, b: Entry) =>
 const stuck = (entry: Entry): string | null => {
 	if (entry.held) {
 		return HELD;
+	}
+
+	if (entry.goalOver) {
+		return GOAL_OVER;
 	}
 
 	if (entry.failed !== null) {

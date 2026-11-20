@@ -35,7 +35,11 @@ const byAsked = (a: QuestionItem, b: QuestionItem) =>
 	a.askedAt - b.askedAt || a.id - b.id;
 
 export const askedBy = (item: Pick<QuestionItem, "source">) =>
-	item.source === "evaluator" ? "Evaluator" : "Agent";
+	item.source === "evaluator"
+		? "Evaluator"
+		: item.source === "gaffer"
+			? "Gaffer"
+			: "Agent";
 
 // The heading's count of the section: "Questions (2)", nothing in parentheses when none wait.
 export const questionsTitle = (items: readonly QuestionItem[]) => {

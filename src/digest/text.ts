@@ -58,6 +58,9 @@ export const digestMessage = (digest: Digest): Message => {
 		handled ? `Gaffer сам: ${handled}` : "",
 		digest.stuck.length > 0 ? `Застряли: ${keys(digest.stuck)}` : "",
 		tokens ? `Токены: ${tokens}` : "",
+		digest.goals.length > 0
+			? `Цели: ${digest.goals.map((goal) => `${goal.key} ${tokensText(goal.tokens)}`).join(", ")}`
+			: "",
 	].filter((line) => line !== "");
 
 	return {
