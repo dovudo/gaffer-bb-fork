@@ -4,6 +4,9 @@ import { Button, ConfirmButton, TaskLink } from "../../shared/index.js";
 
 type PlanItem = PlanViewData["tasks"][number];
 
+const touchesText = (touches: NonNullable<PlanItem["touches"]>) =>
+	Array.isArray(touches) ? touches.join(", ") : "not known";
+
 // One planned task: indented by its depth in the dependency chain; while the plan is editable the title and
 // description can be changed and the task removed. A task others wait for is removed with rewiring, which
 // gives them its own dependencies; the button says so.
@@ -45,6 +48,14 @@ export const PlanTaskRow = (props: {
 			{item.dependsOn.length > 0 && (
 				<p className="mt-1 text-muted-foreground">
 					waiting on: {item.dependsOn.join(", ")}
+				</p>
+			)}
+			{item.touches && (
+				<p
+					className="mt-1 truncate text-muted-foreground"
+					title={touchesText(item.touches)}
+				>
+					changes: {touchesText(item.touches)}
 				</p>
 			)}
 			<ul className="mt-1 list-disc pl-4">

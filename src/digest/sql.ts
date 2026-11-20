@@ -91,8 +91,20 @@ export const digestReads = (db: Database.Database) => {
 			.all(since)
 			.map((row) => ruleRow.parse(row).ruleId);
 
+	// Backlog tasks a review flagged since then (ms) that still wait for the owner's decision (ADR 0079).
+	const backlogFlaggedSince = (since: number): number =>
+		countRow.parse(
+			db
+				.prepare(
+					`SELECT COUNT(*) AS count FROM backlog_flags f JOIN tasks t ON t.id = f.task_id
+					WHERE f.state = 'open' AND f.flagged_at >= ? AND t.stage = 'backlog'`,
+				)
+				.get(since),
+		).count;
+
 	return {
 		doneSince,
+		backlogFlaggedSince,
 		openIn,
 		saidSince,
 		briefsSince,

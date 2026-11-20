@@ -41,9 +41,9 @@ export const BriefedOptions = (props: {
 					<span className="block text-xs text-muted-foreground">
 						{option.outcome}
 					</span>
-					{props.owner.recommended === index && (
+					{props.owner.recommended === index && props.owner.why && (
 						<span className="block text-xs text-muted-foreground/80">
-							{props.owner.why}
+							<span className="font-medium">Почему:</span> {props.owner.why}
 						</span>
 					)}
 				</span>

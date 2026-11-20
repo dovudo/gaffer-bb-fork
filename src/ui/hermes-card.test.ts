@@ -46,6 +46,37 @@ describe("a Hermes card as the decision card", () => {
 		expect(owner.details).toContain("Сессия Hermes 20261118_101500_a1b2c3");
 	});
 
+	it("shows a technical question and options cleaned, Hermes' own words in the details", () => {
+		const view = waiting();
+		const [first] = view.decisions;
+		const technical = {
+			...view,
+			decisions: first
+				? [
+						{
+							...first,
+							question:
+								"TRA-534: что делать с заменённой проверкой в routeSummary.test.ts:49-50?",
+							options: ["Вернуть `expect(total)`", "в 05:00"],
+						},
+					]
+				: [],
+		};
+		const owner = hermesOwner(technical);
+
+		expect(owner.question).toBe("TRA-534: что делать с заменённой проверкой?");
+		expect(owner.options.map((item) => item.label)).toEqual([
+			"Вернуть",
+			"в 05:00",
+		]);
+		expect(owner.details).toContain(
+			"Вопрос Hermes как есть: TRA-534: что делать с заменённой проверкой в routeSummary.test.ts:49-50?",
+		);
+		expect(owner.details).toContain(
+			"Варианты Hermes как есть: Вернуть `expect(total)`",
+		);
+	});
+
 	it("offers the message itself when the card has no decision", () => {
 		const view = { ...waiting(), decisions: [] };
 		const owner = hermesOwner(view);

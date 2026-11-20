@@ -43,6 +43,10 @@ const createChildren = (
 			});
 
 			created[task.ref] = id;
+			ports.store.setTaskTouches(
+				id,
+				Array.isArray(task.touches) ? task.touches : null,
+			);
 
 			// Also on a replay: a task made before a crash gets its contract, one that has it is left alone.
 			addContract(ports.store, id, draftFromPlanTask(task));

@@ -25,6 +25,19 @@ describe("cardQuestion", () => {
 		).toBe("❓ Взять в работу? Hermes update stopped before the restore");
 	});
 
+	it("keeps only the first sentence of a proposal's summary", () => {
+		expect(
+			cardQuestion({
+				stage: "backlog",
+				actions: [],
+				proposal: {
+					summary:
+						"Обновление Hermes до новой версии прервалось. Осталось восстановить настройки и перезапустить.",
+				},
+			}),
+		).toBe("❓ Взять в работу? Обновление Hermes до новой версии прервалось.");
+	});
+
 	it("names the owner brief's question first (ADR 0069)", () => {
 		expect(
 			cardQuestion({

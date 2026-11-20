@@ -3,6 +3,7 @@
 // options ← the first decision (its default recommended), «Что проверено» ← verified, details ← done and the session.
 import type { HermesCardView } from "../hermes/view.js";
 import type { OwnerBrief } from "./decision-owner.js";
+import { hermesPlain } from "./hermes-plain.js";
 
 export const MAX_NOW = 240;
 const MAX_LABEL = 60;
@@ -32,6 +33,7 @@ const questionOf = (view: HermesCardView) =>
 
 export const hermesOwner = (view: HermesCardView): OwnerBrief => {
 	const main = view.decisions[0];
+	const plain = hermesPlain(questionOf(view), main?.options ?? []);
 
 	return {
 		goal: view.goal.trim() || view.title,
@@ -41,9 +43,9 @@ export const hermesOwner = (view: HermesCardView): OwnerBrief => {
 				.join(" "),
 			MAX_NOW,
 		),
-		question: questionOf(view),
+		question: plain.question,
 		options: main
-			? main.options.map((label) => option(label))
+			? plain.labels.map((label) => option(label))
 			: view.nextMessage.trim() !== ""
 				? [option("Отправить предложенное", view.nextMessage)]
 				: [],
@@ -53,6 +55,7 @@ export const hermesOwner = (view: HermesCardView): OwnerBrief => {
 		details: [
 			view.done.trim() === "" ? "" : `Сделано: ${view.done.trim()}`,
 			`Сессия Hermes ${view.sessionId} · ${view.source} · профиль ${view.profile} · ${view.statusLabel}`,
+			...plain.originals,
 		]
 			.filter((line) => line !== "")
 			.join("\n"),

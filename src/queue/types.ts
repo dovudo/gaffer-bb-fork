@@ -12,6 +12,11 @@ export type Entry = {
 	// When the task entered the queue, in ms.
 	since: number;
 	blockedBy: string[];
+	// The goal it belongs to, the areas it will change (null: unknown) and the key of a running task of the
+	// goal that changes the same areas (ADR 0078).
+	goalId: string | null;
+	touches: string[] | null;
+	sameFiles: string | null;
 	// A person stopped the task: it stays until Start or another move.
 	held: boolean;
 	// Its goal used up the goal token budget (ADR 0076).

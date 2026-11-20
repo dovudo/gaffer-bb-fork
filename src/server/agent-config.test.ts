@@ -32,6 +32,13 @@ describe("agentConfiguration", () => {
 		});
 	});
 
+	it("gives the backlog review its report tool and nothing else (ADR 0079)", () => {
+		expect(agentConfiguration({ [ROLE_KEY]: "backlog-review" })).toEqual({
+			tools: ["gaffer_backlog_review"],
+			skills: [],
+		});
+	});
+
 	it("does not hand the verdict tool to a thread that only claims a similar role", () => {
 		for (const metadata of [
 			{ role: "evaluator" },

@@ -38,6 +38,8 @@ export type Digest = {
 	stuck: DigestStuck[];
 	tokens: DigestTokens[];
 	goals: DigestGoal[];
+	// Backlog tasks the weekly review flagged in the period, still waiting in the Inbox (ADR 0079).
+	backlog: number;
 	// Whether the token counts are differences of totals kept at `since` (exact) or the threads started since.
 	tokensExact: boolean;
 };

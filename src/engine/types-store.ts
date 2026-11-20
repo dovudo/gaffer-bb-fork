@@ -44,4 +44,5 @@ export type EngineStore = Pick<
 	| "getBrief"
 	| "rulesFor"
 	| "hermesByTask"
+	| "taskTouches"
 >;

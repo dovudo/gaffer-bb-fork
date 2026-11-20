@@ -20,6 +20,7 @@ const RULES = [
 	"Keep dependencies minimal: add `dependsOn` only when a task cannot be built or checked without the other one being merged. Independent tasks must not be chained 'for order'; parallel work is the point.",
 	"No speculative tasks ('just in case', 'cleanup later', 'refactor X' that the goal does not need). If the goal does not need it, leave it out.",
 	"Each task is sized for one agent in one session: a reviewable change, not a project. Split anything larger.",
+	'Name the areas each task will change in `touches`: a few path prefixes or globs (`src/plan/`, `scripts/eval-*.ts`, `test/fixtures/replay/**`), or the string "unknown" when you cannot tell. Two tasks whose areas overlap must not run in parallel: they would stop on merge conflicts with each other. Add a dependency between them (the later one depends on the earlier) and say in the summary which tasks you chained for this reason.',
 	'Use `flow: "код"` for tasks that change a repository; `flow: "операции без git"` for tasks that only run commands or produce a report and change no repository.',
 	"Write titles, descriptions and criteria in English, unless the goal is written in another language.",
 ];
@@ -63,8 +64,8 @@ export const plannerPrompt = (input: PlannerPromptInput): string => {
 			"The plan",
 			[
 				`Call \`${PROPOSE_TOOL}\` with \`summary\` and \`tasks\`, at most ${input.maxTasks} tasks.`,
-				"Each task: `ref` (short unique id such as `parser`, lowercase), `title`, `description` (what to build and where, enough for an agent that has not seen this chat), `acceptance` (list of checkable criteria, at least one), `dependsOn` (list of refs, may be empty), `flow`.",
-				"The tool checks the plan. If it answers with problems (unknown ref, cycle, too many tasks, empty criteria), fix them and call it again. When it accepts the plan, stop.",
+				'Each task: `ref` (short unique id such as `parser`, lowercase), `title`, `description` (what to build and where, enough for an agent that has not seen this chat), `acceptance` (list of checkable criteria, at least one), `dependsOn` (list of refs, may be empty), `flow`, `touches` (list of path prefixes or globs, or "unknown").',
+				"The tool checks the plan. If it answers with problems (unknown ref, cycle, too many tasks, empty criteria, overlapping areas without a dependency), fix them and call it again. When it accepts the plan, stop.",
 			].join("\n"),
 		),
 	];

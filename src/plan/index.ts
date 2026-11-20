@@ -16,7 +16,7 @@ export {
 	updateRecord,
 	writeRecord,
 } from "./record.js";
-export { plan, planRecord, planTask } from "./schema.js";
+export { plan, planRecord, planTask, proposedPlan } from "./schema.js";
 export {
 	DEFAULT_MAX_TASKS,
 	DEFAULT_PLANNER_MODELS,

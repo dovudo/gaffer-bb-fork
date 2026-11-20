@@ -14,6 +14,7 @@ const good = {
 			acceptance: ["a works"],
 			dependsOn: [],
 			flow: "код",
+			touches: "unknown",
 		},
 	],
 };

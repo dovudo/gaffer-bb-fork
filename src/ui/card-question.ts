@@ -1,10 +1,10 @@
 // The one Russian line a card in the Needs you lane shows instead of its stage chip ("Waiting for you: check"):
 // a parked mirrored Hermes card's own line (ADR 0071), else a pending triage proposal (ADR 0063: the proposal is the
-// card's decision, it gets no brief), else the owner brief's question of the current stop
+// card's decision, it gets no brief; its summary's first sentence), else the owner brief's question of the current stop
 // (ADR 0069), else the open owner question, else the short form of the parked task's stop, else whether to take
 // the result.
 import { Column } from "../board/ui.js";
-import { clipLine } from "./decision-happened.js";
+import { clipLine, firstSentences } from "./decision-happened.js";
 import { AskKind, needsYouAsk } from "./needs-you-ask.js";
 import { kanbanColumnOf } from "./stage-column.js";
 
@@ -48,7 +48,7 @@ export const cardQuestion = (row: CardQuestionRow): string => {
 		row.hermes && parked
 			? row.hermes.line
 			: row.proposal
-				? `Взять в работу? ${row.proposal.summary}`
+				? `Взять в работу? ${firstSentences(row.proposal.summary, 1)[0] ?? ""}`.trim()
 				: row.briefQuestion
 					? row.briefQuestion
 					: row.ownerQuestion

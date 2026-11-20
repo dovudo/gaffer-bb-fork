@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { createSweep, escalateWaiting } from "../autonomy/index.js";
+import { BACKLOG_REVIEW_SETTINGS } from "../backlog-review/index.js";
 import {
 	boardMark,
 	boardRealtime,
@@ -49,6 +50,7 @@ import { bbThreads } from "../threads/index.js";
 import { bbThreadTokens } from "../threads/tokens.js";
 import { createTidy } from "../tidy/index.js";
 import { registerAutonomy } from "./autonomy.js";
+import { backlogReviewWiring } from "./backlog-review.js";
 import { bbProjectsOf } from "./bb-projects.js";
 import { brieferWiring } from "./briefer.js";
 import { engineHost } from "./engine-host.js";
@@ -97,6 +99,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		...QUEUE_SETTINGS,
 		...SYNC_SETTINGS,
 		...DIGEST_SETTINGS,
+		...BACKLOG_REVIEW_SETTINGS,
 	});
 	const health = healthOf(bb, store);
 	const notifier = createNotifier({
@@ -159,6 +162,15 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	// Sync boards (ADR 0073): Linear issues offered in the Inbox; the background tick rides the projection pass
 	// (at most every 30 minutes, never awaited, so it never holds the pass up).
 	const sync = syncWiring(bb, store, () => boardPorts, settings, warn);
+	// The weekly backlog review (ADR 0079): ticked by the projection pass, never awaited.
+	const backlogReview = backlogReviewWiring(
+		bb,
+		store,
+		threads,
+		() => boardPorts,
+		settings,
+		warn,
+	);
 	const hostNames = async () =>
 		new Map(
 			(await bb.sdk.hosts.list()).map((item) => [item.id, item.name] as const),
@@ -207,6 +219,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		},
 		async (pass) => {
 			sync.tick();
+			backlogReview.tick();
 			reviewers.tick();
 			await hermes.watch(pass);
 		},
@@ -262,6 +275,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		hermes,
 		sync,
 		digest,
+		backlogReview,
 		reviewers,
 		engineHealth: healthNow,
 		hostNames,

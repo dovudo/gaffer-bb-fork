@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { INBOX_TITLE, inboxSyncLine } from "../../src/ui/index.js";
 import { Button, usePersistentState } from "../shared/index.js";
+import { BacklogCard } from "./backlog-card.js";
 import { InboxBar } from "./inbox-bar.js";
 import { InboxRow } from "./inbox-row.js";
+import { useBacklogReview } from "./use-backlog-review.js";
 import { useInbox } from "./use-inbox.js";
 
+export { BacklogReviewButton } from "./backlog-button.js";
 export { LinearChip } from "./linear-link.js";
 
 const isBoolean = (value: unknown): value is boolean =>
@@ -14,10 +17,13 @@ const isBoolean = (value: unknown): value is boolean =>
 // count; «Синхронизировать» reads Linear now. Hidden when the server has no sync.
 export const InboxSection = () => {
 	const state = useInbox();
+	const backlog = useBacklogReview();
 	const [open, setOpen] = usePersistentState("inbox-open", false, isBoolean);
 	const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
 	const [projectId, setProjectId] = useState<string | null>(null);
 	const { inbox } = state;
+
+	const flagged = backlog.card?.rows.length ?? 0;
 
 	if (inbox === null) {
 		return null;
@@ -49,7 +55,7 @@ export const InboxSection = () => {
 					<span aria-hidden="true">{open ? "▾" : "▸"}</span>
 					{INBOX_TITLE}
 					<span className="rounded bg-muted px-1.5 text-[11px] text-muted-foreground">
-						{inbox.items.length}
+						{inbox.items.length + flagged}
 					</span>
 				</button>
 				<span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">
@@ -67,6 +73,7 @@ export const InboxSection = () => {
 			{state.notice && (
 				<p className="text-[12px] text-muted-foreground">{state.notice}</p>
 			)}
+			{open && <BacklogCard state={backlog} />}
 			{open && inbox.items.length > 0 && (
 				<>
 					<InboxBar

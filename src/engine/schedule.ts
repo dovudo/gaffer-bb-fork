@@ -7,6 +7,7 @@ import { InternalEffect } from "../versions/index.js";
 import { CHANGED_CHANNEL, callEffect } from "./call.js";
 import { ensureCoreTask } from "./create.js";
 import { publishesGoal } from "./goal-publishes.js";
+import { sameFilesHold } from "./same-files-hold.js";
 import { joinQueue } from "./schedule-queue.js";
 import type { Engine } from "./types.js";
 import type { CallResult } from "./types-state.js";
@@ -143,6 +144,10 @@ const startReady = async (engine: Engine, warned: Set<string>) => {
 				task.id,
 				"Gaffer: dependencies are done, the task waits in the queue for a free slot",
 			);
+			continue;
+		}
+
+		if (joined === null && (await sameFilesHold(engine, task, warned))) {
 			continue;
 		}
 

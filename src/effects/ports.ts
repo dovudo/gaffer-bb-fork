@@ -58,6 +58,10 @@ export type PortStore = Pick<
 	| "getGoalBranch"
 	| "putGoalBranch"
 	| "saveGoalState"
+	| "listTasks"
+	| "setTaskTouches"
+	| "setChangedFiles"
+	| "changedFilesOf"
 >;
 
 // What the planner needs from the plugin: its models in order of preference, what bb offers, the task limit.

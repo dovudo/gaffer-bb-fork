@@ -1,4 +1,5 @@
 export { byQueueOrder, decide } from "./decide.js";
+export { sameFilesAs } from "./same-files.js";
 export {
 	DEFAULT_MAX_RUNNING_TOTAL,
 	QUEUE_SETTINGS,

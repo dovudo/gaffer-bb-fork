@@ -73,6 +73,7 @@ describe("«Сводка» (ADR 0074)", () => {
 			tokens: [{ project: "ABC", tokens: 253_000 }],
 			tokensExact: true,
 			goals: [],
+			backlog: 0,
 		});
 	});
 
@@ -268,5 +269,44 @@ describe("the daily digest push (ADR 0074)", () => {
 		await digest.pass();
 
 		expect(w.sent).toHaveLength(1);
+	});
+
+	it("mentions the backlog review when it flagged tasks that still wait (ADR 0079)", async () => {
+		const w = digestWorld();
+		const flagged = (title: string) => {
+			const task = w.task(title);
+			const reviewId = w.store.addBacklogReview(
+				task.projectId,
+				[task.id],
+				MORNING,
+			);
+
+			w.store.finishBacklogReview(
+				reviewId,
+				[],
+				[
+					{
+						taskId: task.id,
+						verdict: "stale",
+						why: "Устарела",
+						evidence: "e",
+						duplicateOf: null,
+					},
+				],
+				MORNING,
+			);
+		};
+
+		expect((await w.boot().view()).backlog).toBe(0);
+
+		flagged("Старая");
+		flagged("Ещё старая");
+
+		const view = await w.boot().view();
+
+		expect(view.backlog).toBe(2);
+		expect(digestMessage(view).body).toContain(
+			"Бэклог: 2 задачи выглядят устаревшими — во «Входящих»",
+		);
 	});
 });

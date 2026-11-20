@@ -1,6 +1,7 @@
 export { briefAgain } from "./again.js";
 export { askedOf, factsOf, type RawFacts } from "./facts.js";
 export { BRIEFER_MODELS } from "./models.js";
+export { plainProblems } from "./plain.js";
 export { buildBriefPrompt } from "./prompt.js";
 export { type Briefer, createBriefer } from "./runner.js";
 export { brief, briefOption } from "./schema.js";

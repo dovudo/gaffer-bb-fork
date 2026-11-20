@@ -1,4 +1,5 @@
 import { agentMigrations } from "./sql-migrations-agents.js";
+import { backlogMigrations } from "./sql-migrations-backlog.js";
 import { boardMigrations } from "./sql-migrations-board.js";
 import { briefStopMigrations } from "./sql-migrations-brief-stop.js";
 import { briefMigrations } from "./sql-migrations-briefs.js";
@@ -15,6 +16,7 @@ import { replyMigrations } from "./sql-migrations-replies.js";
 import { ruleMigrations } from "./sql-migrations-rules.js";
 import { syncMigrations } from "./sql-migrations-sync.js";
 import { threadTidyMigrations } from "./sql-migrations-thread-tidy.js";
+import { touchesMigrations } from "./sql-migrations-touches.js";
 import { triageMigrations } from "./sql-migrations-triage.js";
 import { usageMigrations } from "./sql-migrations-usage.js";
 import { verdictMigrations } from "./sql-migrations-verdicts.js";
@@ -43,6 +45,8 @@ export const migrations: string[] = [
 	...syncMigrations,
 	...goalBranchMigrations,
 	...ruleMigrations,
+	...touchesMigrations,
+	...backlogMigrations,
 ];
 
 export const projectColumns = `id, prefix, name, next_task_number AS nextTaskNumber,
