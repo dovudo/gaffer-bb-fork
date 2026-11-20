@@ -1,6 +1,11 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { AutoApprove, Delivery } from "./delivery.js";
+import {
+	AutoApprove,
+	Delivery,
+	GoalDelivery,
+	MergeMethod,
+} from "./delivery.js";
 import { Autonomy, HumanCheck, ThreadsMode } from "./schema.js";
 import type { Settings } from "./types.js";
 
@@ -22,6 +27,9 @@ export const defaultSettings: Settings = {
 	delivery: Delivery.Merge,
 	remote: "origin",
 	autoApprove: AutoApprove.Off,
+	// Stored settings without these read as today's local goals and a merge commit, so old rows need no migration (ADR 0075).
+	goalDelivery: GoalDelivery.Local,
+	prMergeMethod: MergeMethod.Merge,
 	// Stored settings without it read as no budget, so old rows need no migration.
 	tokenBudget: null,
 	// Stored settings without it read as three million, so old rows need no migration (ADR 0052).

@@ -42,6 +42,8 @@ export const settingsPatchOf = (
 		delivery: options.delivery,
 		remote: options.remote,
 		autoApprove: options["auto-approve"],
+		goalDelivery: options["goal-delivery"],
+		prMergeMethod: options["pr-merge-method"],
 		tokenBudget: options["clear-token-budget"] ? null : options["token-budget"],
 		autonomy: options.autonomy,
 		roundTokenLimit: options["round-token-limit"],

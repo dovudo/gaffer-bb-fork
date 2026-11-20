@@ -8,7 +8,9 @@ import type {
 import {
 	AutoApprove,
 	Delivery,
+	GoalDelivery,
 	HumanCheck,
+	MergeMethod,
 	ThreadsMode,
 } from "../settings/index.js";
 
@@ -74,6 +76,18 @@ export const settingsFields = {
 		values: Object.values(AutoApprove),
 		description:
 			"when-green: skip the manual approval when checks are green and the AI review passed; only with --delivery pr",
+	} satisfies PluginCliEnumOption,
+	"goal-delivery": {
+		type: "enum",
+		values: Object.values(GoalDelivery),
+		description:
+			"local (default): a goal's branch stays on the project's machine; pr: push the goal's branch and keep one draft pull request per goal into the base",
+	} satisfies PluginCliEnumOption,
+	"pr-merge-method": {
+		type: "enum",
+		values: Object.values(MergeMethod),
+		description:
+			"How «Слить сейчас» merges a goal's pull request on GitHub: merge (default), squash or rebase",
 	} satisfies PluginCliEnumOption,
 	"token-budget": {
 		type: "integer",

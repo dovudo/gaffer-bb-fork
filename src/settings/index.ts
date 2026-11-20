@@ -1,5 +1,10 @@
 export { defaultSettings } from "./defaults.js";
-export { AutoApprove, Delivery } from "./delivery.js";
+export {
+	AutoApprove,
+	Delivery,
+	GoalDelivery,
+	MergeMethod,
+} from "./delivery.js";
 export { settingFlags } from "./flags.js";
 export { flagIssue, issueText } from "./issue.js";
 export { mergePatch, resolveSettings } from "./resolve.js";
