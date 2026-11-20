@@ -55,6 +55,7 @@ export const composeDigest = async (
 ): Promise<Digest> => {
 	const since = mark?.at ?? now - DAY_MS;
 	const waiting: DigestWaiting[] = [];
+	const ruled = reads.ruleUsesSince(since);
 
 	for (const visit of reads.openIn(NEEDS_YOU)) {
 		const asked = await ask(visit.taskId);
@@ -77,6 +78,8 @@ export const composeDigest = async (
 			outages: reads.saidSince(iso(since), RETRIED),
 			conflicts: reads.saidSince(iso(since), RESOLVING),
 			briefs: reads.briefsSince(iso(since)),
+			rules: ruled.length,
+			ruleIds: [...new Set(ruled)].sort((a, b) => a - b),
 		},
 		stuck: reads
 			.openIn(MACHINE)
@@ -97,5 +100,8 @@ export const quiet = (digest: Digest) =>
 	digest.done.length === 0 &&
 	digest.waiting.length === 0 &&
 	digest.stuck.length === 0 &&
-	digest.handled.outages + digest.handled.conflicts + digest.handled.briefs ===
+	digest.handled.outages +
+		digest.handled.conflicts +
+		digest.handled.briefs +
+		digest.handled.rules ===
 		0;

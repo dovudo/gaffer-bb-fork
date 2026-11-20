@@ -63,6 +63,8 @@ says which rule, with a "this was wrong" control; rules for all projects and for
   on the rule's `wrong`; at two the rule is turned off and the owner is told once (the answer of the click and one
   system comment on the task). Then the line points at the card when the task waits again, or offers the stage's
   Stop.
+- **Digest.** «Gaffer справился сам» adds «по правилам: N (№…)» from `rule_uses`; the health and notice areas are
+  not touched.
 
 ## Consequences
 
