@@ -1,6 +1,7 @@
 import { ActivityView } from "../activity/index.js";
 import { BoardView } from "../board/index.js";
 import { FlowBanner } from "../flow/index.js";
+import { InboxSection } from "../inbox/index.js";
 import { ListView } from "../list/index.js";
 import { useLayoutReady } from "../shared/index.js";
 import type { MainViewProps } from "./main-props.js";
@@ -36,7 +37,13 @@ export const MainContent = (props: MainViewProps) => {
 	}
 
 	const banner = (
-		<FlowBanner attentionOn={props.attentionOn} onShow={props.showAttention} />
+		<>
+			<FlowBanner
+				attentionOn={props.attentionOn}
+				onShow={props.showAttention}
+			/>
+			<InboxSection />
+		</>
 	);
 
 	if (props.view === "board") {

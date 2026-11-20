@@ -12,6 +12,7 @@ import {
 	buildFeed,
 	kanbanColumnOf,
 } from "../../../src/ui/index.js";
+import { LinearChip } from "../../inbox/index.js";
 import {
 	type Approval,
 	type MoveTask,
@@ -64,6 +65,11 @@ export const DetailBody = (props: {
 				onMove={props.onMove}
 				decision={decision}
 			/>
+			{detail.linear && (
+				<div className="flex px-4 pb-1">
+					<LinearChip linear={detail.linear} />
+				</div>
+			)}
 			<ProposalSection taskKey={task.key} />
 			<HermesSection taskKey={task.key} />
 			<Description
