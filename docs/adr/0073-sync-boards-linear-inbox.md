@@ -49,7 +49,7 @@ never come back.
   without a pair goes to the project whose prefix is the team key; archived and Hermes projects never. Without
   either the row's «В бэклог» is off until a project is picked.
 - **When.** (1) The «Найти незаконченное» run has a Linear half (`TriageDeps.linear`, `TriageRun.linear`
-  `{phase, note, created, pending}`); the header line adds «, Linear: 12 новых» or «. Linear пропущен: <why>»,
+  `{phase, note, created, pending}`); the header line adds «, Linear: 12 ждут (3 новых)» or «. Linear пропущен: <why>»,
   and Run is enabled with Linear alone. (2) The engine's projection pass calls `tick`, which starts a sync when
   none started in the last 30 minutes and returns at once (never awaited, so the pass is never held up). (3)
   «Синхронизировать». One sync at a time; a second caller shares the running one. The last sync is kept in

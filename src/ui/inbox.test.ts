@@ -74,7 +74,12 @@ describe("the Inbox", () => {
 
 describe("the Linear part of the triage line", () => {
 	const run = (
-		linear: { phase: SyncPhase; note: string | null; created: number },
+		linear: {
+			phase: SyncPhase;
+			note: string | null;
+			created: number;
+			pending?: number;
+		},
 		phase = Phase.Done,
 	) => ({
 		phase,
@@ -95,8 +100,10 @@ describe("the Linear part of the triage line", () => {
 			"Ищу незаконченное: треды готовы, Linear — идёт…",
 		);
 		expect(
-			triageLine(run({ phase: SyncPhase.Done, note: null, created: 12 })),
-		).toBe("Найдено: 0 в Gaffer, Linear: 12 новых");
+			triageLine(
+				run({ phase: SyncPhase.Done, note: null, created: 3, pending: 12 }),
+			),
+		).toBe("Найдено: 0 в Gaffer, Linear: 12 ждут (3 новых)");
 		expect(
 			triageLine(
 				run({ phase: SyncPhase.Skipped, note: "нет ключа", created: 0 }),

@@ -5,6 +5,8 @@ export type TriageLinearView = {
 	phase: SyncPhase;
 	note: string | null;
 	created: number;
+	// Absent from an older server.
+	pending?: number;
 } | null;
 
 export const linearRunning = (linear: TriageLinearView | undefined) =>
@@ -21,14 +23,14 @@ export const linearGoing = (linear: TriageLinearView | undefined) => {
 		: ", Linear готов";
 };
 
-// The header line's Linear part after the run: «Linear: 12 новых», or why it was left out.
+// The header line's Linear part after the run: «Linear: 12 ждут (3 новых)», or why it was left out.
 export const linearFound = (linear: TriageLinearView | undefined) => {
 	if (!linear || linear.phase === SyncPhase.Running) {
 		return "";
 	}
 
 	if (linear.phase === SyncPhase.Done) {
-		return `, Linear: ${linear.created} новых`;
+		return `, Linear: ${linear.pending ?? linear.created} ждут (${linear.created} новых)`;
 	}
 
 	return linear.phase === SyncPhase.Skipped

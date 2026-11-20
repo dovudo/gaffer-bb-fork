@@ -92,7 +92,7 @@ describe("Sync boards over the engine (ADR 0073)", () => {
 			created: 3,
 			pending: 3,
 		});
-		expect(triageLine(run)).toContain("Linear: 3 новых");
+		expect(triageLine(run)).toContain("Linear: 3 ждут (3 новых)");
 		expect(await s.pending()).toHaveLength(3);
 	});
 
