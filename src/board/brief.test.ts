@@ -74,6 +74,24 @@ describe("the owner brief on the board (ADR 0069)", () => {
 		).toBeGreaterThan(0);
 	});
 
+	it("reads the linked bb project's source when the task has no worktree and the project no repo path (a goal in plan review)", async () => {
+		const board = createTestBoard();
+		const task = await board.taskIn("goal", "needs_human", {});
+
+		board.store.setBbProjectId(board.projectId, "bb-1");
+		board.source.path.value = "/src/truck";
+
+		expect(await gatherBrief(board.ports, task.id)).toMatchObject({
+			place: { directory: "/src/truck" },
+		});
+
+		board.source.path.value = null;
+		expect(await gatherBrief(board.ports, task.id)).toEqual({
+			error:
+				"the task has no worktree, and the project has no repository path or linked bb source to read",
+		});
+	});
+
 	it("cannot brief a task whose project is not linked to bb", async () => {
 		const board = createTestBoard();
 		const task = await board.taskIn("unlinked", "needs_human", {
@@ -125,6 +143,19 @@ describe("the owner brief on the board (ADR 0069)", () => {
 		expect(detail.brief).toMatchObject({
 			state: BriefState.Queued,
 			brief: null,
+		});
+	});
+
+	it("shows why a brief of the current stop failed", async () => {
+		const { board, task, counter } = await setup();
+
+		board.store.queueBrief(task.id, counter);
+		board.store.startBrief(task.id, counter, 1);
+		board.store.failBrief(task.id, counter, "no briefer model is available");
+
+		expect((await detailByKey(board.ports, task.key)).brief).toMatchObject({
+			state: BriefState.Failed,
+			error: "no briefer model is available",
 		});
 	});
 

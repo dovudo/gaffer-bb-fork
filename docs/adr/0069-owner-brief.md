@@ -32,14 +32,17 @@ refused report sent back to be fixed.
   once.
 - **Runs.** At most 2 briefers run at a time; each has 5 minutes. A thread that goes idle without a brief is
   nudged once, then given up; an error, a deleted thread, a missing machine, an unlinked project or a timeout give
-  the brief up too. A failed brief leaves today's card as it is.
+  the brief up too. A failed brief leaves today's card as it is, with a line that says why (`BriefView.error`, the
+  stored error) and «Разобрать заново»; today's card offers «Разобрать заново» whenever no brief is being written.
 - **Done threads leave the sidebar.** Once a brief is ready or given up, its thread is archived in bb (a given-up
   one stopped first), as is the briefer of an earlier stop or of "Разобрать заново"; a failed archive is tried again
   twice, 10 s apart. Without it every stop left a "Brief OC-7" thread under the owner's bb projects.
+- **A card with a triage proposal** gets no brief: the proposal is its decision (ADR 0063). Its question line on
+  the board and in the list names the proposal ("Взять в работу? <summary>").
 - **The briefer** is a bb thread with role `briefer`, model `claude-code/claude-sonnet-5-5` with
   `claude-code/claude-opus-5-5` as the fallback (the first one bb's catalog offers, a failed start tries the next),
   reasoning `medium`, on the project's machine, in the task's working directory (else the project's repository
-  path). It is told to read only; bb has no read-only permission mode, so this is the prompt's rule, as in Hermes.
+  path, else the linked bb project's source path: a goal in plan review has no worktree). It is told to read only; bb has no read-only permission mode, so this is the prompt's rule, as in Hermes.
   It is not attached to the task: an attached live thread would take the owner's comments (`steerAgent`) and
   count against the task's budget.
 - **Input** (`gatherBrief`, from the panel's own detail): title, description, contract (goal, criteria with status

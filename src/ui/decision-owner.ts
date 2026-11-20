@@ -14,6 +14,12 @@ export type OwnerOption = OwnerBrief["options"][number];
 export const readyBrief = (view: BriefView | null | undefined) =>
 	view && view.state === BriefState.Ready ? view.brief : null;
 
+// Why the brief of the stop failed, for today's card next to «Разобрать заново»; null unless it failed.
+export const failedBrief = (view: BriefView | null | undefined) =>
+	view?.state === BriefState.Failed
+		? `Разбор не получился: ${view.error ?? "причина не записана"}`
+		: null;
+
 // A brief is being written: today's card says «Готовлю разбор…».
 export const preparingBrief = (view: BriefView | null | undefined) =>
 	view?.state === BriefState.Queued || view?.state === BriefState.Running;
