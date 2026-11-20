@@ -2,7 +2,7 @@ import { StageName } from "../flow/index.js";
 import { NotifyMode } from "./types.js";
 
 // How a stage entry is announced. `level` is the lowest mode that announces it, `label` finishes
-// "<KEY> is waiting for you: …" when the task has no reason of its own.
+// "<KEY>: …" when the task has no reason of its own.
 export type Notice = {
 	level: NotifyMode;
 	label: string;
@@ -15,18 +15,18 @@ export type Notice = {
 // Which stages call for a person is the pinned spec's business (`attention`, src/spec/roles.ts).
 // This table only words the stages the built-in flows name; `done` is the one stage that merely reports.
 const WORDS: Readonly<Record<string, Pick<Notice, "label" | "reasoned">>> = {
-	[StageName.Review]: { label: "review", reasoned: false },
-	[StageName.NeedsHuman]: { label: "needs a decision", reasoned: true },
-	pr_open: { label: "PR open", reasoned: false },
-	plan_review: { label: "plan awaiting approval", reasoned: false },
+	[StageName.Review]: { label: "Принять результат?", reasoned: false },
+	[StageName.NeedsHuman]: { label: "нужно ваше решение", reasoned: true },
+	pr_open: { label: "PR открыт — посмотреть?", reasoned: false },
+	plan_review: { label: "Утвердить план?", reasoned: false },
 };
 
 // A stage of a flow of one's own that calls for a person (ops `check`): no wording of its own.
-const GENERIC_LABEL = "needs your action";
+const GENERIC_LABEL = "нужно ваше действие";
 
 const DONE: Notice = {
 	level: NotifyMode.All,
-	label: "done",
+	label: "готово",
 	waits: false,
 	reasoned: false,
 };

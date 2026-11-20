@@ -5,6 +5,7 @@ import {
 	boardMark,
 	boardRealtime,
 	gatherBrief,
+	ownerAsk,
 	registerBoard,
 } from "../board/index.js";
 import type { BoardPorts } from "../board/types.js";
@@ -18,6 +19,7 @@ import {
 	createNotifier,
 	modeOf,
 	NOTIFY_SETTINGS,
+	remindHoursOf,
 } from "../notify/index.js";
 import { digestQuestions } from "../owner-questions/index.js";
 import { PR_WATCH_SETTINGS, prWatchConfig } from "../pr/index.js";
@@ -85,6 +87,10 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		warn,
 		// The owner's unanswered non-blocking questions go out as one digest (ADR 0057).
 		questions: () => digestQuestions(store),
+		// The push says what is asked and what the brief recommends (ADR 0074).
+		ask: ownerAsk(store),
+		remindAfterHours: async () =>
+			remindHoursOf((await settings.get()).remindAfterHours),
 	});
 	// The same handlers as bb's thread events (events.ts), for the sweep's recovered idle events.
 	const lifecycle = lifecycleHandlers({

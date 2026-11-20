@@ -29,8 +29,8 @@ describe("push notifications", () => {
 		await w.after(1_000);
 		expect(w.pushed).toEqual([
 			{
-				title: "ABC-1 is waiting for you: review",
-				body: "task · /plugins/gaffer-bb/task/ABC-1",
+				title: "ABC-1: Принять результат?",
+				body: "task",
 			},
 		]);
 
@@ -81,7 +81,7 @@ describe("push notifications", () => {
 		await w.after(MINUTE);
 
 		expect(w.pushed.map((message) => message.title)).toEqual([
-			"ABC-1 is waiting for you: verify failed twice",
+			"ABC-1: verify failed twice",
 		]);
 	});
 
@@ -98,9 +98,9 @@ describe("push notifications", () => {
 		await w.after(MINUTE);
 
 		expect(w.pushed).toHaveLength(1);
-		expect(w.pushed[0]?.title).toBe("3 task(s) waiting for you");
+		expect(w.pushed[0]?.title).toBe("Ждут вас: 3 задачи");
 		expect(w.pushed[0]?.body).toContain(
-			"ABC-1 (review), ABC-2 (review), ABC-3",
+			"ABC-1: Принять результат?\nABC-2: Принять результат?\nABC-3:",
 		);
 	});
 
@@ -132,7 +132,7 @@ describe("push notifications", () => {
 		w.enter(second.coreTaskId, "done");
 		await w.after(0);
 		await w.after(MINUTE);
-		expect(w.pushed.map((message) => message.title)).toEqual(["ABC-2: done"]);
+		expect(w.pushed.map((message) => message.title)).toEqual(["ABC-2: готово"]);
 	});
 
 	it("announces a new entry each time the task comes back", async () => {
@@ -244,7 +244,7 @@ describe("the agent asks, the person answers", () => {
 		await w.pass();
 		await w.after(MINUTE);
 		expect(w.pushed.map((message) => message.title)).toEqual([
-			`ABC-1 is waiting for you: ${QUESTION}`,
+			`ABC-1: ${QUESTION}`,
 		]);
 
 		const answered = await w.cmd([
@@ -417,7 +417,7 @@ describe("a silent question in the thread", () => {
 		await w.pass();
 		await w.after(MINUTE);
 		expect(w.pushed.map((message) => message.title)).toEqual([
-			"ABC-1 is waiting for you: The agent is waiting for an answer in the thread: Which database should I use?",
+			"ABC-1: The agent is waiting for an answer in the thread: Which database should …",
 		]);
 		// Nothing was answered on the person's behalf.
 		expect(w.sent).toEqual([]);

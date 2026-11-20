@@ -24,6 +24,7 @@ const markRow = z.object({
 	entered_at: z.number(),
 	attempts: z.number(),
 	retry_at: z.number(),
+	reminded_at: z.number(),
 });
 
 export type Mark = {
@@ -34,6 +35,8 @@ export type Mark = {
 	enteredAt: number;
 	attempts: number;
 	retryAt: number;
+	// When the long wait in this entry was last recalled to the owner (ADR 0074); 0 never.
+	remindedAt: number;
 };
 
 const markOf = (row: z.infer<typeof markRow>): Mark => ({
@@ -44,6 +47,7 @@ const markOf = (row: z.infer<typeof markRow>): Mark => ({
 	enteredAt: row.entered_at,
 	attempts: row.attempts,
 	retryAt: row.retry_at,
+	remindedAt: row.reminded_at,
 });
 
 export const openMarks = (db: Database.Database) => {
@@ -56,6 +60,19 @@ export const openMarks = (db: Database.Database) => {
 		attempts INTEGER NOT NULL DEFAULT 0,
 		retry_at INTEGER NOT NULL DEFAULT 0
 	)`);
+	// Added for the long-wait reminder (ADR 0074) to a table that may already exist.
+	const columns = db.prepare("PRAGMA table_info(gaffer_notify_marks)").all();
+
+	if (
+		!columns.some(
+			(row) => z.object({ name: z.string() }).parse(row).name === "reminded_at",
+		)
+	) {
+		db.exec(
+			"ALTER TABLE gaffer_notify_marks ADD COLUMN reminded_at INTEGER NOT NULL DEFAULT 0",
+		);
+	}
+
 	db.exec(
 		"CREATE TABLE IF NOT EXISTS gaffer_notify_meta (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
 	);
@@ -70,11 +87,11 @@ export const openMarks = (db: Database.Database) => {
 
 	const put = (mark: Mark) => {
 		db.prepare(
-			`INSERT INTO gaffer_notify_marks (task_id, stage, state, reason, entered_at, attempts, retry_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?)
+			`INSERT INTO gaffer_notify_marks (task_id, stage, state, reason, entered_at, attempts, retry_at, reminded_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 			ON CONFLICT(task_id) DO UPDATE SET stage = excluded.stage, state = excluded.state,
 				reason = excluded.reason, entered_at = excluded.entered_at,
-				attempts = excluded.attempts, retry_at = excluded.retry_at`,
+				attempts = excluded.attempts, retry_at = excluded.retry_at, reminded_at = excluded.reminded_at`,
 		).run(
 			mark.taskId,
 			mark.stage,
@@ -83,6 +100,7 @@ export const openMarks = (db: Database.Database) => {
 			mark.enteredAt,
 			mark.attempts,
 			mark.retryAt,
+			mark.remindedAt,
 		);
 	};
 
@@ -92,6 +110,12 @@ export const openMarks = (db: Database.Database) => {
 				"SELECT * FROM gaffer_notify_marks WHERE state = ? ORDER BY entered_at, task_id",
 			)
 			.all(MarkState.Pending)
+			.map((row) => markOf(markRow.parse(row)));
+
+	const all = (): Mark[] =>
+		db
+			.prepare("SELECT * FROM gaffer_notify_marks ORDER BY entered_at, task_id")
+			.all()
 			.map((row) => markOf(markRow.parse(row)));
 
 	const forget = (keep: string[]) => {
@@ -145,7 +169,7 @@ export const openMarks = (db: Database.Database) => {
 		).run(name, value);
 	};
 
-	return { get, put, pending, forget, baselined, baseline, meta, setMeta };
+	return { get, put, pending, all, forget, baselined, baseline, meta, setMeta };
 };
 
 export type Marks = ReturnType<typeof openMarks>;

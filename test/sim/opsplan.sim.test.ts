@@ -98,7 +98,7 @@ describe("ops: the agent works in `working` and a person checks in `check`", () 
 
 		await w.time(MINUTE);
 		expect(titles()).toEqual([
-			"ABC-1 is waiting for you: The agent is waiting for an answer in the thread: Which mailbox should I sort?",
+			"ABC-1: The agent is waiting for an answer in the thread: Which mailbox should I…",
 		]);
 	});
 
@@ -137,7 +137,7 @@ describe("ops: the agent works in `working` and a person checks in `check`", () 
 		expect(w.pushed).toEqual([]);
 
 		await w.time(MINUTE);
-		expect(titles()).toEqual(["ABC-1 is waiting for you: needs your action"]);
+		expect(titles()).toEqual(["ABC-1: нужно ваше действие"]);
 
 		// More passes and a restart of the plugin: the mark in the database says it was announced.
 		await w.time(MINUTE);
@@ -267,7 +267,7 @@ describe("claude-sol v5 behaves as before", () => {
 		});
 		await w.time(MINUTE);
 		expect(titles()).toEqual([
-			"ABC-1 is waiting for you: The agent is waiting for an answer in the thread: Which format?",
+			"ABC-1: The agent is waiting for an answer in the thread: Which format?",
 		]);
 
 		w.fake.waitings.delete(threadId);
@@ -277,8 +277,8 @@ describe("claude-sol v5 behaves as before", () => {
 		expect(w.stageOf("ABC-1")).toBe("review");
 		await w.time(MINUTE);
 		expect(titles()).toEqual([
-			"ABC-1 is waiting for you: The agent is waiting for an answer in the thread: Which format?",
-			"ABC-1 is waiting for you: review",
+			"ABC-1: The agent is waiting for an answer in the thread: Which format?",
+			"ABC-1: Принять результат?",
 		]);
 		expect(await w.board.attention()).toMatchObject({ review: 1 });
 

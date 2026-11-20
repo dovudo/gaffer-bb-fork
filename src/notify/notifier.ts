@@ -6,11 +6,15 @@ import {
 	type OpenQuestionRef,
 	questionsMessage,
 } from "./questions.js";
+import { createReminder } from "./remind.js";
 import { announces, type Notice, noticeOf } from "./stages.js";
-import { NotifyMode, type Pending, type Send } from "./types.js";
+import { type AskOf, NotifyMode, type Pending, type Send } from "./types.js";
 
 export const WINDOW_MS = 60_000;
 export const MAX_ATTEMPTS = 3;
+// The brief of a stop arrives up to BRIEF_TIMEOUT_MS (5 min) after it; the push waits for it this long at most
+// (ADR 0074), then goes out with the stop's own wording.
+export const BRIEF_WAIT_MS = 6 * 60_000;
 
 // A task as the projection pass saw it.
 export type Seen = {
@@ -18,6 +22,8 @@ export type Seen = {
 	key: string;
 	title: string;
 	stage: string;
+	// The core counter of the stop: the brief of this stop has the same one.
+	counter: number;
 	// Whether the stage calls for a person under the task's pinned spec (StageRoles.attention).
 	attention: boolean;
 	reason: string | null;
@@ -34,6 +40,11 @@ export type NotifierDeps = {
 	windowMs?: number;
 	// The unanswered non-blocking questions to the owner, oldest first (ADR 0057); absent sends no digest.
 	questions?: () => OpenQuestionRef[];
+	// What the owner is asked about a stop (the brief's question and recommendation, ADR 0074); absent words the
+	// stage's label.
+	ask?: (item: Seen) => AskOf;
+	// Hours a task may wait for the owner before it is recalled once a day (ADR 0074); absent or 0 never.
+	remindAfterHours?: () => Promise<number>;
 };
 
 const FIRST_SEEN = "questions_first_seen";
@@ -43,7 +54,12 @@ const RETRY_AT = "questions_retry_at";
 const noticeFor = (seen: Seen) =>
 	seen.selfHealing ? undefined : noticeOf(seen.stage, seen.attention);
 
-const entryOf = (seen: Seen, notice: Notice, mark: Mark): Pending => ({
+const entryOf = (
+	seen: Seen,
+	notice: Notice,
+	mark: Mark,
+	asked: AskOf | undefined,
+): Pending => ({
 	taskId: seen.taskId,
 	key: seen.key,
 	title: seen.title,
@@ -52,6 +68,7 @@ const entryOf = (seen: Seen, notice: Notice, mark: Mark): Pending => ({
 	waits: notice.waits,
 	reason: mark.reason,
 	enteredAt: mark.enteredAt,
+	ask: asked?.ask,
 });
 
 // Announces a task's entry into a stage that needs a person: once per entry (the mark outlives a restart),
@@ -59,6 +76,7 @@ const entryOf = (seen: Seen, notice: Notice, mark: Mark): Pending => ({
 export const createNotifier = (deps: NotifierDeps) => {
 	const marks = openMarks(deps.db);
 	const windowMs = deps.windowMs ?? WINDOW_MS;
+	const reminder = createReminder({ ...deps, marks, windowMs, noticeFor });
 	let list: Seen[] = [];
 
 	const record = (item: Seen, mode: NotifyMode) => {
@@ -71,6 +89,7 @@ export const createNotifier = (deps: NotifierDeps) => {
 			enteredAt: now,
 			attempts: 0,
 			retryAt: 0,
+			remindedAt: 0,
 		};
 
 		const notice = noticeFor(item);
@@ -125,10 +144,27 @@ export const createNotifier = (deps: NotifierDeps) => {
 			return;
 		}
 
+		const asked = live.map((entry) =>
+			entry.notice.waits ? deps.ask?.(entry.seen) : undefined,
+		);
+
+		// A brief of a stop that is still being written holds the batch, each stop at most BRIEF_WAIT_MS.
+		if (
+			live.some(
+				(entry, index) =>
+					asked[index]?.final === false &&
+					now - entry.mark.enteredAt < BRIEF_WAIT_MS,
+			)
+		) {
+			return;
+		}
+
 		try {
 			await deps.send(
 				messageOf(
-					live.map((entry) => entryOf(entry.seen, entry.notice, entry.mark)),
+					live.map((entry, index) =>
+						entryOf(entry.seen, entry.notice, entry.mark, asked[index]),
+					),
 				),
 			);
 
@@ -221,6 +257,7 @@ export const createNotifier = (deps: NotifierDeps) => {
 						enteredAt: deps.now(),
 						attempts: 0,
 						retryAt: 0,
+						remindedAt: 0,
 					});
 				}
 
@@ -246,6 +283,7 @@ export const createNotifier = (deps: NotifierDeps) => {
 			marks.forget(seen.map((item) => item.taskId));
 			await flush(seen, mode);
 			await digest(seen, mode);
+			await reminder.pass(seen, mode);
 		},
 	};
 };

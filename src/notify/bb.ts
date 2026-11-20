@@ -3,6 +3,7 @@ import { z } from "zod";
 import { NotifyMode, type Send } from "./types.js";
 
 const SEND_TIMEOUT_MS = 15_000;
+const DEFAULT_REMIND_HOURS = 12;
 
 // The plugin settings entry (Settings → Installed plugins → Gaffer, or bb plugin config gaffer-bb set notify …).
 export const NOTIFY_SETTINGS = {
@@ -14,7 +15,20 @@ export const NOTIFY_SETTINGS = {
 		options: Object.values(NotifyMode),
 		default: NotifyMode.Attention,
 	},
+	remindAfterHours: {
+		type: "number",
+		label: "Gaffer: remind of long waits after, hours",
+		description:
+			"A task that has waited for you longer than this is recalled once more, at most once a day, in one message with the others. 0 never reminds.",
+		default: DEFAULT_REMIND_HOURS,
+	},
 } as const;
+
+// An unreadable value falls back to the default, so a typo never turns reminders off silently.
+export const remindHoursOf = (value: number | null | undefined) =>
+	typeof value === "number" && Number.isFinite(value) && value >= 0
+		? value
+		: DEFAULT_REMIND_HOURS;
 
 export const modeOf = (value: string): NotifyMode =>
 	Object.values(NotifyMode).find((mode) => mode === value) ??

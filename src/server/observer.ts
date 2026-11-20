@@ -34,6 +34,7 @@ export const pluginObserver = ({
 			key: task.key,
 			title: task.title,
 			stage: core.stageName,
+			counter: core.counter,
 			attention: roles.attention,
 			reason: core.data.reason ?? null,
 			selfHealing: quiet,
