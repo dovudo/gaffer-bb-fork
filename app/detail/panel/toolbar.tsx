@@ -1,5 +1,6 @@
 import { useBbNavigate } from "@get-bb/plugin-sdk/app";
 import { Button } from "../../shared/index.js";
+import { CloseButton } from "./close-button.js";
 import type { PanelSize } from "./types.js";
 
 export const Toolbar = (props: {
@@ -13,13 +14,16 @@ export const Toolbar = (props: {
 	const { size } = props;
 	const navigate = useBbNavigate();
 
+	// Outside the panel's scroll area, so it stays on top without covering the content.
+	// The sheet of a narrow page is full width already: no Wide there.
 	return (
-		<div className="flex items-center gap-1 px-4 py-2">
-			<span className="mr-auto font-mono text-xs text-muted-foreground">
+		<div className="flex shrink-0 items-center gap-1 border-b border-border bg-background px-4 py-2">
+			<span className="mr-auto min-w-0 truncate font-mono text-xs text-muted-foreground">
 				{props.taskKey}
 			</span>
 			<Button
 				tone="ghost"
+				className="@max-[640px]:hidden"
 				title={size === "wide" ? "Back to the dragged width" : "Open wider"}
 				aria-pressed={size === "wide"}
 				onClick={() => props.onSize(size === "wide" ? "normal" : "wide")}
@@ -42,14 +46,7 @@ export const Toolbar = (props: {
 			>
 				Thread ↗
 			</Button>
-			<Button
-				tone="ghost"
-				aria-label="Close"
-				title="Close (Esc)"
-				onClick={props.onClose}
-			>
-				✕
-			</Button>
+			<CloseButton title="Close (Esc)" onClick={props.onClose} />
 		</div>
 	);
 };

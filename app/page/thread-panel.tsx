@@ -1,4 +1,5 @@
 import { ThreadChat, ThreadTitle, useBbNavigate } from "@get-bb/plugin-sdk/app";
+import { CloseButton } from "../detail/index.js";
 import { Button } from "../shared/index.js";
 
 // A thread's chat beside the board; "Open in bb" leaves the tab for the full thread page.
@@ -12,7 +13,7 @@ export const ThreadPanel = (props: {
 
 	return (
 		<div className="flex h-full min-h-0 flex-col">
-			<div className="flex items-center gap-1 border-b border-border px-3 py-2 text-xs">
+			<div className="flex shrink-0 items-center gap-1 border-b border-border px-3 py-2 text-xs">
 				{props.backTo !== null && (
 					<Button tone="ghost" onClick={props.onBack}>
 						← {props.backTo}
@@ -28,9 +29,7 @@ export const ThreadPanel = (props: {
 				>
 					Open in bb
 				</Button>
-				<Button tone="ghost" aria-label="Close" onClick={props.onClose}>
-					✕
-				</Button>
+				<CloseButton title="Close (Esc)" onClick={props.onClose} />
 			</div>
 			<ThreadChat
 				key={props.threadId}

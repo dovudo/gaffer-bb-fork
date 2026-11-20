@@ -46,7 +46,7 @@ export const ResizeHandle = (props: { onWidth: (width: number) => void }) => {
 			aria-label="Resize panel"
 			title="Drag to resize"
 			onPointerDown={startDrag}
-			className="absolute inset-y-0 -left-1 z-20 w-2 cursor-col-resize hover:bg-primary/40 active:bg-primary/60"
+			className="absolute inset-y-0 -left-1 z-20 w-2 cursor-col-resize @max-[640px]:hidden hover:bg-primary/40 active:bg-primary/60"
 		/>
 	);
 };

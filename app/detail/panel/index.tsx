@@ -14,6 +14,12 @@ import { useShown } from "./use-shown.js";
 
 export type { PanelSize };
 
+// The panel's one scroll area: vertical only, it does not hand its scroll to the board, long words
+// (paths, hashes, URLs, check commands) break instead of widening it; a code block scrolls inside itself.
+// The bottom padding keeps the last button above a phone's home indicator.
+const BODY =
+	"min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] [overflow-wrap:anywhere]";
+
 /** Loads one task's detail and refetches it on "gaffer-changed". */
 export const TaskDetailPanel = (props: PanelProps) => {
 	const rpc = useRpc<typeof rpcContract>();
@@ -26,7 +32,7 @@ export const TaskDetailPanel = (props: PanelProps) => {
 	const stale = detail !== null && detail.task.key !== props.taskKey;
 
 	return (
-		<div className="flex h-full min-h-0 flex-col overflow-y-auto text-[13px]">
+		<div className="flex h-full min-h-0 min-w-0 flex-col text-[13px]">
 			<Toolbar
 				taskKey={props.taskKey}
 				threadId={detail?.thread?.id ?? null}
@@ -34,29 +40,35 @@ export const TaskDetailPanel = (props: PanelProps) => {
 				onSize={props.onSize}
 				onClose={props.onClose}
 			/>
-			{error && (
-				<div className="px-4 pb-2">
-					<ErrorLine message={error} />
-				</div>
-			)}
-			{stale && (
-				<p className="px-4 pb-2 text-xs text-muted-foreground">Loading…</p>
-			)}
-			{detail === null ? (
-				!error && <p className="px-4 text-xs text-muted-foreground">Loading…</p>
-			) : (
-				<div className={stale ? "pointer-events-none opacity-50" : "contents"}>
-					<TaskActionsProvider rpc={rpc} taskKey={key} helpers={helpers}>
-						<DetailBody
-							detail={detail}
-							taskPrefixes={taskPrefixes}
-							approval={props.approval}
-							layout={props.layout}
-							onMove={props.move}
-						/>
-					</TaskActionsProvider>
-				</div>
-			)}
+			<div className={BODY}>
+				{error && (
+					<div className="px-4 pb-2">
+						<ErrorLine message={error} />
+					</div>
+				)}
+				{stale && (
+					<p className="px-4 pb-2 text-xs text-muted-foreground">Loading…</p>
+				)}
+				{detail === null ? (
+					!error && (
+						<p className="px-4 text-xs text-muted-foreground">Loading…</p>
+					)
+				) : (
+					<div
+						className={stale ? "pointer-events-none opacity-50" : "contents"}
+					>
+						<TaskActionsProvider rpc={rpc} taskKey={key} helpers={helpers}>
+							<DetailBody
+								detail={detail}
+								taskPrefixes={taskPrefixes}
+								approval={props.approval}
+								layout={props.layout}
+								onMove={props.move}
+							/>
+						</TaskActionsProvider>
+					</div>
+				)}
+			</div>
 		</div>
 	);
 };
