@@ -51,7 +51,10 @@ export const TokensSection = (props: { usage: Usage }) => {
 			<ul className="mt-2 space-y-1 text-xs">
 				{usage.threads.map((thread) => (
 					<li key={thread.threadId} className="flex gap-3">
-						<span className="min-w-0 flex-1 truncate">
+						<span
+							className="min-w-0 flex-1 truncate"
+							title={`${thread.title} · ${thread.preset}`}
+						>
 							{thread.title} · {thread.preset}
 						</span>
 						<span className="font-mono text-muted-foreground">

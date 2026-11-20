@@ -1,9 +1,9 @@
 import type { BoardLayout, TaskDetail } from "../../../src/board/ui.js";
+import type { PanelSize } from "../../../src/ui/index.js";
 import type { Approval, MoveTask } from "../../shared/index.js";
 import type { Act } from "../task-actions/index.js";
 
-/** How much room the panel takes: its dragged width, about two thirds, or the whole page. */
-export type PanelSize = "normal" | "wide" | "full";
+export type { PanelSize };
 
 export interface PanelProps {
 	taskKey: string;
