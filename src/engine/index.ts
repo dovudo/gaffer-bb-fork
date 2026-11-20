@@ -12,6 +12,13 @@ export {
 	unparkedFailure,
 } from "./failed.js";
 export { createGoal, DECOMPOSE, type GoalInput } from "./goal.js";
+export { finishGoal } from "./goal-finish.js";
+export { publishesGoal } from "./goal-publishes.js";
+export {
+	goalWatchState,
+	refreshGoalPr,
+	watchGoals,
+} from "./goal-watch.js";
 export { migrateFlow } from "./migrate.js";
 export { moveEffect } from "./move-effect.js";
 export { builtIn, kanbanRouted, sameAsKanban } from "./move-guard.js";

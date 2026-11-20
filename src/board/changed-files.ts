@@ -1,3 +1,4 @@
+import { taskBaseOf } from "../goals/index.js";
 import type { CoreTask } from "./engine-tasks.js";
 import type { BoardPorts } from "./types.js";
 
@@ -6,7 +7,7 @@ export const changedFiles = async (
 	ports: BoardPorts,
 	core: CoreTask,
 	tip: string,
-	projectId: string,
+	task: { id: string; projectId: string },
 ) => {
 	const cwd = core.data.worktreePath ?? core.data.repoPath;
 
@@ -15,10 +16,16 @@ export const changedFiles = async (
 	}
 
 	try {
+		const { projectId } = task;
 		const git = ports.gitFor ? ports.gitFor(projectId) : ports.git;
 		const files = await git.numstat(
 			cwd,
-			core.data.baseSha ?? ports.store.getSettings(projectId).base,
+			core.data.baseSha ??
+				taskBaseOf(
+					ports.store,
+					task.id,
+					ports.store.getSettings(projectId).base,
+				),
 			tip,
 		);
 

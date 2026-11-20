@@ -1,6 +1,7 @@
 import type { Effect } from "gaffer";
 import { addContract, draftFromPlanTask } from "../contract/index.js";
 import type { BoardData } from "../flow/index.js";
+import { nameGoalBranch } from "../goals/index.js";
 import {
 	AUTHOR,
 	inOrder,
@@ -95,6 +96,29 @@ export const approvePlanEffect = (
 		});
 
 		const created = await createChildren(ports, run, tasks, epic);
+
+		// The goal's branch is named once its plan is approved (ADR 0075); the first task makes it in git.
+		await run.step("plan: goal branch", async () => {
+			const settings = (() => {
+				try {
+					return ports.settings(taskId);
+				} catch {
+					return null;
+				}
+			})();
+			const at = ports.now ? ports.now() : Date.now();
+			const branch =
+				settings && nameGoalBranch(ports.store, epic, settings, at);
+
+			if (branch) {
+				ports.comment(
+					taskId,
+					`The goal's tasks start from and merge into its own branch ${branch} (made from ${settings.base} by the first task).`,
+				);
+			}
+
+			return branch ?? null;
+		});
 
 		await run.step("plan: link", async () => {
 			for (const task of tasks) {

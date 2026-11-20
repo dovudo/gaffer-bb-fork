@@ -15,4 +15,6 @@ export type PrInput = {
 	head: string;
 	title: string;
 	body: string;
+	// Opens it as a draft (a goal's pull request, ADR 0075).
+	draft?: boolean;
 };

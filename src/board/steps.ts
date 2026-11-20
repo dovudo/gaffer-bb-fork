@@ -1,3 +1,4 @@
+import { taskBaseOf } from "../goals/index.js";
 import { requireTaskByKey } from "./detail.js";
 import type { TaskSteps } from "./schema-stubs.js";
 import type { BoardPorts } from "./types.js";
@@ -34,6 +35,8 @@ export const stepsOf = (ports: BoardPorts, key: string): TaskSteps => {
 		...settings.verify.map((command) =>
 			gafferStep(`verify ${command.name}: ${command.run}`),
 		),
-		gafferStep(`merge: rebase + ff ${settings.base}`),
+		gafferStep(
+			`merge: rebase + ff ${taskBaseOf(store, task.id, settings.base)}`,
+		),
 	];
 };

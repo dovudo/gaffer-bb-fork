@@ -39,5 +39,8 @@ export const fakeGit = (overrides: Partial<Git> = {}): Git => ({
 	revertRange: vi.fn(async () => ({ ok: true as const })),
 	isClean: vi.fn(async () => true),
 	branchOf: vi.fn(async () => "main"),
+	checkedOutAt: vi.fn(async () => null),
+	advanceBranch: vi.fn(async () => ({ ok: true, output: "" })),
+	createBranch: vi.fn(async () => true),
 	...overrides,
 });

@@ -32,6 +32,9 @@ const noopStore: PortStore = {
 	},
 	listOwnerQuestions: () => [],
 	answerOpenBlocking: () => 0,
+	getGoalBranch: () => undefined,
+	putGoalBranch: () => {},
+	saveGoalState: () => {},
 };
 
 export const noopPorts: Ports = {

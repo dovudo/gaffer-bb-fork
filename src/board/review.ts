@@ -32,12 +32,7 @@ export const reviewOf = async (
 			packet: {
 				branch: core.data.branch ?? "",
 				diffStat: lastLine(review.diffStat),
-				files: await changedFiles(
-					ports,
-					core,
-					review.reviewedSha,
-					task.projectId,
-				),
+				files: await changedFiles(ports, core, review.reviewedSha, task),
 				verify: review.verify.map((result) => ({
 					name: result.name,
 					ok: result.ok,

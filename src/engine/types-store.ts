@@ -34,4 +34,9 @@ export type EngineStore = Pick<
 	| "setAutostart"
 	| "strandedBlocks"
 	| "recordStageVisit"
+	| "getGoalBranch"
+	| "listGoalBranches"
+	| "saveGoalState"
+	| "getPrStatus"
+	| "savePrStatus"
 >;

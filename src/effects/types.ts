@@ -1,6 +1,7 @@
 import type { Result } from "gaffer";
 import type { z } from "zod";
 import type { BoardData } from "../flow/index.js";
+import type { GoalBase } from "../goals/index.js";
 import type { Settings } from "../settings/index.js";
 import type { Store } from "../store/index.js";
 import type {
@@ -35,12 +36,25 @@ import type {
 } from "./params.js";
 
 // The JSON-serializable result of the durable `settings` step.
-export type SettingsRead = { settings: Settings } | { error: string };
+// The settings an effect of a task sees (ADR 0075): for a task of a goal with a branch, `base` is the goal's
+// branch, `delivery` is the local merge (the goal's pull request is the delivery) and `goal` says so, with the
+// project's own base to make the goal's branch from.
+export type TaskSettings = Settings & {
+	goal?: GoalBase & {
+		project: Pick<Settings, "base" | "delivery" | "remote">;
+	};
+};
+
+export type SettingsRead = { settings: TaskSettings } | { error: string };
 
 // What the settings getter reads; effects themselves see only `Ports.settings`.
 export type SettingsStore = Pick<
 	Store,
-	"getTaskById" | "getProject" | "getSettings" | "settingsConfigured"
+	| "getTaskById"
+	| "getProject"
+	| "getSettings"
+	| "settingsConfigured"
+	| "getGoalBranch"
 >;
 
 // The JSON-serializable `custom cwd` step result (ADR 0035); worktree = data.worktreePath ?? null.

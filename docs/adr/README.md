@@ -78,3 +78,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0072](0072-tidy-agent-threads.md) | Gaffer keeps bb's sidebar to the work in progress: hidden service threads, closed tasks' threads archived | Proposed |
 | [0073](0073-sync-boards-linear-inbox.md) | Sync boards: Linear issues offered in an Inbox | Proposed |
 | [0074](0074-owner-attention.md) | A push that asks, accept all recommendations, a daily digest, reminders of long waits | Proposed |
+| [0075](0075-a-pull-request-per-goal.md) | A branch and a pull request per goal | Proposed |
