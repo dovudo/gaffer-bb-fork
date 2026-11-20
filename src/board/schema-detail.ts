@@ -6,6 +6,7 @@ import { cycleView } from "./schema-cycle.js";
 import { reviewPacket, reviewRecord } from "./schema-review.js";
 import { column, effectError, ledgerSummary, taskRow } from "./schema-row.js";
 import { detailStageFields } from "./schema-stage.js";
+import { linearLink } from "./schema-sync.js";
 import { waitingView } from "./waiting-view.js";
 
 const actor = z.enum(["human", "gaffer", "agent", "imported"]);
@@ -121,6 +122,8 @@ export const taskDetail = z.object({
 	stopping: z.boolean(),
 	// A mirrored Hermes card (ADR 0071): only its card moves the task, so `actions` is empty; absent otherwise.
 	hermes: z.boolean().optional(),
+	// The Linear issue the task carries (ADR 0073); absent for every other task.
+	linear: linearLink.optional(),
 	// Set while the task waits for a time (ADR 0053); absent from an older server.
 	waiting: waitingView.optional(),
 	// Gaffer's next retry by itself of an outage stop (at null: retries used up); null when the task is not

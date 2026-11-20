@@ -43,6 +43,7 @@ export type {
 export type { ActivityEvent, BoardRow, LedgerSummary } from "./schema-row.js";
 export type { DetailStageFields, RowStageFields } from "./schema-stage.js";
 export type { TaskSteps } from "./schema-stubs.js";
+export type { DecidedData, InboxData } from "./schema-sync.js";
 export { STOP_EFFECTS } from "./stop-effects.js";
 export type { ButtonEffects, StopEffects } from "./types-buttons.js";
 

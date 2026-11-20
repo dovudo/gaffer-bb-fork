@@ -45,10 +45,10 @@ export const badBrief = () => ({
 
 // One-click triage over a sim world: bb threads outside Gaffer are the test's list, the cheap and the strong
 // model are scripted (they answer from the prompt they were given), the Gaffer side is the real store and engine.
-// `extra` adds the Hermes half (ADR 0071).
+// `extra` adds the Hermes half (ADR 0071) and the Linear half (ADR 0073).
 export const triageHarness = (
 	w: E2e,
-	extra: Pick<TriageDeps, "hermes"> = {},
+	extra: Pick<TriageDeps, "hermes" | "linear"> = {},
 ) => {
 	const threads: ThreadRow[] = [];
 	const bbProject = new Map<string, string>();

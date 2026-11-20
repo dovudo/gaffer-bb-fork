@@ -14,6 +14,7 @@ import { readHandlers } from "./reads.js";
 import { realProject } from "./real-project.js";
 import { relationHandlers } from "./relations.js";
 import { stubHandlers } from "./stubs.js";
+import { syncHandlers } from "./sync-handlers.js";
 import { taskContractHandlers } from "./task-contract-handlers.js";
 import { triageHandlers } from "./triage-handlers.js";
 import type { BoardPorts } from "./types.js";
@@ -41,6 +42,7 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...stubs,
 		...triageHandlers(ports),
 		...hermesHandlers(ports),
+		...syncHandlers(ports),
 		...relationHandlers(ports),
 		...plans,
 		...taskContractHandlers(ports),

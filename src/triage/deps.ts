@@ -1,6 +1,7 @@
 import type { HermesPart } from "../hermes/index.js";
 import type { ImportModels } from "../import/index.js";
 import type { Store } from "../store/index.js";
+import type { SyncPart } from "../sync/index.js";
 import type { TriagePorts } from "./ports.js";
 
 export type Kv = {
@@ -38,4 +39,6 @@ export type TriageDeps = {
 	// The Hermes half of the run (ADR 0071), run beside the threads; it changes `part` and saves through `save`.
 	// Absent leaves Hermes out.
 	hermes?: (part: HermesPart, save: () => Promise<void>) => Promise<void>;
+	// The Linear half (ADR 0073): one sync of the Inbox with Linear, the same way. Absent leaves Linear out.
+	linear?: (part: SyncPart, save: () => Promise<void>) => Promise<void>;
 };

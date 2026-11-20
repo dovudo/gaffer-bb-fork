@@ -104,6 +104,17 @@ const HermesLine = (props: {
 	);
 };
 
+// The Linear half of the run (ADR 0073): new suggestions in the Inbox, or why it did not run.
+const LinearLine = (props: { linear: NonNullable<TriageRunData["linear"]> }) =>
+	props.linear.note ? (
+		<p className="text-amber-400">Linear: {props.linear.note}</p>
+	) : (
+		<p className="text-muted-foreground">
+			Linear: {props.linear.created} новых, во «Входящих» ждут{" "}
+			{props.linear.pending}
+		</p>
+	);
+
 // The last run as a summary: counts, links to proposals, errors, and what has no project to go to.
 const Summary = (props: {
 	run: NonNullable<ReturnType<typeof useTriageRun>["run"]>;
@@ -135,6 +146,7 @@ const Summary = (props: {
 			</p>
 			{run.error && <p className="text-destructive">{run.error}</p>}
 			{run.hermes && <HermesLine hermes={run.hermes} />}
+			{run.linear && <LinearLine linear={run.linear} />}
 			{counts.overCap > 0 && (
 				<p className="text-muted-foreground">
 					{counts.overCap} more unfinished left for the next run (at most 15

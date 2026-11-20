@@ -1,5 +1,11 @@
 import { HermesPhase } from "../hermes/triage-types.js";
 import { Phase } from "../triage/types.js";
+import {
+	linearFound,
+	linearGoing,
+	linearRunning,
+	type TriageLinearView,
+} from "./triage-linear.js";
 
 // The Hermes half of a run (ADR 0071); null for a run without Hermes.
 export type TriageHermesView = {
@@ -18,6 +24,8 @@ export type TriageRunView = {
 	stale: boolean;
 	proposals: { status: string }[];
 	hermes: TriageHermesView;
+	// Absent from an older server.
+	linear?: TriageLinearView;
 };
 
 const threadsGo = (run: TriageRunView) =>
@@ -27,7 +35,9 @@ const threadsGo = (run: TriageRunView) =>
 export const triageRunning = (run: TriageRunView | null): boolean =>
 	run !== null &&
 	!run.stale &&
-	(threadsGo(run) || run.hermes?.phase === HermesPhase.Running);
+	(threadsGo(run) ||
+		run.hermes?.phase === HermesPhase.Running ||
+		linearRunning(run.linear));
 
 const THREADS: Partial<Record<Phase, string>> = {
 	[Phase.Failed]: "треды — ошибка",
@@ -74,7 +84,7 @@ export const triageLine = (run: TriageRunView | null): string | null => {
 	}
 
 	if (triageRunning(run)) {
-		return `Ищу незаконченное: ${threadsPart(run)}${run.hermes ? HERMES_GOING[run.hermes.phase] : ""}`;
+		return `Ищу незаконченное: ${threadsPart(run)}${run.hermes ? HERMES_GOING[run.hermes.phase] : ""}${linearGoing(run.linear)}`;
 	}
 
 	const gaffer =
@@ -82,5 +92,5 @@ export const triageLine = (run: TriageRunView | null): string | null => {
 			? "в Gaffer — ошибка, см. сводку"
 			: `${run.proposals.length} в Gaffer`;
 
-	return `Найдено: ${gaffer}${hermesFound(run.hermes)}`;
+	return `Найдено: ${gaffer}${hermesFound(run.hermes)}${linearFound(run.linear)}`;
 };

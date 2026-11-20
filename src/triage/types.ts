@@ -1,5 +1,6 @@
 import type { HermesPart } from "../hermes/index.js";
 import type { Brief } from "../intake/index.js";
+import type { SyncPart } from "../sync/index.js";
 
 // One click triage (ADR 0063): the unfinished work of bb threads outside Gaffer and of Gaffer tasks whose agent stopped.
 
@@ -152,4 +153,6 @@ export type TriageRun = {
 	stale: boolean;
 	// The Hermes half (ADR 0071); null when Gaffer runs without it. Absent in runs saved before it.
 	hermes: HermesPart | null;
+	// The Linear half (ADR 0073); null without it. Absent in runs saved before it.
+	linear: SyncPart | null;
 };

@@ -16,6 +16,7 @@ import { queueViewOf } from "./queue.js";
 import { reviewOf } from "./review.js";
 import { taskRowOf } from "./rows.js";
 import type { TaskDetail } from "./schema-detail.js";
+import { linearDetailOf } from "./sync-rows.js";
 import { tokenUsageOf } from "./token-fields.js";
 import type { BoardPorts } from "./types.js";
 import { waitingOf } from "./waiting.js";
@@ -47,6 +48,7 @@ export const detailOf = async (
 		column: columnOfStage(stageFor(task, core)),
 		...taskStageFields(ports, task, core),
 		...hermesDetailOf(store, task.id),
+		...linearDetailOf(store, task.id),
 		comments: store.listComments(task.id).map(commentView),
 		ledger: ledgerRowOf(task, core),
 		pr: prOf(core),

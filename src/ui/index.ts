@@ -58,6 +58,7 @@ export * from "./hotkeys-keys.js";
 export * from "./hotkeys-target.js";
 export { HUMAN_CHECK_HELP, HUMAN_CHECK_LABEL } from "./human-check.js";
 export { iconColumn } from "./icon-column.js";
+export * from "./inbox.js";
 export * from "./intake.js";
 export * from "./lane-collapsed.js";
 export * from "./lane-count.js";

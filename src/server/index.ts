@@ -26,6 +26,7 @@ import { hostContract } from "../remote/contract.js";
 import { type HostCall, remoteMachines } from "../remote/index.js";
 import { registerRpc } from "../rpc/index.js";
 import { createStore, migrations } from "../store/index.js";
+import { SYNC_SETTINGS } from "../sync/index.js";
 import { bbThreads } from "../threads/index.js";
 import { bbThreadTokens } from "../threads/tokens.js";
 import { createTidy } from "../tidy/index.js";
@@ -43,6 +44,7 @@ import { plannerWiring } from "./planner.js";
 import { healthOf } from "./project-health.js";
 import { PASS_INTERVAL_MS, registerService } from "./service.js";
 import { sourceHostsOf, sourcePathOf } from "./source-path.js";
+import { syncWiring } from "./sync.js";
 import { triageWiring } from "./triage.js";
 
 const sleepFor = (ms: number) =>
@@ -72,6 +74,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		...NOTIFY_SETTINGS,
 		...PR_WATCH_SETTINGS,
 		...QUEUE_SETTINGS,
+		...SYNC_SETTINGS,
 	});
 	const health = healthOf(bb, store);
 	const notifier = createNotifier({
@@ -110,6 +113,9 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	});
 	// Hermes cards mirrored into Gaffer (ADR 0071); the sync runs on the projection pass.
 	const hermes = hermesWiring(store, current, () => boardPorts, warn);
+	// Sync boards (ADR 0073): Linear issues offered in the Inbox; the background tick rides the projection pass
+	// (at most every 30 minutes, never awaited, so it never holds the pass up).
+	const sync = syncWiring(bb, store, () => boardPorts, settings, warn);
 	const engine = engineHost(
 		bb,
 		store,
@@ -129,7 +135,10 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			config: async () => queueConfig(await settings.get()),
 			health: (project) => health.of(project),
 		},
-		hermes.watch,
+		async (pass) => {
+			sync.tick();
+			await hermes.watch(pass);
+		},
 	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);
@@ -161,6 +170,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		health,
 		queueLimits: async () => queueConfig(await settings.get()),
 		hermes,
+		sync,
 		hostNames: async () =>
 			new Map(
 				(await bb.sdk.hosts.list()).map(
@@ -178,6 +188,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		settings,
 		bbSend(bb.sdk.plugins),
 		hermes.triage,
+		sync.triage,
 	);
 	boardPorts.intake = intakeWiring(bb, store, threads, boardPorts);
 	void boardPorts.intake
