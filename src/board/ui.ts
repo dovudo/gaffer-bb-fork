@@ -40,11 +40,13 @@ export type { GoalBranchView } from "./goal-rows.js";
 export type { CycleBrief, CycleView } from "./schema-cycle.js";
 export type { TaskDetail, WriteResult } from "./schema-detail.js";
 export type { Bottleneck, FlowStats, LaneFlow } from "./schema-flow.js";
+export type { HealthView } from "./schema-health.js";
 export type {
 	BoardLayout,
 	LayoutAction,
 	LayoutColumn,
 } from "./schema-layout.js";
+export type { ReviewersView } from "./schema-reviewers.js";
 export type { ActivityEvent, BoardRow, LedgerSummary } from "./schema-row.js";
 export type { DetailStageFields, RowStageFields } from "./schema-stage.js";
 export type { TaskSteps } from "./schema-stubs.js";

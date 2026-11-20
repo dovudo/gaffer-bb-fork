@@ -1,10 +1,12 @@
 import type { DigestService } from "../digest/index.js";
 import type { Engine } from "../engine/index.js";
+import type { EngineHealthView } from "../engine-health/index.js";
 import type { Git } from "../git/index.js";
 import type { HermesService } from "../hermes/index.js";
 import type { IntakeService } from "../intake/service.js";
 import type { ProjectHealth } from "../project-health/index.js";
 import type { QueueConfig } from "../queue/index.js";
+import type { ReviewerHealth } from "../reviewer-health/index.js";
 import type { SetupPorts } from "../setup/index.js";
 import type { Store } from "../store/index.js";
 import type { SyncService } from "../sync/index.js";
@@ -50,6 +52,10 @@ export type BoardPorts = {
 	sync?: SyncService;
 	// «Сводка» (ADR 0074); absent refuses the digest RPCs.
 	digest?: DigestService;
+	// Reviewers that are down (ADR 0076); absent reads as nobody down.
+	reviewers?: Pick<ReviewerHealth, "view" | "probe">;
+	// The engine's and the project machines' health (ADR 0076); absent refuses `health`.
+	engineHealth?: () => Promise<EngineHealthView>;
 };
 
 // One bb project as the SDK lists it, trimmed to what Gaffer shows.

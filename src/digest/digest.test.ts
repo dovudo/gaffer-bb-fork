@@ -66,7 +66,34 @@ describe("«Сводка» (ADR 0074)", () => {
 			],
 			tokens: [{ project: "ABC", tokens: 253_000 }],
 			tokensExact: true,
+			goals: [],
 		});
+	});
+
+	it("totals the tokens of each goal that changed in the period (ADR 0076)", async () => {
+		const w = digestWorld();
+		const goal = (title: string) => w.task(title);
+		const child = (parentTaskId: string, title: string) =>
+			w.store.createTask({
+				projectId: w.task("x").projectId,
+				title,
+				parentTaskId,
+			});
+		const busy = goal("Busy goal");
+		const quiet = goal("Quiet goal");
+		const a = child(busy.id, "a");
+		const b = child(busy.id, "b");
+		const c = child(quiet.id, "c");
+		const old = new Date(MORNING - 30 * HOUR).toISOString();
+
+		w.db.prepare("UPDATE tasks SET updated_at = ?").run(old);
+		w.thread(a.id, "thr-a", 8_000_000, MORNING - 30 * HOUR);
+		w.thread(b.id, "thr-b", 3_200_000, MORNING - HOUR);
+		w.thread(c.id, "thr-c", 900_000, MORNING - 30 * HOUR);
+
+		expect((await w.boot().view()).goals).toEqual([
+			{ key: busy.key, title: "Busy goal", tokens: 11_200_000 },
+		]);
 	});
 
 	it("covers the last day with the threads started in it when nothing was looked at or sent", async () => {

@@ -3,6 +3,7 @@ import { HealthState } from "../project-health/state.js";
 import { Priority, Stage } from "../store/index.js";
 import { Column } from "./columns.js";
 import { goalBranchView } from "./goal-rows.js";
+import { goalSpendView } from "./goal-spend.js";
 import { prView } from "./pr.js";
 import { queueView } from "./queue-view.js";
 import { cycleBrief } from "./schema-cycle.js";
@@ -72,6 +73,8 @@ export const boardRow = taskRow.extend({
 	pr: prView.optional(),
 	// A goal with its own branch (ADR 0075); absent for every other task and from an older server.
 	goalBranch: goalBranchView.optional(),
+	// A goal's tokens (ADR 0076).
+	goalSpend: goalSpendView.optional(),
 	// Set while the task waits for a time (ADR 0053); absent from an older server.
 	waiting: waitingView.optional(),
 	// Since when the task waits where it is: its pending proposal's time, else when it entered its stage; null

@@ -11,13 +11,18 @@ import {
 } from "../board/index.js";
 import type { BoardPorts } from "../board/types.js";
 import { registerCli } from "../cli/index.js";
-import { pluginPlace } from "../core/index.js";
+import { getRuntime, pluginPlace } from "../core/index.js";
 import {
 	createDigest,
 	DIGEST_SETTINGS,
 	digestReads,
 	digestTimeOf,
 } from "../digest/index.js";
+import {
+	countedHostCall,
+	createLinkLog,
+	engineHealth,
+} from "../engine-health/index.js";
 import { bindGit, realExec } from "../git/index.js";
 import { IMPORT_SETTINGS } from "../import/settings.js";
 import { lifecycleHandlers } from "../lifecycle/index.js";
@@ -34,6 +39,7 @@ import { PR_WATCH_SETTINGS, prWatchConfig } from "../pr/index.js";
 import { QUEUE_SETTINGS, queueConfig } from "../queue/index.js";
 import { hostContract } from "../remote/contract.js";
 import { type HostCall, remoteMachines } from "../remote/index.js";
+import { createReviewerHealth } from "../reviewer-health/index.js";
 import { registerRpc } from "../rpc/index.js";
 import { createStore, migrations } from "../store/index.js";
 import { SYNC_SETTINGS } from "../sync/index.js";
@@ -69,12 +75,15 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	const { ref, current } = engineRef();
 	// Gaffer's host entry (host.ts) on the machine of a project that lives elsewhere.
 	const client = bb.hosts.experimental_client({ contract: hostContract });
-	const hostCall: HostCall = {
+	// Lost host calls per machine over the last hour, for the health strip (ADR 0076).
+	const links = createLinkLog(Date.now);
+	const rawHostCall: HostCall = {
 		run: (input, options) => client.call("run", input, options),
 		exists: async (path, hostId) =>
 			(await client.call("exists", { path }, { hostId, timeoutMs: 30_000 }))
 				.exists,
 	};
+	const hostCall = countedHostCall(rawHostCall, links);
 	const machines = remoteMachines(hostCall);
 	const localGit = bindGit(realExec);
 	const warn = (message: string) => bb.log.warn(message);
@@ -148,6 +157,21 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	// Sync boards (ADR 0073): Linear issues offered in the Inbox; the background tick rides the projection pass
 	// (at most every 30 minutes, never awaited, so it never holds the pass up).
 	const sync = syncWiring(bb, store, () => boardPorts, settings, warn);
+	const hostNames = async () =>
+		new Map(
+			(await bb.sdk.hosts.list()).map((item) => [item.id, item.name] as const),
+		);
+	// Reviewers that are down (ADR 0076): held back by the reviews, shown on the board, pushed twice.
+	const reviewers = createReviewerHealth({
+		kv: bb.storage.kv,
+		threads,
+		send: bbSend(bb.sdk.plugins),
+		pushOn: async () =>
+			modeOf((await settings.get()).notify) !== NotifyMode.Off,
+		hostNames,
+		clock: { now: Date.now, sleep: sleepFor },
+		warn,
+	});
 	const engine = engineHost(
 		bb,
 		store,
@@ -170,8 +194,10 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		},
 		async (pass) => {
 			sync.tick();
+			reviewers.tick();
 			await hermes.watch(pass);
 		},
+		reviewers.port,
 	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);
@@ -181,6 +207,24 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		warn,
 		intervalMs: PASS_INTERVAL_MS,
 	});
+
+	const machineOf = (projectId: string) => {
+		try {
+			return store.getSettings(projectId).machineId;
+		} catch {
+			return null;
+		}
+	};
+	const healthNow = () =>
+		engineHealth({
+			runtime: getRuntime,
+			engine: current,
+			projects: () => store.listProjects(),
+			machineOf,
+			links,
+			hostNames,
+			warn,
+		});
 
 	registerRpc(bb, current);
 	const boardPorts: BoardPorts = {
@@ -205,12 +249,9 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		hermes,
 		sync,
 		digest,
-		hostNames: async () =>
-			new Map(
-				(await bb.sdk.hosts.list()).map(
-					(item) => [item.id, item.name] as const,
-				),
-			),
+		reviewers,
+		engineHealth: healthNow,
+		hostNames,
 	};
 
 	boardPorts.triage = triageWiring(
@@ -234,6 +275,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		engine: current,
 		threads,
 		health,
+		engineHealth: healthNow,
 		machine: {
 			sourcePath: sourcePathOf(bb),
 			sourceHosts: sourceHostsOf(bb),

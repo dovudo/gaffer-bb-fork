@@ -119,6 +119,7 @@ const loaded: LoadedSettings = {
 	goalDelivery: GoalDelivery.Local,
 	prMergeMethod: MergeMethod.Merge,
 	tokenBudget: null,
+	goalTokenBudget: null,
 	roundTokenLimit: 3_000_000,
 	maxWaitHours: 24,
 	maxRunning: 2,

@@ -67,6 +67,9 @@ export const settingsSchema = z.strictObject({
 	prMergeMethod: z.enum(MergeMethod),
 	// Tokens one task may use across its Gaffer-launched threads (builder, reviewer, investigate); null is off.
 	tokenBudget: z.number().int().min(1).nullable(),
+	// Tokens all tasks of one goal may use; over it the goal's tasks that have not started wait and the owner is
+	// asked (ADR 0076). Null: no goal budget.
+	goalTokenBudget: z.number().int().min(1).nullable(),
 	// Tokens one builder round may use when the task has no budget to take a third of (ADR 0052).
 	roundTokenLimit: z.number().int().min(1),
 	// The longest one wait of the evaluator loop may last, in hours; a longer wait is cut to it (ADR 0053). The

@@ -29,18 +29,20 @@ export const runCoreRetrying = async (
 	clock: RetryClock = realClock,
 ) => {
 	for (let failures = 1; !signal.aborted; failures++) {
-		const failed = await runCore(steps, signal);
+		const failed = await runCore(steps, signal, failures);
 
 		if (failed === null || signal.aborted) {
 			return;
 		}
 
 		const delay = retryDelay(failures);
-		const at = new Date(clock.now() + delay).toISOString();
+		const next = clock.now() + delay;
+		const at = new Date(next).toISOString();
 
 		setRuntime(
 			CoreStatus.Failed,
 			`${failed}; retrying at ${at} (retry ${failures})`,
+			{ attempt: failures + 1, at: next },
 		);
 		await clock.sleep(delay, signal);
 	}

@@ -1,6 +1,7 @@
 import type { Task as CoreTask } from "gaffer";
 import { startActionOf } from "../deps/index.js";
 import type { BoardData } from "../flow/index.js";
+import { goalHoldOf } from "../goal-budget/index.js";
 import { type Entry, queued, queueVerdicts } from "../queue/index.js";
 import { KANBAN_SPEC } from "../spec/index.js";
 import { CommentKind } from "../store/index.js";
@@ -127,6 +128,7 @@ export const watchQueue = async (
 		{
 			store: engine.store,
 			maxTotal: (await port.config()).maxTotal,
+			goalHold: goalHoldOf(engine.store),
 			...(port.health ? { health: port.health } : {}),
 		},
 		items,

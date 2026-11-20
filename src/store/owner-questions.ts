@@ -12,6 +12,8 @@ import {
 export enum QuestionSource {
 	Builder = "builder",
 	Evaluator = "evaluator",
+	// Gaffer itself: a goal over its token budget (ADR 0076).
+	Gaffer = "gaffer",
 }
 
 const questionRow = z

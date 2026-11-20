@@ -1,4 +1,5 @@
 import { pinResolver, taskPinned } from "../engine/index.js";
+import { goalHoldOf } from "../goal-budget/index.js";
 import {
 	DEFAULT_MAX_RUNNING_TOTAL,
 	type Item,
@@ -35,6 +36,7 @@ export const queueViews = async (
 		{
 			store: ports.store,
 			maxTotal: limits?.maxTotal ?? DEFAULT_MAX_RUNNING_TOTAL,
+			goalHold: goalHoldOf(ports.store),
 			...(health ? { health: (project) => health.of(project) } : {}),
 		},
 		items,

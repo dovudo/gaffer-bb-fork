@@ -33,6 +33,7 @@ import { QuestionsSection } from "../questions/index.js";
 import { Section } from "../section/index.js";
 import { StepsSection } from "../steps/index.js";
 import { ActionSections } from "./action-sections.js";
+import { GoalSpendSection } from "./goal-spend-section.js";
 import { PacketSections } from "./packet-sections.js";
 import { RunSection } from "./run-section.js";
 import { StatusSections } from "./status-sections.js";
@@ -74,6 +75,7 @@ export const DetailBody = (props: {
 			<ProposalSection taskKey={task.key} />
 			<HermesSection taskKey={task.key} />
 			<GoalSection detail={detail} />
+			{detail.goalSpend && <GoalSpendSection spend={detail.goalSpend} />}
 			<Description
 				key={task.key}
 				description={task.description}

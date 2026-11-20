@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HealthState } from "../project-health/state.js";
 import { Priority } from "../store/types.js";
 import { decide } from "./decide.js";
+import { GOAL_OVER } from "./text.js";
 import type { Entry } from "./types.js";
 
 let counter = 0;
@@ -18,6 +19,7 @@ const entry = (over: Partial<Entry> = {}): Entry => {
 		since: counter,
 		blockedBy: [],
 		held: false,
+		goalOver: false,
 		failed: null,
 		archived: false,
 		configured: true,
@@ -155,5 +157,16 @@ describe("decide", () => {
 
 		expect(verdicts.get(blocked.taskId)?.start).toBe(false);
 		expect(verdicts.get(ready.taskId)?.start).toBe(true);
+	});
+
+	it("does not start a task whose goal used up its token budget (ADR 0076)", () => {
+		const held = entry({ goalOver: true });
+		const verdicts = decide([held], load());
+
+		expect(verdicts.get(held.taskId)).toEqual({
+			position: 1,
+			reason: GOAL_OVER,
+			start: false,
+		});
 	});
 });

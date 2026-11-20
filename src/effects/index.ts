@@ -63,5 +63,6 @@ export { taskSettings } from "./settings.js";
 export { gotoEffect, stopThenEffect } from "./simple.js";
 export { LIVE, stopTaskThreads } from "./stop-threads.js";
 export { verifyEffect } from "./verify.js";
+export { connectionLost } from "./verify-lost.js";
 export { wakeEffect } from "./wake.js";
 export { workdirEffect } from "./workdir.js";

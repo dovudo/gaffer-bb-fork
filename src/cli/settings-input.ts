@@ -45,6 +45,9 @@ export const settingsPatchOf = (
 		goalDelivery: options["goal-delivery"],
 		prMergeMethod: options["pr-merge-method"],
 		tokenBudget: options["clear-token-budget"] ? null : options["token-budget"],
+		goalTokenBudget: options["clear-goal-token-budget"]
+			? null
+			: options["goal-token-budget"],
 		autonomy: options.autonomy,
 		roundTokenLimit: options["round-token-limit"],
 		runbook: options["clear-runbook"] ? null : (runbookFile ?? options.runbook),

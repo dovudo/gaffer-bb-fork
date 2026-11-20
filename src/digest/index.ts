@@ -10,6 +10,7 @@ export { digestReads } from "./sql.js";
 export { digestMessage, handledText, tokensText } from "./text.js";
 export type {
 	Digest,
+	DigestGoal,
 	DigestHandled,
 	DigestStuck,
 	DigestTask,

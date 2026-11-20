@@ -29,6 +29,7 @@ export * from "./danger-copy.js";
 export { decisionBrief } from "./decision-brief.js";
 export { clipLine } from "./decision-happened.js";
 export * from "./decision-owner.js";
+export { clockTime } from "./decision-retry.js";
 export * from "./decision-shown.js";
 export * from "./decision-submit.js";
 export * from "./decision-types.js";
@@ -52,6 +53,7 @@ export * from "./goal-decision.js";
 export * from "./goal-fold.js";
 export * from "./goal-lane.js";
 export * from "./goal-tasks.js";
+export * from "./health-strip.js";
 export {
 	choiceAnswer,
 	defaultPicks,
@@ -112,6 +114,7 @@ export {
 export * from "./questions.js";
 export { queueLine } from "./queue-text.js";
 export { relativeTime } from "./relative-time.js";
+export * from "./reviewer-notice.js";
 export * from "./route.js";
 export { flipDeltas, mergeRows, statusChanges } from "./row-diff.js";
 export { runActionCall } from "./run-action-call.js";
@@ -128,7 +131,12 @@ export * from "./stop.js";
 export * from "./stop-choices.js";
 export { isNotFound, nowHint, parseTaskKey } from "./task-card.js";
 export { buildTimeline, lastRunRef, lastStopReason } from "./timeline.js";
-export { formatTokens, newLimitIssue } from "./tokens.js";
+export {
+	formatTokens,
+	goalSpendLine,
+	newLimitIssue,
+	tokensNear,
+} from "./tokens.js";
 export {
 	type TriageHermesView,
 	type TriageRunView,

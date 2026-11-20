@@ -4,6 +4,7 @@ import { backfill } from "./backfill.js";
 import { CHANGED_CHANNEL } from "./call.js";
 import { watchConflicts } from "./conflict.js";
 import { followStage } from "./follow.js";
+import { watchGoalBudgets } from "./goal-budget.js";
 import { goalWatchState, watchGoals } from "./goal-watch.js";
 import { outageState, watchOutages } from "./outage.js";
 import { parkFailed } from "./park-failed.js";
@@ -142,6 +143,8 @@ export const createProjection = (engine: Engine) => {
 		}
 
 		// Dependencies first: a task they start shows up for the observer on the next pass.
+		// A goal over its token budget holds its tasks that have not started (ADR 0076), before anything starts them.
+		await watchGoalBudgets(engine).catch(engine.onError);
 		await scheduleDependencies(engine, warned).catch(engine.onError);
 		await watchQueue(engine, queue, cores).catch(engine.onError);
 		await watchPrs(engine, prWatch, cores).catch(engine.onError);

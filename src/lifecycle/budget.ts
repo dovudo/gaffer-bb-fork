@@ -8,6 +8,7 @@ import {
 	taskTokens,
 } from "../usage/index.js";
 import { InternalEffect } from "../versions/index.js";
+import { warnNear } from "./near.js";
 import type { Lifecycle } from "./types.js";
 
 // The stages where an agent of the task is at work, so a stop over the budget makes sense: the code flow,
@@ -51,7 +52,7 @@ export const afterAgentTurn = async (
 	return engine.versions.serialize(task.projectId, async () => {
 		const core = await coreTaskOf(engine, link.taskId);
 
-		if (!core || core.effectName || !RUNNING.includes(core.stageName)) {
+		if (!core || !RUNNING.includes(core.stageName)) {
 			return false;
 		}
 
@@ -59,8 +60,12 @@ export const afterAgentTurn = async (
 			? engine.store.getSettings(task.projectId)
 			: null;
 		const limit = limitOf(core.data.tokenLimit, settings?.tokenBudget ?? null);
+		const used = taskTokens(engine.store, link.taskId);
 
-		if (!overBudget(taskTokens(engine.store, link.taskId), limit)) {
+		// The 80% warning also while an effect runs (ADR 0076): a comment only, the effect is not disturbed.
+		if (core.effectName || !overBudget(used, limit)) {
+			warnNear(lifecycle, link.taskId, used, limit);
+
 			return false;
 		}
 

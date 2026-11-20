@@ -3,6 +3,7 @@ import {
 	effectErrorLine,
 	formatTokens,
 	queueLine,
+	tokensNear,
 	waitingLine,
 } from "../../src/ui/index.js";
 import {
@@ -60,7 +61,7 @@ export const CardBody = (
 				{row.tokens != null && (
 					<span
 						className={
-							row.tokenLimit != null && row.tokens > row.tokenLimit
+							tokensNear(row.tokens, row.tokenLimit)
 								? "text-amber-400"
 								: undefined
 						}

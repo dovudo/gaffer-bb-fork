@@ -1,5 +1,6 @@
 import type { Git } from "../git/index.js";
 import type { Catalog, ModelChoice } from "../import/index.js";
+import type { ReviewerHealthPort } from "../reviewer-health/index.js";
 import type { Scripts } from "../script/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
@@ -81,6 +82,8 @@ export type Ports = {
 	plans: Plans;
 	// The wall clock in milliseconds; absent is Date.now (tests fix it).
 	now?: () => number;
+	// Reviewers that are down (ADR 0076); absent records and holds nothing.
+	reviewers?: ReviewerHealthPort;
 	// The ports of one task, on its project's machine (git, scripts, agents); absent means these ports.
 	route?: (taskId: string) => Ports;
 };

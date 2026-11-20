@@ -93,7 +93,10 @@ export const TodayCard = (props: BannerFacts & { brief: DecisionBrief }) => {
 				busy={run.busy}
 				onRun={(option) => void send(optionCall(option), option.id)}
 			/>
-			<DecisionDetails reason={brief.folded.reason} />
+			<DecisionDetails
+				reason={brief.folded.reason}
+				reviewer={brief.folded.reviewer}
+			/>
 		</section>
 	);
 };

@@ -36,6 +36,7 @@ export const enginePorts = (host: Host, store: Store): Ports => {
 		agents: host.threads,
 		store,
 		threads: stopTaskThreads({ agents: host.threads, store }),
+		...(host.reviewers ? { reviewers: host.reviewers } : {}),
 		comment: (taskId: string, body: string, author = "Gaffer") => {
 			store.addComment({
 				taskId,

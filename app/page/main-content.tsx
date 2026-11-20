@@ -1,6 +1,7 @@
 import { ActivityView } from "../activity/index.js";
 import { BoardView } from "../board/index.js";
 import { FlowBanner } from "../flow/index.js";
+import { ReviewerNotice } from "../health/index.js";
 import { InboxSection } from "../inbox/index.js";
 import { ListView } from "../list/index.js";
 import { useLayoutReady } from "../shared/index.js";
@@ -38,6 +39,7 @@ export const MainContent = (props: MainViewProps) => {
 
 	const banner = (
 		<>
+			<ReviewerNotice />
 			<FlowBanner
 				attentionOn={props.attentionOn}
 				onShow={props.showAttention}
