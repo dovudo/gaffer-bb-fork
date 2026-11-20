@@ -12,6 +12,9 @@ export enum Autonomy {
 export { HumanCheck } from "./human-check.js";
 
 import { HumanCheck } from "./human-check.js";
+import { ThreadsMode } from "./threads-mode.js";
+
+export { ThreadsMode } from "./threads-mode.js";
 
 // The longest project runbook, in characters; the prompts cut at it too.
 export const RUNBOOK_LIMIT = 8000;
@@ -65,6 +68,8 @@ export const settingsSchema = z.strictObject({
 	autonomy: z.enum(Autonomy),
 	// `gated`: a task the evaluator passed with no gate finishes without a person (ADR 0056).
 	humanCheck: z.enum(HumanCheck),
+	// `tidy` hides service threads and archives a closed task's threads; `keep` leaves them all visible (ADR 0072).
+	threads: z.enum(ThreadsMode),
 	// How to run and verify the project (ADR 0055): builders, evaluators and the interviewer read it; null is none.
 	runbook: z.string().min(1).max(RUNBOOK_LIMIT).nullable(),
 });

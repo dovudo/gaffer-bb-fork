@@ -11,7 +11,7 @@ import type { PageHeaderProps } from "./types-header.js";
 export const PageHeader = (props: PageHeaderProps): ReactNode => {
 	const { page, data, taskKey } = props;
 	const { board, layout, activity, filters, rows } = data;
-	// The same number as the "Needs you" lane's count (needsYouCount) plus the effect-error cards.
+	// The same number as the "Needs you" lane's count (needsYouCount).
 	const waiting = useMemo(
 		() =>
 			needsYouTotal(

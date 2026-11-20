@@ -39,6 +39,7 @@ const setup = (
 			bbProjectId: "bb-1",
 			directory: "/wt/TPOPS-8",
 			machineId: "host-9",
+			hidden: true,
 		},
 	});
 	const briefer = createBriefer({

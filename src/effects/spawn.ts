@@ -6,7 +6,7 @@ import {
 	type Round,
 	seedPrompt,
 } from "../prompt/index.js";
-import { Autonomy, type Settings } from "../settings/index.js";
+import { Autonomy, type Settings, ThreadsMode } from "../settings/index.js";
 import { LiveStatus } from "../store/index.js";
 import { linkProblem } from "./link-guard.js";
 import type { Ports } from "./ports.js";
@@ -31,6 +31,8 @@ type Options = {
 	title?: string;
 	// The stage's preset (a block param); without it the project's preset.
 	preset?: string;
+	// A service thread (the investigator) starts hidden when the project tidies threads (ADR 0072).
+	service?: boolean;
 	// `builder`: the thread builds the task, so it gets the autonomy rules when the project asks for them.
 	builder?: boolean;
 	// A fresh round of the evaluator loop (ADR 0052): the seed names the round and carries the evaluator's instructions.
@@ -97,6 +99,9 @@ export const spawnAgent = async (
 				}),
 				worktreePath: target.worktreePath,
 				hostId,
+				...(options.service
+					? { hidden: settings.threads === ThreadsMode.Tidy }
+					: {}),
 				...(autonomous
 					? {
 							metadata: {

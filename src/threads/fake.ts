@@ -11,6 +11,7 @@ export const fakeThreads = () => {
 	const sent: { threadId: string; text: string }[] = [];
 	const stopped: string[] = [];
 	const archived: string[] = [];
+	const unarchived: string[] = [];
 	const infos = new Map<string, ThreadInfo>();
 	const outputs = new Map<string, string>();
 	const pendings = new Map<string, number>();
@@ -45,6 +46,15 @@ export const fakeThreads = () => {
 				info.deleted = true;
 			}
 		},
+		unarchive: async (threadId) => {
+			unarchived.push(threadId);
+
+			const info = infos.get(threadId);
+
+			if (info) {
+				info.deleted = false;
+			}
+		},
 		get: async (threadId) => {
 			const info = infos.get(threadId);
 
@@ -74,6 +84,7 @@ export const fakeThreads = () => {
 		sent,
 		stopped,
 		archived,
+		unarchived,
 		infos,
 		outputs,
 		pendings,

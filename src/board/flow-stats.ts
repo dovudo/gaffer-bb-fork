@@ -71,6 +71,11 @@ const throughputOf = (
 const titleOf = (lane: LaneId) =>
 	LANES.find((entry) => entry.id === lane)?.title ?? lane;
 
+// The open visit's lane as the board shows it: a task that waits on the owner in another stage (a triage
+// proposal, an effect that threw) is in Needs you, as groupByLane puts it.
+const shownLane = (visit: StageVisit, ownerWaiters: ReadonlySet<string>) =>
+	ownerWaiters.has(visit.taskId) ? LaneId.NeedsYou : visit.lane;
+
 // The candidate lane with the largest cards x wait; a wait is the longer of the lane's average over the
 // window and the average age of the cards in it now. `slotWaiters` are the To start tasks that wait for a
 // free slot: the others wait for something else (a blocker, a manual queue) and are not the limit's doing.
@@ -78,8 +83,12 @@ const bottleneckOf = (
 	visits: readonly StageVisit[],
 	lanes: readonly LaneFlow[],
 	now: number,
-	slotWaiters: ReadonlySet<string>,
+	waiters: {
+		slotWaiters: ReadonlySet<string>;
+		ownerWaiters: ReadonlySet<string>;
+	},
 ): Bottleneck => {
+	const { slotWaiters, ownerWaiters } = waiters;
 	let best: {
 		lane: LaneId;
 		cards: number;
@@ -90,8 +99,8 @@ const bottleneckOf = (
 	for (const lane of CANDIDATES) {
 		const waiting = visits.filter(
 			(visit) =>
-				visit.lane === lane &&
 				visit.leftAt === null &&
+				shownLane(visit, ownerWaiters) === lane &&
 				(lane !== LaneId.Start || slotWaiters.has(visit.taskId)),
 		);
 
@@ -123,11 +132,14 @@ const bottleneckOf = (
 };
 
 // The flow numbers of ADR 0061 from stage visits: per lane, per project and the bottleneck hint.
+// `ownerWaiters` are the tasks the board shows under Needs you outside an attention stage, so the bottleneck
+// line counts the cards the lane and the "Needs you" chip count.
 export const flowStatsOf = (input: {
 	visits: readonly StageVisit[];
 	now: number;
 	days: number;
 	slotWaiters: ReadonlySet<string>;
+	ownerWaiters?: ReadonlySet<string>;
 }): FlowStats => {
 	const { visits, now, days } = input;
 	const since = now - days * DAY_MS;
@@ -150,6 +162,9 @@ export const flowStatsOf = (input: {
 		lanes,
 		throughput: throughputOf(visits, since, days),
 		projects,
-		bottleneck: bottleneckOf(visits, lanes, now, input.slotWaiters),
+		bottleneck: bottleneckOf(visits, lanes, now, {
+			slotWaiters: input.slotWaiters,
+			ownerWaiters: input.ownerWaiters ?? new Set(),
+		}),
 	};
 };

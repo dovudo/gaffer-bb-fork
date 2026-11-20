@@ -28,6 +28,7 @@ import { registerRpc } from "../rpc/index.js";
 import { createStore, migrations } from "../store/index.js";
 import { bbThreads } from "../threads/index.js";
 import { bbThreadTokens } from "../threads/tokens.js";
+import { createTidy } from "../tidy/index.js";
 import { registerAutonomy } from "./autonomy.js";
 import { bbProjectsOf } from "./bb-projects.js";
 import { brieferWiring } from "./briefer.js";
@@ -119,6 +120,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			sweep,
 			briefer,
 			unbriefed: hermes.isHermesTask,
+			tidy: createTidy({ store, threads, now: Date.now, warn }),
 			warn,
 		}),
 		plans,

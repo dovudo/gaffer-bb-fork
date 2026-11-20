@@ -19,6 +19,7 @@ export const bbThreads = (bb: BbPluginApi): Threads => ({
 			title: input.title,
 			prompt: input.prompt,
 			...(input.metadata ? { pluginMetadata: input.metadata } : {}),
+			...(input.hidden ? { visibility: "hidden" } : {}),
 		});
 
 		return thread.id;
@@ -35,6 +36,9 @@ export const bbThreads = (bb: BbPluginApi): Threads => ({
 	},
 	archive: async (threadId) => {
 		await bb.sdk.threads.archive({ threadId });
+	},
+	unarchive: async (threadId) => {
+		await bb.sdk.threads.unarchive({ threadId });
 	},
 	get: async (threadId) => {
 		const thread = await bb.sdk.threads.get({ threadId });

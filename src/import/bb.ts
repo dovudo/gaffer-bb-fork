@@ -6,8 +6,14 @@ import { bbThreadTokens } from "../threads/tokens.js";
 import type { ImportPorts } from "./run.js";
 import type { Card, ThreadRow } from "./types.js";
 
-// Where analyst threads run: a bb project, its machine and a directory there.
-export type AnalystPlace = { projectId: string; hostId: string; path: string };
+// Where analyst threads run: a bb project, its machine and a directory there; `hidden`: the threads start hidden
+// in bb (the project's `threads` setting is tidy, ADR 0072).
+export type AnalystPlace = {
+	projectId: string;
+	hostId: string;
+	path: string;
+	hidden: boolean;
+};
 
 const PAGE = 200;
 const KANBAN = "kanban";
@@ -130,6 +136,7 @@ export const bbImportPorts = (
 				permissionMode: "auto",
 				title,
 				prompt,
+				...(where.hidden ? { visibility: "hidden" } : {}),
 			});
 
 			return thread.id;

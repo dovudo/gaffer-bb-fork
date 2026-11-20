@@ -6,6 +6,7 @@ import { BriefState } from "../store/brief-state.js";
 import { decisionBrief } from "./decision-brief.js";
 import { OPS_CHECK, SOL_PARKED, TP7, TPOPS8 } from "./decision-fixtures.js";
 import {
+	failedBrief,
 	ownerSubmission,
 	preparingBrief,
 	readyBrief,
@@ -30,6 +31,20 @@ describe("the briefer's decision card (ADR 0069)", () => {
 		expect(preparingBrief(view(BriefState.Queued))).toBe(true);
 		expect(preparingBrief(view(BriefState.Running))).toBe(true);
 		expect(preparingBrief(view(BriefState.Failed))).toBe(false);
+	});
+
+	it("says why a brief failed, and nothing for one that did not", () => {
+		expect(
+			failedBrief({
+				...view(BriefState.Failed),
+				error: "no briefer model is available",
+			}),
+		).toBe("Разбор не получился: no briefer model is available");
+		expect(failedBrief(view(BriefState.Failed))).toBe(
+			"Разбор не получился: причина не записана",
+		);
+		expect(failedBrief(view(BriefState.Ready))).toBeNull();
+		expect(failedBrief(null)).toBeNull();
 	});
 
 	it("answers TPOPS-8's open question with the option's message, then starts the round with it", () => {

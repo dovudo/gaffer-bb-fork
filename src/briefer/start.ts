@@ -58,6 +58,7 @@ const spawnFirst = async (
 				worktreePath: gathered.place.directory,
 				hostId,
 				metadata: { gafferRole: BRIEFER_ROLE, gafferTask: row.taskId },
+				hidden: gathered.place.hidden,
 			});
 
 			return { threadId, model: modelName(model) };

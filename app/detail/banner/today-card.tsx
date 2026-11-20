@@ -6,12 +6,12 @@ import {
 	type BriefOption,
 	type DecisionBrief,
 	OptionRun,
-	preparingBrief,
 	type Submission,
 	SubmitCall,
 	submission,
 } from "../../../src/ui/index.js";
 import { RelativeTime } from "../../shared/index.js";
+import { BriefFallback } from "./brief-fallback.js";
 import { DecisionActions } from "./decision-actions.js";
 import { DecisionChoices } from "./decision-choices.js";
 import { DecisionDetails, DecisionMore } from "./decision-folds.js";
@@ -51,9 +51,7 @@ export const TodayCard = (props: BannerFacts & { brief: DecisionBrief }) => {
 					{brief.askedAt !== null && <RelativeTime at={brief.askedAt} />}
 				</span>
 			</div>
-			{preparingBrief(brief.owner) && (
-				<p className="text-xs text-muted-foreground">Готовлю разбор…</p>
-			)}
+			<BriefFallback brief={brief} />
 			{brief.happened.length > 0 && (
 				<div className="space-y-1">
 					<p className={HEADING}>Что произошло</p>

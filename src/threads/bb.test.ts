@@ -32,3 +32,52 @@ describe("bbThreads.get", () => {
 		expect((await threads.get("thr_1")).deleted).toBe(true);
 	});
 });
+
+describe("bbThreads.spawn", () => {
+	const spawnWith = async (hidden: boolean | undefined) => {
+		const calls: Record<string, unknown>[] = [];
+		const threads = bbThreads({
+			sdk: {
+				threads: {
+					spawn: async (args: Record<string, unknown>) => {
+						calls.push(args);
+
+						return { id: "thr_1" };
+					},
+				},
+			},
+		} as unknown as BbPluginApi);
+
+		await threads.spawn({
+			projectId: "proj_1",
+			preset: {
+				id: "p",
+				name: "p",
+				providerId: "claude-code",
+				modelId: "claude-opus-5-5",
+				reasoningLevel: "high",
+				permissionMode: "auto",
+				environmentKind: "unmanaged",
+				baseBranch: null,
+				machineId: null,
+				instructions: "",
+			},
+			title: "AI review TP-1 r1",
+			prompt: "review",
+			worktreePath: "/wt",
+			hostId: "host_1",
+			...(hidden === undefined ? {} : { hidden }),
+		});
+
+		return calls[0];
+	};
+
+	it("starts a service thread hidden from bb's sidebar (ADR 0072)", async () => {
+		expect((await spawnWith(true))?.visibility).toBe("hidden");
+	});
+
+	it("leaves the visibility to bb otherwise", async () => {
+		expect(await spawnWith(undefined)).not.toHaveProperty("visibility");
+		expect(await spawnWith(false)).not.toHaveProperty("visibility");
+	});
+});

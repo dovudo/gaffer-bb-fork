@@ -23,12 +23,17 @@ export const briefViewOf = (
 	}
 
 	const body = row.state === BriefState.Ready ? parsed(row.body) : null;
+	const state =
+		row.state === BriefState.Ready && !body ? BriefState.Failed : row.state;
 
 	return {
-		state:
-			row.state === BriefState.Ready && !body ? BriefState.Failed : row.state,
+		state,
 		since: row.waitingSince,
 		brief: body,
+		error:
+			state === BriefState.Failed
+				? (row.error ?? "the briefer's report could not be read")
+				: null,
 	};
 };
 

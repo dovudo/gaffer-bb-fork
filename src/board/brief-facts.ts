@@ -1,10 +1,13 @@
 import { askedOf, factsOf, type Gathered } from "../briefer/index.js";
 import { readContract } from "../contract/index.js";
 import { StageName } from "../flow/index.js";
+import { ThreadsMode } from "../settings/index.js";
 import { lastStopReason } from "../ui/timeline.js";
 import { detailOf } from "./detail.js";
 import { engineTaskOf, stageOf } from "./engine-tasks.js";
 import type { BoardPorts } from "./types.js";
+
+const SOURCE_TIMEOUT_MS = 30_000;
 
 // Since when the task is in its stage: its open stage visit (ADR 0061).
 const waitingSince = (
@@ -40,10 +43,20 @@ export const gatherBrief = async (
 	const settings = store.settingsConfigured(project.id)
 		? store.getSettings(project.id)
 		: null;
-	const directory = core.data.worktreePath ?? settings?.repoPath ?? null;
+	// A goal in plan review has no worktree, and a project that takes its repository from the linked bb
+	// project has no repoPath: the briefer then reads that source, as the planner does.
+	const directory =
+		core.data.worktreePath ??
+		settings?.repoPath ??
+		(await ports
+			.sourcePath(project.bbProjectId, AbortSignal.timeout(SOURCE_TIMEOUT_MS))
+			.catch(() => null));
 
 	if (!directory) {
-		return { error: "the task has no working directory to read" };
+		return {
+			error:
+				"the task has no worktree, and the project has no repository path or linked bb source to read",
+		};
 	}
 
 	const detail = await detailOf(ports, task);
@@ -87,6 +100,7 @@ export const gatherBrief = async (
 			bbProjectId: project.bbProjectId,
 			directory,
 			machineId: settings?.machineId ?? null,
+			hidden: (settings?.threads ?? ThreadsMode.Tidy) === ThreadsMode.Tidy,
 		},
 	};
 };

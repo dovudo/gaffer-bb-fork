@@ -25,10 +25,10 @@ describe("all projects lanes from the real flows", () => {
 			["planning", "Planning"],
 			["working", "Working"],
 			["checking", "Checking"],
-			["pr", "PR / merge"],
 			["waiting", "Waiting"],
 			["needsYou", "Needs you"],
 			["goals", "Goals"],
+			["pr", "PR / merge"],
 			["done", "Done"],
 			["canceled", "Canceled"],
 		]);
@@ -75,14 +75,14 @@ describe("all projects lanes from the real flows", () => {
 		expect(stagesOf("goals")).toEqual(["epic"]);
 	});
 
-	it("draws eight lanes on an empty board, without Planning, Waiting and Goals", () => {
+	it("draws eight lanes on an empty board, Needs you first, without Planning, Waiting and Goals", () => {
 		expect(boardLanes(lanes).map((lane) => lane.id)).toEqual([
+			"needsYou",
 			"backlog",
 			"start",
 			"working",
 			"checking",
 			"pr",
-			"needsYou",
 			"done",
 			"canceled",
 		]);

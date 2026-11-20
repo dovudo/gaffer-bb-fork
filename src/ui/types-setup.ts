@@ -33,4 +33,6 @@ export interface SettingsDraft {
 	maxRunning: string;
 	// always or gated (ADR 0056).
 	humanCheck: string;
+	// tidy or keep (ADR 0072).
+	threads: string;
 }

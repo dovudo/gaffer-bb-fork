@@ -121,6 +121,11 @@ describe("1. one click, both sources", () => {
 			"Stopped part way",
 		);
 
+		// the new task waits under Needs you since its proposal
+		expect((await rowOf(x.w, "ABC-2")).waitingSince).toBe(
+			x.w.store.pendingProposalOf(x.w.taskOf("ABC-2").id)?.createdAt,
+		);
+
 		// an unclear outside thread is reported, not proposed
 		expect(run?.unclear.map((item) => item.ref)).toEqual(["thr_c"]);
 		expect(x.w.store.listTasks()).toHaveLength(2);
@@ -188,6 +193,31 @@ describe("1. one click, both sources", () => {
 			"поиск незаконченного уже идёт",
 		);
 		await h.run().catch(() => {});
+	});
+});
+
+describe("1b. the bottleneck line", () => {
+	it("counts a task with a proposal under Needs you, as the lane and the chip do", async () => {
+		const x = await waitWorld();
+
+		cleanup = () => x.w.cleanup();
+		// The stage visits read the world's clock, as the flow numbers do.
+		x.w.v.engine.now = () => x.w.world.now;
+		await x.click("start");
+		x.verdicts.push(doneReport());
+		await x.built();
+
+		const h = triageHarness(x.w);
+
+		h.outside("thr_a");
+		h.script.verdicts = { thr_a: Verdict.Unfinished };
+		await h.run();
+		await x.w.time(60 * 60_000);
+
+		expect(x.w.stageOf("ABC-2")).toBe("backlog");
+		expect(
+			(await x.w.board.flowStats({ trackerId: x.w.project.id })).bottleneck,
+		).toMatchObject({ lane: "needsYou", cards: 2 });
 	});
 });
 

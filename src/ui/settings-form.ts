@@ -1,6 +1,7 @@
 import type { SettingsIssue } from "../board/ui.js";
 import { AutoApprove, Delivery } from "../settings/delivery.js";
 import { HumanCheck } from "../settings/human-check.js";
+import { ThreadsMode } from "../settings/threads-mode.js";
 import {
 	ATTEMPTS_FIELDS,
 	NULLABLE_FIELDS,
@@ -79,6 +80,16 @@ export const settingsPatchOf = (
 			field: "humanCheck",
 			message: "must be always or gated",
 		});
+	}
+
+	const threads = Object.values(ThreadsMode).find(
+		(value) => value === draft.threads.trim(),
+	);
+
+	if (changed("threads") && threads) {
+		patch.threads = threads;
+	} else if (changed("threads")) {
+		issues.push({ field: "threads", message: "must be tidy or keep" });
 	}
 
 	if (changed("tokenBudget")) {

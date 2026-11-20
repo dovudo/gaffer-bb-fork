@@ -31,6 +31,7 @@ export const investigateEffect = (
 			extra,
 			model: read.settings.investigateModel,
 			title: `${key} · investigate`,
+			service: true,
 			...(params.preset === undefined ? {} : { preset: params.preset }),
 		});
 

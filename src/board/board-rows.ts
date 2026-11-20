@@ -21,6 +21,7 @@ import type { BoardRow } from "./schema-row.js";
 import { tokenFields } from "./token-fields.js";
 import type { BoardPorts } from "./types.js";
 import { waitingOf } from "./waiting.js";
+import { waitingSinceOf } from "./waiting-since.js";
 
 export const boardRows = async (
 	ports: BoardPorts,
@@ -39,6 +40,7 @@ export const boardRows = async (
 	);
 	const proposals = pendingProposals(ports);
 	const hermes = hermesRows(ports.store);
+	const waits = waitingSinceOf(ports, trackerId);
 
 	return tasks.map((task) => {
 		const core = cores.get(task.id);
@@ -73,6 +75,7 @@ export const boardRows = async (
 			ledger: ledgerOf(core),
 			pr: prOf(core),
 			waiting: waitingOf(pinned, core),
+			waitingSince: waits.get(task.id) ?? null,
 			queue: queues.get(task.id) ?? null,
 			proposal: proposals.get(task.id) ?? null,
 			effectError: core ? shownFailure(pinned, core) : null,

@@ -3,6 +3,7 @@ import { LiveStatus, type Preset } from "../store/index.js";
 import type { Reviewer } from "./ai-review-reviewers.js";
 import type { Ports } from "./ports.js";
 import { messageOf, type Run } from "./say.js";
+import { serviceHidden } from "./service-hidden.js";
 import type { SpawnTarget } from "./target.js";
 import type { AiReviewParams } from "./types.js";
 
@@ -162,6 +163,7 @@ export const spawnReviewer = async (
 			}),
 			worktreePath: reviewDirOf(target.worktreePath),
 			hostId,
+			hidden: serviceHidden(ports, task.id),
 		});
 
 		return { threadId };

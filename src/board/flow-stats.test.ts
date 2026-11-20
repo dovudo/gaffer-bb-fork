@@ -128,6 +128,26 @@ describe("the bottleneck", () => {
 		});
 	});
 
+	it("counts a task that waits on the owner outside an attention stage under Needs you, as the board shows it", () => {
+		const proposed = visit(LaneId.Backlog, 9 * HOUR, null);
+		const result = flowStatsOf({
+			visits: [
+				visit(LaneId.NeedsYou, 9 * HOUR, null),
+				visit(LaneId.NeedsYou, 9 * HOUR, null),
+				proposed,
+			],
+			now: NOW,
+			days: 14,
+			slotWaiters: NONE,
+			ownerWaiters: new Set([proposed.taskId]),
+		});
+
+		expect(result.bottleneck).toMatchObject({
+			lane: LaneId.NeedsYou,
+			cards: 3,
+		});
+	});
+
 	it("uses the usual wait of a lane when its cards just arrived", () => {
 		const result = stats([
 			visit(LaneId.NeedsYou, 10 * HOUR, 2 * HOUR),

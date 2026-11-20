@@ -19,6 +19,7 @@ import { settingFunctions } from "./settings.js";
 import { stageVisitFunctions } from "./stage-visits.js";
 import { taskPinFunctions } from "./task-pins.js";
 import { taskFunctions } from "./tasks.js";
+import { threadTidyFunctions } from "./thread-tidy.js";
 import { threadFunctions } from "./threads.js";
 import { triageFunctions } from "./triage.js";
 import { verdictFunctions } from "./verdicts.js";
@@ -82,6 +83,7 @@ export const createStore = (db: Database.Database) => {
 		...commentFunctions(db),
 		...presetFunctions(db),
 		...threadFunctions(db),
+		...threadTidyFunctions(db),
 		...replyFunctions(db),
 		...coreTaskFunctions(db),
 		...settingFunctions(db),

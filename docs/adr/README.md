@@ -75,3 +75,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0069](0069-owner-brief.md) | A separate briefer writes the decision card for the owner | Proposed |
 | [0070](0070-raise-the-budget-and-continue.md) | Raise the budget and continue | Proposed |
 | [0071](0071-hermes-in-gaffer.md) | Hermes review cards mirrored into Gaffer | Proposed |
+| [0072](0072-tidy-agent-threads.md) | Gaffer keeps bb's sidebar to the work in progress: hidden service threads, closed tasks' threads archived | Proposed |

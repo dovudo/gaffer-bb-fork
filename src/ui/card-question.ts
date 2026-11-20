@@ -1,5 +1,6 @@
 // The one Russian line a card in the Needs you lane shows instead of its stage chip ("Waiting for you: check"):
-// a parked mirrored Hermes card's own line (ADR 0071), else the owner brief's question of the current stop
+// a parked mirrored Hermes card's own line (ADR 0071), else a pending triage proposal (ADR 0063: the proposal is the
+// card's decision, it gets no brief), else the owner brief's question of the current stop
 // (ADR 0069), else the open owner question, else the short form of the parked task's stop, else whether to take
 // the result.
 import { Column } from "../board/ui.js";
@@ -27,6 +28,7 @@ export type CardQuestionRow = {
 	briefQuestion?: string | undefined;
 	stopReason?: string | undefined;
 	hermes?: { line: string } | undefined;
+	proposal?: { summary: string } | null | undefined;
 };
 
 const stopLine = (row: CardQuestionRow) => {
@@ -45,13 +47,15 @@ export const cardQuestion = (row: CardQuestionRow): string => {
 	const text =
 		row.hermes && parked
 			? row.hermes.line
-			: row.briefQuestion
-				? row.briefQuestion
-				: row.ownerQuestion
-					? row.ownerQuestion.text
-					: parked
-						? stopLine(row)
-						: "Принять результат?";
+			: row.proposal
+				? `Взять в работу? ${row.proposal.summary}`
+				: row.briefQuestion
+					? row.briefQuestion
+					: row.ownerQuestion
+						? row.ownerQuestion.text
+						: parked
+							? stopLine(row)
+							: "Принять результат?";
 
 	return `❓ ${clipLine(text, MAX_LINE)}`;
 };

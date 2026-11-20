@@ -70,6 +70,9 @@ export const boardRow = taskRow.extend({
 	pr: prView.optional(),
 	// Set while the task waits for a time (ADR 0053); absent from an older server.
 	waiting: waitingView.optional(),
+	// Since when the task waits where it is: its pending proposal's time, else when it entered its stage; null
+	// without a record, absent from an older server.
+	waitingSince: z.number().nullable().optional(),
 	// Where the task waits in the queue of To start and why; null when it is not queued (ADR 0059).
 	queue: queueView.optional(),
 	// A triage proposal waits for the owner on this task: the card belongs to Needs you in whatever stage it is (ADR 0063).

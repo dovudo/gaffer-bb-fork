@@ -4,6 +4,7 @@ import type { Reviewer } from "./ai-review-reviewers.js";
 import { reviewDirOf, reviewerPreset } from "./ai-review-steps.js";
 import type { Ports } from "./ports.js";
 import { messageOf, type Run } from "./say.js";
+import { serviceHidden } from "./service-hidden.js";
 import type { SpawnTarget } from "./target.js";
 
 export type Failed = { error: string };
@@ -146,6 +147,7 @@ export const spawnEvaluator = async (
 				worktreePath: input.directory,
 				hostId,
 				metadata: { gafferRole: EVALUATOR_PRESET, gafferTask: task.id },
+				hidden: serviceHidden(ports, task.id),
 			});
 
 			return { threadId };

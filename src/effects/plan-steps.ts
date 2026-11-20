@@ -7,6 +7,7 @@ import { cloneForPlanner, verifyClone } from "./planner-clone.js";
 import { plannerDirOf, quoted, removePlannerDir } from "./planner-dir.js";
 import type { Ports } from "./ports.js";
 import { messageOf, type Run } from "./say.js";
+import { serviceHidden } from "./service-hidden.js";
 
 export type Failed = { error: string };
 export type Workspace = { directory: string; root: string };
@@ -120,6 +121,7 @@ export const spawnPlanner = async (
 			worktreePath: input.directory,
 			hostId,
 			metadata: { gafferRole: PLANNER_PRESET, gafferEpic: input.taskId },
+			hidden: serviceHidden(ports, input.taskId),
 		});
 
 		return { threadId };

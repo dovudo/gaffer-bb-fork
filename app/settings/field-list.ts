@@ -47,6 +47,11 @@ export const INPUT_FIELDS: readonly { field: InputField; label: string }[] = [
 		field: "maxWaitHours",
 		label: "Longest one wait of the evaluator, in hours (1 to 24)",
 	},
+	{
+		field: "threads",
+		label:
+			"Agent threads: tidy (service threads hidden in bb, a done or canceled task's threads archived after 10 minutes) or keep (all stay visible)",
+	},
 ];
 
 const FORM_FIELDS: ReadonlySet<string> = new Set([

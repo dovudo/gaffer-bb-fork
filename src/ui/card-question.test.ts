@@ -15,6 +15,16 @@ describe("cardQuestion", () => {
 		expect(line.endsWith("…")).toBe(true);
 	});
 
+	it("names a pending triage proposal: the proposal is the card's decision (ADR 0063)", () => {
+		expect(
+			cardQuestion({
+				stage: "backlog",
+				actions: [],
+				proposal: { summary: "Hermes update stopped before the restore" },
+			}),
+		).toBe("❓ Взять в работу? Hermes update stopped before the restore");
+	});
+
 	it("names the owner brief's question first (ADR 0069)", () => {
 		expect(
 			cardQuestion({

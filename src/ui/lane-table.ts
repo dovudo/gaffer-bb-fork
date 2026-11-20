@@ -1,6 +1,6 @@
 import { ColumnRole } from "../spec/column-role.js";
 
-// The lanes of the board and the list, in order (ADR 0060). A lane's title does not depend on the flow.
+// The lanes of the board and the list, in flow order (ADR 0060); SHOWN_LANE_ORDER puts Needs you first. A lane's title does not depend on the flow.
 export enum LaneId {
 	Backlog = "backlog",
 	Start = "start",
@@ -53,12 +53,6 @@ export const LANES: readonly {
 		role: ColumnRole.Checking,
 	},
 	{
-		id: LaneId.Pr,
-		title: "PR / merge",
-		icon: "git-pull-request",
-		role: ColumnRole.Pr,
-	},
-	{
 		id: LaneId.Waiting,
 		title: "Waiting",
 		icon: "clock",
@@ -71,6 +65,12 @@ export const LANES: readonly {
 		role: ColumnRole.Attention,
 	},
 	{ id: LaneId.Goals, title: "Goals", icon: "target", role: ColumnRole.Goal },
+	{
+		id: LaneId.Pr,
+		title: "PR / merge",
+		icon: "git-pull-request",
+		role: ColumnRole.Pr,
+	},
 	{
 		id: LaneId.Done,
 		title: "Done",
