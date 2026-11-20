@@ -1,7 +1,12 @@
 import { brief } from "../briefer/index.js";
-import { BriefState, type TaskBrief } from "../store/index.js";
+import {
+	BriefState,
+	ruleOutcomeOf,
+	type Store,
+	type TaskBrief,
+} from "../store/index.js";
 import type { CoreTask } from "./engine-tasks.js";
-import type { BriefView } from "./schema-brief.js";
+import type { BriefView, RuleUseView } from "./schema-brief.js";
 
 const parsed = (body: string | null) => {
 	try {
@@ -34,6 +39,7 @@ export const briefViewOf = (
 			state === BriefState.Failed
 				? (row.error ?? "the briefer's report could not be read")
 				: null,
+		ruleOutcome: ruleOutcomeOf(row.ruleOutcome),
 	};
 };
 
@@ -45,4 +51,25 @@ export const briefQuestionOf = (
 	const question = briefViewOf(row, core)?.brief?.question;
 
 	return question ? { briefQuestion: question } : {};
+};
+
+// The task's newest decision by an owner rule, with the rule as it reads now (ADR 0077).
+export const ruleUseOf = (
+	store: Pick<Store, "lastRuleUse" | "getRule">,
+	taskId: string,
+): RuleUseView | null => {
+	const use = store.lastRuleUse(taskId);
+	const rule = use && store.getRule(use.ruleId);
+
+	return use
+		? {
+				id: use.id,
+				ruleId: use.ruleId,
+				ruleText: rule?.text ?? null,
+				ruleEnabled: rule?.enabled ?? null,
+				optionLabel: use.optionLabel,
+				at: use.at,
+				wrong: use.wrong,
+			}
+		: null;
 };

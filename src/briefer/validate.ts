@@ -54,6 +54,31 @@ const optionProblems = (
 		];
 	});
 
+// The rule must be one the brief was given and pick one of its options (ADR 0077).
+const appliedProblems = (
+	report: Brief,
+	context: BriefContext,
+	keys: ReadonlySet<string>,
+) => {
+	const applied = report.appliedRule;
+
+	if (!applied) {
+		return [];
+	}
+
+	return [
+		...(context.rules.includes(applied.id)
+			? []
+			: [
+					`appliedRule.id: rule ${applied.id} is not one of the owner's rules listed in your brief (${context.rules.join(", ") || "none"})`,
+				]),
+		...(applied.option >= report.options.length
+			? [`appliedRule.option: ${applied.option} names no option (0-based)`]
+			: []),
+		...plainProblems("appliedRule.why", applied.why, keys),
+	];
+};
+
 const staleProblems = (report: Brief, context: BriefContext) => {
 	const offered = context.actions.some((item) =>
 		STALE_ACTIONS.has(item.effect),
@@ -95,6 +120,7 @@ export const judgeBrief = (
 		...plainProblems("question", report.question, keys),
 		...plainProblems("why", report.why, keys),
 		...optionProblems(report, context, keys),
+		...appliedProblems(report, context, keys),
 		...russianProblems("verified", report.verified, false),
 		...russianProblems("details", report.details, false),
 		...russianProblems("rule", report.rule ?? "", false),

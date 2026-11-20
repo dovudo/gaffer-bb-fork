@@ -41,4 +41,7 @@ export type EngineStore = Pick<
 	| "savePrStatus"
 	| "listOwnerQuestions"
 	| "addOwnerQuestion"
+	| "getBrief"
+	| "rulesFor"
+	| "hermesByTask"
 >;

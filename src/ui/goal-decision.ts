@@ -88,5 +88,6 @@ export const goalDecisionOf = (
 		stale: false,
 		staleReason: "",
 		rule: null,
+		appliedRule: null,
 	};
 };

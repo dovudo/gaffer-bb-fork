@@ -80,3 +80,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0074](0074-owner-attention.md) | A push that asks, accept all recommendations, a daily digest, reminders of long waits | Proposed |
 | [0075](0075-a-pull-request-per-goal.md) | A branch and a pull request per goal | Proposed |
 | [0076](0076-owner-sees-what-is-wrong.md) | The owner sees what is wrong: a reviewer that is down, engine and link health, spend per goal | Proposed |
+| [0077](0077-owner-rules.md) | Owner rules: "do not ask me about this again" | Proposed |

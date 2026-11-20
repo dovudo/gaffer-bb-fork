@@ -14,6 +14,7 @@ import {
 	submitDecision,
 } from "../detail/banner/submit-decision.js";
 import { detachedActions } from "../detail/detached-actions.js";
+import { offerRule } from "../rules/index.js";
 import type { BoardStore, Rpc } from "../shared/index.js";
 
 // A row of the panel and how to answer it with option `index`: null when it went through, else the refusal.
@@ -85,6 +86,18 @@ const loadBrief = async (
 				stageEffect(actions, detail.actions),
 				sent,
 			);
+
+			// «Не спрашивать о таком?» under the row, as on the card (ADR 0077).
+			if (done.refused === null) {
+				offerRule({
+					taskKey: row.key,
+					projectId: detail.task.tracker,
+					projectName: detail.tracker?.projectName ?? null,
+					owner,
+					option,
+					actions: detail.actions,
+				});
+			}
 
 			return done.refused;
 		},

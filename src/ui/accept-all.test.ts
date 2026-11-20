@@ -60,6 +60,7 @@ const owner = (recommended: number): OwnerBrief => ({
 	stale: false,
 	staleReason: "",
 	rule: null,
+	appliedRule: null,
 });
 
 const hermesView = (): HermesCardView => {

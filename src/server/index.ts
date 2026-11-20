@@ -7,6 +7,7 @@ import {
 	gatherBrief,
 	ownerAsk,
 	registerBoard,
+	rulePort,
 	taskAsk,
 } from "../board/index.js";
 import type { BoardPorts } from "../board/types.js";
@@ -41,6 +42,7 @@ import { hostContract } from "../remote/contract.js";
 import { type HostCall, remoteMachines } from "../remote/index.js";
 import { createReviewerHealth } from "../reviewer-health/index.js";
 import { registerRpc } from "../rpc/index.js";
+import { createRuleApplier } from "../rules/index.js";
 import { createStore, migrations } from "../store/index.js";
 import { SYNC_SETTINGS } from "../sync/index.js";
 import { bbThreads } from "../threads/index.js";
@@ -184,6 +186,17 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			unbriefed: hermes.isHermesTask,
 			tidy: createTidy({ store, threads, now: Date.now, warn }),
 			digest,
+			// Owner rules (ADR 0077): the card's own handlers, said to be by Gaffer; the ports are set up below.
+			rules: createRuleApplier({
+				store,
+				port: {
+					stop: (taskId) => rulePort(boardPorts).stop(taskId),
+					run: (taskId, option) => rulePort(boardPorts).run(taskId, option),
+				},
+				now: Date.now,
+				changed: () => realtime.changed(),
+				warn,
+			}),
 			warn,
 		}),
 		plans,

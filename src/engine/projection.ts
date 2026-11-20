@@ -11,6 +11,7 @@ import { parkFailed } from "./park-failed.js";
 import { prWatchState, watchPrs } from "./pr-watch.js";
 import { watchQueue } from "./queue.js";
 import { queueState } from "./queue-state.js";
+import { type RuleHolds, ruleHolds } from "./rule-hold.js";
 import { scheduleDependencies } from "./schedule.js";
 import { selfHealing } from "./self-healing.js";
 import type { Engine } from "./types.js";
@@ -43,8 +44,10 @@ export const createProjection = (engine: Engine) => {
 	const wakes = wakeState();
 	const outages = engine.outages ?? outageState();
 	const queue = queueState();
-	// Tasks whose entry into a waiting stage was kept quiet because Gaffer heals the stop by itself.
-	const quieted = new Set<string>();
+	// Tasks whose entry into a waiting stage was kept quiet because Gaffer heals the stop by itself or an owner
+	// rule may decide it, with that stage.
+	const quieted = new Map<string, string>();
+	const holds: RuleHolds = new Map();
 	const announce = (
 		task: { key: string; title: string },
 		stage: string,
@@ -81,25 +84,37 @@ export const createProjection = (engine: Engine) => {
 			followStage(engine, task, core);
 
 			const quiet = selfHealing(engine, outages, task.id, core);
-
-			observe(engine, () =>
-				engine.observer?.task(
+			const roles = rolesUnder(
+				engine.versions.pinned.ofTask(core),
+				core.stageName,
+			);
+			// Not announced yet: Gaffer heals it, or an owner rule may still decide it (ADR 0077).
+			const held =
+				quiet ||
+				ruleHolds(
+					engine,
 					task,
 					core,
-					rolesUnder(engine.versions.pinned.ofTask(core), core.stageName),
-					quiet,
-				),
+					roles.attention,
+					holds,
+					engine.wake?.now() ?? engine.now?.() ?? Date.now(),
+				);
+
+			observe(engine, () =>
+				engine.observer?.task(task, core, roles, quiet, held),
 			);
 
-			// A quiet stop that Gaffer gave up on, still in the same stage: announced now.
+			// A held stop that Gaffer gave up on or left to the owner, still in the same stage: announced now.
+			const heldStage = quieted.get(core.id);
+
 			if (
-				quieted.has(core.id) &&
-				(quiet === false || core.stageName !== StageName.NeedsHuman)
+				heldStage !== undefined &&
+				(held === false || core.stageName !== heldStage)
 			) {
 				quieted.delete(core.id);
 
-				if (core.stageName === StageName.NeedsHuman) {
-					announce(task, core.stageName, true);
+				if (core.stageName === heldStage) {
+					announce(task, core.stageName, roles.attention);
 				}
 			}
 
@@ -134,8 +149,8 @@ export const createProjection = (engine: Engine) => {
 				before !== core.stageName &&
 				(TOAST_STAGES.includes(core.stageName) || attention)
 			) {
-				if (quiet) {
-					quieted.add(core.id);
+				if (held) {
+					quieted.set(core.id, core.stageName);
 				} else {
 					announce(task, core.stageName, attention);
 				}

@@ -10,7 +10,7 @@ export const sayBy = (ports: BoardPorts, task: Task, label: string) => {
 		taskId: task.id,
 		kind: CommentKind.System,
 		authorName: "Gaffer",
-		body: `${label} by ${PERSON}`,
+		body: `${label} by ${ports.actor ?? PERSON}`,
 	});
 	ports.settled();
 };

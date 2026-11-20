@@ -13,6 +13,7 @@ import { machineCommands } from "./machine.js";
 import { planCreate, planShow } from "./plan.js";
 import { presetCommands } from "./presets.js";
 import { projectCommands } from "./projects.js";
+import { ruleCommands } from "./rules.js";
 import { settingsCommands } from "./settings.js";
 import { statusCommand } from "./status.js";
 import { taskCommands } from "./task-commands.js";
@@ -43,6 +44,7 @@ export const cliSpec = (deps: CliDeps) =>
 			...flowCommands(deps),
 			...threadCommands(deps),
 			...machineCommands(deps),
+			...ruleCommands(deps),
 		},
 	});
 

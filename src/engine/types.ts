@@ -47,11 +47,13 @@ export type EngineCore = {
 // never stop the pass.
 export type Observer = {
 	// `quiet`: a stop Gaffer handles by itself (an outage it retries, a conflict it resolves); not announced.
+	// `held`: not announced yet: quiet, or an owner rule may still decide it (ADR 0077); absent is `quiet`.
 	task: (
 		task: StoreTask,
 		core: Task<BoardData>,
 		roles: StageRoles,
 		quiet: boolean,
+		held?: boolean,
 	) => void;
 	pass: () => Promise<void>;
 };

@@ -84,6 +84,7 @@ export const TPOPS8_FACTS: BriefFacts = {
 	workerThreadId: "thr_2z7vx369qg",
 	workerTail:
 		"Задача всё ещё актуальна: ничего из неё в `main` не сделано, но описание отчасти устарело. Я только проверил репозиторий через GitHub API и ничего не реализовывал. Появился второй путь маршрутизации: TRA-413, `convex/mailPipeline.ts` с таблицей `mail_triage`. Для RC он уже вызывает `ingestEmailEnvelopeInternal` и OCR. BOL, POD, invoice и tender он не маршрутизирует. Если владелец подтвердит точку встраивания, останется реализовать все критерии приёмки.",
+	rules: [],
 };
 
 export const TPOPS8_BRIEF = {

@@ -42,9 +42,11 @@ export const queueWorld = async (
 		maxTotal?: number;
 		flow?: URL;
 		sources?: Record<string, string[]>;
+		rules?: boolean;
 	} = {},
 ): Promise<QueueWorld> => {
 	const w = createE2e({
+		...(options.rules ? { rules: true } : {}),
 		flow: options.flow ?? OPS_V4,
 		queue: { maxTotal: options.maxTotal ?? 4 },
 		...(options.sources ? { sources: options.sources } : {}),

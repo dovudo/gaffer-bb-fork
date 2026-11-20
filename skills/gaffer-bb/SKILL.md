@@ -38,6 +38,8 @@ Use the `bb gaffer-bb` CLI to read your task, report progress on it, and manage 
 
 Do not run `move` or `action` on the task you work on. Run them on a task only when a person asks you to; stages and effects (start, verify, approve, merge, cancel...) are otherwise for people and for Gaffer itself. Flow commands that move tasks (`--mode migrate`, `flow migrate`) run only when a person explicitly asks. If the task cannot proceed, comment with the blocker, what you tried and what would unblock it, then stop.
 
+The owner's rules (`rules list|export` to read; `rules add|edit|disable|enable|remove`) are the owner's standing decisions: Gaffer acts on one only through the brief of a stop. Read them freely; change them only when a person asks.
+
 ## Manage tasks (people and planning agents)
 
 `move` and `action` change a task's stage: run them only when a person asks.

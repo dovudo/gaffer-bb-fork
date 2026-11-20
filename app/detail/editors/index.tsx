@@ -13,6 +13,7 @@ import {
 	statusMoves,
 } from "../../../src/ui/index.js";
 import { closingDanger, DangerMenu } from "../../actions/index.js";
+import { RuleOfferLine, RuleUseLine } from "../../rules/index.js";
 import {
 	ConfirmPanel,
 	ErrorLine,
@@ -143,6 +144,7 @@ export const TaskHeader = (props: {
 				<DecisionCard
 					key={`${task.key}:${decision.kind}:${briefQuestionId(decision) ?? ""}`}
 					brief={decision}
+					project={{ id: task.tracker, name: tracker?.projectName ?? null }}
 					actions={props.detail.actions}
 					hiddenEffects={props.detail.hiddenEffects}
 					conflictStop={showsConflictActions(props.detail.ledger)}
@@ -151,6 +153,16 @@ export const TaskHeader = (props: {
 				/>
 			) : (
 				<FlowActions key={task.key} detail={props.detail} bare />
+			)}
+			<div className="mx-4 mb-3 empty:hidden">
+				<RuleOfferLine taskKey={task.key} />
+			</div>
+			{props.detail.ruleUse && (
+				<RuleUseLine
+					use={props.detail.ruleUse}
+					waits={decision !== null}
+					actions={props.detail.actions}
+				/>
 			)}
 		</>
 	);

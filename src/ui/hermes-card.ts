@@ -59,6 +59,7 @@ export const hermesOwner = (view: HermesCardView): OwnerBrief => {
 		stale: false,
 		staleReason: "",
 		rule: null,
+		appliedRule: null,
 	};
 };
 

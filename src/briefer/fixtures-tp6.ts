@@ -132,6 +132,7 @@ export const TP6_FACTS: BriefFacts = {
 	branch: "gaffer/tp-6",
 	workerThreadId: "thr_2dpiahqy3y",
 	workerTail: null,
+	rules: [],
 };
 
 export const TP6_BRIEF = {

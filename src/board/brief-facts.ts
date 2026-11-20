@@ -95,6 +95,10 @@ export const gatherBrief = async (
 			branch: core.data.branch ?? null,
 			workerThreadId,
 			workerTail,
+			// The owner's enabled rules this task may be decided by (ADR 0077).
+			rules: store
+				.rulesFor(project.id)
+				.map((rule) => ({ id: rule.id, text: rule.text })),
 		}),
 		place: {
 			bbProjectId: project.bbProjectId,
