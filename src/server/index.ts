@@ -7,10 +7,17 @@ import {
 	gatherBrief,
 	ownerAsk,
 	registerBoard,
+	taskAsk,
 } from "../board/index.js";
 import type { BoardPorts } from "../board/types.js";
 import { registerCli } from "../cli/index.js";
 import { pluginPlace } from "../core/index.js";
+import {
+	createDigest,
+	DIGEST_SETTINGS,
+	digestReads,
+	digestTimeOf,
+} from "../digest/index.js";
 import { bindGit, realExec } from "../git/index.js";
 import { IMPORT_SETTINGS } from "../import/settings.js";
 import { lifecycleHandlers } from "../lifecycle/index.js";
@@ -19,6 +26,7 @@ import {
 	createNotifier,
 	modeOf,
 	NOTIFY_SETTINGS,
+	NotifyMode,
 	remindHoursOf,
 } from "../notify/index.js";
 import { digestQuestions } from "../owner-questions/index.js";
@@ -77,6 +85,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		...PR_WATCH_SETTINGS,
 		...QUEUE_SETTINGS,
 		...SYNC_SETTINGS,
+		...DIGEST_SETTINGS,
 	});
 	const health = healthOf(bb, store);
 	const notifier = createNotifier({
@@ -91,6 +100,23 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		ask: ownerAsk(store),
 		remindAfterHours: async () =>
 			remindHoursOf((await settings.get()).remindAfterHours),
+	});
+	// «Сводка» (ADR 0074): the panel's view and the daily push; the push rides the projection pass.
+	const digest = createDigest({
+		reads: digestReads(db),
+		kv: bb.storage.kv,
+		ask: (taskId) => taskAsk(boardPorts, taskId),
+		send: bbSend(bb.sdk.plugins),
+		now: Date.now,
+		schedule: async () => {
+			const values = await settings.get();
+
+			return {
+				time: digestTimeOf(values.digestTime),
+				push: modeOf(values.notify) !== NotifyMode.Off,
+			};
+		},
+		warn,
 	});
 	// The same handlers as bb's thread events (events.ts), for the sweep's recovered idle events.
 	const lifecycle = lifecycleHandlers({
@@ -133,6 +159,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			briefer,
 			unbriefed: hermes.isHermesTask,
 			tidy: createTidy({ store, threads, now: Date.now, warn }),
+			digest,
 			warn,
 		}),
 		plans,
@@ -177,6 +204,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		queueLimits: async () => queueConfig(await settings.get()),
 		hermes,
 		sync,
+		digest,
 		hostNames: async () =>
 			new Map(
 				(await bb.sdk.hosts.list()).map(

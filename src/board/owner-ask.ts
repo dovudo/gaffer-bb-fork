@@ -6,7 +6,9 @@ import { readBody } from "../triage/index.js";
 import { cardQuestion } from "../ui/card-question.js";
 import { firstSentence } from "../ui/hermes-card.js";
 import { hermesLine } from "../ui/hermes-line.js";
+import { engineTaskOf } from "./engine-tasks.js";
 import { firstQuestions } from "./question-counts.js";
+import type { BoardPorts } from "./types.js";
 
 // A stop of a task, as the projection pass or the digest sees it.
 export type AskInput = {
@@ -103,3 +105,17 @@ export const ownerAsk =
 				current?.state === BriefState.Failed,
 		};
 	};
+
+// The ask of a task's current stop as the engine has it, for «Сводка»; null when the engine does not know it.
+export const taskAsk = async (ports: BoardPorts, taskId: string) => {
+	const core = await engineTaskOf(ports, taskId);
+
+	return core
+		? ownerAsk(ports.store)({
+				taskId,
+				counter: core.counter,
+				stage: core.stageName,
+				reason: core.data.reason ?? null,
+			}).ask
+		: null;
+};
