@@ -43,6 +43,7 @@ const start = async (deps: ManagerDeps, place: ManagerPlace) => {
 		prompt: managerPrime(await deps.snapshot(), place),
 		workdir: place.workdir,
 		hostId,
+		...(place.environmentId ? { environmentId: place.environmentId } : {}),
 	});
 };
 

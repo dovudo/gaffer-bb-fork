@@ -13,8 +13,31 @@ const PATH_SOURCE = "path:";
 export const sourceDirOf = (source: string | undefined) =>
 	source?.startsWith(PATH_SOURCE) ? source.slice(PATH_SOURCE.length) : null;
 
-const inside = (dir: string, root: string) =>
+// A bb environment the manager may run in: an active, ready one with a directory.
+export type BbEnvironment = {
+	id: string;
+	projectId: string;
+	path: string | null;
+	status: string;
+	lifecycle: { phase: string };
+};
+
+export const inside = (dir: string, root: string) =>
 	dir === root || dir.startsWith(`${root.replace(/\/+$/, "")}/`);
+
+// The ready environment whose directory is `workdir` or the closest directory above it.
+const holderOf = (workdir: string, environments: readonly BbEnvironment[]) =>
+	environments
+		.filter(
+			(item) =>
+				item.status === "ready" &&
+				item.lifecycle.phase === "active" &&
+				item.path !== null &&
+				inside(workdir, item.path),
+		)
+		.sort(
+			(left, right) => (right.path?.length ?? 0) - (left.path?.length ?? 0),
+		)[0];
 
 // Where the manager runs: the `managerWorkdir` setting, else the checkout the plugin was installed from; in the
 // bb project whose source holds that directory, else in the Personal project. Without a directory it runs in
@@ -23,6 +46,7 @@ export const placeOf = (input: {
 	setting: string;
 	source: string | undefined;
 	projects: readonly BbProject[];
+	environments?: readonly BbEnvironment[];
 }): ManagerPlace => {
 	const personal = input.projects.find((item) => item.kind === "personal");
 	const workdir = input.setting.trim() || sourceDirOf(input.source);
@@ -33,6 +57,19 @@ export const placeOf = (input: {
 					item.sources.some((source) => inside(workdir, source.path)),
 			)
 		: undefined;
+	const environment = workdir
+		? holderOf(workdir, input.environments ?? [])
+		: undefined;
+
+	if (environment) {
+		return {
+			projectId: environment.projectId,
+			workdir,
+			note: null,
+			environmentId: environment.id,
+		};
+	}
+
 	const projectId = owner?.id ?? personal?.id;
 
 	if (projectId === undefined) {

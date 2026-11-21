@@ -31,14 +31,16 @@ export const managerWiring = (
 		spawn: async (input) => {
 			const thread = await bb.sdk.threads.spawn({
 				projectId: input.projectId,
-				environment: {
-					type: "host",
-					hostId: input.hostId,
-					workspace:
-						input.workdir === null
-							? { type: "personal" }
-							: { type: "unmanaged", path: input.workdir },
-				},
+				environment: input.environmentId
+					? { type: "reuse", environmentId: input.environmentId }
+					: {
+							type: "host",
+							hostId: input.hostId,
+							workspace:
+								input.workdir === null
+									? { type: "personal" }
+									: { type: "unmanaged", path: input.workdir },
+						},
 				...executionOf(input.preset),
 				title: input.title,
 				prompt: input.prompt,
@@ -47,10 +49,11 @@ export const managerWiring = (
 			return thread.id;
 		},
 		place: async () => {
-			const [setting, installed, projects] = await Promise.all([
+			const [setting, installed, projects, environments] = await Promise.all([
 				workdirSetting(),
 				bb.sdk.plugins.list(),
 				bb.sdk.projects.list({ includePersonal: true }),
+				bb.sdk.environments.list().catch(() => []),
 			]);
 
 			return placeOf({
@@ -58,6 +61,7 @@ export const managerWiring = (
 				source: installed.plugins.find((item) => item.id === bb.pluginId)
 					?.source,
 				projects,
+				environments,
 			});
 		},
 		personal: () => personalOf(bb),
