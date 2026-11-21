@@ -28,6 +28,7 @@ import {
 import { bindGit, realExec } from "../git/index.js";
 import { IMPORT_SETTINGS } from "../import/settings.js";
 import { lifecycleHandlers } from "../lifecycle/index.js";
+import { MANAGER_SETTINGS } from "../manager/index.js";
 import {
 	bbSend,
 	createNotifier,
@@ -59,6 +60,7 @@ import { evaluatorWiring } from "./evaluator.js";
 import { registerEvents } from "./events.js";
 import { hermesWiring } from "./hermes.js";
 import { intakeWiring } from "./intake.js";
+import { managerWiring } from "./manager.js";
 import { pluginObserver } from "./observer.js";
 import { plannerWiring } from "./planner.js";
 import { healthOf } from "./project-health.js";
@@ -100,6 +102,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		...SYNC_SETTINGS,
 		...DIGEST_SETTINGS,
 		...BACKLOG_REVIEW_SETTINGS,
+		...MANAGER_SETTINGS,
 	});
 	const health = healthOf(bb, store);
 	const notifier = createNotifier({
@@ -293,6 +296,14 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		sync.triage,
 	);
 	boardPorts.intake = intakeWiring(bb, store, threads, boardPorts);
+	// The owner's manager session (ADR 0081): one visible thread with the board's context.
+	boardPorts.manager = managerWiring(
+		bb,
+		threads,
+		() => boardPorts,
+		async () => (await settings.get()).managerWorkdir ?? "",
+		warn,
+	);
 	void boardPorts.intake
 		.sweep()
 		.catch((error: unknown) => warn(`intake sweep: ${String(error)}`));

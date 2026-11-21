@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { Tracker } from "../../src/board/ui.js";
 import type { Filters, View } from "../../src/ui/index.js";
 import type { BoardPageProps, ScreenState } from "./types.js";
@@ -34,14 +34,12 @@ export interface NewTaskDraft {
 	start: boolean;
 }
 
-// Setup and Settings buttons for a non-null tracker: screen.open(next), or screen.close() on the open one.
-export interface ScreenButtonsProps {
-	tracker: Tracker | null;
-	screen: ScreenState;
-}
-
 export interface HeaderProps extends BoardControlsProps {
 	error: string | null;
+	// The error dot's press: fetch the board and the projects again.
+	retry: () => void;
+	// More at the right end of the toolbar, before the error dot (the manager's button).
+	extra?: ReactNode;
 	onProject: (trackerId: string) => void;
 	screen: ScreenState;
 }
@@ -54,4 +52,6 @@ export interface PageHeaderProps {
 	taskKey: string | null;
 	screen: ScreenState;
 	newTask: { open: boolean; toggle: () => void };
+	// The manager's button at the right end of the toolbar.
+	extra?: ReactNode;
 }

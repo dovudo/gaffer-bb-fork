@@ -1,5 +1,10 @@
 import { backlogTitle, verdictLabel } from "../../src/ui/index.js";
-import { Button, ConfirmButton, TaskLink } from "../shared/index.js";
+import {
+	Button,
+	ClampedText,
+	ConfirmButton,
+	TaskLink,
+} from "../shared/index.js";
 import type { BacklogReviewState } from "./use-backlog-review.js";
 
 // The backlog review's card in the Inbox (ADR 0079): each flagged task with why it looks stale, the evidence
@@ -57,9 +62,11 @@ export const BacklogCard = (props: { state: BacklogReviewState }) => {
 					<li key={row.taskId} className="flex flex-col gap-0.5 py-1">
 						<div className="flex min-w-0 items-center gap-2">
 							<TaskLink taskKey={row.key} />
-							<span className="min-w-0 flex-1 truncate" title={row.title}>
-								{row.title}
-							</span>
+							<ClampedText
+								text={row.title}
+								clamp="truncate"
+								className="min-w-0 flex-1"
+							/>
 							<span className="text-[11px] text-muted-foreground">
 								{verdictLabel(row.verdict, row.duplicateOf)} · {row.ageDays} дн.
 							</span>

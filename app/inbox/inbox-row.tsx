@@ -1,5 +1,10 @@
 import type { InboxData } from "../../src/board/ui.js";
-import { Button, PriorityIcon, RelativeTime } from "../shared/index.js";
+import {
+	Button,
+	ClampedText,
+	PriorityIcon,
+	RelativeTime,
+} from "../shared/index.js";
 import { LinearLink } from "./linear-link.js";
 
 type Item = InboxData["items"][number];
@@ -36,9 +41,11 @@ export const InboxRow = (props: {
 			>
 				{item.identifier}
 			</LinearLink>
-			<span className="min-w-0 flex-1 truncate" title={item.title}>
-				{item.title}
-			</span>
+			<ClampedText
+				text={item.title}
+				clamp="truncate"
+				className="min-w-0 flex-1"
+			/>
 			<span className="text-[11px] text-muted-foreground">
 				{item.stateName}
 			</span>

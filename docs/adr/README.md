@@ -83,3 +83,5 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0077](0077-owner-rules.md) | Owner rules: "do not ask me about this again" | Proposed |
 | [0078](0078-same-files-not-side-by-side.md) | Tasks of one goal that change the same files do not run side by side | Proposed |
 | [0079](0079-weekly-backlog-review.md) | A weekly look at the backlog for stale tasks | Proposed |
+| [0080](0080-one-row-toolbar.md) | One-row toolbar: project picker, «Фильтры», «⋯», error dot, bottleneck in its lane | Proposed |
+| [0081](0081-manager-session.md) | The manager session: one bb thread with the board's context that can change the plugin | Proposed |

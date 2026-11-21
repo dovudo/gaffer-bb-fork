@@ -1,6 +1,7 @@
 // The top of the briefer's card: the header with how long the task waits, the goal, what happened, a muted line
 // when the task looks stale, and the one question.
 import { type OwnerBrief, waitedRu } from "../../../src/ui/index.js";
+import { ClampedText } from "../../shared/index.js";
 
 const LEAD = "font-medium text-muted-foreground";
 
@@ -9,6 +10,8 @@ export const BriefedHead = (props: {
 	since: number | null;
 	// The header; a Hermes card says whose turn it is (ADR 0071).
 	title?: string;
+	// «Сейчас» uncut when the card cut it (a Hermes card); hover shows it whole.
+	fullNow?: string;
 }) => (
 	<>
 		<div className="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wide text-amber-600">
@@ -26,7 +29,7 @@ export const BriefedHead = (props: {
 			</p>
 			<p>
 				<span className={LEAD}>Сейчас: </span>
-				{props.owner.now}
+				<ClampedText text={props.owner.now} full={props.fullNow} clamp="" />
 			</p>
 			{props.owner.stale && (
 				<p className="text-xs text-muted-foreground">

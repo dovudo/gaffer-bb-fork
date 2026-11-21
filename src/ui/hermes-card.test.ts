@@ -7,6 +7,7 @@ import {
 	choiceAnswer,
 	defaultPicks,
 	firstSentence,
+	hermesFull,
 	hermesOwner,
 	renderMessage,
 } from "./hermes-card.js";
@@ -139,5 +140,34 @@ describe("what the card asks", () => {
 		expect(hermesTitle({ ...view, stage: HermesStage.Later })).toBe(
 			"Hermes: отложено",
 		);
+	});
+});
+
+describe("hermesFull", () => {
+	it("gives the card's cut texts whole, in the card's order", () => {
+		const long = "Включить расписание на 03:00 и удалить старые копии ".repeat(
+			8,
+		);
+		const view = waiting();
+		const first = view.decisions[0];
+
+		if (!first) {
+			throw new Error("fixture has no decision");
+		}
+
+		const cut = {
+			...view,
+			remaining: long,
+			decisions: [{ ...first, options: [long, "Нет"] }],
+		};
+		const owner = hermesOwner(cut);
+		const full = hermesFull(cut);
+
+		expect(owner.now.endsWith("…")).toBe(true);
+		expect(full.now.endsWith("…")).toBe(false);
+		expect(full.now.startsWith(owner.now.slice(0, -1))).toBe(true);
+		expect(full.labels).toHaveLength(owner.options.length);
+		expect(owner.options[0]?.label.endsWith("…")).toBe(true);
+		expect(full.labels[0]?.length).toBeGreaterThan(60);
 	});
 });

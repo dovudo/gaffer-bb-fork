@@ -27,7 +27,7 @@ export {
 } from "./layout-context.js";
 export * from "./links.js";
 export { MarkdownBody, TaskPrefixesContext } from "./markdown/index.js";
-export { MoreMenu } from "./more-menu/index.js";
+export { MenuItem, MoreMenu } from "./more-menu/index.js";
 export { moveWithToast } from "./move-with-toast.js";
 export * from "./nav-links/index.js";
 export {
@@ -59,6 +59,12 @@ export { type TaskSnapshot, useTaskCard } from "./task-store.js";
 export { Thumbs } from "./thumbs/index.js";
 export * from "./time.js";
 export { TONE_DOT } from "./tone.js";
+export {
+	ClampedText,
+	TooltipBubble,
+	tooltipHandlers,
+	useTooltip,
+} from "./tooltip/index.js";
 export type {
 	Approval,
 	BoardSnapshot,

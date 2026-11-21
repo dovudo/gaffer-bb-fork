@@ -27,6 +27,8 @@ export type BriefOption = {
 	id: string;
 	label: string;
 	consequence: string;
+	// The asker's own label and consequence when the card cut them; hover shows them whole.
+	full?: { label: string; consequence: string };
 	// Merges a branch or throws work away: takes a second press.
 	confirm: boolean;
 } & (

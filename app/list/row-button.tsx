@@ -1,6 +1,7 @@
 import type { BoardRow } from "../../src/board/ui.js";
 import {
 	activateOnKey,
+	ClampedText,
 	PriorityIcon,
 	ProjectTagChip,
 	type SelectionProps,
@@ -37,7 +38,12 @@ export const RowButton = (
 				{row.key}
 			</span>
 			<StatusIcon icon={props.stageIcon} title={props.stageTitle} />
-			<span className="min-w-0 flex-1 truncate">{row.title}</span>
+			<ClampedText
+				text={row.title}
+				clamp="truncate"
+				className="min-w-0 flex-1"
+				inControl
+			/>
 		</button>
 	);
 };

@@ -33,7 +33,7 @@ This is a fork of [offcall/gaffer-bb](https://github.com/offcall/gaffer-bb) (the
 7. **Done or Needs you.** With `humanCheck: gated`, a task whose evaluator found no gate finishes by itself ("Completed without a human check: all N criteria passed"). Anything that needs you — a gate, a blocking question, a stalled loop, a review, a failed effect — lands in the one yellow **Needs you** lane, with a push notification and a quiet chime.
 8. **Limits and guards.** 6 rounds per task, a third of the token budget per round, two rounds without progress stop the task (after one forced "different approach" round that must state the TRIZ contradiction and ideal result), and a stop comes with a Kepner–Tregoe IS / IS NOT analysis of what went wrong.
 
-You see the loop on the task panel (round 2 of 6, criteria passed, what the evaluator asked for, until when it waits) and the flow on the board (time per lane, and a banner naming the bottleneck when work piles up somewhere).
+You see the loop on the task panel (round 2 of 6, criteria passed, what the evaluator asked for, until when it waits) and the flow on the board (time per lane, and how long the cards wait in the lane where work piles up).
 
 ## Quick start
 
@@ -54,8 +54,9 @@ Then open Gaffer in bb, press **New task**, answer the interview, approve, and d
 
 ## Daily use
 
-- **Board.** Lanes on every board: Needs you first, then Backlog → To start → Planning → Working → Checking → Waiting → Goals → PR / merge → Done → Canceled (Planning, Waiting and Goals only while they hold a card). Machine stages share their lane with the real stage as a chip on the card; everything waiting on you, failed effects and triage proposals included, is in the yellow Needs you lane. The list uses the same order, with each Needs you card's question and how long it has waited under the title. `All projects` shows every project at once with a coloured tag; up to six project chips filter it, more go under `+N` with search.
+- **Board.** Lanes on every board: Needs you first, then Backlog → To start → Planning → Working → Checking → Waiting → Goals → PR / merge → Done → Canceled (Planning, Waiting and Goals only while they hold a card). Machine stages share their lane with the real stage as a chip on the card; everything waiting on you, failed effects and triage proposals included, is in the yellow Needs you lane. The list uses the same order, with each Needs you card's question and how long it has waited under the title. `All projects` shows every project at once with a coloured tag; the project picker in the one-row toolbar narrows it to one or several projects (`↗` opens a project's own board). Rare tools (Найти незаконченное, Правила, Projects, Setup, Settings, sound) sit under `⋯`.
 - **Task panel.** Title, a status menu (the columns this task may go to), priority, labels, `⋯` for release/set status/delete, the stage's actions right under the chips, the Cycle block, the Contract with evidence per criterion, Questions, and collapsed Run/Steps/Agent thread. `Thread ↗` opens the agent's thread; your comment goes to the live agent and its answer comes back as a comment.
+- **Manager.** `Менеджер` at the right of the toolbar opens one persistent bb thread «Gaffer · менеджер» (Claude Opus) beside the board: it starts with a snapshot of every project's board, acts through `bb gaffer-bb`, and can change the plugin in its source checkout (plugin setting `managerWorkdir`, default the directory the plugin was installed from). `Новая сессия` archives it and starts fresh; `⋯ → Обновить контекст` sends the board now ([ADR 0081](docs/adr/0081-manager-session.md)).
 - **Questions.** An agent can ask without stopping (`ask --non-blocking`); you answer in the panel or via `Questions: N` in the header. Non-blocking questions arrive as one digest at most every 6 hours.
 - **Projects.** The Projects panel shows each project's bb link and machine with a health badge (ok, bb project missing, no folder on that machine), and lets you rename, relink, archive, restore and delete (only archived and empty), and create projects.
 - **Machines.** A project can run on another bb machine (`settings set --machine`): worktrees, checks and agents run there. The command refuses a machine the linked bb project has no folder on (`--force` overrides).
@@ -68,7 +69,7 @@ Then open Gaffer in bb, press **New task**, answer the interview, approve, and d
 
 | Method | Where it lives |
 | --- | --- |
-| **Theory of Constraints** | The queue's WIP limit (pull, not push), time per lane on every lane header, and a bottleneck banner ("Needs you — 3 cards wait 9 h on average"). |
+| **Theory of Constraints** | The queue's WIP limit (pull, not push), time per lane on every lane header, and the bottleneck in its lane header ("ждут в среднем 9 ч"). |
 | **Kepner–Tregoe** | MUST/WANT criteria (decision analysis), the interview's pre-mortem (potential problem analysis), and an IS / IS NOT analysis whenever the loop stops a task (problem analysis). |
 | **TRIZ** | The forced "different approach" round must name the contradiction, the ideal final result and the principles it tries. |
 | **IDEF0** | The brief must cover inputs, controls, outputs and mechanisms; the brief card groups its fields that way. |

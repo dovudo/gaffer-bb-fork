@@ -10,6 +10,7 @@ import { goalHandlers } from "./goal-handlers.js";
 import { hermesHandlers } from "./hermes-handlers.js";
 import { intakeHandlers } from "./intake-handlers.js";
 import { linkHandlers } from "./link-handlers.js";
+import { managerHandlers } from "./manager-handlers.js";
 import { planHandlers } from "./plan-handlers.js";
 import { projectHandlers } from "./project-handlers.js";
 import { questionHandlers } from "./question-handlers.js";
@@ -59,6 +60,7 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...questionHandlers(ports),
 		...briefHandlers(ports),
 		...digestHandlers(ports),
+		...managerHandlers(ports),
 		...reviewerHandlers(ports),
 		...ruleHandlers(ports),
 		planCreate: realProject(plans.planCreate),
