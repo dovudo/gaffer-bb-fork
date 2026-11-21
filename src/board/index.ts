@@ -3,6 +3,7 @@ export { gatherBacklog } from "./backlog-gather.js";
 export { gatherBrief } from "./brief-facts.js";
 export { rpcContract } from "./contract.js";
 export { boardHandlers } from "./handlers.js";
+export { managerSnapshot } from "./manager-snapshot.js";
 export { boardMark } from "./mark.js";
 export { type AskInput, ownerAsk, taskAsk } from "./owner-ask.js";
 export { type BoardWatch, boardRealtime } from "./realtime.js";

@@ -8,6 +8,7 @@ import { goalContract } from "./contract-goal.js";
 import { hermesContract } from "./contract-hermes.js";
 import { intakeContract } from "./contract-intake.js";
 import { linkContract } from "./contract-link.js";
+import { managerContract } from "./contract-manager.js";
 import { planContract } from "./contract-plan.js";
 import { projectsContract } from "./contract-projects.js";
 import { questionContract } from "./contract-questions.js";
@@ -87,6 +88,7 @@ export const rpcContract = defineRpcContract({
 	...questionContract,
 	...briefContract,
 	...digestContract,
+	...managerContract,
 	...reviewersContract,
 	...rulesContract,
 });

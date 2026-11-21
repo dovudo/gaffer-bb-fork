@@ -2,10 +2,12 @@ import { useMemo, useState } from "react";
 import type { ActivityEvent, BoardRow, Tracker } from "../../src/board/ui.js";
 import { mainHidden, pageLayout, type View } from "../../src/ui/index.js";
 import { IntakeWindow } from "../intake/index.js";
+import { ManagerPanel, type ManagerPanelState } from "../manager/index.js";
 import type { Approval, BoardStore, SelectionProps } from "../shared/index.js";
 import { DetailSide } from "./detail-side.js";
 import type { MainViewProps } from "./main-props.js";
 import { MainView } from "./main-view.js";
+import { SidePanel } from "./side-panel.js";
 import type { PanelState, ScreenState } from "./types.js";
 
 // The main view beside the side panel; a full-size panel hides the main view on Main only (ADR 0026).
@@ -30,6 +32,7 @@ export const PageBody = (props: {
 	// The New task window replaces the work area (kept mounted underneath, hidden).
 	newTaskOpen: boolean;
 	closeNewTask: () => void;
+	manager: ManagerPanelState;
 }) => {
 	const { panel } = props;
 	// Feed rows are not tasks: a task has many events, so the feed keeps its own row selection.
@@ -56,7 +59,7 @@ export const PageBody = (props: {
 				className={props.newTaskOpen ? "hidden" : "flex min-h-0 min-w-0 flex-1"}
 			>
 				<main
-					className={`min-h-0 min-w-0 flex-1 flex-col ${mainHidden(props.screen.screen, panel.open && panel.size === "full") ? "hidden" : "flex"}`}
+					className={`min-h-0 min-w-0 flex-1 flex-col ${mainHidden(props.screen.screen, panel.open && !props.manager.open && panel.size === "full") ? "hidden" : "flex"}`}
 				>
 					<MainView
 						{...props}
@@ -64,7 +67,16 @@ export const PageBody = (props: {
 						onSelectEvent={setSelectedEvent}
 					/>
 				</main>
-				{panel.open && (
+				{props.manager.open && (
+					<SidePanel
+						size={panel.size === "full" ? "normal" : panel.size}
+						width={panel.width}
+						onWidth={panel.setWidth}
+					>
+						<ManagerPanel onClose={props.manager.close} />
+					</SidePanel>
+				)}
+				{panel.open && !props.manager.open && (
 					<DetailSide
 						taskKey={panel.taskKey}
 						thread={panel.thread}

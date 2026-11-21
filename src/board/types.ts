@@ -5,6 +5,7 @@ import type { EngineHealthView } from "../engine-health/index.js";
 import type { Git } from "../git/index.js";
 import type { HermesService } from "../hermes/index.js";
 import type { IntakeService } from "../intake/service.js";
+import type { Manager } from "../manager/index.js";
 import type { ProjectHealth } from "../project-health/index.js";
 import type { QueueConfig } from "../queue/index.js";
 import type { ReviewerHealth } from "../reviewer-health/index.js";
@@ -53,6 +54,8 @@ export type BoardPorts = {
 	sync?: SyncService;
 	// «Сводка» (ADR 0074); absent refuses the digest RPCs.
 	digest?: DigestService;
+	// The manager's one thread (ADR 0081); absent refuses the manager RPCs.
+	manager?: Manager;
 	// The weekly backlog review (ADR 0079); absent refuses its RPCs.
 	backlogReview?: BacklogReviewService;
 	// Reviewers that are down (ADR 0076); absent reads as nobody down.

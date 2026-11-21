@@ -44,6 +44,7 @@ export const PageHeader = (props: PageHeaderProps): ReactNode => {
 			screen={props.screen}
 			needsYou={waiting}
 			questions={questions}
+			extra={props.extra}
 		/>
 	);
 };

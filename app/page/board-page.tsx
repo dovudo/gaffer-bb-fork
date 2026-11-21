@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Screen } from "../../src/ui/index.js";
 import { AcceptAllProvider } from "../attention/index.js";
+import { ManagerButton, useManagerPanel } from "../manager/index.js";
 import {
 	FlowProvider,
 	ProjectsProvider,
@@ -29,6 +30,16 @@ export const BoardPage = (props: BoardPageProps) => {
 	const prefs = usePanelPrefs();
 	const { root, search } = usePageKeys(tracker, view, panel, go);
 	const { taskKey } = panel;
+	// The manager's panel takes the right side in place of the task's (one right panel at a time).
+	const manager = useManagerPanel(root, taskKey, panel.thread);
+	const openFromBoard = panel.selection.onOpen;
+	const onOpen = useCallback(
+		(key: string) => {
+			manager.close();
+			openFromBoard(key);
+		},
+		[manager.close, openFromBoard],
+	);
 	// The New task window covers the work area; closing it keeps a running interview.
 	const [newTaskOpen, setNewTaskOpen] = useState(false);
 	const newTask = {
@@ -65,6 +76,9 @@ export const BoardPage = (props: BoardPageProps) => {
 							taskKey={taskKey}
 							screen={screen}
 							newTask={newTask}
+							extra={
+								<ManagerButton open={manager.open} onToggle={manager.toggle} />
+							}
 						/>
 						<PageBody
 							trackerId={tracker?.id ?? null}
@@ -80,7 +94,8 @@ export const BoardPage = (props: BoardPageProps) => {
 							store={board.store}
 							approval={taskKey === null ? undefined : board.approvals[taskKey]}
 							onEpic={filters.filterEpic}
-							selection={panel.selection}
+							selection={{ ...panel.selection, onOpen }}
+							manager={manager}
 							panel={{ ...prefs, ...panel }}
 							tracker={tracker}
 							trackers={props.trackers}

@@ -52,4 +52,6 @@ export interface PageHeaderProps {
 	taskKey: string | null;
 	screen: ScreenState;
 	newTask: { open: boolean; toggle: () => void };
+	// The manager's button at the right end of the toolbar.
+	extra?: ReactNode;
 }
