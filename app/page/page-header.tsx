@@ -33,6 +33,10 @@ export const PageHeader = (props: PageHeaderProps): ReactNode => {
 			labels={filters.labels}
 			search={props.search}
 			error={board.error ?? activity.error ?? layout.error}
+			retry={() => {
+				board.store.refetch();
+				page.reloadTrackers?.();
+			}}
 			onProject={(value) => page.go(value, page.view, null)}
 			onView={(next) => page.tracker && page.go(page.tracker.id, next, taskKey)}
 			onNewTask={props.newTask.toggle}

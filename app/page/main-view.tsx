@@ -1,5 +1,5 @@
 import { Screen, type View } from "../../src/ui/index.js";
-import { HealthStrip } from "../health/index.js";
+import { Notices } from "../health/index.js";
 import { SettingsView } from "../settings/index.js";
 import { SetupView } from "../setup/index.js";
 import { ErrorBoundary, LayoutProvider } from "../shared/index.js";
@@ -42,7 +42,7 @@ export const MainView = (props: MainViewProps) => {
 	return (
 		<ErrorBoundary label={VIEW_LABELS[props.view]} resetKey={props.view}>
 			<LayoutProvider query={props.layout} rows={props.rows}>
-				<HealthStrip />
+				<Notices />
 				<MainContent {...props} />
 			</LayoutProvider>
 		</ErrorBoundary>

@@ -13,8 +13,8 @@ export { LinearChip } from "./linear-link.js";
 const isBoolean = (value: unknown): value is boolean =>
 	typeof value === "boolean";
 
-// Sync boards (ADR 0073): suggestions from Linear above the board and the list, collapsed by default with a
-// count; «Синхронизировать» reads Linear now. Hidden when the server has no sync.
+// Sync boards (ADR 0073): suggestions from Linear above the board and the list, one thin line collapsed by default
+// with a count; «Синхронизировать» reads Linear now. Hidden when the server has no sync.
 export const InboxSection = () => {
 	const state = useInbox();
 	const backlog = useBacklogReview();
@@ -43,9 +43,9 @@ export const InboxSection = () => {
 	return (
 		<section
 			aria-label={INBOX_TITLE}
-			className="mx-3 mt-2 rounded-md border border-border bg-card px-3 py-1.5"
+			className={`border-b border-border px-4 ${open ? "pb-2" : ""}`}
 		>
-			<header className="flex items-center gap-2 text-[13px]">
+			<header className="flex h-7 items-center gap-2 text-xs">
 				<button
 					type="button"
 					aria-expanded={open}
@@ -54,15 +54,16 @@ export const InboxSection = () => {
 				>
 					<span aria-hidden="true">{open ? "▾" : "▸"}</span>
 					{INBOX_TITLE}
-					<span className="rounded bg-muted px-1.5 text-[11px] text-muted-foreground">
+					<span className="rounded bg-muted px-1.5 text-[10px] text-muted-foreground">
 						{inbox.items.length + flagged}
 					</span>
 				</button>
-				<span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">
+				<span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
 					{inboxSyncLine(inbox.last, inbox.running, Date.now())}
 				</span>
 				<Button
 					tone="ghost"
+					className="h-6 px-2 shadow-none"
 					loading={state.busy && inbox.running}
 					disabled={state.busy}
 					onClick={() => void state.sync()}

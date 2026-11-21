@@ -27,7 +27,7 @@ export {
 } from "./layout-context.js";
 export * from "./links.js";
 export { MarkdownBody, TaskPrefixesContext } from "./markdown/index.js";
-export { MoreMenu } from "./more-menu/index.js";
+export { MenuItem, MoreMenu } from "./more-menu/index.js";
 export { moveWithToast } from "./move-with-toast.js";
 export * from "./nav-links/index.js";
 export {

@@ -80,10 +80,6 @@ export const BoardPage = (props: BoardPageProps) => {
 							store={board.store}
 							approval={taskKey === null ? undefined : board.approvals[taskKey]}
 							onEpic={filters.filterEpic}
-							attentionOn={filters.filters.attention}
-							showAttention={() =>
-								filters.setFilters({ ...filters.filters, attention: true })
-							}
 							selection={panel.selection}
 							panel={{ ...prefs, ...panel }}
 							tracker={tracker}

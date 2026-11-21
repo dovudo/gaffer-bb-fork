@@ -5,9 +5,13 @@ import { useOverlayEscape } from "../hotkeys/index.js";
 
 // The "⋯" button of an area's rare actions and the popover that holds them. Escape and a click outside
 // close it; the focus moves to its first control and back to "⋯" on close.
+export { MenuItem } from "./item.js";
+
 export const MoreMenu = (props: {
 	label: string;
 	title?: string;
+	// A small mark on the "⋯" itself, e.g. while a run started from the menu goes.
+	badge?: ReactNode;
 	children: (close: () => void) => ReactNode;
 }) => {
 	const [open, setOpen] = useState(false);
@@ -38,7 +42,7 @@ export const MoreMenu = (props: {
 				title={props.title}
 				onClick={() => setOpen(!open)}
 			>
-				⋯
+				⋯{props.badge}
 			</Button>
 			{open && (
 				<fieldset

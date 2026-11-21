@@ -2,7 +2,8 @@
 // The server's own sentence stays when it already says what to do.
 const STALE =
 	"The task changed while you were deciding, so nothing ran. Check its current state and try again.";
-const OFFLINE =
+// Gaffer did not answer at all: the toolbar keeps it as its red dot, not a toast.
+export const OFFLINE =
 	"Gaffer did not answer. Check that the Gaffer plugin is running, then try again.";
 
 const RULES: readonly [RegExp, (match: RegExpMatchArray) => string][] = [

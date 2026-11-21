@@ -96,7 +96,7 @@ export * from "./needs-you-ask.js";
 export * from "./now-line.js";
 export { isOwnEcho, OWN_ECHO_MS } from "./own-echo.js";
 export * from "./panel-width.js";
-export { plainError } from "./plain-error.js";
+export { OFFLINE, plainError } from "./plain-error.js";
 export { prChipText, prStateText, stageCaption } from "./pr-text.js";
 export { PRIORITIES } from "./priorities.js";
 export * from "./project-chips.js";
@@ -143,6 +143,7 @@ export {
 	newLimitIssue,
 	tokensNear,
 } from "./tokens.js";
+export * from "./toolbar.js";
 export * from "./tooltip.js";
 export {
 	type TriageHermesView,

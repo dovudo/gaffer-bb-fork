@@ -29,8 +29,8 @@ export const laneAvgTip = (
 		? undefined
 		: `p85 ${durationText(flow.p85Ms)} · ${flow.visits} ${flow.visits === 1 ? "visit" : "visits"} in ${days} days`;
 
-// The one line above the board and the list. Only Needs you has a link (the attention filter shows its
-// cards); the To start line explains the WIP limit instead.
+// The bottleneck in one sentence: the tooltip of its wait in the lane header (laneWaitText). `link` is the old
+// banner's «Show them»; the lane itself shows them now.
 export const bannerOf = (
 	bottleneck: Bottleneck,
 ): { text: string; link: string | null } | null => {
