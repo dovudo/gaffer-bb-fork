@@ -59,6 +59,12 @@ export { type TaskSnapshot, useTaskCard } from "./task-store.js";
 export { Thumbs } from "./thumbs/index.js";
 export * from "./time.js";
 export { TONE_DOT } from "./tone.js";
+export {
+	ClampedText,
+	TooltipBubble,
+	tooltipHandlers,
+	useTooltip,
+} from "./tooltip/index.js";
 export type {
 	Approval,
 	BoardSnapshot,

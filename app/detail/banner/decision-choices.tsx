@@ -2,7 +2,7 @@
 // person's own answer. Typing while a stage action is picked switches to the own answer; an agent's option keeps
 // the text as an explanation.
 import { type DecisionBrief, OptionRun } from "../../../src/ui/index.js";
-import { SEND_BOX, sendOnEnter } from "../../shared/index.js";
+import { ClampedText, SEND_BOX, sendOnEnter } from "../../shared/index.js";
 
 export const OWN = "own";
 
@@ -41,16 +41,23 @@ export const DecisionChoices = (props: {
 					/>
 					<span className="space-y-0.5">
 						<span className="flex flex-wrap items-center gap-1.5 font-medium">
-							{option.label}
+							<ClampedText
+								text={option.label}
+								full={option.full?.label}
+								clamp=""
+							/>
 							{brief.recommendedId === option.id && (
 								<span className="rounded border border-dashed border-indigo-400 px-1 text-[10px] font-semibold text-emerald-600">
 									рекомендую
 								</span>
 							)}
 						</span>
-						<span className="block text-xs text-muted-foreground">
-							{option.consequence}
-						</span>
+						<ClampedText
+							text={option.consequence}
+							full={option.full?.consequence}
+							clamp=""
+							className="block text-xs text-muted-foreground"
+						/>
 						{brief.recommendedId === option.id && brief.why && (
 							<span className="block text-xs text-emerald-700">
 								Почему: {brief.why}

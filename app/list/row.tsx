@@ -1,5 +1,6 @@
 import { memo } from "react";
 import type { BoardRow } from "../../src/board/ui.js";
+import { cardQuestionFull } from "../../src/ui/index.js";
 import { LabelChip, type SelectionProps } from "../shared/index.js";
 import { EpicChip } from "../task-card/index.js";
 import { CycleChip } from "./cycle-chip.js";
@@ -61,6 +62,7 @@ export const Row = memo(function Row(props: RowProps) {
 			{props.question !== null && (
 				<RowQuestion
 					question={props.question}
+					full={cardQuestionFull(row)}
 					waitingSince={row.waitingSince ?? null}
 				/>
 			)}

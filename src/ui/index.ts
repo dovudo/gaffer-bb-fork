@@ -61,6 +61,7 @@ export * from "./health-strip.js";
 export {
 	choiceAnswer,
 	defaultPicks,
+	hermesFull,
 	hermesOwner,
 	pickAnswer,
 	renderMessage,
@@ -142,6 +143,7 @@ export {
 	newLimitIssue,
 	tokensNear,
 } from "./tokens.js";
+export * from "./tooltip.js";
 export {
 	type TriageHermesView,
 	type TriageRunView,

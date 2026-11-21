@@ -31,18 +31,43 @@ const questionOf = (view: HermesCardView) =>
 		? "Отправить Hermes предложенное сообщение?"
 		: "Что ответить Hermes?");
 
+const nowOf = (view: HermesCardView) =>
+	[firstSentence(view.recommendation), view.remaining.trim()]
+		.filter((part) => part !== "")
+		.join(" ");
+
+// The texts hermesOwner cuts, uncut, for the tooltips of the card (app/shared/tooltip): «Сейчас» and the labels
+// and outcomes of the options, in the card's order.
+export const hermesFull = (view: HermesCardView) => {
+	const main = view.decisions[0];
+	const flat = (text: string) => clip(text, Number.POSITIVE_INFINITY);
+
+	if (main) {
+		const labels = hermesPlain(questionOf(view), main.options).labels;
+
+		return {
+			now: flat(nowOf(view)),
+			labels: labels.map(flat),
+			outcomes: labels.map(() => ""),
+		};
+	}
+
+	const send = view.nextMessage.trim() !== "";
+
+	return {
+		now: flat(nowOf(view)),
+		labels: send ? ["Отправить предложенное"] : [],
+		outcomes: send ? [flat(view.nextMessage)] : [],
+	};
+};
+
 export const hermesOwner = (view: HermesCardView): OwnerBrief => {
 	const main = view.decisions[0];
 	const plain = hermesPlain(questionOf(view), main?.options ?? []);
 
 	return {
 		goal: view.goal.trim() || view.title,
-		now: clip(
-			[firstSentence(view.recommendation), view.remaining.trim()]
-				.filter((part) => part !== "")
-				.join(" "),
-			MAX_NOW,
-		),
+		now: clip(nowOf(view), MAX_NOW),
 		question: plain.question,
 		options: main
 			? plain.labels.map((label) => option(label))

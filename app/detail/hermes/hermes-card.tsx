@@ -5,6 +5,7 @@ import type { HermesCardData } from "../../../src/board/contract-hermes.js";
 import {
 	defaultPicks,
 	HermesMode,
+	hermesFull,
 	hermesMode,
 	hermesOwner,
 	hermesTitle,
@@ -33,6 +34,7 @@ export const HermesCard = (props: {
 	const calls = useHermes(props.taskKey);
 	const mode = hermesMode(view);
 	const base = hermesOwner(view);
+	const full = hermesFull(view);
 	const owner = { ...base, question: QUESTION[mode] ?? base.question };
 	const [picked, setPicked] = useState<Picked>(owner.recommended);
 	const [picks, setPicks] = useState(defaultPicks(view));
@@ -64,12 +66,14 @@ export const HermesCard = (props: {
 				owner={owner}
 				since={view.followUp.finishedAt ?? view.lastActivityAt}
 				title={hermesTitle(view)}
+				fullNow={full.now}
 			/>
 			{mode !== HermesMode.Choose && <HermesReply view={view} />}
 			{mode === HermesMode.Choose && (
 				<>
 					<BriefedOptions
 						owner={owner}
+						full={full}
 						ownAnswer
 						picked={picked}
 						onPick={setPicked}

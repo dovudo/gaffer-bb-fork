@@ -1,7 +1,7 @@
 // The briefer's options as a radio list: each with what it leads to, the recommended one marked with its reason
 // in muted text, then the owner's own answer when today's card takes one.
 import type { OwnerBrief } from "../../../src/ui/index.js";
-import { SEND_BOX, sendOnEnter } from "../../shared/index.js";
+import { ClampedText, SEND_BOX, sendOnEnter } from "../../shared/index.js";
 
 export const OWN = "own";
 
@@ -18,6 +18,8 @@ export const BriefedOptions = (props: {
 	text: string;
 	onText: (text: string) => void;
 	onSend: () => void;
+	// The labels and outcomes uncut when the card cut them (a Hermes card); hover shows them whole.
+	full?: { labels: readonly string[]; outcomes: readonly string[] };
 }) => (
 	<div className="space-y-1.5" role="radiogroup">
 		{props.owner.options.map((option, index) => (
@@ -31,16 +33,23 @@ export const BriefedOptions = (props: {
 				/>
 				<span className="flex-1 space-y-0.5">
 					<span className="flex flex-wrap items-center justify-between gap-1.5 font-medium">
-						{option.label}
+						<ClampedText
+							text={option.label}
+							full={props.full?.labels[index]}
+							clamp=""
+						/>
 						{props.owner.recommended === index && (
 							<span className="text-[10px] font-semibold text-emerald-600">
 								рекомендую
 							</span>
 						)}
 					</span>
-					<span className="block text-xs text-muted-foreground">
-						{option.outcome}
-					</span>
+					<ClampedText
+						text={option.outcome}
+						full={props.full?.outcomes[index] || undefined}
+						clamp=""
+						className="block text-xs text-muted-foreground"
+					/>
 					{props.owner.recommended === index && props.owner.why && (
 						<span className="block text-xs text-muted-foreground/80">
 							<span className="font-medium">Почему:</span> {props.owner.why}
