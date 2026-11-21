@@ -134,6 +134,45 @@ describe("the manager's thread", () => {
 });
 
 describe("placeOf", () => {
+	it("reuses the ready environment whose directory holds the plugin, the closest one", () => {
+		const environments = [
+			{
+				id: "env_far",
+				projectId: "p_personal",
+				path: "/work",
+				status: "ready",
+				lifecycle: { phase: "active" },
+			},
+			{
+				id: "env_near",
+				projectId: "p_personal",
+				path: "/work/stack",
+				status: "ready",
+				lifecycle: { phase: "active" },
+			},
+			{
+				id: "env_gone",
+				projectId: "p_personal",
+				path: "/work/stack/gaffer-bb",
+				status: "destroyed",
+				lifecycle: { phase: "destroyed" },
+			},
+		];
+		const place = placeOf({
+			setting: "",
+			source: "path:/work/stack/gaffer-bb",
+			projects: [{ id: "p_personal", kind: "personal", sources: [] }],
+			environments,
+		});
+
+		expect(place).toEqual({
+			projectId: "p_personal",
+			workdir: "/work/stack/gaffer-bb",
+			note: null,
+			environmentId: "env_near",
+		});
+	});
+
 	const projects = [
 		{ id: "proj_personal", kind: "personal", sources: [] },
 		{ id: "proj_stack", kind: "standard", sources: [{ path: "/work/stack" }] },

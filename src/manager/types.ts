@@ -18,6 +18,9 @@ export type ManagerPlace = {
 	projectId: string;
 	workdir: string | null;
 	note: string | null;
+	// A bb environment whose directory holds `workdir`: the thread reuses it (a Personal project thread must run
+	// in a personal workspace, so an unmanaged path there is refused).
+	environmentId?: string;
 };
 
 // What the panel shows: the thread to embed and the place note.
@@ -48,6 +51,7 @@ export type ManagerSpawn = {
 	prompt: string;
 	workdir: string | null;
 	hostId: string;
+	environmentId?: string;
 };
 
 export type ManagerDeps = {
