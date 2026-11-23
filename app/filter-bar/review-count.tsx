@@ -1,4 +1,5 @@
 import { type Filters, toggleFilter } from "../../src/ui/index.js";
+import { PillTone, pillClass } from "../shared/index.js";
 
 // "Review: N": finished results that wait for the owner's verdict (ADR 0082); a press shows only them, a second
 // press shows all. Sits next to "Needs you".
@@ -17,11 +18,7 @@ export const ReviewCount = (props: {
 				filters.review ? "Show all cards" : "Only results that wait for review"
 			}
 			onClick={() => props.setFilters(toggleFilter(filters, "review"))}
-			className={`inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-				props.count > 0
-					? "border-blue-400/70 text-blue-500"
-					: "border-border text-muted-foreground"
-			} ${filters.review ? "bg-blue-400/20" : ""}`}
+			className={pillClass(PillTone.Blue, props.count, filters.review)}
 		>
 			Review: {props.count}
 		</button>

@@ -48,7 +48,7 @@ export const Notices = () => {
 		<section
 			role="status"
 			aria-label="Предупреждения"
-			className={`border-b border-border px-4 py-0.5 text-xs ${tone}`}
+			className={`border-b border-border px-3 py-0.5 text-xs ${tone}`}
 		>
 			{notices.length === 1 ? (
 				<NoticeLine notice={first} />

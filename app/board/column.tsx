@@ -63,12 +63,12 @@ export const BoardColumn = (props: ColumnProps) => {
 				extra={<LaneAvg lane={lane.id} />}
 			/>
 			{lane.id === LaneId.NeedsYou && !props.collapsed && (
-				<div className="px-2 pb-1">
+				<div className="flex px-2 pb-1.5 empty:hidden">
 					<AcceptAllButton rows={props.rows} />
 				</div>
 			)}
 			{lane.id === LaneId.Backlog && !props.collapsed && (
-				<div className="px-2 pb-1">
+				<div className="flex px-2 pb-1.5 empty:hidden">
 					<BacklogReviewButton />
 				</div>
 			)}

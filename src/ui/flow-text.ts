@@ -29,7 +29,7 @@ export const laneAvgTip = (
 		? undefined
 		: `p85 ${durationText(flow.p85Ms)} · ${flow.visits} ${flow.visits === 1 ? "visit" : "visits"} in ${days} days`;
 
-// The bottleneck in one sentence: the tooltip of its wait in the lane header (laneWaitText). `link` is the old
+// The bottleneck in one sentence: the tooltip of its wait in the lane header (laneFigure). `link` is the old
 // banner's «Show them»; the lane itself shows them now.
 export const bannerOf = (
 	bottleneck: Bottleneck,

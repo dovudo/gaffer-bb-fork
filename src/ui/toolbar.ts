@@ -2,6 +2,7 @@
 // of several notices, and the bottleneck's wait in its lane header (the banner it replaces). Browser-safe.
 import type { Bottleneck } from "../board/ui.js";
 import { plural } from "../notify/plural.js";
+import { durationText, laneAvgText } from "./flow-text.js";
 import { LaneId } from "./lane-table.js";
 import { ALL_PROJECTS } from "./rule-text.js";
 import type { Filters } from "./types.js";
@@ -41,32 +42,26 @@ export const filterCount = (filters: Filters) =>
 export const noticesLine = (count: number) =>
 	`${count} ${plural(count, "предупреждение", "предупреждения", "предупреждений")}`;
 
-const HOUR = 3_600_000;
-
-// A wait as the lane header says it: «40 мин», «22 ч», «3 д».
-export const waitRu = (ms: number) => {
-	if (ms < HOUR) {
-		return `${Math.max(1, Math.round(ms / 60_000))} мин`;
-	}
-
-	return ms < 48 * HOUR
-		? `${Math.round(ms / HOUR)} ч`
-		: `${Math.round(ms / (24 * HOUR))} д`;
-};
-
-// The bottleneck's words in its own lane header: how long its cards wait (To start: that they wait for a slot);
-// null in every other lane and while no lane stands out.
-export const laneWaitText = (
+// The one wait figure of a lane header (phase E), never two: in the lane that holds the work up, how long its cards
+// wait (`hot`, To start: that no slot is free); elsewhere the lane's usual time; null without either.
+export const laneFigure = (
+	flow: { avgMs: number | null } | undefined,
 	bottleneck: Bottleneck,
 	lane: LaneId,
-): string | null => {
-	if (bottleneck === null || bottleneck.lane !== lane) {
-		return null;
+): { text: string; hot: boolean } | null => {
+	if (bottleneck !== null && bottleneck.lane === lane) {
+		return {
+			text:
+				lane === LaneId.Start
+					? "no free slot"
+					: `avg ${durationText(bottleneck.waitMs)}`,
+			hot: true,
+		};
 	}
 
-	return lane === LaneId.Start
-		? "ждут свободного слота"
-		: `ждут в среднем ${waitRu(bottleneck.waitMs)}`;
+	const usual = laneAvgText(flow);
+
+	return usual === null ? null : { text: usual, hot: false };
 };
 
 // A run of «Найти незаконченное» just ended: it was going at the last look and is not now.

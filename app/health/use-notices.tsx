@@ -82,8 +82,9 @@ const useReviewerNotice = (): Notice | null => {
 			};
 };
 
-// Every notice that has something to say now, the health of the engine first.
+// Every notice that has something to say now, the health of the engine first; a notice with no words is none, so
+// the strip is never drawn empty (phase E).
 export const useNotices = (): Notice[] =>
 	[useHealthNotice(), useReviewerNotice()].filter(
-		(notice): notice is Notice => notice !== null,
+		(notice): notice is Notice => notice !== null && notice.text.trim() !== "",
 	);

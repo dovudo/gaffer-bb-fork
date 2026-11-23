@@ -26,21 +26,21 @@ export const ColumnHeader = (props: {
 			props.collapsed ? `Expand ${props.title}` : `Collapse ${props.title}`
 		}
 		onClick={props.onToggle}
-		className={`flex items-center gap-2 rounded-lg text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+		className={`flex min-w-0 items-center gap-2 rounded-lg text-xs font-medium leading-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
 			props.collapsed ? "h-full flex-col px-0 py-3" : "h-9 px-3 text-left"
 		}`}
 	>
 		<StatusIcon icon={props.icon} title={props.title} />
 		<span
-			className={`${props.collapsed ? "[writing-mode:vertical-rl]" : ""} ${props.tone ? `font-semibold ${TITLE_TONE[props.tone]}` : ""}`}
+			className={`shrink-0 whitespace-nowrap ${props.collapsed ? "[writing-mode:vertical-rl]" : ""} ${props.tone ? `font-semibold ${TITLE_TONE[props.tone]}` : ""}`}
 		>
 			{props.title}
 		</span>
 		<span
 			className={
 				props.tone
-					? `rounded-full px-1.5 text-[11px] ${COUNT_TONE[props.tone]}`
-					: "text-muted-foreground"
+					? `shrink-0 rounded-full px-1.5 py-0.5 text-[11px] ${COUNT_TONE[props.tone]}`
+					: "shrink-0 text-muted-foreground"
 			}
 		>
 			{props.count}

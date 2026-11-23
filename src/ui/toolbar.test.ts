@@ -3,11 +3,10 @@ import { NO_FILTERS } from "./filters.js";
 import { LaneId } from "./lane-table.js";
 import {
 	filterCount,
-	laneWaitText,
+	laneFigure,
 	noticesLine,
 	pickerLabel,
 	runEnded,
-	waitRu,
 } from "./toolbar.js";
 
 const tpg = { prefix: "TPG", projectName: "TruckPanel Gaffer" };
@@ -69,32 +68,30 @@ describe("noticesLine", () => {
 	});
 });
 
-describe("laneWaitText", () => {
+describe("laneFigure", () => {
 	const needsYou = {
 		lane: LaneId.NeedsYou,
 		reason: "x",
 		cards: 16,
-		waitMs: 22.4 * HOUR,
+		waitMs: 22 * HOUR,
 	};
 
-	it("says how long the bottleneck's cards wait, in its own lane only", () => {
-		expect(laneWaitText(needsYou, LaneId.NeedsYou)).toBe("ждут в среднем 22 ч");
-		expect(laneWaitText(needsYou, LaneId.Working)).toBeNull();
-		expect(laneWaitText(null, LaneId.NeedsYou)).toBeNull();
+	it("is one figure: the bottleneck's wait in its own lane, else the lane's usual time", () => {
+		expect(laneFigure({ avgMs: 2 * HOUR }, needsYou, LaneId.NeedsYou)).toEqual({
+			text: "avg 22 h",
+			hot: true,
+		});
+		expect(laneFigure({ avgMs: 2 * HOUR }, needsYou, LaneId.Working)).toEqual({
+			text: "avg 2 h",
+			hot: false,
+		});
+		expect(laneFigure(undefined, null, LaneId.Working)).toBeNull();
 	});
 
-	it("says To start's cards wait for a slot", () => {
+	it("says To start has no free slot", () => {
 		expect(
-			laneWaitText({ ...needsYou, lane: LaneId.Start }, LaneId.Start),
-		).toBe("ждут свободного слота");
-	});
-});
-
-describe("waitRu", () => {
-	it("says minutes, hours, then days", () => {
-		expect(waitRu(20 * 60_000)).toBe("20 мин");
-		expect(waitRu(5 * HOUR)).toBe("5 ч");
-		expect(waitRu(72 * HOUR)).toBe("3 д");
+			laneFigure(undefined, { ...needsYou, lane: LaneId.Start }, LaneId.Start),
+		).toEqual({ text: "no free slot", hot: true });
 	});
 });
 

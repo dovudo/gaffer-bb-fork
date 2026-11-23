@@ -1,4 +1,5 @@
 import { type Filters, toggleFilter } from "../../src/ui/index.js";
+import { PillTone, pillClass } from "../shared/index.js";
 
 // "Needs you: N" — how many cards wait on a person; a press shows only them, a second press shows all.
 export const NeedsYouCount = (props: {
@@ -16,11 +17,7 @@ export const NeedsYouCount = (props: {
 				filters.attention ? "Show all cards" : "Only cards that need attention"
 			}
 			onClick={() => props.setFilters(toggleFilter(filters, "attention"))}
-			className={`inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-				props.count > 0
-					? "border-amber-400/70 text-amber-500"
-					: "border-border text-muted-foreground"
-			} ${filters.attention ? "bg-amber-400/20" : ""}`}
+			className={pillClass(PillTone.Amber, props.count, filters.attention)}
 		>
 			Needs you: {props.count}
 		</button>
