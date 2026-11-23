@@ -3,9 +3,10 @@ import type { ExecResult } from "../git/index.js";
 import type { Ports } from "./ports.js";
 import type { Run } from "./say.js";
 
-// As a local exec allows (src/git/exec.ts): 15 minutes, the last 20 000 characters.
+// As a local exec allows (src/git/exec.ts): 15 minutes. The output's tail stays well under the exec's 20 000
+// characters, so the script's first line (its answer) is never cut off.
 const TIMEOUT_MS = 15 * 60_000;
-const MAX_BYTES = 20_000;
+const MAX_BYTES = 16_000;
 
 // A heavy shell command (a check, the install) in the task's worktree: detached on the machine and polled when the
 // plugin setting allows (ADR 0089), else as one host call, as before.

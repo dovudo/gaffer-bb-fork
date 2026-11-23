@@ -13,6 +13,9 @@ enum Mode {
 // A run that died without an exit code is started again this many times (the machine rebooted, the process was killed).
 const MAX_RESTARTS = 2;
 
+export const UNREADABLE =
+	"the check's answer on the machine could not be read: ";
+
 export const STOPPED =
 	"the check stopped on the machine without an exit code (killed, or the machine restarted)";
 
@@ -52,7 +55,10 @@ const loop = async (
 				continue;
 			}
 
-			return result;
+			// The script ran but its answer is not readable: never a pass.
+			return result.ok
+				? failed(`${UNREADABLE}${result.stdout.slice(0, 500)}`)
+				: result;
 		}
 
 		lost = 0;

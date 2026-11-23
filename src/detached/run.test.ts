@@ -109,6 +109,34 @@ describe("detachedRun", () => {
 		});
 	});
 
+	it("keeps the exit code of a check with a long output, and never passes an unreadable answer", async () => {
+		const exec: Exec = async (file, args, cwd, signal) => {
+			const result = await realExec(file, args, cwd, signal);
+
+			// As the exec keeps only the last 20 000 characters.
+			return { ...result, stdout: result.stdout.slice(-20_000) };
+		};
+		const long = check(
+			"head -c 40000 /dev/zero | tr '\\0' x; exit 1",
+			"ABC-1.long.v1",
+		);
+
+		expect(
+			await detachedRun(exec, { ...long, maxBytes: 16_000 }, detached),
+		).toMatchObject({ ok: false, code: 1 });
+
+		const garbled: Exec = async () => ({
+			ok: true,
+			code: 0,
+			stdout: "xxxx",
+			output: "",
+		});
+
+		expect(await detachedRun(garbled, check("true"), detached)).toMatchObject({
+			ok: false,
+		});
+	});
+
 	it("attaches to the live run after an engine restart instead of starting a second copy", async () => {
 		const crash = new Error("engine stopped");
 		let polls = 0;
