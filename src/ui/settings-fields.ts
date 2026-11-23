@@ -58,4 +58,5 @@ export const settingsDraft = (settings: LoadedSettings): SettingsDraft => ({
 	maxRunning: String(settings.maxRunning),
 	humanCheck: settings.humanCheck,
 	threads: settings.threads,
+	watchdog: settings.watchdog,
 });

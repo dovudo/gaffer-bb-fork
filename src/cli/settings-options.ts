@@ -12,6 +12,7 @@ import {
 	HumanCheck,
 	MergeMethod,
 	ThreadsMode,
+	WatchdogMode,
 } from "../settings/index.js";
 
 const text = (placeholder: string, description: string) =>
@@ -146,6 +147,12 @@ export const settingsFields = {
 		values: Object.values(ThreadsMode),
 		description:
 			"tidy (default): AI review, evaluator, briefer, planner, investigator and triage threads start hidden in bb, and a done or canceled task's threads are archived 10 minutes later (reopening the task unarchives its builder thread); keep: every thread stays visible, as before",
+	} satisfies PluginCliEnumOption,
+	watchdog: {
+		type: "enum",
+		values: Object.values(WatchdogMode),
+		description:
+			"on (default): a running task with no sign of life for hours gets one nudge, then waits for you if still stuck; off: never watched",
 	} satisfies PluginCliEnumOption,
 	autonomy: {
 		type: "enum",

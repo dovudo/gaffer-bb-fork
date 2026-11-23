@@ -20,6 +20,8 @@ export const fakeThreads = () => {
 	// What bb reports as each thread's running token total.
 	const tokenTotals = new Map<string, number>();
 	const waitings = new Map<string, string | null>();
+	// When each thread's newest event was written; a thread not listed has none.
+	const lastEvents = new Map<string, number>();
 
 	const threads: Threads = {
 		spawn: async (input) => {
@@ -73,6 +75,7 @@ export const fakeThreads = () => {
 				models: ["gpt-6.1-sol", "claude-opus-5-5"],
 			},
 		tokens: async (threadId) => tokenTotals.get(threadId) ?? null,
+		lastEventAt: async (threadId) => lastEvents.get(threadId) ?? null,
 		waiting: async (threadId) =>
 			waitings.has(threadId) ? { text: waitings.get(threadId) ?? null } : null,
 		resolveHostId: async (machineId) => machineId ?? "host-1",
@@ -91,5 +94,6 @@ export const fakeThreads = () => {
 		catalogs,
 		tokenTotals,
 		waitings,
+		lastEvents,
 	};
 };

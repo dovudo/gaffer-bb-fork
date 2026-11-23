@@ -62,6 +62,15 @@ export const bbThreads = (bb: BbPluginApi): Threads => ({
 	},
 	catalog: bbCatalog(bb),
 	tokens: bbThreadTokens(bb),
+	lastEventAt: async (threadId) => {
+		const events = await bb.sdk.threads.events.list({
+			threadId,
+			order: "desc",
+			limit: "1",
+		});
+
+		return events[0]?.createdAt ?? null;
+	},
 	waiting: async (threadId) => {
 		const list: readonly unknown[] = await bb.sdk.threads.interactions.list({
 			threadId,

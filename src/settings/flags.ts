@@ -26,4 +26,5 @@ export const settingFlags: Record<keyof Settings, string> = {
 	humanCheck: "--human-check",
 	runbook: "--runbook",
 	threads: "--threads",
+	watchdog: "--watchdog",
 };

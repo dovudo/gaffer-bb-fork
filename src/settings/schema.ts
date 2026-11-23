@@ -21,6 +21,10 @@ import { ThreadsMode } from "./threads-mode.js";
 
 export { ThreadsMode } from "./threads-mode.js";
 
+import { WatchdogMode } from "./watchdog-mode.js";
+
+export { WatchdogMode } from "./watchdog-mode.js";
+
 // The longest project runbook, in characters; the prompts cut at it too.
 export const RUNBOOK_LIMIT = 8000;
 
@@ -82,6 +86,8 @@ export const settingsSchema = z.strictObject({
 	humanCheck: z.enum(HumanCheck),
 	// `tidy` hides service threads and archives a closed task's threads; `keep` leaves them all visible (ADR 0072).
 	threads: z.enum(ThreadsMode),
+	// `on` nudges a running task that hangs, then parks it for a person; `off` watches nothing (ADR 0086).
+	watchdog: z.enum(WatchdogMode),
 	// How to run and verify the project (ADR 0055): builders, evaluators and the interviewer read it; null is none.
 	runbook: z.string().min(1).max(RUNBOOK_LIMIT).nullable(),
 });

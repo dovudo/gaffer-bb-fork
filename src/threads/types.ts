@@ -53,5 +53,8 @@ export type Threads = {
 	catalog: (provider: string) => Promise<ProviderModels>;
 	// The thread's running token total as bb reports it, or null when it reports none (yet).
 	tokens: (threadId: string) => Promise<number | null>;
+	// When the thread's newest event was written (epoch ms), or null when it has none; the watchdog's sign of life
+	// (ADR 0086). bb's own `updatedAt` moves only on status and metadata changes, not while a turn streams.
+	lastEventAt: (threadId: string) => Promise<number | null>;
 	resolveHostId: (machineId: string | null) => Promise<string | undefined>;
 };

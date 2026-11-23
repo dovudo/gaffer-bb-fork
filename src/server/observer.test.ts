@@ -136,3 +136,42 @@ describe("pluginObserver and the thread tidy (ADR 0072)", () => {
 		expect(pass).toHaveBeenCalledOnce();
 	});
 });
+
+describe("pluginObserver and the watchdog (ADR 0086)", () => {
+	it("hands the watchdog every task and runs its pass after the others; its failure is only a warning", async () => {
+		const seen: string[] = [];
+		const order: string[] = [];
+		const warns: string[] = [];
+		const observer = pluginObserver({
+			notifier: { task: () => {}, pass: async () => {} },
+			sweep: { building: () => {}, pass: async () => {} },
+			tidy: {
+				task: () => {},
+				pass: async () => {
+					order.push("tidy");
+				},
+			},
+			watchdog: {
+				task: (item) => seen.push(`${item.task.key}:${item.core.stageName}`),
+				pass: async () => {
+					order.push("watchdog");
+					throw new Error("boom");
+				},
+			},
+			warn: (message) => warns.push(message),
+		});
+
+		observer.task(task, core(null), { builder: false, attention: true }, false);
+		observer.task(
+			task,
+			{ ...core("build"), stageName: "building" },
+			{ builder: true, attention: false },
+			false,
+		);
+		await observer.pass();
+
+		expect(seen).toEqual(["ABC-1:needs_human", "ABC-1:building"]);
+		expect(order).toEqual(["tidy", "watchdog"]);
+		expect(warns).toEqual(["watchdog: Error: boom"]);
+	});
+});
