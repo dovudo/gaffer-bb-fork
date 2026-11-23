@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { StageName } from "../../src/flow/index.js";
+import { runningStage } from "../../src/queue/index.js";
+import { rolesOf } from "../../src/spec/index.js";
 import { InternalEffect } from "../../src/versions/index.js";
 import { createE2e, type E2e, MINUTE, V6 } from "./e2e-world.js";
 
@@ -223,6 +225,32 @@ describe("a lost link during verify", () => {
 		expect(w.stageOf(KEY)).toBe("backlog");
 		expect(w.world.ran.length).toBe(ran);
 		expect(await lineOf()).toBeNull();
+	});
+});
+
+// The watchdog (branch feat/watchdog, ADR 0086, not imported here) calls a task stuck that stands in a running
+// stage with no effect and no move for `stuckAfterHours` (default 4). Hypothesis checked here: a wait for the machine
+// looks like that to it while the machine is away (no effect, the counter does not move), so the wait limit (default
+// 2 h) must stay below the watchdog's, or the watchdog nudges and parks it first.
+describe("what the watchdog would see of a wait", () => {
+	it("an offline wait is an idle running stage whose counter does not move until the limit parks it", async () => {
+		await single();
+		await w.act(KEY, "start");
+		dropAt("verify");
+		await built();
+
+		const core = w.coreOf(KEY);
+		const pinned = w.v.engine.versions.pinned.ofTask(core);
+		const spec = pinned.ok ? pinned.spec : null;
+
+		expect(spec && runningStage(spec, core.stageName)).toBe(true);
+		expect(spec && rolesOf(spec, core.stageName).builder).toBe(false);
+		expect(core.effectName).toBeNull();
+
+		await w.time(HOUR + 59 * MINUTE);
+		expect(w.coreOf(KEY).counter).toBe(core.counter);
+		await w.time(MINUTE);
+		expect(w.stageOf(KEY)).toBe(StageName.NeedsHuman);
 	});
 });
 
