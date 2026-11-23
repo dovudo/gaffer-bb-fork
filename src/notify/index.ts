@@ -26,6 +26,12 @@ export {
 	questionsMessage,
 } from "./questions.js";
 export { REMIND_EVERY_MS, reminderMessage } from "./remind.js";
+export {
+	FIRST_PUSHED_RETURN,
+	type ReturnFeed,
+	type ReturnRef,
+	returnsMessage,
+} from "./returns.js";
 export { announces, type Notice, noticeOf } from "./stages.js";
 export {
 	type Ask,

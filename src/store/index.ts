@@ -18,6 +18,7 @@ import { planFunctions } from "./plans.js";
 import { presetFunctions } from "./presets.js";
 import { projectFunctions } from "./projects.js";
 import { replyFunctions } from "./replies.js";
+import { reviewReturnFunctions } from "./review-returns.js";
 import { ruleUseFunctions } from "./rule-uses.js";
 import { ruleFunctions } from "./rules.js";
 import { settingFunctions } from "./settings.js";
@@ -52,6 +53,7 @@ export {
 	type OwnerQuestion,
 	QuestionSource,
 } from "./owner-questions.js";
+export type { ReturnInput, ReviewReturn } from "./review-returns.js";
 export {
 	type RuleOutcome,
 	RuleOutcomeKind,
@@ -126,6 +128,7 @@ export const createStore = (db: Database.Database) => {
 		...taskFileFunctions(db),
 		...backlogReviewFunctions(db),
 		...backlogFlagFunctions(db),
+		...reviewReturnFunctions(db),
 	};
 };
 

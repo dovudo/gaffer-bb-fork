@@ -1,5 +1,6 @@
 import type { Git } from "../git/index.js";
 import type { Catalog, ModelChoice } from "../import/index.js";
+import type { Applies } from "../precheck/index.js";
 import type { ReviewerHealthPort } from "../reviewer-health/index.js";
 import type { Scripts } from "../script/index.js";
 import type { Store } from "../store/index.js";
@@ -62,6 +63,8 @@ export type PortStore = Pick<
 	| "setTaskTouches"
 	| "setChangedFiles"
 	| "changedFilesOf"
+	| "recordReviewReturn"
+	| "clearReviewReturn"
 >;
 
 // What the planner needs from the plugin: its models in order of preference, what bb offers, the task limit.
@@ -88,6 +91,8 @@ export type Ports = {
 	now?: () => number;
 	// Reviewers that are down (ADR 0076); absent records and holds nothing.
 	reviewers?: ReviewerHealthPort;
+	// The marks of the check before Review the task's pinned flow can earn (ADR 0083); absent counts every mark.
+	marksApply?: (pin: number | null | undefined) => Applies;
 	// The ports of one task, on its project's machine (git, scripts, agents); absent means these ports.
 	route?: (taskId: string) => Ports;
 };

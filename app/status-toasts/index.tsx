@@ -29,7 +29,8 @@ export const StatusToasts = () => {
 
 		toast[notice.tone](notice.text);
 
-		if (readPersisted(SOUND_KEY, true, isBoolean)) {
+		// A result ready for review and a return to work are quiet (ADR 0082, 0083).
+		if (notice.chime && readPersisted(SOUND_KEY, true, isBoolean)) {
 			playChime(notice.chime);
 		}
 	});

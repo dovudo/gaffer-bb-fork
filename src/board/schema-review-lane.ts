@@ -30,3 +30,15 @@ export const reviewView = z.object({
 });
 
 export type ReviewView = z.infer<typeof reviewView>;
+
+// The check before Review sent the task back to work (ADR 0083): why, the round it is in now and the limit, and
+// how many returns since it last reached Review. Shown until it reaches Review again or the owner dismisses it.
+export const returnNotice = z.object({
+	reason: z.string(),
+	round: count,
+	maxRounds: count,
+	returns: count,
+	at: z.number(),
+});
+
+export type ReturnNotice = z.infer<typeof returnNotice>;

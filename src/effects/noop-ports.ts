@@ -39,6 +39,8 @@ const noopStore: PortStore = {
 	setTaskTouches: () => {},
 	setChangedFiles: () => {},
 	changedFilesOf: () => null,
+	recordReviewReturn: () => {},
+	clearReviewReturn: () => {},
 };
 
 export const noopPorts: Ports = {

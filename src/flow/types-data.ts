@@ -76,4 +76,9 @@ export type BoardData = {
 	effectError?: EffectError | null;
 	// Merge conflicts the engine sent back to the builder by itself, over the task's life (ADR 0066).
 	conflictResolves?: number;
+	// The check before Review passed (ADR 0083): the commit it was about and what the owner accepts with the result.
+	// Set with the evaluator's `done`, removed with the loop's counters (resetEvaluation).
+	preCheck?: PreCheck;
 };
+
+export type PreCheck = { sha: string | null; caveats: string[] };

@@ -1,5 +1,11 @@
-export { appliesIn } from "./applies.js";
 export { contractCaveats, unprovenMusts } from "./criteria.js";
+export {
+	exhaustedText,
+	type Gate,
+	type GateInput,
+	preReview,
+	returnText,
+} from "./gate.js";
 export { marksOf } from "./marks.js";
 export {
 	type Applies,

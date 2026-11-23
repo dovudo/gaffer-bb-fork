@@ -2,6 +2,7 @@ import type { Result } from "gaffer";
 import type { Decision } from "../evaluator/index.js";
 import {
 	type BoardData,
+	type PreCheck,
 	resetEvaluation,
 	waitOverText,
 } from "../flow/index.js";
@@ -15,6 +16,8 @@ export const resultOf = (
 	params: EvaluateParams,
 	// The commit the evaluator judged; recorded with a `done` verdict (ADR 0056).
 	judged: string | null = null,
+	// The check before Review it passed, kept for the card (ADR 0083).
+	preCheck: PreCheck | null = null,
 ): Result<BoardData> => {
 	const { route } = decision;
 	const counted = (latest: BoardData): BoardData => {
@@ -31,6 +34,7 @@ export const resultOf = (
 					...resetEvaluation(latest),
 					reason: null,
 					judgedDone: { sha: judged },
+					...(preCheck ? { preCheck } : {}),
 				}),
 				goto: doneTarget(route.human, params),
 			};

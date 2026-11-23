@@ -1,6 +1,6 @@
 import { readContract } from "../contract/index.js";
-import { appliesIn, marksOf } from "../precheck/index.js";
-import { KANBAN_SPEC, reviewActionsOf } from "../spec/index.js";
+import { marksOf } from "../precheck/index.js";
+import { KANBAN_SPEC, marksApplyIn, reviewActionsOf } from "../spec/index.js";
 import type { Pinned } from "../versions/index.js";
 import type { CoreTask } from "./engine-tasks.js";
 import type { ReviewView } from "./schema-review-lane.js";
@@ -38,7 +38,7 @@ export const reviewOf = (
 		...actions,
 		marks: marksOf({
 			data: core.data,
-			applies: appliesIn(spec),
+			applies: marksApplyIn(spec),
 			contract: contractOf(ports, core.data.taskId),
 			blocking,
 		}),

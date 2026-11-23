@@ -63,6 +63,8 @@ export const marksOf = (input: MarkInput): Marks => {
 		passed: contract ? passedMusts(contract) : 0,
 		total: contract ? mustsOf(contract).length : 0,
 		blocking: input.blocking,
-		caveats: contract ? contractCaveats(contract) : [],
+		// The check's own caveats once it passed (ADR 0083), else what the contract shows now.
+		caveats:
+			data.preCheck?.caveats ?? (contract ? contractCaveats(contract) : []),
 	};
 };

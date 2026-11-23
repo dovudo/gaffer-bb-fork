@@ -390,3 +390,4 @@ bb plugin build . && bb plugin reload gaffer-bb
 ### Branch feat/review-lane: the Review lane and the check before Review (ADR 0082, 0083, `REPORT-reviewlane.md`)
 
 - Phase A: role and lane Review (`reviewActionsOf`, `src/spec/review-actions.ts`), row field `review` with the marks (`src/precheck/`, `src/board/review-row.ts`), header «Review: N», card marks, recommendation, «Принять» / «Вернуть» (`app/review/`).
+- Phase B: the check before Review in `evaluate` (`src/precheck/gate.ts`, `src/effects/evaluate-precheck.ts`), `preCheck` in the task data, table `review_returns` (migration id 36), the card notice and `reviewReturnDismiss`, the quiet Review toast, the return toast, the push from the second return (`src/notify/returns.ts`), port `marksApply` (`src/engine/marks-apply.ts`).

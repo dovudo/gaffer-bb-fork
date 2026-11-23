@@ -3,7 +3,7 @@ import type { BoardRow } from "../../src/board/ui.js";
 import { cardQuestionFull, needsYou } from "../../src/ui/index.js";
 import { LinearChip } from "../inbox/index.js";
 import { useScrollIfSelected } from "../list/index.js";
-import { ReviewStrip } from "../review/index.js";
+import { ReturnNotice, ReviewStrip } from "../review/index.js";
 import {
 	ClampedText,
 	LabelChip,
@@ -106,6 +106,7 @@ export const Card = memo(function Card(props: CardProps) {
 				/>
 			)}
 			{props.reviewing && <ReviewStrip row={row} />}
+			{!props.reviewing && <ReturnNotice row={row} />}
 			{(chip || row.labels.length > 0 || row.epic || row.pr || row.linear) && (
 				<div className="relative flex flex-wrap gap-1 self-start">
 					{chip && (

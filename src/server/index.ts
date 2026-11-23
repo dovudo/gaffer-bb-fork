@@ -117,6 +117,11 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		ask: ownerAsk(store),
 		remindAfterHours: async () =>
 			remindHoursOf((await settings.get()).remindAfterHours),
+		// Tasks the check before Review sent back, from the second return on (ADR 0083).
+		returns: {
+			list: () => store.listReviewReturns(),
+			pushed: (taskIds, at) => store.markReviewReturnsPushed(taskIds, at),
+		},
 	});
 	// «Сводка» (ADR 0074): the panel's view and the daily push; the push rides the projection pass.
 	const digest = createDigest({
