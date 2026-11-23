@@ -1,7 +1,7 @@
 import type { BoardLayout, BoardRow } from "../board/ui.js";
 import { LaneId } from "./lane-table.js";
 import { groupByLane } from "./lanes.js";
-import { needsYou } from "./needs-you.js";
+import { inReview, needsYou } from "./needs-you.js";
 import type { LaneGroup } from "./types-lanes.js";
 
 // The cards under "Needs you": the lane holds every card that waits on the owner, the ones whose effect threw
@@ -21,4 +21,15 @@ export const needsYouTotal = (
 	return groups.some((group) => group.id === LaneId.NeedsYou)
 		? needsYouCount(groups)
 		: rows.filter(needsYou).length;
+};
+
+// The cards in the Review lane (ADR 0082): the header's Review counter.
+export const reviewTotal = (
+	layout: BoardLayout | null,
+	rows: readonly BoardRow[],
+): number => {
+	const groups = layout === null ? [] : groupByLane(layout, rows);
+	const lane = groups.find((group) => group.id === LaneId.Review);
+
+	return lane ? lane.rows.length : rows.filter(inReview).length;
 };

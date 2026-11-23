@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { Screen } from "../../src/ui/index.js";
 import { AcceptAllProvider } from "../attention/index.js";
 import { ManagerButton, useManagerPanel } from "../manager/index.js";
+import { ReviewVerdictProvider } from "../review/index.js";
 import {
 	FlowProvider,
 	ProjectsProvider,
@@ -68,41 +69,48 @@ export const BoardPage = (props: BoardPageProps) => {
 		>
 			<FlowProvider stats={flow}>
 				<AcceptAllProvider rows={rows} board={board.store} layout={layout}>
-					<PageShell root={root} nav={panel}>
-						<PageHeader
-							page={props}
-							data={data}
-							search={search}
-							taskKey={taskKey}
-							screen={screen}
-							newTask={newTask}
-							extra={
-								<ManagerButton open={manager.open} onToggle={manager.toggle} />
-							}
-						/>
-						<PageBody
-							trackerId={tracker?.id ?? null}
-							screen={screen}
-							view={view}
-							message={loadMessage(props)}
-							rows={rows}
-							layout={layout}
-							visible={filters.visible}
-							events={activity.events}
-							locked={locked}
-							highlighted={board.highlighted}
-							store={board.store}
-							approval={taskKey === null ? undefined : board.approvals[taskKey]}
-							onEpic={filters.filterEpic}
-							selection={{ ...panel.selection, onOpen }}
-							manager={manager}
-							panel={{ ...prefs, ...panel }}
-							tracker={tracker}
-							trackers={props.trackers}
-							newTaskOpen={newTaskOpen}
-							closeNewTask={() => setNewTaskOpen(false)}
-						/>
-					</PageShell>
+					<ReviewVerdictProvider board={board.store}>
+						<PageShell root={root} nav={panel}>
+							<PageHeader
+								page={props}
+								data={data}
+								search={search}
+								taskKey={taskKey}
+								screen={screen}
+								newTask={newTask}
+								extra={
+									<ManagerButton
+										open={manager.open}
+										onToggle={manager.toggle}
+									/>
+								}
+							/>
+							<PageBody
+								trackerId={tracker?.id ?? null}
+								screen={screen}
+								view={view}
+								message={loadMessage(props)}
+								rows={rows}
+								layout={layout}
+								visible={filters.visible}
+								events={activity.events}
+								locked={locked}
+								highlighted={board.highlighted}
+								store={board.store}
+								approval={
+									taskKey === null ? undefined : board.approvals[taskKey]
+								}
+								onEpic={filters.filterEpic}
+								selection={{ ...panel.selection, onOpen }}
+								manager={manager}
+								panel={{ ...prefs, ...panel }}
+								tracker={tracker}
+								trackers={props.trackers}
+								newTaskOpen={newTaskOpen}
+								closeNewTask={() => setNewTaskOpen(false)}
+							/>
+						</PageShell>
+					</ReviewVerdictProvider>
 				</AcceptAllProvider>
 			</FlowProvider>
 		</ProjectsProvider>

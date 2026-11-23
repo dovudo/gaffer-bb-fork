@@ -54,7 +54,9 @@ export const managerSnapshot = async (
 	return {
 		projects,
 		waiting: await Promise.all(
-			pick(LaneId.NeedsYou).map((row) => waitingOf(ports, row)),
+			[...pick(LaneId.NeedsYou), ...pick(LaneId.Review)].map((row) =>
+				waitingOf(ports, row),
+			),
 		),
 		running: lanes
 			.filter((lane) => RUNNING.has(lane.id))

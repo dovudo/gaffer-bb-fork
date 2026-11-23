@@ -11,6 +11,7 @@ import { FiltersButton } from "./filters-button.js";
 export { NeedsYouCount } from "./needs-you-count.js";
 export { ProjectPicker } from "./project-picker.js";
 export { QuestionsCount } from "./questions-count.js";
+export { ReviewCount } from "./review-count.js";
 export { SoundToggle } from "./sound-toggle.js";
 
 // The left half of the toolbar's filters: the text box (focused with /), «Фильтры» (Priority, Label, Hide

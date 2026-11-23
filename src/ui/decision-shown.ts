@@ -7,9 +7,12 @@ import { kanbanColumnOf } from "./stage-column.js";
 export const briefQuestionId = (brief: DecisionBrief | null) =>
 	brief?.answer?.to === AnswerTo.Question ? brief.answer.questionId : null;
 
-// The card replaces the stage's buttons for every task in the Needs you lane, and for a parked task when the
-// layout is not loaded yet.
+// The card replaces the stage's buttons for every task in the Needs you and Review lanes, and for a parked task
+// when the layout is not loaded yet.
 export const showsDecisionCard = (
 	detail: { stage: string },
 	lane: LaneId | undefined,
-) => lane === LaneId.NeedsYou || kanbanColumnOf(detail) === Column.NeedsHuman;
+) =>
+	lane === LaneId.NeedsYou ||
+	lane === LaneId.Review ||
+	kanbanColumnOf(detail) === Column.NeedsHuman;

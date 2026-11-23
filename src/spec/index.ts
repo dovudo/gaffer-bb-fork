@@ -9,6 +9,7 @@ export { KANBAN_SPEC } from "./kanban.js";
 export { labelIn } from "./label.js";
 export { parseFlowSpec } from "./parse.js";
 export { compositionOf, stagesOf } from "./project.js";
+export { type ReviewActions, reviewActionsOf } from "./review-actions.js";
 export { rolesOf, rolesUnder, type StageRoles } from "./roles.js";
 export {
 	EFFECT_NAME_RULE,

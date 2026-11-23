@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import { StatusIcon } from "../shared/index.js";
 
+const TITLE_TONE = { amber: "text-amber-500", blue: "text-blue-500" };
+const COUNT_TONE = {
+	amber: "bg-amber-400/20 text-amber-500",
+	blue: "bg-blue-400/20 text-blue-500",
+};
+
 // The column's title button; it collapses the column to a narrow strip and back.
 export const ColumnHeader = (props: {
 	icon: string;
@@ -8,8 +14,8 @@ export const ColumnHeader = (props: {
 	count: number;
 	collapsed: boolean;
 	onToggle: () => void;
-	// "amber" draws the "Needs you" lane's yellow title and count.
-	tone?: "amber";
+	// "amber" draws the "Needs you" lane's yellow title and count, "blue" the Review lane's (ADR 0082).
+	tone?: "amber" | "blue" | undefined;
 	// The muted "avg 2 h" beside the count (ADR 0061).
 	extra?: ReactNode;
 }) => (
@@ -26,14 +32,14 @@ export const ColumnHeader = (props: {
 	>
 		<StatusIcon icon={props.icon} title={props.title} />
 		<span
-			className={`${props.collapsed ? "[writing-mode:vertical-rl]" : ""} ${props.tone ? "font-semibold text-amber-500" : ""}`}
+			className={`${props.collapsed ? "[writing-mode:vertical-rl]" : ""} ${props.tone ? `font-semibold ${TITLE_TONE[props.tone]}` : ""}`}
 		>
 			{props.title}
 		</span>
 		<span
 			className={
 				props.tone
-					? "rounded-full bg-amber-400/20 px-1.5 text-[11px] text-amber-500"
+					? `rounded-full px-1.5 text-[11px] ${COUNT_TONE[props.tone]}`
 					: "text-muted-foreground"
 			}
 		>

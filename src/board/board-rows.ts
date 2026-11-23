@@ -19,13 +19,19 @@ import {
 	questionFields,
 } from "./question-counts.js";
 import { queueViews } from "./queue.js";
+import { reviewOf } from "./review-row.js";
 import { taskRowOf } from "./rows.js";
+import type { ReviewView } from "./schema-review-lane.js";
 import type { BoardRow } from "./schema-row.js";
 import { linearRows } from "./sync-rows.js";
 import { tokenFields } from "./token-fields.js";
 import type { BoardPorts } from "./types.js";
 import { waitingOf } from "./waiting.js";
 import { waitingSinceOf } from "./waiting-since.js";
+
+// The row's review field only in a Review stage: absent elsewhere, as an older server sends it.
+const reviewFieldOf = (review: ReviewView | undefined) =>
+	review ? { review } : {};
 
 export const boardRows = async (
 	ports: BoardPorts,
@@ -86,6 +92,15 @@ export const boardRows = async (
 			queue: queues.get(task.id) ?? null,
 			proposal: proposals.get(task.id) ?? null,
 			effectError: core ? shownFailure(pinned, core) : null,
+			...reviewFieldOf(
+				reviewOf(
+					ports,
+					pinned,
+					core,
+					stageFields.stage,
+					questions.get(task.id)?.blocking ?? 0,
+				),
+			),
 			stopping: false,
 			...tokenFields(ports, task, core),
 			...(cycle ? { cycle: briefOf(cycle) } : {}),
