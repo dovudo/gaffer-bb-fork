@@ -1,6 +1,7 @@
 import type { Review, VerifyResult } from "../flow/index.js";
 import type { VerifyCommand } from "../settings/index.js";
 import { heavy } from "./heavy.js";
+import { runHeavy } from "./heavy-run.js";
 import { plainOutput, tailLines } from "./plain-output.js";
 import type { Ports } from "./ports.js";
 import type { Run } from "./say.js";
@@ -22,7 +23,8 @@ export const runChecks = async (
 				run,
 				machine,
 				`check ${check.name}`,
-				() => ports.git.run(check.run, cwd, signal),
+				() =>
+					runHeavy(ports, run, `check ${check.name}`, check.run, cwd, signal),
 				signal,
 			),
 		);

@@ -14,6 +14,7 @@ import {
 import type { BoardPorts } from "../board/types.js";
 import { registerCli } from "../cli/index.js";
 import { getRuntime, pluginPlace } from "../core/index.js";
+import { abortableSleep } from "../detached/index.js";
 import {
 	createDigest,
 	DIGEST_SETTINGS,
@@ -243,6 +244,13 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			waitLimitMs: async () => machineWaitLimitMs(await settings.get()),
 		}),
 		locks,
+		// Checks survive a dropped link (ADR 0089): polled every 5 s, a lost link reported after 10 minutes.
+		{
+			on: async () => (await settings.get()).detachedChecks !== false,
+			sleep: abortableSleep,
+			pollMs: 5_000,
+			patienceMs: 10 * 60_000,
+		},
 	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);

@@ -407,3 +407,10 @@ bb plugin build . && bb plugin reload gaffer-bb
 - Touches: `src/machine-lock/` (new), `src/effects/{heavy (new),checks,verify-inspect,claim-steps,ports}.ts`,
   `src/engine/{slot (new),outage,machine-watch,ports,types}.ts`, `src/board/{machine-line,types}.ts`,
   `src/server/{index,engine-host}.ts`, `test/sim/{e2e-world,outage-lock.sim.test}.ts`.
+- Fix 3 (ADR 0089): checks and the install run detached on the machine (`src/detached/`), keyed by task, step,
+  command hash, stage visit and HEAD under the worktree's git dir; a dropped link, a wait for the machine or an
+  engine restart reads the same run, a second copy never starts, stale runs start again, old HEADs are cleaned up.
+  Plugin setting `detachedChecks` (default on).
+- Touches: `src/detached/` (new), `src/effects/{heavy-run (new),checks,claim-steps,ports}.ts`,
+  `src/engine/{ports,types}.ts`, `src/machines/settings.ts`, `src/server/{index,engine-host}.ts`,
+  `test/sim/{e2e-world,outage-detached.sim.test}.ts`.

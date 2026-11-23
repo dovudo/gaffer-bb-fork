@@ -12,6 +12,13 @@ export const MACHINE_SETTINGS = {
 			"When the link to a project's machine drops, its tasks wait and go on by themselves once it is back. After this many hours without the machine a task comes to you, once.",
 		default: DEFAULT_MACHINE_WAIT_HOURS,
 	},
+	detachedChecks: {
+		type: "boolean",
+		label: "Gaffer: run checks detached on the machine",
+		description:
+			"Checks and installs run on the project's machine in the background and Gaffer polls them, so a dropped link or a restart does not start them over. Off runs each as one long call, as before.",
+		default: true,
+	},
 } as const;
 
 // An unreadable value (not a number from 0.25 to 48) falls back to the default.

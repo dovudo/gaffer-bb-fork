@@ -1,3 +1,4 @@
+import type { Detached } from "../detached/index.js";
 import type { Git } from "../git/index.js";
 import type { Catalog, ModelChoice } from "../import/index.js";
 import type { MachineLocks } from "../machine-lock/index.js";
@@ -93,6 +94,8 @@ export type Ports = {
 	machines?: { name: (hostId: string) => Promise<string | null> };
 	// Heavy steps (checks, install) run one at a time per machine (ADR 0088); absent runs them at once.
 	locks?: MachineLocks;
+	// Checks and the install run detached on the machine and are polled (ADR 0089); absent runs them as one call.
+	detached?: Detached;
 	// The ports of one task, on its project's machine (git, scripts, agents); absent means these ports.
 	route?: (taskId: string) => Ports;
 };

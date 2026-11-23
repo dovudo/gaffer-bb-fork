@@ -1,6 +1,7 @@
 import { baseRefOf, fetchBase } from "./base-ref.js";
 import { ensureGoalBranch } from "./goal-branch.js";
 import { heavy } from "./heavy.js";
+import { runHeavy } from "./heavy-run.js";
 import type { Ports } from "./ports.js";
 import { type Run, say } from "./say.js";
 import type { TaskSettings } from "./types.js";
@@ -65,7 +66,7 @@ export const claimSteps = async (
 				run,
 				settings.machineId,
 				"install",
-				() => git.run(install, worktreePath, signal),
+				() => runHeavy(ports, run, "install", install, worktreePath, signal),
 				signal,
 			);
 

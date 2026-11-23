@@ -39,6 +39,7 @@ export const enginePorts = (host: Host, store: Store): Ports => {
 		...(host.reviewers ? { reviewers: host.reviewers } : {}),
 		...(host.machines ? { machines: { name: host.machines.name } } : {}),
 		...(host.locks ? { locks: host.locks } : {}),
+		...(host.detached ? { detached: host.detached } : {}),
 		comment: (taskId: string, body: string, author = "Gaffer") => {
 			store.addComment({
 				taskId,

@@ -5,6 +5,7 @@ import type {
 	Flow,
 	Task,
 } from "gaffer";
+import type { Detached } from "../detached/index.js";
 import type { Plans } from "../effects/index.js";
 import type { BoardData } from "../flow/index.js";
 import type { Git } from "../git/index.js";
@@ -150,4 +151,6 @@ export type Host = {
 	machines?: Machines;
 	// One heavy step at a time per machine (ADR 0088); absent runs them at once.
 	locks?: MachineLocks;
+	// Checks run detached on the machine (ADR 0089); absent runs them as one host call.
+	detached?: Detached;
 };

@@ -17,6 +17,7 @@ import { boardHandlers } from "../../src/board/handlers.js";
 import { rulePort } from "../../src/board/rule-port.js";
 import type { BbProjectSource, BoardPorts } from "../../src/board/types.js";
 import { cliSpec } from "../../src/cli/index.js";
+import { abortableSleep } from "../../src/detached/index.js";
 import type { Ports } from "../../src/effects/index.js";
 import { createProjection, type Observer } from "../../src/engine/index.js";
 import { enginePorts } from "../../src/engine/ports.js";
@@ -164,6 +165,8 @@ export const createE2e = (
 		ce: process.env.GIT_COMMITTER_EMAIL,
 	};
 	process.env.PATH = `${gh.dir}:${bin}:/usr/bin:/bin`;
+	const originalActive = process.env.GAFFER_CHECKS_ACTIVE;
+	process.env.GAFFER_CHECKS_ACTIVE = join(dir, "checks-active");
 	process.env.GIT_AUTHOR_NAME = "Test";
 	process.env.GIT_AUTHOR_EMAIL = "test@local";
 	process.env.GIT_COMMITTER_NAME = "Test";
@@ -283,6 +286,10 @@ export const createE2e = (
 		online: null as boolean | null,
 		// How long a task waits for its machine (the plugin setting machineWaitHours).
 		machineWaitMs: 2 * 60 * MINUTE,
+		// Checks run detached on the machine (ADR 0089, plugin setting detachedChecks), polled every 10 ms; polls
+		// that lose the link for this long report it.
+		detachedOn: true,
+		patienceMs: 2_000,
 	};
 	const sourceHosts = options.sources
 		? async (bbProjectId: string): Promise<string[]> => {
@@ -391,7 +398,20 @@ export const createE2e = (
 		...ports,
 		git: bindGit(spy),
 		now: () => world.now,
-		...(options.machine ? { machines: { name: machineName }, locks } : {}),
+		...(options.machine
+			? {
+					machines: { name: machineName },
+					locks,
+					detached: {
+						on: async () => world.detachedOn,
+						sleep: abortableSleep,
+						pollMs: 10,
+						get patienceMs() {
+							return world.patienceMs;
+						},
+					},
+				}
+			: {}),
 	};
 	const v = createVersionedEngine({ db, ports: loggedPorts });
 
@@ -1078,6 +1098,12 @@ export const createE2e = (
 			}),
 		cleanup: () => {
 			process.env.PATH = originalPath;
+
+			if (originalActive === undefined) {
+				delete process.env.GAFFER_CHECKS_ACTIVE;
+			} else {
+				process.env.GAFFER_CHECKS_ACTIVE = originalActive;
+			}
 
 			for (const [name, value] of [
 				["GIT_AUTHOR_NAME", originalEnv.an],
