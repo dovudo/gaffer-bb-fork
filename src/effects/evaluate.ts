@@ -11,7 +11,7 @@ import {
 import type { BoardData } from "../flow/index.js";
 import { verdictBrief } from "../owner-questions/brief.js";
 import { recordEvaluatorQuestion } from "../owner-questions/record.js";
-import { evaluatorPrompt } from "../prompt/index.js";
+import { checkSectionOf, evaluatorPrompt } from "../prompt/index.js";
 import { HumanCheck } from "../settings/index.js";
 import { substituteLine } from "./ai-review-run.js";
 import { reviewDirOf } from "./ai-review-steps.js";
@@ -176,6 +176,7 @@ export const evaluateEffectWith =
 						stalled: data.evalStalled ?? 0,
 						majorDrift: data.evalMajorDrift ?? 0,
 						differentApproach: data.evalPivoted ?? false,
+						checkSection: checkSectionOf(target.task.description),
 					}),
 				},
 			);

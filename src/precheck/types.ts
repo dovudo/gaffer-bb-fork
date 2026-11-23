@@ -30,4 +30,9 @@ export type Marks = {
 	total: number;
 	blocking: number;
 	caveats: string[];
+	// What the evaluator showed for the passed musts, by kind; what it could not check on the real system (null: it
+	// did not say); the hand-check steps the card offers (ADR 0084).
+	shown: string[];
+	unchecked: string[] | null;
+	steps: number;
 };

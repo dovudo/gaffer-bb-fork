@@ -24,6 +24,13 @@ type Input = {
 	auto: boolean;
 };
 
+// The evaluator's words for the Review card (ADR 0084), only those it gave.
+const packetOf = (verdict: Verdict) => ({
+	...(verdict.howToCheck ? { howToCheck: verdict.howToCheck } : {}),
+	...(verdict.unchecked ? { unchecked: verdict.unchecked } : {}),
+	...(verdict.risks ? { risks: verdict.risks } : {}),
+});
+
 // Without the port every mark counts: the check never passes a task for want of its flow.
 const ALL = { ai: true, evaluator: true };
 
@@ -101,7 +108,11 @@ export const checkBeforeReview = async (
 			return true;
 		});
 
-		return { decision: input.decision, route, record: gate.record };
+		return {
+			decision: input.decision,
+			route,
+			record: { ...gate.record, ...packetOf(verdict) },
+		};
 	}
 
 	const back = sentBack(input, gate.reason);

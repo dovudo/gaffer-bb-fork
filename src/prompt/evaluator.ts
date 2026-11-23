@@ -35,6 +35,8 @@ export type EvaluatorInput = {
 	// The last round already moved nothing, so the builder was told to take a different approach (TRIZ): the
 	// reference list is shown. Absent or false: no list, the prompt is as before.
 	differentApproach?: boolean;
+	// The task text's own «Проверка» section (ADR 0084); absent or null: the steps come from the criteria alone.
+	checkSection?: string | null;
 	// Questions to the owner so far (ADR 0057), answered or not; absent or empty: no section, the prompt is as before.
 	questions?: readonly {
 		id: number;
@@ -91,6 +93,18 @@ const ANALYSIS_RULE =
 const pivotBlock = () =>
 	`The last round moved no criterion, so the builder was told to take a different approach. Judge whether it applied the principle named after "Try:". If this round moved nothing again, the task stops for a person: give \`analysis\`. A \`next\` that must demand a different approach follows this template: "${trizTemplate}"\n${trizReference()}`;
 
+// What a `done` report gives the owner's Review card (ADR 0084).
+const howToCheckRule = (input: EvaluatorInput) =>
+	[
+		"When the verdict is `done`, also give `howToCheck`: 2 to 6 steps, in Russian, for a person who did not read the code to check the result by hand. Each step says where to go (a URL, a screen or a command; the test account or demo data when the contract, the runbook or the task names them) and what to do, and `expected` says what they must see. Build the steps from the criteria, those only the owner can confirm and the inspections first. No file paths unless the step is a command.",
+		...(input.checkSection
+			? [
+					`The task's own check section, to build the steps from:\n${input.checkSection}`,
+				]
+			: []),
+		"Give `unchecked`: what you could not check on the real system (an empty list when you checked everything there), and `risks`: up to 3 changed files where a mistake would hurt most, each with why.",
+	].join("\n");
+
 // The evaluator's start prompt (ADR 0052). The numbered rules are the plan's text; the lines around them only
 // give the facts. Do not weaken a rule here: an evaluator that agrees too easily defeats the loop.
 export const evaluatorPrompt = (input: EvaluatorInput): string => {
@@ -126,6 +140,7 @@ export const evaluatorPrompt = (input: EvaluatorInput): string => {
 		].join("\n"),
 		`With \`owner\`, \`blocking\` says whether it blocks: true (the default) when nothing can go on without the answer, the task stops for the person; false when the other criteria can proceed, then the question joins the owner's queue, the loop goes on, and you also give \`next\` naming the criteria still to do.`,
 		OWNER_BRIEF_RULE,
+		howToCheckRule(input),
 		`When the verdict is \`done\`, set \`gate\` to true if a gated action is still to be done by a person or the builder left anything under \`Needs owner\` in ${PROGRESS_FILE}: such a task never finishes without a person. If a gated action was performed by the pipeline, that is major drift.`,
 		`Compare what changed (the diff for repositories; the actions listed in ${PROGRESS_FILE} and DECISIONS.md and the system state for tasks without git) with the goal, the criteria and the out-of-scope list. Anything not needed by a criterion is drift. Name each drifting file or action.`,
 		`${PROGRESS_FILE}, DECISIONS.md and a .claude directory are the pipeline's own bookkeeping: they are never drift and the builder must keep them. Judge the work, not the bookkeeping.`,

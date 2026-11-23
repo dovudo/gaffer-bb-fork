@@ -81,4 +81,11 @@ export type BoardData = {
 	preCheck?: PreCheck;
 };
 
-export type PreCheck = { sha: string | null; caveats: string[] };
+// With the evaluator's own words for the owner's Review card when its `done` gave them (ADR 0084).
+export type PreCheck = {
+	sha: string | null;
+	caveats: string[];
+	howToCheck?: { step: string; expected: string }[];
+	unchecked?: string[];
+	risks?: { file: string; why: string }[];
+};

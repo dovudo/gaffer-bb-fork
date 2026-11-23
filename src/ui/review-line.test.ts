@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ReviewMark } from "../board/ui.js";
-import { markCells, recommendation, shortSha } from "./review-line.js";
+import {
+	checkLine,
+	markCells,
+	recommendation,
+	shortSha,
+} from "./review-line.js";
 
 const marks = {
 	sha: "9b07d1e55",
@@ -12,6 +17,9 @@ const marks = {
 	total: 4,
 	blocking: 0,
 	caveats: [],
+	shown: ["прогон команды: c1, c2", "осмотр: c3, c4"],
+	unchecked: ["живой прогон на настоящей модели"],
+	steps: 3,
 };
 
 describe("a Review card's marks and recommendation", () => {
@@ -25,13 +33,35 @@ describe("a Review card's marks and recommendation", () => {
 		expect(shortSha(marks.sha)).toBe("9b07d1e");
 	});
 
-	it("says not run for a mark the flow does not have", () => {
+	it("grounds «принять» in what was shown and names what was not checked on the real system", () => {
+		expect(recommendation(marks)).toBe(
+			"Рекомендация: принять — показано: прогон команды: c1, c2; осмотр: c3, c4. Не проверено на живой системе: живой прогон на настоящей модели.",
+		);
+		expect(recommendation({ ...marks, unchecked: [] })).toBe(
+			"Рекомендация: принять — показано: прогон команды: c1, c2; осмотр: c3, c4.",
+		);
+		expect(recommendation({ ...marks, unchecked: null })).toContain(
+			"Что не проверено на живой системе, evaluator не указал.",
+		);
+	});
+
+	it("puts the caveats first", () => {
+		expect(
+			recommendation({ ...marks, caveats: ["ждут вашей проверки: c3"] }),
+		).toMatch(
+			/^Рекомендация: принять с оговоркой: ждут вашей проверки: c3 — показано/,
+		);
+	});
+
+	it("says not run for a mark the flow does not have, and what that leaves to the owner", () => {
 		const kanban = {
 			...marks,
 			ai: ReviewMark.NotRun,
 			evaluator: ReviewMark.NotRun,
 			total: 0,
 			passed: 0,
+			shown: [],
+			unchecked: null,
 		};
 
 		expect(markCells(kanban).map((item) => item.text)).toEqual([
@@ -40,16 +70,9 @@ describe("a Review card's marks and recommendation", () => {
 			"Evaluator не запускался",
 			"Questions ✓",
 		]);
-		expect(recommendation(kanban)).toBe("Рекомендация: принять");
-	});
-
-	it("recommends accepting, with the caveats when there are any", () => {
-		expect(recommendation(marks)).toBe(
-			"Рекомендация: принять — все 4 критериев с доказательствами",
+		expect(recommendation(kanban)).toBe(
+			"Рекомендация: принять — проверки зелёные; evaluator в этом потоке не запускался, критерии смотрите сами.",
 		);
-		expect(
-			recommendation({ ...marks, caveats: ["ждут вашей проверки: c3"] }),
-		).toBe("Рекомендация: принять с оговоркой: ждут вашей проверки: c3");
 	});
 
 	it("never recommends sending back: a hand-moved card names what to check", () => {
@@ -62,5 +85,12 @@ describe("a Review card's marks and recommendation", () => {
 
 		expect(text).toBe("Проверьте сами: не пройдено — AI review, Questions");
 		expect(text).not.toContain("вернуть");
+	});
+
+	it("words the hand check of the packet", () => {
+		expect(checkLine(1)).toBe("Проверить: 1 шаг, ~2 мин");
+		expect(checkLine(3)).toBe("Проверить: 3 шага, ~6 мин");
+		expect(checkLine(5)).toBe("Проверить: 5 шагов, ~10 мин");
+		expect(checkLine(0)).toBeNull();
 	});
 });

@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { type BoardRow, ReviewMark } from "../../src/board/ui.js";
-import { markCells, recommendation, shortSha } from "../../src/ui/index.js";
+import {
+	checkLine,
+	markCells,
+	recommendation,
+	shortSha,
+} from "../../src/ui/index.js";
 import { Button, ErrorLine } from "../shared/index.js";
 import { useVerdict } from "./provider.js";
 import { ReturnForm } from "./return-form.js";
@@ -14,7 +19,11 @@ const MARK_TONE: Readonly<Record<ReviewMark, string>> = {
 // The Review card's own part (ADR 0082): the marks on their commit, the recommendation, «Принять» and «Вернуть»
 // (it asks for a comment). A plan shows only its chip and the buttons. `relative` paints it above the card's
 // click cover, so its buttons work.
-export const ReviewStrip = (props: { row: BoardRow }) => {
+export const ReviewStrip = (props: {
+	row: BoardRow;
+	// Opens the task panel, where the decision packet is (ADR 0084).
+	onOpen: (key: string) => void;
+}) => {
 	const { row } = props;
 	const review = row.review;
 	const verdict = useVerdict();
@@ -67,6 +76,15 @@ export const ReviewStrip = (props: { row: BoardRow }) => {
 				<span className="text-[11.5px] leading-snug text-emerald-700">
 					{recommendation(marks)}
 				</span>
+			)}
+			{marks && checkLine(marks.steps) && (
+				<button
+					type="button"
+					onClick={() => props.onOpen(row.key)}
+					className="self-start text-[11.5px] text-blue-600 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+				>
+					{checkLine(marks.steps)}
+				</button>
 			)}
 			{verdict && !asking && (
 				<div className="flex gap-1.5">

@@ -278,3 +278,55 @@ describe("replay and restart", () => {
 		},
 	);
 });
+
+describe("the decision packet's words from the evaluator (ADR 0084)", () => {
+	it("keeps the hand-check steps, what was not checked and the risky files of a clean done for the card", async () => {
+		const w = await world();
+		const howToCheck = [
+			{
+				step: "Открыть /reports под demo@example.com",
+				expected: "отчёт за сегодня есть",
+			},
+			{ step: "Открыть журнал отправок", expected: "одна запись, статус sent" },
+		];
+		const { data } = await evaluate(w, [
+			done({
+				howToCheck,
+				unchecked: ["первая настоящая отправка команде"],
+				risks: [{ file: "src/report/send.ts", why: "отправка людям" }],
+			}),
+		]);
+
+		expect(data.preCheck).toEqual({
+			sha: "abc1234567",
+			caveats: [],
+			howToCheck,
+			unchecked: ["первая настоящая отправка команде"],
+			risks: [{ file: "src/report/send.ts", why: "отправка людям" }],
+		});
+	});
+
+	it("an older report without them leaves them out, and a return keeps none", async () => {
+		const w = await world();
+
+		expect((await evaluate(w, [done()])).data.preCheck).toEqual({
+			sha: "abc1234567",
+			caveats: [],
+		});
+
+		const back = await world();
+
+		back.core.data = { ...back.core.data, aiVerdict: null };
+
+		const { data } = await evaluate(back, [
+			done({
+				howToCheck: [
+					{ step: "a", expected: "b" },
+					{ step: "c", expected: "d" },
+				],
+			}),
+		]);
+
+		expect(data.preCheck).toBeUndefined();
+	});
+});

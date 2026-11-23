@@ -6,6 +6,7 @@ export {
 	preReview,
 	returnText,
 } from "./gate.js";
+export { fallbackSteps, shownOf } from "./grounds.js";
 export { marksOf } from "./marks.js";
 export {
 	type Applies,

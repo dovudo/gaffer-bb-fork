@@ -48,6 +48,9 @@ describe("marksOf", () => {
 			total: 2,
 			blocking: 0,
 			caveats: [],
+			shown: ["прогон команды: c2", "осмотр: c1"],
+			unchecked: null,
+			steps: 0,
 		});
 	});
 
@@ -165,5 +168,42 @@ describe("marksOf", () => {
 			"не выполнены желательные: c4",
 		]);
 		expect([marks.passed, marks.total]).toEqual([2, 3]);
+	});
+
+	it("takes the hand-check steps and what was not checked from the evaluator's done, else from the contract", () => {
+		const given = marksOf({
+			data: {
+				...code,
+				preCheck: {
+					sha: SHA,
+					caveats: [],
+					howToCheck: [
+						{ step: "open /inbox", expected: "the mail is there" },
+						{ step: "open /log", expected: "no error" },
+					],
+					unchecked: ["the live send"],
+				},
+			},
+			applies: sol,
+			contract: proven(),
+			blocking: 0,
+		});
+
+		expect([given.steps, given.unchecked]).toEqual([2, ["the live send"]]);
+
+		const contract = contractOf();
+		const fallback = marksOf({
+			data: code,
+			applies: sol,
+			contract,
+			blocking: 0,
+		});
+
+		// Two pending musts: the packet lists them as steps; nothing was shown yet.
+		expect([fallback.steps, fallback.unchecked, fallback.shown]).toEqual([
+			2,
+			null,
+			[],
+		]);
 	});
 });

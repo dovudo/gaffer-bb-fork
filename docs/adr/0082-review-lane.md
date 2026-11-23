@@ -34,7 +34,8 @@ sends back (`review`, ops `check`, `plan_review`) was mixed with tasks that cann
   «Принять» (the accept action) and «Вернуть» (asks a comment, runs the send-back action). Built-in actions go
   through their board controls, others through `runAction` (`stageEffect`).
 - Also counted as the owner's lanes: the bottleneck candidates, the manager snapshot's waiting list, the triage
-  of unfinished tasks, a goal card's task groups, the panel's decision card and its "now" line.
+  of unfinished tasks, a goal card's task groups, the panel's decision card (replaced by the decision packet once it
+  loads, ADR 0084) and its "now" line.
 
 ## Consequences
 

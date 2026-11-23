@@ -153,4 +153,20 @@ describe("evaluatorPrompt", () => {
 			evaluatorPrompt(input({ contract, projectRunbook: "For the project" })),
 		).toBe(evaluatorPrompt(input({ contract })));
 	});
+
+	it("asks a done report for hand-check steps for a person, what was not checked and the risky files (ADR 0084)", () => {
+		const plain = evaluatorPrompt(input());
+
+		expect(plain).toContain(
+			"also give `howToCheck`: 2 to 6 steps, in Russian, for a person who did not read the code",
+		);
+		expect(plain).toContain("No file paths unless the step is a command.");
+		expect(plain).toContain("Give `unchecked`");
+		expect(plain).not.toContain("The task's own check section");
+		expect(
+			evaluatorPrompt(input({ checkSection: "1. Открыть /reports" })),
+		).toContain(
+			"The task's own check section, to build the steps from:\n1. Открыть /reports",
+		);
+	});
 });

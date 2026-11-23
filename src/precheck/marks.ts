@@ -1,5 +1,6 @@
 import { mustsOf } from "../contract/index.js";
 import { contractCaveats, passedMusts, unprovenMusts } from "./criteria.js";
+import { fallbackSteps, shownOf } from "./grounds.js";
 import { type MarkInput, type Marks, ReviewMark } from "./types.js";
 
 const markOf = (ok: boolean) => (ok ? ReviewMark.Passed : ReviewMark.Failed);
@@ -63,6 +64,11 @@ export const marksOf = (input: MarkInput): Marks => {
 		passed: contract ? passedMusts(contract) : 0,
 		total: contract ? mustsOf(contract).length : 0,
 		blocking: input.blocking,
+		shown: contract ? shownOf(contract) : [],
+		unchecked: data.preCheck?.unchecked ?? null,
+		steps:
+			data.preCheck?.howToCheck?.length ??
+			(contract ? fallbackSteps(contract).length : 0),
 		// The check's own caveats once it passed (ADR 0083), else what the contract shows now.
 		caveats:
 			data.preCheck?.caveats ?? (contract ? contractCaveats(contract) : []),

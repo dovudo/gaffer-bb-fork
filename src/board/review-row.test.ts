@@ -12,6 +12,7 @@ import { CriterionStatus, writeContract } from "../contract/index.js";
 import { recordEvaluatorQuestion } from "../owner-questions/index.js";
 import { ReviewMark } from "../precheck/index.js";
 import { boardHandlers } from "./handlers.js";
+import { reviewDecision } from "./schema-review-lane.js";
 import { boardRow } from "./schema-row.js";
 
 let current: ReturnType<typeof createVersionedEngine> | undefined;
@@ -82,6 +83,9 @@ describe("a board row in a Review stage (ADR 0082)", () => {
 				total: 2,
 				blocking: 0,
 				caveats: [],
+				shown: ["прогон команды: c2", "осмотр: c1"],
+				unchecked: null,
+				steps: 0,
 			},
 		});
 		expect(boardRow.parse(JSON.parse(JSON.stringify(row)))).toEqual(row);
@@ -111,5 +115,59 @@ describe("a board row in a Review stage (ADR 0082)", () => {
 		const row = await rows();
 
 		expect(row && "review" in row).toBe(false);
+	});
+
+	it("gives the decision packet of a Review task, and none for another", async () => {
+		const { task, test } = await rowIn(flow("ops.v6"), "check", true);
+		const handlers = boardHandlers(versionedBoard(test).ports);
+		const core = [...test.fake.tasks.values()][0];
+
+		if (core) {
+			core.data = {
+				...core.data,
+				preCheck: {
+					sha: null,
+					caveats: [],
+					howToCheck: [
+						{ step: "Открыть /reports", expected: "отчёт за сегодня есть" },
+						{ step: "Открыть лог", expected: "ошибок нет" },
+					],
+					unchecked: ["первая настоящая отправка команде"],
+				},
+			};
+		}
+
+		const packet = await handlers.reviewDecision({ key: task.key });
+
+		expect(packet).toMatchObject({
+			done: [contractOf().goal],
+			steps: [
+				{ step: "Открыть /reports", expected: "отчёт за сегодня есть" },
+				{ step: "Открыть лог", expected: "ошибок нет" },
+			],
+			fallbackSteps: false,
+			unchecked: ["первая настоящая отправка команде"],
+			diff: null,
+			risks: [],
+			fallbackRisks: true,
+			threadId: null,
+		});
+		expect(
+			packet?.criteria.map((item) => [item.id, item.status, item.evidence]),
+		).toEqual([
+			["c1", "passed", "seen"],
+			["c2", "passed", "seen"],
+		]);
+		expect(
+			reviewDecision.nullable().parse(JSON.parse(JSON.stringify(packet))),
+		).toEqual(packet);
+
+		const other = await rowIn(flow("ops.v6"), "needs_human", true);
+
+		expect(
+			await boardHandlers(versionedBoard(other.test).ports).reviewDecision({
+				key: other.task.key,
+			}),
+		).toBeNull();
 	});
 });

@@ -1,5 +1,6 @@
 import type { ReviewReturn } from "../store/index.js";
 import { requireTaskByKey } from "./detail.js";
+import { reviewDecisionOf } from "./review-decision.js";
 import type { ReturnNotice } from "./schema-review-lane.js";
 import type { BoardPorts } from "./types.js";
 
@@ -23,6 +24,8 @@ export const returnNoticeOf = (
 		: undefined;
 
 export const reviewReturnHandlers = (ports: BoardPorts) => ({
+	reviewDecision: (input: { key: string }) =>
+		reviewDecisionOf(ports, input.key),
 	reviewReturnDismiss: async (input: { key: string }) => {
 		const task = requireTaskByKey(ports, input.key);
 

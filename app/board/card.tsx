@@ -105,7 +105,7 @@ export const Card = memo(function Card(props: CardProps) {
 					title={props.stageChip ?? undefined}
 				/>
 			)}
-			{props.reviewing && <ReviewStrip row={row} />}
+			{props.reviewing && <ReviewStrip row={row} onOpen={props.onOpen} />}
 			{!props.reviewing && <ReturnNotice row={row} />}
 			{(chip || row.labels.length > 0 || row.epic || row.pr || row.linear) && (
 				<div className="relative flex flex-wrap gap-1 self-start">
