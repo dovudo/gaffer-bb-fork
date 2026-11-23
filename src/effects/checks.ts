@@ -1,21 +1,30 @@
 import type { Review, VerifyResult } from "../flow/index.js";
 import type { VerifyCommand } from "../settings/index.js";
+import { heavy } from "./heavy.js";
 import { plainOutput, tailLines } from "./plain-output.js";
 import type { Ports } from "./ports.js";
 import type { Run } from "./say.js";
 
-// Run every configured verify command, one durable step each.
+// Run every configured verify command, one durable step each, one check at a time on the machine.
 export const runChecks = async (
 	ports: Ports,
 	run: Run,
 	cwd: string,
 	verify: VerifyCommand[],
+	machine: string | null,
 ) => {
 	const results: VerifyResult[] = [];
 
 	for (const check of verify) {
 		const result = await run.step(`verify ${check.name}`, (signal) =>
-			ports.git.run(check.run, cwd, signal),
+			heavy(
+				ports,
+				run,
+				machine,
+				`check ${check.name}`,
+				() => ports.git.run(check.run, cwd, signal),
+				signal,
+			),
 		);
 
 		results.push({

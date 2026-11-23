@@ -4,6 +4,7 @@ import { CommentKind } from "../store/index.js";
 import { type AutoRetry, outageRetry } from "../ui/needs-you-ask.js";
 import { callUnlocked } from "./call.js";
 import { legacyLinkStop } from "./machine-legacy.js";
+import { slotFree } from "./slot.js";
 import type { Engine } from "./types.js";
 
 // An outage (no model available, the server disconnected, a crashed effect) parks a task in needs_human although
@@ -117,7 +118,12 @@ export const watchOutages = async (
 
 		const done = state.retries.get(task.id) ?? 0;
 
-		if (now - seen.at < OUTAGE_DELAY_MS || done >= MAX_OUTAGE_RETRIES) {
+		// The retry waits for a free slot of the project and is not counted meanwhile (ADR 0088).
+		if (
+			now - seen.at < OUTAGE_DELAY_MS ||
+			done >= MAX_OUTAGE_RETRIES ||
+			!(await slotFree(engine, task.projectId))
+		) {
 			continue;
 		}
 

@@ -5,6 +5,7 @@ import type { EngineHealthView } from "../engine-health/index.js";
 import type { Git } from "../git/index.js";
 import type { HermesService } from "../hermes/index.js";
 import type { IntakeService } from "../intake/service.js";
+import type { MachineLocks } from "../machine-lock/index.js";
 import type { Manager } from "../manager/index.js";
 import type { ProjectHealth } from "../project-health/index.js";
 import type { QueueConfig } from "../queue/index.js";
@@ -36,6 +37,8 @@ export type BoardPorts = {
 	sourceHosts?: (bbProjectId: string, signal: AbortSignal) => Promise<string[]>;
 	// bb host names by id, for showing a project's machine; absent shows the id.
 	hostNames?: () => Promise<ReadonlyMap<string, string>>;
+	// Who waits for a machine's heavy-step lock (ADR 0088); absent shows no such line.
+	locks?: MachineLocks;
 	// The bb projects the user has, as bb lists them; absent refuses `bbProjects` (ADR 0058).
 	bbProjects?: () => Promise<BbProjectSource[]>;
 	// Project health with bb (ADR 0058); absent leaves `health` off the `projects` list.

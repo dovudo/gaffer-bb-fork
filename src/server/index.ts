@@ -28,6 +28,7 @@ import {
 import { bindGit, realExec } from "../git/index.js";
 import { IMPORT_SETTINGS } from "../import/settings.js";
 import { lifecycleHandlers } from "../lifecycle/index.js";
+import { createMachineLocks } from "../machine-lock/index.js";
 import {
 	MACHINE_SETTINGS,
 	machineStatus,
@@ -111,6 +112,8 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		...MACHINE_SETTINGS,
 	});
 	const health = healthOf(bb, store);
+	// Checks and installs run one at a time per machine (ADR 0088); the board shows who waits for whom.
+	const locks = createMachineLocks();
 	const notifier = createNotifier({
 		db,
 		send: bbSend(bb.sdk.plugins),
@@ -239,6 +242,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			now: Date.now,
 			waitLimitMs: async () => machineWaitLimitMs(await settings.get()),
 		}),
+		locks,
 	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);
@@ -281,6 +285,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		changed: realtime.changed,
 		settled: realtime.settled,
 		sleep: sleepFor,
+		locks,
 		warn,
 		sourcePath: sourcePathOf(bb),
 		sourceHosts: sourceHostsOf(bb),

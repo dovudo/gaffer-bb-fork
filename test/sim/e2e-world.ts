@@ -23,6 +23,7 @@ import { enginePorts } from "../../src/engine/ports.js";
 import type { BoardData } from "../../src/flow/index.js";
 import { bindGit, type Exec, type Git, realExec } from "../../src/git/index.js";
 import { lifecycleHandlers } from "../../src/lifecycle/index.js";
+import { createMachineLocks } from "../../src/machine-lock/index.js";
 import {
 	createNotifier,
 	type Message,
@@ -384,11 +385,13 @@ export const createE2e = (
 	// `now` is the clock of the wait limits (ADR 0053): the world's own.
 	const machineName = async (hostId: string) =>
 		options.machine?.hostId === hostId ? options.machine.name : null;
+	// One heavy step at a time on the machine (ADR 0088), shared with the board as in the server.
+	const locks = createMachineLocks();
 	const loggedPorts: Ports = {
 		...ports,
 		git: bindGit(spy),
 		now: () => world.now,
-		...(options.machine ? { machines: { name: machineName } } : {}),
+		...(options.machine ? { machines: { name: machineName }, locks } : {}),
 	};
 	const v = createVersionedEngine({ db, ports: loggedPorts });
 
@@ -475,8 +478,9 @@ export const createE2e = (
 		}
 
 		if (options.machine) {
-			// The watcher reads the world's clock, as the effects do.
+			// The watchers read the world's clock, as the effects do.
 			v.engine.now = () => world.now;
+			v.engine.wake = { now: () => world.now };
 			v.engine.machines = {
 				online: async () => world.online ?? !world.linkDown,
 				name: machineName,
@@ -539,6 +543,7 @@ export const createE2e = (
 		now: () => world.now,
 		...(options.machine
 			? {
+					locks,
 					hostNames: async () =>
 						new Map([
 							[options.machine?.hostId ?? "", options.machine?.name ?? ""],

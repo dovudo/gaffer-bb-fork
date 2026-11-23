@@ -5,6 +5,7 @@ import { activeWait, DEFAULT_MACHINE_WAIT_MS } from "./machine-check.js";
 import { adoptLegacy } from "./machine-legacy.js";
 import { parkGone } from "./machine-park.js";
 import { resume, tell } from "./machine-wait.js";
+import { slotFree } from "./slot.js";
 import type { Engine } from "./types.js";
 
 const one = async (
@@ -30,8 +31,13 @@ const one = async (
 		return;
 	}
 
-	// While bb says the machine is away nothing is called on it; unknown counts as back.
-	if (online !== false && now >= wait.nextAt) {
+	// While bb says the machine is away nothing is called on it; unknown counts as back. An older park goes back to
+	// work only into a free slot of its project (ADR 0088); a wait in its stage holds its slot already.
+	if (
+		online !== false &&
+		now >= wait.nextAt &&
+		(!wait.resumeTo || (await slotFree(engine, task.projectId)))
+	) {
 		await resume(engine, task, core, wait);
 	}
 };

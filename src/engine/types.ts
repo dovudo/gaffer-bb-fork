@@ -8,6 +8,7 @@ import type {
 import type { Plans } from "../effects/index.js";
 import type { BoardData } from "../flow/index.js";
 import type { Git } from "../git/index.js";
+import type { MachineLocks } from "../machine-lock/index.js";
 import type { PrWatchConfig } from "../pr/index.js";
 import type { Health } from "../project-health/index.js";
 import type { QueueConfig } from "../queue/index.js";
@@ -147,4 +148,6 @@ export type Host = {
 	reviewers?: ReviewerHealthPort;
 	// bb's machines (ADR 0087); absent: see Engine.machines.
 	machines?: Machines;
+	// One heavy step at a time per machine (ADR 0088); absent runs them at once.
+	locks?: MachineLocks;
 };

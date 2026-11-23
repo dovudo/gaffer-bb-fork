@@ -20,6 +20,7 @@ export const engineHost = (
 	mirror?: Host["mirror"],
 	reviewers?: Host["reviewers"],
 	machines?: Host["machines"],
+	locks?: Host["locks"],
 ) => {
 	const modules = async () => {
 		const source = await bb.sdk.plugins.getSource({ pluginId: bb.pluginId });
@@ -44,6 +45,7 @@ export const engineHost = (
 			...(mirror ? { mirror } : {}),
 			...(reviewers ? { reviewers } : {}),
 			...(machines ? { machines } : {}),
+			...(locks ? { locks } : {}),
 		},
 		store,
 		async () => (await modules()).core,

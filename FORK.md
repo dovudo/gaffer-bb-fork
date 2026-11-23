@@ -401,3 +401,9 @@ bb plugin build . && bb plugin reload gaffer-bb
   `src/engine-health/parked.ts`, `src/board/{machine-line,board-rows,detail,schema-row,schema-detail}.ts`,
   `src/server/{index,engine-host}.ts`, `app/board/card-body.tsx`, `app/detail/editors/index.tsx`,
   `test/sim/{e2e-world,outage-link.sim.test}.ts`.
+- Fix 2 (ADR 0088): checks and the install run one at a time per machine (`src/machine-lock/`, `src/effects/heavy.ts`);
+  a waiting task's card says «ждёт очереди на проверку: идёт TP-33». The outage retry and the return of an older park
+  wait for a free `maxRunning` slot of the project (`src/engine/slot.ts`).
+- Touches: `src/machine-lock/` (new), `src/effects/{heavy (new),checks,verify-inspect,claim-steps,ports}.ts`,
+  `src/engine/{slot (new),outage,machine-watch,ports,types}.ts`, `src/board/{machine-line,types}.ts`,
+  `src/server/{index,engine-host}.ts`, `test/sim/{e2e-world,outage-lock.sim.test}.ts`.

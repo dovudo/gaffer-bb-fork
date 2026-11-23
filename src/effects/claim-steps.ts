@@ -1,5 +1,6 @@
 import { baseRefOf, fetchBase } from "./base-ref.js";
 import { ensureGoalBranch } from "./goal-branch.js";
+import { heavy } from "./heavy.js";
 import type { Ports } from "./ports.js";
 import { type Run, say } from "./say.js";
 import type { TaskSettings } from "./types.js";
@@ -59,7 +60,14 @@ export const claimSteps = async (
 
 	if (install) {
 		await run.step("install", async (signal) => {
-			const result = await git.run(install, worktreePath, signal);
+			const result = await heavy(
+				ports,
+				run,
+				settings.machineId,
+				"install",
+				() => git.run(install, worktreePath, signal),
+				signal,
+			);
 
 			if (!result.ok) {
 				throw new Error(`install failed: ${result.output.slice(-500)}`);
