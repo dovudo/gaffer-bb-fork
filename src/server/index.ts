@@ -28,6 +28,11 @@ import {
 import { bindGit, realExec } from "../git/index.js";
 import { IMPORT_SETTINGS } from "../import/settings.js";
 import { lifecycleHandlers } from "../lifecycle/index.js";
+import {
+	MACHINE_SETTINGS,
+	machineStatus,
+	machineWaitLimitMs,
+} from "../machines/index.js";
 import { MANAGER_SETTINGS } from "../manager/index.js";
 import {
 	bbSend,
@@ -103,6 +108,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		...DIGEST_SETTINGS,
 		...BACKLOG_REVIEW_SETTINGS,
 		...MANAGER_SETTINGS,
+		...MACHINE_SETTINGS,
 	});
 	const health = healthOf(bb, store);
 	const notifier = createNotifier({
@@ -227,6 +233,12 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			await hermes.watch(pass);
 		},
 		reviewers.port,
+		// bb's machines for the waits on a lost link (ADR 0087).
+		machineStatus({
+			list: () => bb.sdk.hosts.list(),
+			now: Date.now,
+			waitLimitMs: async () => machineWaitLimitMs(await settings.get()),
+		}),
 	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);

@@ -13,6 +13,8 @@ export enum InternalEffect {
 	BudgetResume = "budgetResume",
 	// Parks a task that waits for a dependency that can no longer finish; its reason is set just before the call.
 	Block = "block",
+	// Sends a task parked in needs_human on a lost link back to the stage it lost it in (ADR 0087).
+	MachineResume = "machineResume",
 }
 
 // The serializer key every registry change takes before any project key.

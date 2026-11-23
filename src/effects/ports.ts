@@ -88,6 +88,8 @@ export type Ports = {
 	now?: () => number;
 	// Reviewers that are down (ADR 0076); absent records and holds nothing.
 	reviewers?: ReviewerHealthPort;
+	// The names of bb machines, for the line that closes a wait for the machine (ADR 0087); absent shows ids.
+	machines?: { name: (hostId: string) => Promise<string | null> };
 	// The ports of one task, on its project's machine (git, scripts, agents); absent means these ports.
 	route?: (taskId: string) => Ports;
 };

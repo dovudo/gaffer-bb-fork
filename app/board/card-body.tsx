@@ -93,6 +93,11 @@ export const CardBody = (
 					{waitingLine(row.waiting, localTime)}
 				</span>
 			)}
+			{row.machineLine && (
+				<span className="line-clamp-2 text-[12px] text-muted-foreground">
+					{row.machineLine}
+				</span>
+			)}
 			{row.queue && (
 				<span className="line-clamp-2 text-[12px] text-muted-foreground">
 					{queueLine(row.queue)}

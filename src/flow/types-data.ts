@@ -13,6 +13,30 @@ export type AiVerdict = { sha: string; verdict: "passed" | "skipped_docs" };
 // The effect that threw and what it said; set while the engine's parking keeps a task in needs_human (ADR 0013).
 export type EffectError = { effect: string; message: string };
 
+// The task waits for its project's machine after a step lost the link to it (ADR 0087). The effect that lost the
+// link sets it and stays in its stage; the engine's machine watcher runs the stage again once the machine is
+// back, or parks the task for a person after a long outage. Cleared when the step gets through.
+export type MachineWait = {
+	hostId: string;
+	// When the link was first lost in this outage; kept across the retries of one outage.
+	since: number;
+	// When the last try lost the link.
+	lastAt: number;
+	// Tries that lost the link in this outage.
+	tries: number;
+	// No retry before this time (the backoff).
+	nextAt: number;
+	// What failed, for the comment and the give-up reason.
+	why: string;
+	// The stage visit (core `enteredAt`) the wait belongs to: a task moved out of it no longer waits. Null for a wait
+	// carried into the next visit (a task sent back from needs_human by machineResume).
+	visit: number | null;
+	// Set only for a task the engine took over from needs_human (an older park): the stage to send it back to.
+	resumeTo?: string | null;
+	// The engine wrote the comment that opens this outage.
+	told?: boolean;
+};
+
 export type BoardData = {
 	taskId: string;
 	repoPath?: string;
@@ -76,4 +100,6 @@ export type BoardData = {
 	effectError?: EffectError | null;
 	// Merge conflicts the engine sent back to the builder by itself, over the task's life (ADR 0066).
 	conflictResolves?: number;
+	// Waiting for the project's machine after a lost link (ADR 0087); null or absent otherwise.
+	machineWait?: MachineWait | null;
 };

@@ -3,6 +3,7 @@ import { type BoardData, FLOW_NAME, StageName } from "../flow/index.js";
 import { CommentKind } from "../store/index.js";
 import { type AutoRetry, outageRetry } from "../ui/needs-you-ask.js";
 import { callUnlocked } from "./call.js";
+import { legacyLinkStop } from "./machine-legacy.js";
 import type { Engine } from "./types.js";
 
 // An outage (no model available, the server disconnected, a crashed effect) parks a task in needs_human although
@@ -97,7 +98,10 @@ export const watchOutages = async (
 			core.stageName !== StageName.NeedsHuman ||
 			core.effectName ||
 			!retry ||
-			!actions.includes(retry.effect)
+			!actions.includes(retry.effect) ||
+			// A lost link is the machine watcher's (ADR 0087), not a retry of a few.
+			core.data.machineWait ||
+			legacyLinkStop(core.data.reason ?? "")
 		) {
 			continue;
 		}

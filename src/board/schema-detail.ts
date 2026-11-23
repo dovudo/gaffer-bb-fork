@@ -140,6 +140,8 @@ export const taskDetail = z.object({
 		.optional(),
 	// Where the task waits in the queue of To start and why; null when it is not queued (ADR 0059).
 	queue: queueView.optional(),
+	// Why the task waits in its stage for a machine (ADR 0087); absent from an older server.
+	machineLine: z.string().nullable().optional(),
 	// Token use by thread (ADR 0044); absent from an older server.
 	tokenUsage: tokenUsage.optional(),
 	// The owner brief of the current stop (ADR 0069); null without one, absent from an older server.

@@ -95,6 +95,11 @@ export const TaskHeader = (props: {
 							onPick={status.pick}
 						/>
 					)}
+					{props.detail.machineLine && (
+						<span className="text-xs text-muted-foreground">
+							{props.detail.machineLine}
+						</span>
+					)}
 					{props.detail.queue && (
 						<span className="text-xs text-muted-foreground">
 							{queueLine(props.detail.queue)}

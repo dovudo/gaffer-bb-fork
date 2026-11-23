@@ -387,3 +387,17 @@ bb plugin build . && bb plugin reload gaffer-bb
 - Store: tables `goal_branches`, `pr_statuses`, migration id 32.
 - Touches: `src/goals/` (new), `src/pr/{status,checks-state,gh-status,gh-write}.ts` (new), `src/pr/{gh,types,index}.ts`, `src/store/{goal-branches,sql-migrations-goal-branches}.ts` (new), `src/store/{sql,index,flow-versions.test}.ts` (migration count 33), `src/settings/*`, `src/cli/{goal-branch (new),register,settings-*}.ts`, `src/effects/{settings,types,ports,noop-ports,claim-steps,goal-branch (new),merge-target (new),merge-prepare,merge-attempt,plan-approve,base-ref}.ts`, `src/git/{advance (new),bind,index}.ts`, `src/engine/{goal-watch,goal-finish,goal-publishes (new),schedule,projection,pr-watch,types-store,index}.ts`, `src/board/{goal-rows,goal-handlers,goal-act,goal-act-kind,contract-goal (new),board-rows,detail,schema-row,schema-detail,pr,contract,handlers,ui,changed-files,review,steps}.ts`, `src/ui/{goal-lane,goal-decision (new),lanes,pr-text,settings-*,types-setup,index}.ts`, `app/detail/goal/` (new), `app/detail/body/index.tsx`, `app/shared/chips/pr-chip.tsx`, `app/settings/field-list.ts`, `test/fakes/git.ts`, `test/sim/{pr-gh,goalpr-world,goalpr.sim.test}.ts`, `test/integration/{goal-branches,git}.integration.test.ts`.
 
+
+### Branch fix/outage: a dropped link does not stop a task (ADR 0087–0089, `REPORT-outage.md`)
+
+- Fix 1 (ADR 0087): a step that loses the link to the project's machine (verify, claim, workdir) waits in its stage
+  (`machineWait` in data); the engine runs the stage again once bb says the machine is connected, with a backoff, one
+  comment opens the outage and one line closes it, no brief or push. After `machineWaitHours` (plugin setting,
+  default 2) without the machine the task goes to Needs you once with a plain Russian reason. Older parks on a lost
+  link are taken over and sent back by the new internal effect `machineResume`. Card line «ждёт сервер …, N мин».
+- Touches: `src/effects/{machine-wait,machine-aware,verify,verify-lost,claim,workdir,ports,index}.ts`,
+  `src/engine/{machine-check,machine-legacy,machine-park,machine-text,machine-wait,machine-watch,outage,self-healing,projection,plugin,ports,types,types-store,index}.ts`,
+  `src/versions/{machine-resume,dispatch,union,shown,types}.ts`, `src/machines/` (new), `src/flow/{types-data,index}.ts`,
+  `src/engine-health/parked.ts`, `src/board/{machine-line,board-rows,detail,schema-row,schema-detail}.ts`,
+  `src/server/{index,engine-host}.ts`, `app/board/card-body.tsx`, `app/detail/editors/index.tsx`,
+  `test/sim/{e2e-world,outage-link.sim.test}.ts`.

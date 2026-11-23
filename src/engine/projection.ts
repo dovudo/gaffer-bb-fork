@@ -6,6 +6,7 @@ import { watchConflicts } from "./conflict.js";
 import { followStage } from "./follow.js";
 import { watchGoalBudgets } from "./goal-budget.js";
 import { goalWatchState, watchGoals } from "./goal-watch.js";
+import { watchMachineWaits } from "./machine-watch.js";
 import { outageState, watchOutages } from "./outage.js";
 import { parkFailed } from "./park-failed.js";
 import { prWatchState, watchPrs } from "./pr-watch.js";
@@ -170,6 +171,11 @@ export const createProjection = (engine: Engine) => {
 			outages,
 			cores,
 			engine.wake?.now() ?? Date.now(),
+		).catch(engine.onError);
+		await watchMachineWaits(
+			engine,
+			cores,
+			engine.wake?.now() ?? engine.now?.() ?? Date.now(),
 		).catch(engine.onError);
 		await watchConflicts(engine, cores).catch(engine.onError);
 		await engine.mirror?.(engine).catch(engine.onError);

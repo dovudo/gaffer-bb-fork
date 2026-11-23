@@ -37,6 +37,25 @@ describe("workdir", () => {
 		});
 	});
 
+	it("waits for the machine when the link to it is lost (ADR 0087)", async () => {
+		const setup = fakeAgentPorts();
+
+		setup.ports.git.run = vi.fn(async () => ({
+			ok: false,
+			code: null,
+			stdout: "",
+			output: "machine host_a: Host is not connected",
+		}));
+
+		const data: BoardData = { taskId: setup.task.id };
+		const result = await workdirEffect(setup.ports, { next: "working" }).run(
+			fakeContext(data),
+		);
+
+		expect(result.goto).toBeUndefined();
+		expect(result.data?.(data).machineWait?.hostId).toBe("host_a");
+	});
+
 	it("parks the task when the directory cannot be made", async () => {
 		const setup = fakeAgentPorts();
 

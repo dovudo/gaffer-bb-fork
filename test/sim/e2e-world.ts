@@ -127,6 +127,9 @@ export const createE2e = (
 		queue?: { maxTotal?: number };
 		// Decides stops by the owner's rules (ADR 0077), as the server does; absent leaves it out.
 		rules?: boolean;
+		// The project lives on this bb machine (ADR 0087): `world.linkDown` makes every command on it fail as a lost
+		// host call, and the engine asks `world.online` (default: not linkDown) whether bb sees it connected.
+		machine?: { hostId: string; name: string };
 	} = {},
 ) => {
 	const dir = mkdtempSync(join(tmpdir(), "gaffer-e2e-"));
@@ -172,6 +175,15 @@ export const createE2e = (
 	const spy: Exec = async (file, args, cwd, signal) => {
 		execCalls.push({ file, args, cwd });
 
+		if (world.linkDown && options.machine) {
+			return {
+				ok: false,
+				code: null,
+				stdout: "",
+				output: `machine ${options.machine.hostId}: Host is not connected`,
+			};
+		}
+
 		const throws = world.execThrows;
 
 		if (throws && file === "git" && args.join(" ").includes(throws.match)) {
@@ -207,6 +219,7 @@ export const createE2e = (
 		verify: [{ name: "tests", run: "true" }],
 		delivery: "pr",
 		autoApprove: "when-green",
+		...(options.machine ? { machineId: options.machine.hostId } : {}),
 		...options.settings,
 	});
 
@@ -263,6 +276,12 @@ export const createE2e = (
 		sourcesDown: null as string | null,
 		// The bb projects `bbProjects` lists (ADR 0058), edited by tests.
 		bbProjects: [] as BbProjectSource[],
+		// The link to `options.machine` is down: its commands fail as lost host calls.
+		linkDown: false,
+		// What bb says of the machine; null follows linkDown.
+		online: null as boolean | null,
+		// How long a task waits for its machine (the plugin setting machineWaitHours).
+		machineWaitMs: 2 * 60 * MINUTE,
 	};
 	const sourceHosts = options.sources
 		? async (bbProjectId: string): Promise<string[]> => {
@@ -363,10 +382,13 @@ export const createE2e = (
 		),
 	};
 	// `now` is the clock of the wait limits (ADR 0053): the world's own.
+	const machineName = async (hostId: string) =>
+		options.machine?.hostId === hostId ? options.machine.name : null;
 	const loggedPorts: Ports = {
 		...ports,
 		git: bindGit(spy),
 		now: () => world.now,
+		...(options.machine ? { machines: { name: machineName } } : {}),
 	};
 	const v = createVersionedEngine({ db, ports: loggedPorts });
 
@@ -452,6 +474,16 @@ export const createE2e = (
 			};
 		}
 
+		if (options.machine) {
+			// The watcher reads the world's clock, as the effects do.
+			v.engine.now = () => world.now;
+			v.engine.machines = {
+				online: async () => world.online ?? !world.linkDown,
+				name: machineName,
+				waitLimitMs: async () => world.machineWaitMs,
+			};
+		}
+
 		if (options.prWatch) {
 			v.engine.prWatch = {
 				config: async () => world.prWatch,
@@ -505,6 +537,14 @@ export const createE2e = (
 		queueLimits: async () => ({ maxTotal: world.queueTotal }),
 		bbProjects: async () => world.bbProjects,
 		now: () => world.now,
+		...(options.machine
+			? {
+					hostNames: async () =>
+						new Map([
+							[options.machine?.hostId ?? "", options.machine?.name ?? ""],
+						]),
+				}
+			: {}),
 	};
 	const board = boardHandlers(boardPorts);
 
