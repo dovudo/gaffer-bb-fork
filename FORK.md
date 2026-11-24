@@ -427,3 +427,21 @@ bb plugin build . && bb plugin reload gaffer-bb
 - Touches: `src/detached/` (new), `src/effects/{heavy-run (new),checks,claim-steps,ports}.ts`,
   `src/engine/{ports,types}.ts`, `src/machines/settings.ts`, `src/server/{index,engine-host}.ts`,
   `test/sim/{e2e-world,outage-detached.sim.test}.ts`.
+
+### Branch fix/accept-all: «Принять все рекомендации» without errors (ADR 0074, `REPORT-acceptall.md`)
+
+- Cause of «Rpc input validation failed» (TPG-2): the built-in rework is marked by the layout as taking no text, so
+  the briefer left its message empty and the card sent `requestChanges` with an empty comment, which the RPC schema
+  refuses. Now `commentNeeded` (NeedsComment or built-in rework) decides: the briefer is told the rework takes text,
+  and an empty message sends the option's «label: outcome» (card, panel and owner rules alike, `ownerSubmission`).
+- Cause of «Откройте задачу…» (TPG-4/5/6): `detachedActions.investigate` refused by design. It now runs the
+  investigate RPC (the task panel needs no input either) without opening the thread; «the investigation is
+  starting» counts as started.
+- The panel: compact rows, «Изменить ▾» in place, «Нужно посмотреть самому» at the bottom, «Принять N рекомендаций»,
+  «Снять все / Отметить все», progress, summary, applied rows leave, «Повторить»; refusals in plain Russian.
+- Touches: `app/attention/{accept-panel,accept-row,use-accept,load}.tsx|ts`, new `app/attention/{accept-head,
+  accept-options,accept-result,bulk,bulk-run}`, `app/detail/detached-actions.ts`, `app/detail/banner/briefed-card.tsx`,
+  `src/ui/{accept-all,accept-all-run,decision-owner,index}.ts`, new `src/ui/{accept-look,accept-refusal,
+  accept-summary,comment-needed,accept-fixtures}.ts`, `src/briefer/facts.ts`, `tsconfig{,.plugin}.json` (the sim
+  imports app code, so it builds under the plugin config), `test/sim/acceptall{.sim.test,-world,-detail}.ts`.
+

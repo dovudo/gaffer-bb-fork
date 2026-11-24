@@ -3,6 +3,7 @@ import {
 	type AcceptRow,
 	briefAcceptRow,
 	defaultPicks,
+	gateOf,
 	hermesAcceptRow,
 	ownerSubmission,
 	pickAnswer,
@@ -67,7 +68,7 @@ const loadBrief = async (
 	const actions = detachedActions(rpc, board, row.key, detail.task.version);
 
 	return {
-		row: briefAcceptRow(detail.task, owner, detail.actions),
+		row: briefAcceptRow(detail.task, owner, detail.actions, gateOf(detail)),
 		answer: async (index) => {
 			const option = owner.options[index];
 

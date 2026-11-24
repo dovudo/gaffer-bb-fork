@@ -3,6 +3,7 @@
 import type { BriefView } from "../board/schema-brief.js";
 import type { LayoutAction } from "../board/ui.js";
 import { BriefState } from "../store/brief-state.js";
+import { commentNeeded, optionComment } from "./comment-needed.js";
 import { effectOption } from "./decision-options.js";
 import { type Submission, SubmitCall } from "./decision-submit.js";
 import { AnswerTo, type DecisionBrief } from "./decision-types.js";
@@ -54,12 +55,15 @@ export const ownerSubmission = (
 		};
 	}
 
-	const takesText = actions.find(
-		(item) => item.effect === option.action,
-	)?.needsComment;
+	const action = actions.find((item) => item.effect === option.action);
 
-	return takesText && text !== ""
-		? { call: SubmitCall.Effect, effect: option.action, comment: text }
+	// An action that needs text never goes without it: an empty message sends the option's own words.
+	return action && commentNeeded(action)
+		? {
+				call: SubmitCall.Effect,
+				effect: option.action,
+				comment: text === "" ? optionComment(option) : text,
+			}
 		: { call: SubmitCall.Effect, effect: option.action };
 };
 

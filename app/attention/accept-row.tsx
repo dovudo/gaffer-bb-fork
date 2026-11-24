@@ -1,97 +1,111 @@
 import { useState } from "react";
 import {
+	AcceptLook,
 	type AcceptResult,
 	type AcceptRow,
-	AcceptState,
-	CHECK_YOURSELF,
+	LOOK_REASON,
+	lookOf,
 } from "../../src/ui/index.js";
-import { RuleOfferLine } from "../rules/index.js";
-import { Button, CONTROL, TaskLink } from "../shared/index.js";
+import {
+	Button,
+	ClampedText,
+	PillTone,
+	pillClass,
+	TaskLink,
+} from "../shared/index.js";
+import { AcceptOptions } from "./accept-options.js";
+import { AcceptResultLine } from "./accept-result.js";
+import type { Choice } from "./bulk.js";
 
-const ResultLine = (props: { result: AcceptResult | undefined }) => {
-	const { result } = props;
-
-	if (!result) {
-		return null;
-	}
-
-	if (result.state === AcceptState.Refused) {
-		return <p className="text-destructive">Не применено: {result.reason}</p>;
-	}
-
-	return result.state === AcceptState.Done ? (
-		<p className="text-emerald-500">Готово</p>
-	) : (
-		<p className="text-muted-foreground">Применяю…</p>
-	);
-};
-
-// One waiting task: the box applies the recommended option; the picker answers this row alone with any option.
+// One waiting task in one compact row: the key and the question on one line, the picked option as a chip with
+// what it leads to under it, «Изменить ▾» for the others in place, why to look himself, and the last run's result.
+// Every cut line is read whole on hover.
 export const AcceptRowView = (props: {
 	row: AcceptRow;
-	checked: boolean;
+	choice: Choice;
 	result: AcceptResult | undefined;
 	busy: boolean;
-	onToggle: () => void;
-	onAnswer: (index: number) => void;
+	onChoose: (next: Partial<Choice>) => void;
+	onRetry: () => void;
 }) => {
-	const { row, result } = props;
-	const [picked, setPicked] = useState(row.recommended);
-	const best = row.options[row.recommended];
-	const done = result?.state === AcceptState.Done;
-	const pickedLabel = row.options[picked]?.label;
+	const { row, choice } = props;
+	const [menu, setMenu] = useState(false);
+	const option = row.options[choice.index];
+	const look = lookOf(row, choice.index);
+	const open = look === AcceptLook.Open;
 
 	return (
-		<li className="flex gap-2 border-b border-border py-2 last:border-b-0">
+		<li className="flex items-start gap-2 border-b border-border py-2 last:border-b-0">
 			<input
 				type="checkbox"
-				aria-label={`Применить рекомендацию для ${row.key}`}
-				className="mt-0.5"
-				checked={props.checked && !done}
-				disabled={props.busy || done}
-				onChange={props.onToggle}
+				aria-label={`Применить ответ для ${row.key}`}
+				className="mt-0.5 shrink-0"
+				checked={choice.checked && !open}
+				disabled={props.busy || open}
+				onChange={() => props.onChoose({ checked: !choice.checked })}
 			/>
-			<div className="min-w-0 flex-1 space-y-1 [overflow-wrap:anywhere]">
-				<p>
-					<TaskLink taskKey={row.key} /> {row.question}
+			<div className="min-w-0 flex-1 space-y-1">
+				<p className="flex min-w-0 items-baseline gap-1.5">
+					<TaskLink taskKey={row.key} />
+					<ClampedText
+						text={row.question}
+						clamp="truncate"
+						className="min-w-0 flex-1"
+					/>
 				</p>
-				{best && (
-					<p className="text-muted-foreground">
-						Рекомендую: <span className="text-foreground">{best.label}</span>
-						{best.outcome ? ` — ${best.outcome}` : ""}
-						{best.confirm && (
-							<span className="ml-1 text-amber-500">· {CHECK_YOURSELF}</span>
-						)}
+				<div className="flex min-w-0 items-center gap-1.5">
+					<span
+						className={`${pillClass(look ? PillTone.Amber : PillTone.Sky, 1, true)} min-w-0 max-w-full`}
+					>
+						<ClampedText
+							text={option?.label ?? "—"}
+							clamp="truncate"
+							className="min-w-0"
+						/>
+					</span>
+					{row.options.length > 1 && (
+						<Button
+							tone="ghost"
+							className="shrink-0"
+							aria-expanded={menu}
+							disabled={props.busy}
+							onClick={() => setMenu(!menu)}
+						>
+							Изменить ▾
+						</Button>
+					)}
+				</div>
+				{option?.outcome && (
+					<ClampedText
+						text={option.outcome}
+						clamp="truncate"
+						className="block text-muted-foreground"
+					/>
+				)}
+				{look && (
+					<p className="text-amber-500">
+						{LOOK_REASON[look]}{" "}
+						{open && <TaskLink taskKey={row.key}>Откройте задачу</TaskLink>}
 					</p>
 				)}
-				<div className="flex min-w-0 max-w-full items-center gap-1">
-					{/* A long option is cut with an ellipsis and read in full from the title, so the panel never
-					widens (seen on a Hermes row). */}
-					<select
-						aria-label={`Вариант для ${row.key}`}
-						title={pickedLabel}
-						className={`${CONTROL} min-w-0 max-w-full flex-1 truncate`}
-						value={picked}
-						disabled={props.busy || done}
-						onChange={(event) => setPicked(Number(event.target.value))}
-					>
-						{row.options.map((option, index) => (
-							<option key={option.label} value={index}>
-								{option.label}
-								{option.confirm ? ` (${CHECK_YOURSELF})` : ""}
-							</option>
-						))}
-					</select>
-					<Button
-						className="shrink-0"
-						disabled={props.busy || done}
-						onClick={() => props.onAnswer(picked)}
-					>
-						Ответить
-					</Button>
-				</div>
-				<ResultLine result={result} />
-				{done && <RuleOfferLine taskKey={row.key} />}
+				{menu && (
+					<AcceptOptions
+						row={row}
+						picked={choice.index}
+						onPick={(index) => {
+							props.onChoose({
+								index,
+								checked: lookOf(row, index) !== AcceptLook.Open,
+							});
+							setMenu(false);
+						}}
+					/>
+				)}
+				<AcceptResultLine
+					result={props.result}
+					busy={props.busy}
+					onRetry={props.onRetry}
+				/>
 			</div>
 		</li>
 	);

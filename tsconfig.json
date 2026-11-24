@@ -22,6 +22,8 @@
 		"src/board/contract.ts",
 		"src/board/register.ts",
 		"src/remote/contract.ts",
-		"src/remote/host-entry.test.ts"
+		"src/remote/host-entry.test.ts",
+		"test/sim/acceptall.sim.test.ts",
+		"test/sim/acceptall-world.ts"
 	]
 }

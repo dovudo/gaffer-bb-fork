@@ -1,4 +1,5 @@
 import type { LayoutAction } from "../board/ui.js";
+import { commentNeeded } from "../ui/comment-needed.js";
 import { actionConsequence, actionLabel } from "../ui/decision-words.js";
 import { clip, tail } from "./clip.js";
 import type {
@@ -37,7 +38,9 @@ export const briefActionOf = (action: LayoutAction): BriefAction => ({
 	effect: action.effect,
 	label: actionLabel(action),
 	does: actionConsequence(action),
-	takesText: action.needsComment,
+	// The built-in rework takes a change request too, so the brief writes one (the panel would otherwise send
+	// the option's own words).
+	takesText: commentNeeded(action),
 });
 
 const commentOf = (comment: RawComment): BriefComment => ({

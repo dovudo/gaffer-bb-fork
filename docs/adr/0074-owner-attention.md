@@ -28,13 +28,21 @@ one question, 2-3 options, one recommended. The push said only "<KEY> is waiting
   after that long is recalled in one message "Ждут вас больше 12 ч: KEY, KEY" with a line per task, at most once a
   day per task (`gaffer_notify_marks.reminded_at`, added to the plugin's own table, so a restart does not repeat it).
 - **«Принять все рекомендации».** A button in the Needs you section (list) and lane (board) once two waiting tasks
-  have a ready brief or a parked Hermes card. The panel reads each card fresh and lists one row per task: the
-  question, the recommended option and what it leads to, checked unless the option asks first on the card
-  (`stageOptions` / `actionNeedsConfirm`: merges, closes, throws work away) — those are marked «проверьте сами».
-  «Применить выбранные (N)» runs the rows one after another through the card's own path (`decisionOf`,
-  `ownerSubmission`, `submitDecision` lifted out of the card's hooks; `pickAnswer` for Hermes), with the task actions
-  built from the panel's helpers for a task the panel does not show (`detachedActions`). A refusal or error is shown
-  on its row in plain words and never stops the rows after it. Each row can be answered alone with another option.
+  have a ready brief or a parked Hermes card. The panel reads each card fresh and lists one compact row per task:
+  the key and the question on one line, the picked option as a chip with what it leads to under it, «Изменить ▾»
+  opening the other options in place. A row is ticked unless the owner should look himself (`lookOf`): the option
+  asks first on the card (`stageOptions` / `actionNeedsConfirm`: merges, closes, throws work away, «проверьте сами»),
+  the token budget stopped the task, or it is a goal (`gateOf`). An option only the task panel runs (a built-in
+  action off `RUNS_DETACHED`, or one the stage no longer has) is never sent: its row says «Откройте задачу» with a
+  link and cannot be ticked. Those rows sit under «Нужно посмотреть самому» with the reason. «Принять N
+  рекомендаций» runs the ticked rows one after another through the card's own path (`decisionOf`,
+  `ownerSubmission`, `submitDecision`; `pickAnswer` for Hermes), with the task actions built from the panel's
+  helpers for a task the panel does not show (`detachedActions`; Investigate runs its RPC without opening the
+  thread). An action that needs text never goes without it (`commentNeeded`: a NeedsComment spec action or the
+  built-in rework, whose RPC refuses an empty change request): an empty brief message sends «label: outcome».
+  While it runs the head says «Применяю K из N…»; an applied row leaves the list, the run ends with «Применено A,
+  не удалось F, пропущено S», and a refused row stays unticked with its refusal in plain Russian (`acceptRefusal`)
+  and «Повторить». A refusal never stops the rows after it.
 - **«Сводка».** Module `src/digest/`: read-only queries over `stage_visits` (tasks that entered done; open visits in
   Needs you; open visits in planning, working, checking or PR older than 6 h count as stuck), system comments
   ("retried it by itself", "sent the agent to resolve it by itself"), ready briefs, and `task_threads.tokens` per

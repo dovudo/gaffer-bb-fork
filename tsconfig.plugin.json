@@ -15,6 +15,7 @@
 		"src/server",
 		"src/board/index.ts",
 		"src/remote/contract.ts",
-		"src/remote/host-entry.test.ts"
+		"src/remote/host-entry.test.ts",
+		"test/sim/acceptall.sim.test.ts"
 	]
 }

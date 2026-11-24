@@ -3,15 +3,25 @@ import { useEffect, useState } from "react";
 import type { rpcContract } from "../../src/board/index.js";
 import type { BoardLayout, BoardRow } from "../../src/board/ui.js";
 import {
+	type AcceptCounts,
 	type AcceptResult,
-	applyInOrder,
-	checkedByDefault,
 	recommends,
 } from "../../src/ui/index.js";
 import { type BoardStore, messageOf } from "../shared/index.js";
+import {
+	type BulkPick,
+	type Choice,
+	firstChoices,
+	settle,
+	shownOf,
+} from "./bulk.js";
+import { runBulk } from "./bulk-run.js";
 import { type Loaded, loadAccept } from "./load.js";
 
-/** The panel's rows, read fresh when it opens, which are checked, and each row's result once answered. */
+type Progress = { done: number; total: number };
+
+/** The panel's rows, read fresh when it opens; each row's tick and option; each row's result once run; the
+ * progress of a run and its summary. An applied row leaves the list. */
 export const useAccept = (
 	rows: readonly BoardRow[],
 	board: BoardStore,
@@ -20,10 +30,12 @@ export const useAccept = (
 	const rpc = useRpc<typeof rpcContract>();
 	const [loaded, setLoaded] = useState<Loaded[] | null>(null);
 	const [error, setError] = useState<string | null>(null);
-	const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+	const [choices, setChoices] = useState<Readonly<Record<string, Choice>>>({});
 	const [results, setResults] = useState<
 		Readonly<Record<string, AcceptResult>>
 	>({});
+	const [progress, setProgress] = useState<Progress | null>(null);
+	const [summary, setSummary] = useState<AcceptCounts | null>(null);
 	const [busy, setBusy] = useState(false);
 
 	// Read once per opening; the panel shows the cards as they were when it opened.
@@ -39,13 +51,7 @@ export const useAccept = (
 
 				if (open) {
 					setLoaded(shown);
-					setChecked(
-						new Set(
-							shown
-								.filter((item) => checkedByDefault(item.row))
-								.map((item) => item.row.key),
-						),
-					);
+					setChoices(firstChoices(shown));
 				}
 			})
 			.catch((cause) => open && setError(messageOf(cause)));
@@ -55,28 +61,43 @@ export const useAccept = (
 		};
 	}, []);
 
-	const report = (item: { loaded: Loaded }, result: AcceptResult) =>
-		setResults((all) => ({ ...all, [item.loaded.row.key]: result }));
+	const shown = shownOf(loaded ?? [], results);
 
-	// Rows one after another, each with its option; a refusal never stops the rows after it.
-	const run = async (picks: { loaded: Loaded; index: number }[]) => {
+	const run = async (picks: readonly BulkPick[], rowsShown: number) => {
 		setBusy(true);
-		await applyInOrder(picks, (item) => item.loaded.answer(item.index), report);
+		setSummary(null);
+
+		const counts = await runBulk(
+			picks,
+			rowsShown,
+			(key, result) => {
+				setResults((all) => ({ ...all, [key]: result }));
+				setChoices((all) => settle(all, key, result));
+			},
+			(done, total) => setProgress(done < total ? { done, total } : null),
+		);
+
+		setSummary(counts);
 		setBusy(false);
 	};
 
-	const toggle = (key: string) =>
-		setChecked((now) => {
-			const next = new Set(now);
+	const choose = (key: string, next: Partial<Choice>) =>
+		setChoices((all) => {
+			const now = all[key];
 
-			if (next.has(key)) {
-				next.delete(key);
-			} else {
-				next.add(key);
-			}
-
-			return next;
+			return now ? { ...all, [key]: { ...now, ...next } } : all;
 		});
 
-	return { loaded, error, checked, results, busy, run, toggle };
+	return {
+		loaded,
+		shown,
+		error,
+		choices,
+		results,
+		progress,
+		summary,
+		busy,
+		run,
+		choose,
+	};
 };

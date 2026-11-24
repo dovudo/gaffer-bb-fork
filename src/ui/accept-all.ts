@@ -1,7 +1,8 @@
 // «Принять все рекомендации» (ADR 0074): the Needs you tasks whose card already recommends an answer, one row
-// each, the recommended option checked unless it merges, closes or throws work away.
+// each, the recommended option checked unless the owner should look himself (AcceptLook).
 import { Column, type LayoutAction } from "../board/ui.js";
 import type { HermesCardView } from "../hermes/view.js";
+import { type AcceptGate, AcceptLook, needsTaskPanel } from "./accept-look.js";
 import { type OwnerBrief, stageOptions } from "./decision-owner.js";
 import { HermesMode, hermesMode } from "./hermes-mode.js";
 import { kanbanColumnOf } from "./stage-column.js";
@@ -14,7 +15,13 @@ export enum AcceptKind {
 	Hermes = "hermes",
 }
 
-export type AcceptOption = { label: string; outcome: string; confirm: boolean };
+// `confirm`: the card asks a second press for it; `open`: only the task panel runs it.
+export type AcceptOption = {
+	label: string;
+	outcome: string;
+	confirm: boolean;
+	open: boolean;
+};
 
 export type AcceptRow = {
 	key: string;
@@ -23,6 +30,8 @@ export type AcceptRow = {
 	question: string;
 	options: AcceptOption[];
 	recommended: number;
+	// The stop's own gate (gateOf), whatever the option.
+	gate: AcceptGate | null;
 };
 
 type RecommendingRow = {
@@ -45,6 +54,7 @@ export const briefAcceptRow = (
 	task: { key: string; title: string },
 	owner: OwnerBrief,
 	actions: readonly LayoutAction[],
+	gate: AcceptGate | null = null,
 ): AcceptRow => {
 	const stage = stageOptions(actions);
 
@@ -57,8 +67,10 @@ export const briefAcceptRow = (
 			outcome: option.outcome,
 			confirm:
 				stage.find((item) => item.id === option.action)?.confirm ?? false,
+			open: needsTaskPanel(actions, option.action),
 		})),
 		recommended: owner.recommended,
+		gate,
 	};
 };
 
@@ -85,13 +97,24 @@ export const hermesAcceptRow = (
 			label,
 			outcome: "",
 			confirm: false,
+			open: false,
 		})),
 		recommended: main.defaultIndex,
+		gate: null,
 	};
 };
 
-// Checked by default unless the recommended option is irreversible or costly.
-export const checkedByDefault = (row: AcceptRow) =>
-	!(row.options[row.recommended]?.confirm ?? true);
+// Why the owner should look at the row himself with option `index` picked, else null: the panel runs it as is.
+export const lookOf = (row: AcceptRow, index: number): AcceptLook | null => {
+	const option = row.options[index];
 
-export const applyLabel = (count: number) => `Применить выбранные (${count})`;
+	if (!option || option.open) {
+		return AcceptLook.Open;
+	}
+
+	return row.gate ?? (option.confirm ? AcceptLook.Confirm : null);
+};
+
+// Checked by default unless the owner should look at the recommended option himself.
+export const checkedByDefault = (row: AcceptRow) =>
+	lookOf(row, row.recommended) === null;

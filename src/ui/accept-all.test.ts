@@ -5,7 +5,6 @@ import { HermesStage } from "../hermes/stages.js";
 import type { HermesCardView } from "../hermes/view.js";
 import {
 	acceptAllShown,
-	applyLabel,
 	briefAcceptRow,
 	checkedByDefault,
 	hermesAcceptRow,
@@ -105,7 +104,6 @@ describe("«Принять все рекомендации» (ADR 0074)", () => 
 		]);
 		expect(checkedByDefault(keeps)).toBe(true);
 		expect(checkedByDefault(closes)).toBe(false);
-		expect(applyLabel(2)).toBe("Применить выбранные (2)");
 	});
 
 	it("answers a Hermes card with its first decision, the default recommended, as its card would", () => {
@@ -156,7 +154,7 @@ describe("«Принять все рекомендации» (ADR 0074)", () => 
 		]);
 	});
 
-	it("says a refusal in plain words", async () => {
+	it("says a refusal in plain Russian", async () => {
 		const reasons: string[] = [];
 
 		await applyInOrder(
@@ -169,6 +167,8 @@ describe("«Принять все рекомендации» (ADR 0074)", () => 
 			},
 		);
 
-		expect(reasons[0]).toContain("The task changed while you were deciding");
+		expect(reasons[0]).toBe(
+			"Задача изменилась, пока вы решали; ничего не применено. Повторите или откройте задачу.",
+		);
 	});
 });

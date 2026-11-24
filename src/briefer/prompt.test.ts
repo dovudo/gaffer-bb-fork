@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { factsOf } from "./facts.js";
+import { action } from "../ui/decision-fixtures.js";
+import { briefActionOf, factsOf } from "./facts.js";
 import { TP6_FACTS } from "./fixtures-tp6.js";
 import { TPOPS8_FACTS } from "./fixtures-tpops8.js";
 import { buildBriefPrompt } from "./prompt.js";
@@ -84,5 +85,19 @@ describe("factsOf", () => {
 		expect(facts.description.length).toBe(4000);
 		expect(facts.workerTail?.endsWith(" end")).toBe(true);
 		expect(facts.workerTail?.length).toBe(3000);
+	});
+});
+
+describe("briefActionOf", () => {
+	it("tells the briefer the built-in rework takes text, so the option carries the change request", () => {
+		const rework = action("rework", { builtIn: true });
+
+		expect(briefActionOf(rework).takesText).toBe(true);
+		expect(briefActionOf(action("rebuild", { builtIn: true })).takesText).toBe(
+			false,
+		);
+		expect(
+			briefActionOf(action("answer", { needsComment: true })).takesText,
+		).toBe(true);
 	});
 });

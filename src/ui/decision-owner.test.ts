@@ -3,8 +3,16 @@ import { TP6_BRIEF } from "../briefer/fixtures-tp6.js";
 import { TPOPS8_BRIEF } from "../briefer/fixtures-tpops8.js";
 import { brief } from "../briefer/schema.js";
 import { BriefState } from "../store/brief-state.js";
+import { KANBAN_PARKED, KANBAN_REVIEW, TPG2, TPG4 } from "./accept-fixtures.js";
+import { commentNeeded } from "./comment-needed.js";
 import { decisionBrief } from "./decision-brief.js";
-import { OPS_CHECK, SOL_PARKED, TP7, TPOPS8 } from "./decision-fixtures.js";
+import {
+	action,
+	OPS_CHECK,
+	SOL_PARKED,
+	TP7,
+	TPOPS8,
+} from "./decision-fixtures.js";
 import {
 	failedBrief,
 	ownerSubmission,
@@ -96,6 +104,44 @@ describe("the briefer's decision card (ADR 0069)", () => {
 			call: SubmitCall.Effect,
 			effect: "aiRetry",
 		});
+	});
+});
+
+describe("an option that needs text never goes without it", () => {
+	// No owner question is open: the option runs its own action.
+	const fallback = { ...decisionBrief(TPOPS8), answer: null };
+
+	it("sends the built-in rework (TPG-2) the option's own words when the brief left its message empty", () => {
+		const rework = TPG2.options[0];
+
+		expect(
+			rework && ownerSubmission(fallback, KANBAN_REVIEW, rework, ""),
+		).toEqual({
+			call: SubmitCall.Effect,
+			effect: "rework",
+			comment:
+				"Доработать недостающие проверки: Вы пишете агенту, что добавить: тесты сбоев отправки и итоговой проверки получателей; стенд всё равно недоступен.",
+		});
+	});
+
+	it("sends the brief's message when there is one, and nothing with an action that takes no text", () => {
+		const rework = TPG2.options[0];
+		const investigate = TPG4.options[0];
+
+		expect(
+			rework &&
+				ownerSubmission(fallback, KANBAN_REVIEW, rework, "  Добавь тесты.  "),
+		).toMatchObject({ comment: "Добавь тесты." });
+		expect(
+			investigate && ownerSubmission(fallback, KANBAN_PARKED, investigate, ""),
+		).toEqual({ call: SubmitCall.Effect, effect: "investigate" });
+	});
+
+	it("knows which actions take text: a spec change request and the built-in rework", () => {
+		expect(commentNeeded(action("rework", { builtIn: true }))).toBe(true);
+		expect(commentNeeded(action("answer", { needsComment: true }))).toBe(true);
+		expect(commentNeeded(action("rework"))).toBe(false);
+		expect(commentNeeded(action("investigate", { builtIn: true }))).toBe(false);
 	});
 });
 
