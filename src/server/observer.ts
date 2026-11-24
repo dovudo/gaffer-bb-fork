@@ -6,6 +6,7 @@ import { StageName } from "../flow/index.js";
 import type { Notifier } from "../notify/index.js";
 import type { RuleApplier } from "../rules/index.js";
 import type { Tidy } from "../tidy/index.js";
+import type { Watchdog } from "../watchdog/index.js";
 
 type Deps = {
 	notifier: Notifier;
@@ -20,6 +21,8 @@ type Deps = {
 	digest?: Pick<DigestService, "pass">;
 	// Absent decides no stop by an owner rule (ADR 0077).
 	rules?: Pick<RuleApplier, "pass">;
+	// Absent watches no running task for a hang (ADR 0086).
+	watchdog?: Pick<Watchdog, "task" | "pass">;
 	warn: (message: string) => void;
 };
 
@@ -35,6 +38,7 @@ export const pluginObserver = ({
 	tidy,
 	digest,
 	rules,
+	watchdog,
 	warn,
 }: Deps): Observer => ({
 	task: (task, core, roles, quiet, held) => {
@@ -73,6 +77,8 @@ export const pluginObserver = ({
 		if (roles.builder && core.data.threadId) {
 			sweep.building(core.data.threadId);
 		}
+
+		watchdog?.task({ task, core });
 	},
 	pass: async () => {
 		for (const [name, run] of [
@@ -82,6 +88,7 @@ export const pluginObserver = ({
 			["rules", rules?.pass ?? (async () => {})],
 			["tidy", tidy?.pass ?? (async () => {})],
 			["digest", digest?.pass ?? (async () => {})],
+			["watchdog", watchdog?.pass ?? (async () => {})],
 		] as const) {
 			try {
 				await run();

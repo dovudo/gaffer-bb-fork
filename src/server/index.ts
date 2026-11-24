@@ -50,6 +50,11 @@ import { SYNC_SETTINGS } from "../sync/index.js";
 import { bbThreads } from "../threads/index.js";
 import { bbThreadTokens } from "../threads/tokens.js";
 import { createTidy } from "../tidy/index.js";
+import {
+	createWatchdog,
+	WATCHDOG_SETTINGS,
+	watchdogConfig,
+} from "../watchdog/index.js";
 import { registerAutonomy } from "./autonomy.js";
 import { backlogReviewWiring } from "./backlog-review.js";
 import { bbProjectsOf } from "./bb-projects.js";
@@ -103,6 +108,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		...DIGEST_SETTINGS,
 		...BACKLOG_REVIEW_SETTINGS,
 		...MANAGER_SETTINGS,
+		...WATCHDOG_SETTINGS,
 	});
 	const health = healthOf(bb, store);
 	const notifier = createNotifier({
@@ -205,6 +211,16 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			briefer,
 			unbriefed: hermes.isHermesTask,
 			tidy: createTidy({ store, threads, now: Date.now, warn }),
+			// Running tasks that hang get one nudge, then go to a person (ADR 0086).
+			watchdog: createWatchdog({
+				engine: current,
+				store,
+				threads,
+				ended: (threadId) => lifecycle.failed(threadId),
+				config: async () => watchdogConfig(await settings.get()),
+				now: Date.now,
+				warn,
+			}),
 			digest,
 			// Owner rules (ADR 0077): the card's own handlers, said to be by Gaffer; the ports are set up below.
 			rules: createRuleApplier({

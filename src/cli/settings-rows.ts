@@ -91,4 +91,5 @@ export const settingsRows = (
 	["Max running", settings.maxRunning],
 	["Human check", settings.humanCheck],
 	["Threads", settings.threads],
+	["Watchdog", settings.watchdog],
 ];

@@ -76,6 +76,9 @@ export type BoardData = {
 	effectError?: EffectError | null;
 	// Merge conflicts the engine sent back to the builder by itself, over the task's life (ADR 0066).
 	conflictResolves?: number;
+	// The watchdog nudged the task once in this stage visit (ADR 0086): `visit` is the core's enteredAt of the visit,
+	// `at` the time. A later visit has another enteredAt, so an old mark means nothing.
+	stuckNudge?: { visit: number; at: number } | null;
 	// The check before Review passed (ADR 0083): the commit it was about and what the owner accepts with the result.
 	// Set with the evaluator's `done`, removed with the loop's counters (resetEvaluation).
 	preCheck?: PreCheck;

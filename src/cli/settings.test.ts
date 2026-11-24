@@ -256,6 +256,8 @@ describe("settings", () => {
 				"off",
 				"--threads",
 				"keep",
+				"--watchdog",
+				"off",
 			),
 		);
 
@@ -283,6 +285,7 @@ describe("settings", () => {
 			humanCheck: "always",
 			autonomy: "off",
 			threads: "keep",
+			watchdog: "off",
 			runbook: null,
 		});
 	});
