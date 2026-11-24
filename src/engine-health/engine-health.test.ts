@@ -110,6 +110,7 @@ const world = () => {
 			stageName: "needs_human",
 			effectName: null,
 			counter: 1,
+			enteredAt: 1,
 			data: {
 				taskId: task.id,
 				reason: reasons[index] ?? null,

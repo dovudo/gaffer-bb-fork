@@ -11,6 +11,7 @@ import { goalRowFields } from "./goal-rows.js";
 import { goalSpendOf } from "./goal-spend.js";
 import { hermesRows } from "./hermes-rows.js";
 import { ledgerOf } from "./ledger.js";
+import { machineLineOf, machineNames } from "./machine-line.js";
 import { prOf } from "./pr.js";
 import { pendingProposals } from "./proposal-rows.js";
 import {
@@ -57,6 +58,7 @@ export const boardRows = async (
 	const questions = questionCounts(open);
 	const firsts = firstQuestions(open);
 	const queues = await queueViews(ports, cores);
+	const names = await machineNames(ports);
 	const briefs = new Map(
 		ports.store.listBriefs().map((item) => [item.taskId, item]),
 	);
@@ -105,6 +107,7 @@ export const boardRows = async (
 			waiting: waitingOf(pinned, core),
 			waitingSince: waits.get(task.id) ?? null,
 			queue: queues.get(task.id) ?? null,
+			machineLine: machineLineOf(ports, names, core),
 			proposal: proposals.get(task.id) ?? null,
 			effectError: core ? shownFailure(pinned, core) : null,
 			...reviewRowFields(

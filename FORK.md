@@ -400,3 +400,30 @@ bb plugin build . && bb plugin reload gaffer-bb
 - Project setting `watchdog` (`on` default, `off`; CLI `--watchdog`, settings form). Plugin settings `stuckAfterHours`, `stuckCheckMinutes`.
 - `Threads.lastEventAt` (bb: `threads.events.list` desc limit 1, `createdAt`).
 - Touches: `src/watchdog/` (new), `src/settings/{watchdog-mode (new),schema,defaults,flags,index}.ts`, `src/cli/settings-{options,input,rows}.ts`, `src/ui/{settings-form,settings-fields,types-setup}.ts`, `app/settings/field-list.ts`, `src/flow/types-data.ts`, `src/threads/{types,bb,fake}.ts`, `src/effects/noop-ports.ts`, `src/server/{index,observer}.ts`, `test/sim/watchdog{-world,.sim.test}.ts`.
+
+### Branch fix/outage: a dropped link does not stop a task (ADR 0087–0089)
+
+- Fix 1 (ADR 0087): a step that loses the link to the project's machine (verify, claim, workdir) waits in its stage
+  (`machineWait` in data); the engine runs the stage again once bb says the machine is connected, with a backoff, one
+  comment opens the outage and one line closes it, no brief or push. After `machineWaitHours` (plugin setting,
+  default 2) without the machine the task goes to Needs you once with a plain Russian reason. Older parks on a lost
+  link are taken over and sent back by the new internal effect `machineResume`. Card line «ждёт сервер …, N мин».
+- Touches: `src/effects/{machine-wait,machine-aware,verify,verify-lost,claim,workdir,ports,index}.ts`,
+  `src/engine/{machine-check,machine-legacy,machine-park,machine-text,machine-wait,machine-watch,outage,self-healing,projection,plugin,ports,types,types-store,index}.ts`,
+  `src/versions/{machine-resume,dispatch,union,shown,types}.ts`, `src/machines/` (new), `src/flow/{types-data,index}.ts`,
+  `src/engine-health/parked.ts`, `src/board/{machine-line,board-rows,detail,schema-row,schema-detail}.ts`,
+  `src/server/{index,engine-host}.ts`, `app/board/card-body.tsx`, `app/detail/editors/index.tsx`,
+  `test/sim/{e2e-world,outage-link.sim.test}.ts`.
+- Fix 2 (ADR 0088): checks and the install run one at a time per machine (`src/machine-lock/`, `src/effects/heavy.ts`);
+  a waiting task's card says «ждёт очереди на проверку: идёт TP-33». The outage retry and the return of an older park
+  wait for a free `maxRunning` slot of the project (`src/engine/slot.ts`).
+- Touches: `src/machine-lock/` (new), `src/effects/{heavy (new),checks,verify-inspect,claim-steps,ports}.ts`,
+  `src/engine/{slot (new),outage,machine-watch,ports,types}.ts`, `src/board/{machine-line,types}.ts`,
+  `src/server/{index,engine-host}.ts`, `test/sim/{e2e-world,outage-lock.sim.test}.ts`.
+- Fix 3 (ADR 0089): checks and the install run detached on the machine (`src/detached/`), keyed by task, step,
+  command hash, stage visit and HEAD under the worktree's git dir; a dropped link, a wait for the machine or an
+  engine restart reads the same run, a second copy never starts, stale runs start again, old HEADs are cleaned up.
+  Plugin setting `detachedChecks` (default on).
+- Touches: `src/detached/` (new), `src/effects/{heavy-run (new),checks,claim-steps,ports}.ts`,
+  `src/engine/{ports,types}.ts`, `src/machines/settings.ts`, `src/server/{index,engine-host}.ts`,
+  `test/sim/{e2e-world,outage-detached.sim.test}.ts`.

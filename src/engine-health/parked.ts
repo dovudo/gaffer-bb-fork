@@ -1,6 +1,6 @@
 import type { Task } from "gaffer";
 import { connectionLost } from "../effects/index.js";
-import { type Engine, outageNext } from "../engine/index.js";
+import { activeWait, type Engine, outageNext } from "../engine/index.js";
 import { type BoardData, StageName } from "../flow/index.js";
 import { outageRetry } from "../ui/needs-you-ask.js";
 
@@ -10,7 +10,7 @@ export type Parked = { machine: string; since: number };
 // reason is an outage and names a lost connection, while the retries of this plugin start are not used up.
 type ParkedCore = Pick<
 	Task<BoardData>,
-	"id" | "stageName" | "effectName" | "counter" | "data"
+	"id" | "stageName" | "effectName" | "counter" | "enteredAt" | "data"
 >;
 
 // What the count reads of the engine: its core tasks, the store's links and the outage retries.
@@ -30,6 +30,12 @@ export const parkedOnLink = async (
 		const link = engine.store.findByCoreTask(core.id);
 		const task = link && engine.store.getTaskById(link.taskId);
 		const machine = task ? machineOf(task.projectId) : null;
+		const wait = core.effectName ? null : activeWait(core);
+
+		// A task that waits for its machine by itself (ADR 0087).
+		if (task && wait) {
+			return [{ machine: wait.hostId, since: wait.since }];
+		}
 
 		if (
 			!task ||

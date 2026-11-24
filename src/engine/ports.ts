@@ -39,6 +39,9 @@ export const enginePorts = (host: Host, store: Store): Ports => {
 		threads: stopTaskThreads({ agents: host.threads, store }),
 		...(host.reviewers ? { reviewers: host.reviewers } : {}),
 		marksApply: marksApplyOf(store),
+		...(host.machines ? { machines: { name: host.machines.name } } : {}),
+		...(host.locks ? { locks: host.locks } : {}),
+		...(host.detached ? { detached: host.detached } : {}),
 		comment: (taskId: string, body: string, author = "Gaffer") => {
 			store.addComment({
 				taskId,

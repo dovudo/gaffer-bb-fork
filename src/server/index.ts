@@ -14,6 +14,7 @@ import {
 import type { BoardPorts } from "../board/types.js";
 import { registerCli } from "../cli/index.js";
 import { getRuntime, pluginPlace } from "../core/index.js";
+import { abortableSleep } from "../detached/index.js";
 import {
 	createDigest,
 	DIGEST_SETTINGS,
@@ -28,6 +29,12 @@ import {
 import { bindGit, realExec } from "../git/index.js";
 import { IMPORT_SETTINGS } from "../import/settings.js";
 import { lifecycleHandlers } from "../lifecycle/index.js";
+import { createMachineLocks } from "../machine-lock/index.js";
+import {
+	MACHINE_SETTINGS,
+	machineStatus,
+	machineWaitLimitMs,
+} from "../machines/index.js";
 import { MANAGER_SETTINGS } from "../manager/index.js";
 import {
 	bbSend,
@@ -109,8 +116,11 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		...BACKLOG_REVIEW_SETTINGS,
 		...MANAGER_SETTINGS,
 		...WATCHDOG_SETTINGS,
+		...MACHINE_SETTINGS,
 	});
 	const health = healthOf(bb, store);
+	// Checks and installs run one at a time per machine (ADR 0088); the board shows who waits for whom.
+	const locks = createMachineLocks();
 	const notifier = createNotifier({
 		db,
 		send: bbSend(bb.sdk.plugins),
@@ -248,6 +258,20 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			await hermes.watch(pass);
 		},
 		reviewers.port,
+		// bb's machines for the waits on a lost link (ADR 0087).
+		machineStatus({
+			list: () => bb.sdk.hosts.list(),
+			now: Date.now,
+			waitLimitMs: async () => machineWaitLimitMs(await settings.get()),
+		}),
+		locks,
+		// Checks survive a dropped link (ADR 0089): polled every 5 s, a lost link reported after 10 minutes.
+		{
+			on: async () => (await settings.get()).detachedChecks !== false,
+			sleep: abortableSleep,
+			pollMs: 5_000,
+			patienceMs: 10 * 60_000,
+		},
 	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);
@@ -290,6 +314,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		changed: realtime.changed,
 		settled: realtime.settled,
 		sleep: sleepFor,
+		locks,
 		warn,
 		sourcePath: sourcePathOf(bb),
 		sourceHosts: sourceHostsOf(bb),

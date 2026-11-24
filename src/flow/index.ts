@@ -15,6 +15,7 @@ export type {
 	AiVerdict,
 	BoardData,
 	EffectError,
+	MachineWait,
 	PreCheck,
 	Review,
 } from "./types-data.js";

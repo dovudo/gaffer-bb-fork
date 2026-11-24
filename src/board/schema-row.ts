@@ -83,6 +83,8 @@ export const boardRow = taskRow.extend({
 	waitingSince: z.number().nullable().optional(),
 	// Where the task waits in the queue of To start and why; null when it is not queued (ADR 0059).
 	queue: queueView.optional(),
+	// Why the task waits in its stage for a machine (ADR 0087); null when it does not, absent from an older server.
+	machineLine: z.string().nullable().optional(),
 	// A triage proposal waits for the owner on this task: the card belongs to Needs you in whatever stage it is (ADR 0063).
 	proposal: z
 		.object({ id: z.string(), summary: z.string() })

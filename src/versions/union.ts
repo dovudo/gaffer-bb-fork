@@ -21,7 +21,7 @@ export const unionOnEnter = (
 	return named.length > 1 ? InternalEffect.Enter : named[0] || undefined;
 };
 
-// Stages in first-appearance order; actions deduplicated plus displace and repin; onEnter shared or `enter`.
+// Stages in first-appearance order; actions deduplicated plus the internal effects; onEnter shared or `enter`.
 export const unionStages = (specs: FlowSpec[]): Stages => {
 	const stageIds = unique(specs.flatMap((spec) => Object.keys(spec.stages)));
 	const stages: Stages = {};
@@ -42,6 +42,9 @@ export const unionStages = (specs: FlowSpec[]): Stages => {
 				InternalEffect.OverBudget,
 				InternalEffect.BudgetResume,
 				InternalEffect.Block,
+				// The machine watcher runs a stage again, or sends an older park back (ADR 0087).
+				InternalEffect.Enter,
+				InternalEffect.MachineResume,
 			]),
 		};
 	}

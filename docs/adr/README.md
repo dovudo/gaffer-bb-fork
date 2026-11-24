@@ -89,3 +89,6 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0083](0083-check-before-review.md) | The check before Review: a task enters Review only clean, else back to work with a notice | Proposed |
 | [0084](0084-decision-packet.md) | The decision packet of a Review task: how to check by hand, a grounded recommendation | Proposed |
 | [0086](0086-stuck-task-watchdog.md) | A watchdog for running tasks that hang: one nudge, then a person | Proposed |
+| [0087](0087-a-lost-link-waits-for-the-machine.md) | A lost link waits for the machine instead of going to the owner | Proposed |
+| [0088](0088-heavy-steps-one-at-a-time-per-machine.md) | Heavy steps run one at a time per machine; a retry takes a slot | Proposed |
+| [0089](0089-checks-run-detached-on-the-machine.md) | Checks run detached on the machine and are polled | Proposed |

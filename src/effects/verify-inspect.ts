@@ -24,7 +24,9 @@ export const inspect = async (
 	}
 
 	const verify =
-		ahead > 0 ? await runChecks(ports, run, cwd, settings.verify) : [];
+		ahead > 0
+			? await runChecks(ports, run, cwd, settings.verify, settings.machineId)
+			: [];
 	const review = await buildReview(ports, run, cwd, base, verify);
 	const failed = verify.find((result) => !result.ok);
 

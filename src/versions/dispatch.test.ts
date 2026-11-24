@@ -41,6 +41,7 @@ describe("dispatchers", () => {
 			"overBudget",
 			"budgetResume",
 			"block",
+			"machineResume",
 		]);
 		expect(effects.merge).toMatchObject({ limit: 1, group: "main" });
 		expect(effects.revert).toMatchObject({ limit: 1, group: "main" });

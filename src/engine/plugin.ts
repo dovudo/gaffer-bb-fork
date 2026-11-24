@@ -58,6 +58,7 @@ export const enginePlugin = (
 			now: host.queue?.now ?? Date.now,
 			...(host.observer ? { observer: host.observer } : {}),
 			...(host.mirror ? { mirror: host.mirror } : {}),
+			...(host.machines ? { machines: host.machines } : {}),
 			...(host.queue
 				? {
 						queue: {
