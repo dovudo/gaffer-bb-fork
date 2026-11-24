@@ -1,5 +1,5 @@
 import { Stage } from "../board/ui.js";
-import { needsYou } from "./needs-you.js";
+import { inReview, needsYou } from "./needs-you.js";
 import { hasOpenQuestions } from "./questions.js";
 import type { ActiveChip, FilterKind, FilterRow, Filters } from "./types.js";
 
@@ -12,6 +12,7 @@ export const NO_FILTERS: Filters = {
 	projects: [],
 	attention: false,
 	questions: false,
+	review: false,
 };
 
 // Hide closed tests the stage id, so a custom stage on its own column stays (ADR 0022).
@@ -28,6 +29,7 @@ export const applyFilters = <Row extends FilterRow>(
 			(!filters.hideClosed || !CLOSED.has(row.stage)) &&
 			(!filters.attention || needsYou(row)) &&
 			(!filters.questions || hasOpenQuestions(row)) &&
+			(!filters.review || inReview(row)) &&
 			(filters.projects.length === 0 ||
 				row.tracker === undefined ||
 				filters.projects.includes(row.tracker)) &&
@@ -55,6 +57,9 @@ export const toggleFilter = (
 	}
 	if (kind === "questions") {
 		return { ...filters, questions: !filters.questions };
+	}
+	if (kind === "review") {
+		return { ...filters, review: !filters.review };
 	}
 	if (kind === "project") {
 		return {
@@ -94,6 +99,9 @@ export const activeChips = (filters: Filters) => {
 	}
 	if (filters.questions) {
 		chips.push({ kind: "questions", value: "" });
+	}
+	if (filters.review) {
+		chips.push({ kind: "review", value: "" });
 	}
 
 	return chips;

@@ -85,3 +85,6 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0079](0079-weekly-backlog-review.md) | A weekly look at the backlog for stale tasks | Proposed |
 | [0080](0080-one-row-toolbar.md) | One-row toolbar: project picker, «Фильтры», «⋯», error dot, bottleneck in its lane | Proposed |
 | [0081](0081-manager-session.md) | The manager session: one bb thread with the board's context that can change the plugin | Proposed |
+| [0082](0082-review-lane.md) | Review lane: finished results apart from tasks that are stuck | Proposed |
+| [0083](0083-check-before-review.md) | The check before Review: a task enters Review only clean, else back to work with a notice | Proposed |
+| [0084](0084-decision-packet.md) | The decision packet of a Review task: how to check by hand, a grounded recommendation | Proposed |

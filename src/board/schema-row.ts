@@ -8,6 +8,7 @@ import { prView } from "./pr.js";
 import { queueView } from "./queue-view.js";
 import { cycleBrief } from "./schema-cycle.js";
 import { ledgerSummary } from "./schema-ledger.js";
+import { returnNotice, reviewView } from "./schema-review-lane.js";
 import { rowStageFields } from "./schema-stage.js";
 import { linearLink } from "./schema-sync.js";
 import { waitingView } from "./waiting-view.js";
@@ -107,6 +108,10 @@ export const boardRow = taskRow.extend({
 	tokenLimit: z.number().nullable().optional(),
 	// Absent from an older server.
 	effectError: effectError.optional(),
+	// A finished result that waits for the owner's verdict (ADR 0082): absent outside a Review stage.
+	review: reviewView.optional(),
+	// The check before Review sent the task back (ADR 0083); absent without a notice to show.
+	reviewReturn: returnNotice.optional(),
 	// The evaluator loop in short, for the list chip (ADR 0054); absent when the task has none.
 	cycle: cycleBrief.optional(),
 	epic: z.string().optional(),

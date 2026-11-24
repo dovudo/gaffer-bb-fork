@@ -43,9 +43,9 @@ export const InboxSection = () => {
 	return (
 		<section
 			aria-label={INBOX_TITLE}
-			className={`border-b border-border px-4 ${open ? "pb-2" : ""}`}
+			className={`border-b border-border px-3 ${open ? "pb-2" : ""}`}
 		>
-			<header className="flex h-7 items-center gap-2 text-xs">
+			<header className="flex h-9 items-center gap-2 text-xs">
 				<button
 					type="button"
 					aria-expanded={open}
@@ -62,8 +62,6 @@ export const InboxSection = () => {
 					{inboxSyncLine(inbox.last, inbox.running, Date.now())}
 				</span>
 				<Button
-					tone="ghost"
-					className="h-6 px-2 shadow-none"
 					loading={state.busy && inbox.running}
 					disabled={state.busy}
 					onClick={() => void state.sync()}

@@ -4,7 +4,8 @@ export type StatusNotice = {
 	key: string;
 	tone: "warning" | "info" | "success";
 	text: string;
-	chime: "attention" | "reply" | "done";
+	// Null: a quiet notice (a result ready for review, a return to work; ADR 0082, 0083).
+	chime: "attention" | "reply" | "done" | null;
 };
 
 const field = (payload: object, name: string) =>
@@ -39,6 +40,24 @@ export const statusNotice = (payload: unknown): StatusNotice | null => {
 			tone: "warning",
 			text: `${name} — needs your decision`,
 			chime: "attention",
+		};
+	}
+
+	if (status === "returned") {
+		return {
+			key,
+			tone: "warning",
+			text: `${name} — не прошла проверку перед Review: ${String(field(payload, "reason") ?? "")}. Возвращена в работу, круг ${String(field(payload, "round") ?? "?")}/${String(field(payload, "maxRounds") ?? "?")}`,
+			chime: null,
+		};
+	}
+
+	if (field(payload, "review") === true) {
+		return {
+			key,
+			tone: "info",
+			text: `${name} — result ready for review (${String(status).replaceAll("_", " ")})`,
+			chime: null,
 		};
 	}
 

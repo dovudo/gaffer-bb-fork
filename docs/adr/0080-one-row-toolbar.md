@@ -17,14 +17,19 @@ header.
   only while there are any, «New task» (primary), «Сводка», a «⋯» menu, the manager's button and an error dot.
 - The project picker replaces the project chips of ADR 0058: on «Все проекты» a press on a project narrows the board
   (several at once), «↗» opens its own board; on a project's board a press switches project.
-- «⋯» holds the rare tools: «Найти незаконченное» (its progress line is the entry's second line, a toast says when a run
-  ends), the last run's summary, «Правила», Projects, Setup, Settings and the notice sound.
+- «Найти незаконченное» is a button on the toolbar (branch `feat/review-lane`, phase E: the owner wants it at hand); its
+  progress line shows beside it while a run goes (on a wide screen), the last run's line is its tooltip, a toast says
+  when a run ends. «⋯» holds the rest: the last run's summary, «Правила», Projects, Setup, Settings and the notice sound.
+- Every toolbar control has one box (phase E, `CONTROL_BOX` in `app/shared/button.tsx`): height 28 px, `rounded-md`, a
+  border, no shadow; the counters use it too (`pillClass`), and «⋯» on the toolbar is a default button, not a ghost.
 - A load error is a red dot with a tooltip; a press fetches again. A new error other than «Gaffer did not answer» also
   shows once as a toast.
-- The bottleneck banner of ADR 0061 is gone: the lane that holds the work up says in its header how long its cards wait
-  («ждут в среднем 22 ч»), with the old sentence as its tooltip.
+- The bottleneck banner of ADR 0061 is gone: the lane that holds the work up says in its header how long its cards wait,
+  with the old sentence as its tooltip. A lane header shows one figure only (phase E, `laneFigure`): there the wait in
+  amber («avg 22 h»), elsewhere the lane's usual time; the title never wraps.
 - The health strip and the reviewer notice of ADR 0076 are one thin line each, only while something is wrong; two or
-  more fold into «N предупреждения». The Inbox is one thin line until opened.
+  more fold into «N предупреждения»; a notice with no words is not drawn. The Inbox is one thin line until opened, with
+  the toolbar's padding and a default «Синхронизировать» button.
 
 ## Consequences
 

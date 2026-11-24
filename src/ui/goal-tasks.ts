@@ -8,6 +8,7 @@ import type { GoalTasks } from "./types-goal.js";
 // The lanes a goal card lists its tasks under, most urgent first. Done and Canceled fold into counts.
 const ORDER: readonly LaneId[] = [
 	LaneId.NeedsYou,
+	LaneId.Review,
 	LaneId.Working,
 	LaneId.Checking,
 	LaneId.Pr,

@@ -26,6 +26,7 @@ export const ColumnCards = (props: ColumnProps) => {
 					})}
 					stageChip={stageChip(lane, row.stage)}
 					question={lane.id === LaneId.NeedsYou ? cardQuestion(row) : null}
+					reviewing={lane.id === LaneId.Review}
 					onOpen={props.onOpen}
 					onStop={props.onStop}
 					danger={props.danger}

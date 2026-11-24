@@ -14,6 +14,7 @@ export const resetEvaluation = (data: BoardData): BoardData => {
 		waitUntil: _until,
 		waitFor: _for,
 		waitCount: _count,
+		preCheck: _check,
 		...rest
 	} = data;
 

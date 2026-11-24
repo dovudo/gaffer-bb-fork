@@ -22,6 +22,21 @@ const lane = (id: string) => {
 
 	return found;
 };
+// claude-sol: its Review lane holds two stages, review and plan_review (ADR 0082).
+const sol = shownLayout(
+	layoutOf(proposedFlows()["claude-sol.v10"] ?? KANBAN_SPEC),
+	[],
+	DragRule.Free,
+);
+const solReview = () => {
+	const found = groupByLane(sol, []).find((group) => group.id === "review");
+
+	if (!found) {
+		throw new Error("review");
+	}
+
+	return found;
+};
 const row = (...targets: string[]) => ({
 	actions: targets.map((target) => ({ target })),
 	hiddenEffects: [],
@@ -39,23 +54,20 @@ describe("laneMoveIn", () => {
 	});
 
 	it("picks the only stage of a many-stage lane that takes the card", () => {
-		const two = row("review");
-
-		expect(laneMoveIn(layout, lane("needsYou"), "building", two)).toEqual({
+		expect(solReview().columns.map((column) => column.stage)).toEqual([
+			"plan_review",
+			"review",
+		]);
+		expect(laneMoveIn(sol, solReview(), "building", row("review"))).toEqual({
 			stage: "review",
 		});
 	});
 
 	it("refuses when two stages of the lane take the card, and when none does", () => {
 		expect(
-			laneMoveIn(
-				layout,
-				lane("needsYou"),
-				"building",
-				row("review", "needs_human"),
-			),
+			laneMoveIn(sol, solReview(), "building", row("review", "plan_review")),
 		).toBeNull();
-		expect(laneMoveIn(layout, lane("needsYou"), "todo", row())).toBeNull();
+		expect(laneMoveIn(sol, solReview(), "todo", row())).toBeNull();
 	});
 
 	it("never takes a drop into Working or from the card's own lane", () => {
@@ -63,7 +75,7 @@ describe("laneMoveIn", () => {
 			laneMoveIn(layout, lane("working"), "todo", row("building")),
 		).toBeNull();
 		expect(
-			laneMoveIn(layout, lane("needsYou"), "review", row("needs_human")),
+			laneMoveIn(sol, solReview(), "plan_review", row("review")),
 		).toBeNull();
 	});
 });
@@ -108,11 +120,11 @@ describe("laneRefusalIn", () => {
 	it("says so when several stages take the card", () => {
 		expect(
 			laneRefusalIn(
-				layout,
-				groups,
-				lane("needsYou"),
+				sol,
+				groupByLane(sol, []),
+				solReview(),
 				"todo",
-				row("review", "needs_human"),
+				row("review", "plan_review"),
 			),
 		).toContain("holds several stages");
 	});
@@ -125,13 +137,14 @@ describe("laneRefusalIn", () => {
 		);
 		const opsGroups = groupByLane(ops, []);
 		const needs = opsGroups.find((group) => group.id === "needsYou");
+		const review = opsGroups.find((group) => group.id === "review");
 
 		expect(
 			needs && laneMoveIn(ops, needs, "working", row("needs_human")),
 		).toEqual({
 			stage: "needs_human",
 		});
-		expect(needs && laneMoveIn(ops, needs, "working", row("check"))).toEqual({
+		expect(review && laneMoveIn(ops, review, "working", row("check"))).toEqual({
 			stage: "check",
 		});
 	});

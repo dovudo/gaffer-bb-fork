@@ -18,26 +18,38 @@ const insertAfterKnown = (
 	merged.splice(at, 0, column);
 };
 
+const saysRole = (
+	layouts: readonly BoardLayout[],
+	stage: string,
+	role: ColumnRole,
+) =>
+	layouts.some((layout) =>
+		layout.columns.some(
+			(other) => other.stage === stage && other.role === role,
+		),
+	);
+
 // `columns` with a stage's role Attention when any layout's column of that stage says so: a stage that
-// calls for a person in one project's flow is under "Needs you" on the board over all of them.
+// calls for a person in one project's flow is under "Needs you" on the board over all of them. Otherwise a stage
+// that is a review in any flow is under Review (ADR 0082).
 const withAttention = (
 	columns: readonly LayoutColumn[],
 	layouts: readonly BoardLayout[],
 ): LayoutColumn[] =>
-	columns.map((column) =>
-		layouts.some((layout) =>
-			layout.columns.some(
-				(other) =>
-					other.stage === column.stage && other.role === ColumnRole.Attention,
-			),
-		)
-			? { ...column, role: ColumnRole.Attention }
-			: column,
-	);
+	columns.map((column) => {
+		if (saysRole(layouts, column.stage, ColumnRole.Attention)) {
+			return { ...column, role: ColumnRole.Attention };
+		}
+
+		return saysRole(layouts, column.stage, ColumnRole.Review)
+			? { ...column, role: ColumnRole.Review }
+			: column;
+	});
 
 // One layout over several flows: the richest layout's columns in its order (the first on a tie), each
 // stage the others add inserted after its nearest earlier known stage; fallback entries joined without
-// repeats and without stages a column already has. A stage's role is Attention if any flow says so.
+// repeats and without stages a column already has. A stage's role is Attention if any flow says so, else Review if
+// any flow says so.
 export const mergeLayouts = (layouts: readonly BoardLayout[]): BoardLayout => {
 	const richest = layouts.reduce<BoardLayout | undefined>(
 		(best, layout) =>

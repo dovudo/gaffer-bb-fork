@@ -4,7 +4,7 @@ import { needsYou } from "./needs-you.js";
 import { PRIORITIES } from "./priorities.js";
 
 // The order the board's columns and the list's sections are drawn in: Needs you first, so what waits for the
-// owner is on screen, then the lanes in flow order with PR / merge right before Done.
+// owner is on screen, then the lanes in flow order with Review (ADR 0082) and PR / merge right before Done.
 export const SHOWN_LANE_ORDER: readonly LaneId[] = [
 	LaneId.NeedsYou,
 	LaneId.Backlog,
@@ -14,6 +14,7 @@ export const SHOWN_LANE_ORDER: readonly LaneId[] = [
 	LaneId.Checking,
 	LaneId.Waiting,
 	LaneId.Goals,
+	LaneId.Review,
 	LaneId.Pr,
 	LaneId.Done,
 	LaneId.Canceled,

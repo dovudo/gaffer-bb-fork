@@ -7,6 +7,7 @@ import {
 	questionsMessage,
 } from "./questions.js";
 import { createReminder } from "./remind.js";
+import { createReturnPush, type ReturnFeed } from "./returns.js";
 import { announces, type Notice, noticeOf } from "./stages.js";
 import { type AskOf, NotifyMode, type Pending, type Send } from "./types.js";
 
@@ -45,6 +46,8 @@ export type NotifierDeps = {
 	ask?: (item: Seen) => AskOf;
 	// Hours a task may wait for the owner before it is recalled once a day (ADR 0074); absent or 0 never.
 	remindAfterHours?: () => Promise<number>;
+	// Tasks the check before Review sent back (ADR 0083); absent pushes none.
+	returns?: ReturnFeed;
 };
 
 const FIRST_SEEN = "questions_first_seen";
@@ -77,6 +80,10 @@ export const createNotifier = (deps: NotifierDeps) => {
 	const marks = openMarks(deps.db);
 	const windowMs = deps.windowMs ?? WINDOW_MS;
 	const reminder = createReminder({ ...deps, marks, windowMs, noticeFor });
+	const { returns } = deps;
+	const returnPush = returns
+		? createReturnPush({ ...deps, feed: returns, windowMs })
+		: undefined;
 	let list: Seen[] = [];
 
 	const record = (item: Seen, mode: NotifyMode) => {
@@ -284,6 +291,7 @@ export const createNotifier = (deps: NotifierDeps) => {
 			await flush(seen, mode);
 			await digest(seen, mode);
 			await reminder.pass(seen, mode);
+			await returnPush?.(seen, mode);
 		},
 	};
 };

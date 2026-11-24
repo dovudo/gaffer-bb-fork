@@ -71,6 +71,10 @@ const TEXT: Readonly<
 		who: "gaffer",
 		text: waitingText(input.waiting),
 	}),
+	[LaneId.Review]: (input) => ({
+		who: "you",
+		text: `The result is ready: ${input.stageTitle}. Accept it or send it back with a comment.`,
+	}),
 	[LaneId.NeedsYou]: (input) => ({
 		who: "you",
 		text: `Waits for you: ${input.stageTitle}. The buttons below say what you can do.`,

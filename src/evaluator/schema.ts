@@ -2,6 +2,7 @@ import { z } from "zod";
 import { evaluation, MAX_CRITERIA } from "../contract/index.js";
 import { analysis } from "./analysis.js";
 import { ownerBrief } from "./owner-brief.js";
+import { reviewPacket } from "./review-packet.js";
 import { Drift, Outcome } from "./types.js";
 
 const note = (max: number) => z.string().trim().min(1).max(max);
@@ -70,4 +71,5 @@ export const verdict = z.strictObject({
 		.describe(
 			"Name each drifting file or action; required unless drift is none",
 		),
+	...reviewPacket.shape,
 });

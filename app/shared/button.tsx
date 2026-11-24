@@ -27,6 +27,11 @@ const BUTTON_TONE: Record<ButtonTone, string> = {
 		"border-transparent bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground active:bg-accent/70",
 };
 
+// The one box every toolbar and card control shares (phase E): height, radius, border, padding, type. No shadow:
+// a control is flat, so a button, a pill and «⋯» line up.
+export const CONTROL_BOX =
+	"inline-flex h-7 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 text-xs font-medium";
+
 // Linear-style button: tones, hover/active/disabled states, and a spinner while `loading` (disabled then, so
 // it never sends twice). `ref` reaches the button (React 19 passes it as a prop).
 export const Button = ({
@@ -46,7 +51,7 @@ export const Button = ({
 		{...rest}
 		disabled={disabled || loading}
 		aria-busy={loading || undefined}
-		className={`inline-flex h-7 select-none items-center justify-center gap-1.5 rounded-md border px-2.5 text-xs font-medium shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_TONE[tone]} ${className}`}
+		className={`${CONTROL_BOX} transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_TONE[tone]} ${className}`}
 	>
 		{loading && (
 			<span

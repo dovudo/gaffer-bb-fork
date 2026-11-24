@@ -11,6 +11,7 @@ import { parkFailed } from "./park-failed.js";
 import { prWatchState, watchPrs } from "./pr-watch.js";
 import { watchQueue } from "./queue.js";
 import { queueState } from "./queue-state.js";
+import { returnToast, reviewStage } from "./review-toast.js";
 import { type RuleHolds, ruleHolds } from "./rule-hold.js";
 import { scheduleDependencies } from "./schedule.js";
 import { selfHealing } from "./self-healing.js";
@@ -48,16 +49,20 @@ export const createProjection = (engine: Engine) => {
 	// rule may decide it, with that stage.
 	const quieted = new Map<string, string>();
 	const holds: RuleHolds = new Map();
+	// Tasks whose return to work (ADR 0083) was toasted, with the return's time.
+	const toasted = new Map<string, number>();
 	const announce = (
 		task: { key: string; title: string },
 		stage: string,
 		attention: boolean,
+		review = false,
 	) =>
 		engine.publish(STATUS_CHANNEL, {
 			key: task.key,
 			title: task.title,
 			status: stage,
 			attention,
+			review,
 		});
 
 	return async () => {
@@ -114,7 +119,12 @@ export const createProjection = (engine: Engine) => {
 				quieted.delete(core.id);
 
 				if (core.stageName === heldStage) {
-					announce(task, core.stageName, roles.attention);
+					announce(
+						task,
+						core.stageName,
+						roles.attention,
+						reviewStage(engine.versions.pinned.ofTask(core), core.stageName),
+					);
 				}
 			}
 
@@ -152,8 +162,32 @@ export const createProjection = (engine: Engine) => {
 				if (held) {
 					quieted.set(core.id, core.stageName);
 				} else {
-					announce(task, core.stageName, attention);
+					announce(
+						task,
+						core.stageName,
+						attention,
+						reviewStage(engine.versions.pinned.ofTask(core), core.stageName),
+					);
 				}
+			}
+
+			const back =
+				before && before !== core.stageName
+					? returnToast(
+							engine.store,
+							toasted,
+							task.id,
+							engine.now?.() ?? Date.now(),
+						)
+					: null;
+
+			if (back) {
+				engine.publish(STATUS_CHANNEL, {
+					key: task.key,
+					title: task.title,
+					status: "returned",
+					...back,
+				});
 			}
 		}
 

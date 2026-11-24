@@ -7,7 +7,7 @@ import {
 	triageLine,
 } from "../../src/ui/index.js";
 import { SoundToggle } from "../filter-bar/index.js";
-import { MenuItem, MoreMenu } from "../shared/index.js";
+import { Button, MenuItem, MoreMenu } from "../shared/index.js";
 import { Tool, ToolPanels } from "./tool-panels.js";
 import type { ScreenState } from "./types.js";
 import { useTriageRun } from "./use-triage.js";
@@ -20,8 +20,9 @@ const RUNNING = (
 	/>
 );
 
-// The toolbar's «⋯»: the rare tools (Найти незаконченное with its last run's line, Правила, Projects), Setup and
-// Settings of a project, and the notice sound. Each tool opens its own floating panel.
+// «Найти незаконченное» on the toolbar with its last run's line beside it (phase E), and the toolbar's «⋯»: the last
+// run's summary, Правила, Projects, Setup and Settings of a project, and the notice sound. Each tool opens its own
+// floating panel.
 export const ToolsMenu = (props: {
 	tracker: Tracker | null;
 	screen: ScreenState;
@@ -49,21 +50,27 @@ export const ToolsMenu = (props: {
 
 	return (
 		<>
+			<Button
+				aria-pressed={tool === Tool.Triage}
+				title={line ?? undefined}
+				onClick={() => setTool(tool === Tool.Triage ? null : Tool.Triage)}
+			>
+				{TRIAGE_BUTTON}
+				{triage.running && RUNNING}
+			</Button>
+			{/* The progress line shows while a run goes; the last run's line is the button's tooltip after it. */}
+			{triage.running && line && (
+				<span className="hidden max-w-[14rem] truncate text-[11px] text-muted-foreground xl:inline">
+					{line}
+				</span>
+			)}
 			<MoreMenu
 				label="Ещё"
-				title="Найти незаконченное, правила, проекты, настройки, звук"
-				badge={triage.running ? RUNNING : null}
+				title="Итог поиска, правила, проекты, настройки, звук"
+				tone="default"
 			>
 				{(done) => (
 					<div className="flex flex-col gap-0.5">
-						<MenuItem
-							label={TRIAGE_BUTTON}
-							sub={line}
-							onClick={() => {
-								done();
-								setTool(Tool.Triage);
-							}}
-						/>
 						{triage.run && line && (
 							<MenuItem
 								label="Итог последнего поиска"

@@ -4,7 +4,7 @@ import { layoutOf } from "../board/layout.js";
 import { type BoardRow, Priority } from "../board/ui.js";
 import { KANBAN_SPEC } from "../spec/index.js";
 import { laneCollapsedPref, toggledCollapsed } from "./lane-collapsed.js";
-import { needsYouCount, needsYouTotal } from "./lane-count.js";
+import { needsYouCount, needsYouTotal, reviewTotal } from "./lane-count.js";
 import { listOrder } from "./lane-order.js";
 import { LaneId } from "./lane-table.js";
 import { groupByLane } from "./lanes.js";
@@ -40,8 +40,14 @@ describe("listOrder", () => {
 
 describe("needsYouCount", () => {
 	const layout = layoutOf(KANBAN_SPEC);
+	const review = {
+		accept: "approve",
+		back: "rework",
+		plan: false,
+		marks: null,
+	};
 	const rows = [
-		boardRow("P-1", "review", 1),
+		{ ...boardRow("P-1", "review", 1), review },
 		boardRow("P-2", "needs_human", 2),
 		boardRow("P-3", "building", 3),
 		{
@@ -59,11 +65,32 @@ describe("needsYouCount", () => {
 
 		expect(
 			groups.find((g) => g.id === "needsYou")?.rows.map((row) => row.key),
-		).toEqual(["P-5", "P-4", "P-2", "P-1"]);
+		).toEqual(["P-5", "P-4", "P-2"]);
 		expect(groups.find((g) => g.id === "working")?.rows).toHaveLength(1);
-		expect(needsYouCount(groups)).toBe(4);
-		expect(needsYouTotal(layout, rows)).toBe(4);
+		expect(needsYouCount(groups)).toBe(3);
+		expect(needsYouTotal(layout, rows)).toBe(3);
 		expect(needsYouTotal(null, rows)).toBe(2);
+	});
+
+	it("counts a finished result under Review, not under Needs you (ADR 0082)", () => {
+		const groups = groupByLane(layout, rows);
+
+		expect(
+			groups.find((g) => g.id === "review")?.rows.map((row) => row.key),
+		).toEqual(["P-1"]);
+		expect(reviewTotal(layout, rows)).toBe(1);
+		expect(reviewTotal(null, rows)).toBe(1);
+
+		const failed: BoardRow[] = [
+			{
+				...boardRow("P-1", "review", 1),
+				review,
+				effectError: { effect: "approve", message: "x" },
+			},
+		];
+
+		expect(reviewTotal(layout, failed)).toBe(0);
+		expect(needsYouTotal(layout, failed)).toBe(1);
 	});
 });
 

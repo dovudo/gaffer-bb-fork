@@ -45,4 +45,5 @@ export type EngineStore = Pick<
 	| "rulesFor"
 	| "hermesByTask"
 	| "taskTouches"
+	| "getReviewReturn"
 >;

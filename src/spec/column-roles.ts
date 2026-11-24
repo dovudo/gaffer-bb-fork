@@ -2,6 +2,7 @@ import { BlockKind } from "../blocks/index.js";
 import { StageName } from "../flow/index.js";
 import { ColumnRole } from "./column-role.js";
 import { hasEffect, hasStage } from "./has.js";
+import { reviewActionsOf } from "./review-actions.js";
 import { rolesOf } from "./roles.js";
 import type { FlowSpec } from "./types.js";
 
@@ -62,7 +63,7 @@ const delivers = (spec: FlowSpec, stageId: string) => {
 
 // The core's own fixed stage ids first (backlog, todo, done, canceled: the engine moves tasks by them), then
 // by what the spec says: a goal stage (target of a plan approval), a delivery stage (pull request or merge),
-// a person is expected (rolesOf), a wake action (the stage waits for a time), the planner or a check runs on
+// the owner accepts or sends back a finished result (reviewActionsOf, ADR 0082), a person is expected (rolesOf), a wake action (the stage waits for a time), the planner or a check runs on
 // entry. Every other stage, known or not, is machine: gaffer builds there.
 export const columnRoleOf = (spec: FlowSpec, stageId: string): ColumnRole => {
 	const fixed = new Map<string, ColumnRole>([
@@ -82,6 +83,10 @@ export const columnRoleOf = (spec: FlowSpec, stageId: string): ColumnRole => {
 
 	if (delivers(spec, stageId)) {
 		return ColumnRole.Pr;
+	}
+
+	if (reviewActionsOf(spec, stageId)) {
+		return ColumnRole.Review;
 	}
 
 	if (rolesOf(spec, stageId).attention) {

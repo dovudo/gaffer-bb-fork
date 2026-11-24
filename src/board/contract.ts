@@ -12,6 +12,7 @@ import { managerContract } from "./contract-manager.js";
 import { planContract } from "./contract-plan.js";
 import { projectsContract } from "./contract-projects.js";
 import { questionContract } from "./contract-questions.js";
+import { reviewReturnContract } from "./contract-review-returns.js";
 import { reviewersContract } from "./contract-reviewers.js";
 import { rulesContract } from "./contract-rules.js";
 import { syncContract } from "./contract-sync.js";
@@ -91,4 +92,5 @@ export const rpcContract = defineRpcContract({
 	...managerContract,
 	...reviewersContract,
 	...rulesContract,
+	...reviewReturnContract,
 });

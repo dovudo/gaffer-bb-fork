@@ -12,7 +12,10 @@ export enum ColumnRole {
 	// The work is on its way into the base branch: a pull request is opened or open, or the merge runs.
 	Pr = "pr",
 	Waiting = "waiting",
+	// Only the owner can move the task on: a stop, a question, a failed check (ADR 0060).
 	Attention = "attention",
+	// The result is ready and the owner accepts it or sends it back (ADR 0082).
+	Review = "review",
 	Goal = "goal",
 	TerminalDone = "terminal-done",
 	TerminalCanceled = "terminal-canceled",

@@ -41,6 +41,7 @@ export {
 	usePersistentState,
 	writePersisted,
 } from "./persist.js";
+export { PillTone, pillClass } from "./pill.js";
 export { PriorityIcon } from "./priority-icon/index.js";
 export * from "./projects/index.js";
 export { emptySnapshot } from "./query-entry/index.js";

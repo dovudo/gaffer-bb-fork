@@ -7,8 +7,10 @@ import { evaluateEffectWith } from "../../src/effects/evaluate.js";
 import { evaluateParams } from "../../src/effects/params.js";
 import { reportOf } from "../../src/evaluator/fixtures.js";
 import { type Submitted, submitVerdict } from "../../src/evaluator/index.js";
+import type { BoardData } from "../../src/flow/index.js";
 import { type FlowSpec, parseFlowSpec } from "../../src/spec/index.js";
 import { fakeContext } from "../fakes/context.js";
+import { FAKE_SHA } from "../fakes/git.js";
 import { createWorld, type World } from "./review-world.js";
 
 // 2026-03-10 12:00 UTC: the time the evaluator's tool sees in these simulations.
@@ -107,6 +109,17 @@ export const evaluatorClock = (
 	};
 };
 
+// What verify and the AI review leave on a task before it is evaluated, for the fake git's HEAD.
+export const greenBefore = (): Partial<BoardData> => ({
+	review: {
+		reviewedSha: FAKE_SHA,
+		commits: [],
+		diffStat: "",
+		verify: [{ name: "test", ok: true, output: "" }],
+	},
+	aiVerdict: { sha: FAKE_SHA, verdict: "passed" },
+});
+
 // The task gets the contract of the contract module's fixture (c1 inspect, c2 command, one gate).
 export const giveContract = (
 	world: Pick<World, "store" | "task">,
@@ -140,6 +153,10 @@ export const evalWorld = async (
 		giveContract(world);
 	}
 
+	// The flow's checks and AI review ran green on the commit the evaluator judges, as they do before evaluating:
+	// the check before Review (ADR 0083) then rests on the evaluator's own verdict.
+	world.core.data = { ...world.core.data, ...greenBefore() };
+
 	vi.mocked(world.git.exec).mockImplementation(async (file, args) =>
 		file === "cat" && args[0] === "PROGRESS.md" && progress !== null
 			? { ok: true, code: 0, stdout: progress, output: progress }
@@ -164,6 +181,8 @@ export const evaluate = async (
 	scripts: Script[] = [],
 	params: Params = {},
 	seen: Seen[] = [],
+	// The core counter of this evaluation (each evaluation of a task has its own).
+	counter = 1,
 ) => {
 	const effect = evaluateEffectWith(evaluatorClock(world, scripts, seen))(
 		world.effectPorts,
@@ -172,7 +191,7 @@ export const evaluate = async (
 	const context = fakeContext(world.core.data);
 	const result = await effect.run({
 		...context,
-		task: { ...context.task, stageName: "evaluating" },
+		task: { ...context.task, stageName: "evaluating", counter },
 	});
 
 	if (result.data) {

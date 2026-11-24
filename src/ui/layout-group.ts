@@ -12,12 +12,27 @@ export const EMPTY_LAYOUT: BoardLayout = Object.freeze({
 });
 
 // The column a row stage without one gets: its fallback entry, else the bare stage id, a person's stage
-// (Attention) when a row there says so, else Machine.
+// (Attention) when a row there says so, a review (ADR 0082) when a row there carries its review actions, else Machine.
+const roleOf = (
+	stage: string,
+	rows: readonly { stage: string; attention?: boolean; review?: unknown }[],
+) => {
+	const here = rows.filter((row) => row.stage === stage);
+
+	if (here.some((row) => row.review !== undefined)) {
+		return ColumnRole.Review;
+	}
+
+	return here.some((row) => row.attention === true)
+		? ColumnRole.Attention
+		: ColumnRole.Machine;
+};
+
 const appended = (
 	layout: BoardLayout,
 	stage: string,
 	unknownDrag: DragRule,
-	rows: readonly { stage: string; attention?: boolean }[],
+	rows: readonly { stage: string; attention?: boolean; review?: unknown }[],
 ): LayoutColumn =>
 	layout.fallback.find((column) => column.stage === stage) ?? {
 		stage,
@@ -25,9 +40,7 @@ const appended = (
 		icon: "",
 		drag: unknownDrag,
 		drop: false,
-		role: rows.some((row) => row.stage === stage && row.attention === true)
-			? ColumnRole.Attention
-			: ColumnRole.Machine,
+		role: roleOf(stage, rows),
 	};
 
 // The layout the board and list render and drag over: `{ columns, fallback: [] }`, where columns are
@@ -38,7 +51,7 @@ const appended = (
 // EMPTY_LAYOUT (unknownDrag Locked) drag by the rule they render with.
 export const shownLayout = (
 	layout: BoardLayout,
-	rows: readonly { stage: string; attention?: boolean }[],
+	rows: readonly { stage: string; attention?: boolean; review?: unknown }[],
 	unknownDrag: DragRule,
 ): BoardLayout => {
 	const known = new Set(layout.columns.map((column) => column.stage));

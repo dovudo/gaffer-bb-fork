@@ -9,7 +9,8 @@ export const isFiltered = (filters: Filters) =>
 	filters.hideClosed ||
 	filters.projects.length > 0 ||
 	filters.attention ||
-	filters.questions;
+	filters.questions ||
+	filters.review;
 
 export const labelsOf = (rows: readonly BoardRow[] | null) =>
 	[...new Set((rows ?? []).flatMap((row) => row.labels))].sort();

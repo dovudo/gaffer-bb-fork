@@ -21,7 +21,7 @@ describe("columnRoleOf", () => {
 			claiming: ColumnRole.Machine,
 			building: ColumnRole.Machine,
 			verifying: ColumnRole.Checking,
-			review: ColumnRole.Attention,
+			review: ColumnRole.Review,
 			merging: ColumnRole.Pr,
 			needs_human: ColumnRole.Attention,
 			done: ColumnRole.TerminalDone,
@@ -29,7 +29,7 @@ describe("columnRoleOf", () => {
 		});
 	});
 
-	it("reads ops.v4: check and needs_human call for a person, waiting waits", () => {
+	it("reads ops.v4: check is a review, needs_human calls for a person, waiting waits", () => {
 		expect(rolesOfFlow(flows["ops.v4"] ?? KANBAN_SPEC)).toEqual({
 			backlog: ColumnRole.Backlog,
 			todo: ColumnRole.Queue,
@@ -37,18 +37,19 @@ describe("columnRoleOf", () => {
 			working: ColumnRole.Machine,
 			evaluating: ColumnRole.Checking,
 			waiting: ColumnRole.Waiting,
-			check: ColumnRole.Attention,
+			check: ColumnRole.Review,
 			needs_human: ColumnRole.Attention,
 			done: ColumnRole.TerminalDone,
 			canceled: ColumnRole.TerminalCanceled,
 		});
 	});
 
-	it("reads claude-sol.v8: plan_review is attention, the pull request stages deliver, epic is a goal", () => {
+	it("reads claude-sol.v8: plan_review and review are reviews, the pull request stages deliver, epic is a goal", () => {
 		const roles = rolesOfFlow(flows["claude-sol.v8"] ?? KANBAN_SPEC);
 
-		expect(roles.plan_review).toBe(ColumnRole.Attention);
-		expect(roles.review).toBe(ColumnRole.Attention);
+		expect(roles.plan_review).toBe(ColumnRole.Review);
+		expect(roles.review).toBe(ColumnRole.Review);
+		expect(roles.needs_human).toBe(ColumnRole.Attention);
 		expect(roles.epic).toBe(ColumnRole.Goal);
 		expect(roles.waiting).toBe(ColumnRole.Waiting);
 		expect(roles.claiming).toBe(ColumnRole.Machine);
@@ -85,7 +86,7 @@ describe("columnRoleOf", () => {
 			},
 		};
 
-		expect(columnRoleOf(spec, "signoff")).toBe(ColumnRole.Attention);
+		expect(columnRoleOf(spec, "signoff")).toBe(ColumnRole.Review);
 		expect(columnRoleOf(spec, "unknown_stage")).toBe(ColumnRole.Machine);
 	});
 });

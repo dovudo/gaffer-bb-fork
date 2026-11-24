@@ -3,6 +3,7 @@ import {
 	needsYouTotal,
 	pageLayout,
 	questionCount,
+	reviewTotal,
 } from "../../src/ui/index.js";
 import { Header } from "./header.js";
 import type { PageHeaderProps } from "./types-header.js";
@@ -21,6 +22,15 @@ export const PageHeader = (props: PageHeaderProps): ReactNode => {
 		[layout.layout, layout.error, rows],
 	);
 
+	// The same number as the "Review" lane's count (ADR 0082).
+	const review = useMemo(
+		() =>
+			reviewTotal(
+				pageLayout(layout.layout, layout.error, rows ?? []),
+				rows ?? [],
+			),
+		[layout.layout, layout.error, rows],
+	);
 	const questions = useMemo(() => questionCount(rows ?? []), [rows]);
 
 	return (
@@ -43,6 +53,7 @@ export const PageHeader = (props: PageHeaderProps): ReactNode => {
 			newTaskOpen={props.newTask.open}
 			screen={props.screen}
 			needsYou={waiting}
+			review={review}
 			questions={questions}
 			extra={props.extra}
 		/>

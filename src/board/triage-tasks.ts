@@ -13,6 +13,7 @@ const ELIGIBLE: ReadonlySet<ColumnRole> = new Set([
 	ColumnRole.Backlog,
 	ColumnRole.Queue,
 	ColumnRole.Attention,
+	ColumnRole.Review,
 ]);
 
 const LIVE = new Set([LiveStatus.Starting, LiveStatus.Working]);

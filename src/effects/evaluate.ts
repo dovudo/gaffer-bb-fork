@@ -11,7 +11,7 @@ import {
 import type { BoardData } from "../flow/index.js";
 import { verdictBrief } from "../owner-questions/brief.js";
 import { recordEvaluatorQuestion } from "../owner-questions/record.js";
-import { evaluatorPrompt } from "../prompt/index.js";
+import { checkSectionOf, evaluatorPrompt } from "../prompt/index.js";
 import { HumanCheck } from "../settings/index.js";
 import { substituteLine } from "./ai-review-run.js";
 import { reviewDirOf } from "./ai-review-steps.js";
@@ -19,6 +19,7 @@ import { type Clock, realClock } from "./ai-review-wait.js";
 import { baseRefOf } from "./base-ref.js";
 import { stopIfOver } from "./budget.js";
 import { evaluationComment, unmetWants } from "./evaluate-comment.js";
+import { checkBeforeReview } from "./evaluate-precheck.js";
 import { evaluatorsOf } from "./evaluate-reviewers.js";
 import { doneTarget, resultOf, unjudged } from "./evaluate-route.js";
 import { evaluateWithFallback } from "./evaluate-run.js";
@@ -60,7 +61,8 @@ const unavailable = async (
 };
 
 // The evaluator loop's judge (ADR 0052). Steps: contract, settings, [changes, workspace], progress, per candidate
-// [model, spawn, attach, arm, wait, tokens, verdict], cleanup, [budget], record, [wait limits], close, comment, [wait note], [completed note].
+// [model, spawn, attach, arm, wait, tokens, verdict], cleanup, [budget], record, [wait limits], [pre-review, clear or
+// return notice] (ADR 0083), close, comment, [wait note], [completed note].
 export const evaluateEffectWith =
 	(clock: Clock) =>
 	(ports: Ports, params: EvaluateParams): Effect<BoardData> => ({
@@ -174,6 +176,7 @@ export const evaluateEffectWith =
 						stalled: data.evalStalled ?? 0,
 						majorDrift: data.evalMajorDrift ?? 0,
 						differentApproach: data.evalPivoted ?? false,
+						checkSection: checkSectionOf(target.task.description),
 					}),
 				},
 			);
@@ -250,7 +253,7 @@ export const evaluateEffectWith =
 						? { to: "done", human: true, why: gate }
 						: decision.route;
 			// A wait is kept inside the time and count limits (ADR 0053); the step fixes the time over a replay.
-			const { route, note } =
+			const { route: judgedRoute, note } =
 				unsupported.to === "wait"
 					? await run.step("evaluate: wait limits", async () =>
 							limitedWait(unsupported, {
@@ -260,6 +263,24 @@ export const evaluateEffectWith =
 							}),
 						)
 					: { route: unsupported, note: null };
+
+			const resolved = { ...params, autoComplete };
+			// The check before Review (ADR 0083): a `done` that does not complete by itself enters Review only clean.
+			const checked = await checkBeforeReview(ports, run, {
+				params,
+				decision,
+				route: judgedRoute,
+				verdict: reply.verdict,
+				contract: recorded.contract,
+				judged,
+				round,
+				auto:
+					judgedRoute.to === "done" &&
+					autoComplete &&
+					params.auto !== undefined &&
+					doneTarget(judgedRoute.human, resolved) === params.auto,
+			});
+			const { route } = checked;
 
 			await run.step("evaluate: close", async () => {
 				ports.store.clearVerdict(data.taskId);
@@ -292,8 +313,6 @@ export const evaluateEffectWith =
 				});
 			}
 
-			const resolved = { ...params, autoComplete };
-
 			// Finished with no person: a person's check is skipped on purpose, so it is said on the task (ADR 0056).
 			if (
 				route.to === "done" &&
@@ -314,7 +333,12 @@ export const evaluateEffectWith =
 				});
 			}
 
-			return resultOf({ ...decision, route }, resolved, judged);
+			return resultOf(
+				{ ...checked.decision, route },
+				resolved,
+				judged,
+				checked.record,
+			);
 		},
 	});
 
