@@ -55,6 +55,8 @@ describe("enginePlugin with another template", () => {
 				"overBudget",
 				"budgetResume",
 				"block",
+				"enter",
+				"machineResume",
 			],
 		});
 		expect(await plan?.run(fakeContext({ taskId: "t" }))).toEqual({

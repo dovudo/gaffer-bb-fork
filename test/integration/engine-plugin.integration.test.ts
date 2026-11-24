@@ -26,7 +26,10 @@ describe("enginePlugin", () => {
 		const withInternal = Object.fromEntries(
 			Object.entries(FROZEN_STAGES).map(([stageId, stage]) => [
 				stageId,
-				{ ...stage, effects: [...stage.effects, ...internal] },
+				{
+					...stage,
+					effects: [...stage.effects, ...internal, "enter", "machineResume"],
+				},
 			]),
 		);
 
@@ -36,6 +39,7 @@ describe("enginePlugin", () => {
 			...Object.keys(KANBAN),
 			"enter",
 			...internal,
+			"machineResume",
 		]);
 	});
 });
