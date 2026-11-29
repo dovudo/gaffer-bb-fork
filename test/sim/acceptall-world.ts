@@ -1,7 +1,7 @@
 // The world of «Принять все рекомендации» (test/sim/acceptall.sim.test.ts): waiting tasks with a ready brief, an
 // RPC that checks every input against the board's contract as the bb bridge does («Rpc input validation failed»),
 // and the board store's act, markHuman and approve. The panel's own code runs on it unchanged: load.ts reads the
-// cards, detachedActions and stageEffect run the options, bulk.ts and bulk-run.ts apply the ticked rows.
+// cards, detachedActions and stageEffect run the options, bulk.ts and bulk-run.ts apply what the guard lets through.
 import type {
 	PluginRpcCallArgs,
 	PluginRpcResult,

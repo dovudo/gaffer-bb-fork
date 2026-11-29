@@ -1,103 +1,51 @@
-import { useRpc } from "@get-bb/plugin-sdk/app";
-import { useEffect, useState } from "react";
-import type { rpcContract } from "../../src/board/index.js";
+import { useEffect, useRef, useState } from "react";
 import type { BoardLayout, BoardRow } from "../../src/board/ui.js";
-import {
-	type AcceptCounts,
-	type AcceptResult,
-	recommends,
-} from "../../src/ui/index.js";
-import { type BoardStore, messageOf } from "../shared/index.js";
-import {
-	type BulkPick,
-	type Choice,
-	firstChoices,
-	settle,
-	shownOf,
-} from "./bulk.js";
-import { runBulk } from "./bulk-run.js";
-import { type Loaded, loadAccept } from "./load.js";
+import { ACCEPT_DELAY_SECONDS, countdown } from "../../src/ui/index.js";
+import type { BoardStore } from "../shared/index.js";
+import { picksOf } from "./bulk.js";
+import { phaseOf } from "./phase.js";
+import type { AcceptItem } from "./types.js";
+import { useItems } from "./use-items.js";
+import { useRun } from "./use-run.js";
 
-type Progress = { done: number; total: number };
-
-/** The panel's rows, read fresh when it opens; each row's tick and option; each row's result once run; the
- * progress of a run and its summary. An applied row leaves the list. */
+/** The dialog's state (ADR 0090): its tasks, the countdown after «Да, применить» and the run after it. Nothing
+ * runs before the countdown is out; «Отменить», Escape or closing the dialog stops it. */
 export const useAccept = (
 	rows: readonly BoardRow[],
 	board: BoardStore,
 	layout: BoardLayout | null,
 ) => {
-	const rpc = useRpc<typeof rpcContract>();
-	const [loaded, setLoaded] = useState<Loaded[] | null>(null);
-	const [error, setError] = useState<string | null>(null);
-	const [choices, setChoices] = useState<Readonly<Record<string, Choice>>>({});
-	const [results, setResults] = useState<
-		Readonly<Record<string, AcceptResult>>
-	>({});
-	const [progress, setProgress] = useState<Progress | null>(null);
-	const [summary, setSummary] = useState<AcceptCounts | null>(null);
-	const [busy, setBusy] = useState(false);
+	const items = useItems(rows, board, layout);
+	const runner = useRun();
+	const [left, setLeft] = useState<number | null>(null);
+	const stop = useRef<(() => void) | null>(null);
 
-	// Read once per opening; the panel shows the cards as they were when it opened.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: loaded once when the panel opens
-	useEffect(() => {
-		let open = true;
+	useEffect(() => () => stop.current?.(), []);
 
-		Promise.all(
-			rows.filter(recommends).map((row) => loadAccept(rpc, board, layout, row)),
-		)
-			.then((all) => {
-				const shown = all.filter((item): item is Loaded => item !== null);
-
-				if (open) {
-					setLoaded(shown);
-					setChoices(firstChoices(shown));
-				}
-			})
-			.catch((cause) => open && setError(messageOf(cause)));
-
-		return () => {
-			open = false;
-		};
-	}, []);
-
-	const shown = shownOf(loaded ?? [], results);
-
-	const run = async (picks: readonly BulkPick[], rowsShown: number) => {
-		setBusy(true);
-		setSummary(null);
-
-		const counts = await runBulk(
-			picks,
-			rowsShown,
-			(key, result) => {
-				setResults((all) => ({ ...all, [key]: result }));
-				setChoices((all) => settle(all, key, result));
-			},
-			(done, total) => setProgress(done < total ? { done, total } : null),
-		);
-
-		setSummary(counts);
-		setBusy(false);
+	const cancel = () => {
+		stop.current?.();
+		stop.current = null;
+		setLeft(null);
 	};
 
-	const choose = (key: string, next: Partial<Choice>) =>
-		setChoices((all) => {
-			const now = all[key];
-
-			return now ? { ...all, [key]: { ...now, ...next } } : all;
+	const confirm = (all: readonly AcceptItem[]) => {
+		stop.current = countdown(ACCEPT_DELAY_SECONDS, setLeft, () => {
+			stop.current = null;
+			setLeft(null);
+			void runner.run(picksOf(all), all.length);
 		});
+	};
+
+	const retry = (item: AcceptItem) =>
+		void runner.run([{ loaded: item, index: item.row.recommended }], 1);
 
 	return {
-		loaded,
-		shown,
-		error,
-		choices,
-		results,
-		progress,
-		summary,
-		busy,
-		run,
-		choose,
+		...runner,
+		items,
+		left,
+		phase: phaseOf(left, runner.busy, runner.summary),
+		confirm,
+		cancel,
+		retry,
 	};
 };

@@ -1,71 +1,52 @@
 import {
 	ACCEPT_ALL,
-	applyLabel,
+	applyTitle,
+	countdownLine,
 	progressLine,
 	summaryLine,
 } from "../../src/ui/index.js";
-import { Button } from "../shared/index.js";
+import { Phase } from "./types.js";
 import type { useAccept } from "./use-accept.js";
 
-// The panel's head: the title and «×», then «Принять N рекомендаций» as its one primary button (N = ticked rows it
-// can run) and «Снять все» while any row is ticked, else «Отметить все»; then the progress of a run or the summary
-// of the last one.
-export const AcceptHead = (props: {
-	accept: ReturnType<typeof useAccept>;
-	count: number;
-	onApply: () => void;
-	onTickAll: (checked: boolean) => void;
-	onClose: () => void;
-}) => {
-	const { accept } = props;
-	const anyTicked = accept.shown.some(
-		(item) => accept.choices[item.row.key]?.checked,
-	);
+type Accept = ReturnType<typeof useAccept>;
 
-	return (
-		<header className="space-y-2">
-			<div className="flex items-center gap-1.5">
-				<h2 className="mr-auto text-sm font-semibold">{ACCEPT_ALL}</h2>
-				<Button tone="ghost" aria-label="Закрыть" onClick={props.onClose}>
-					×
-				</Button>
-			</div>
-			<div className="flex flex-wrap items-center gap-1.5">
-				<Button
-					tone="primary"
-					loading={accept.busy}
-					disabled={props.count === 0}
-					onClick={props.onApply}
-				>
-					{applyLabel(props.count)}
-				</Button>
-				{accept.shown.length > 0 && (
-					<Button
-						tone="ghost"
-						disabled={accept.busy}
-						onClick={() => props.onTickAll(!anyTicked)}
-					>
-						{anyTicked ? "Снять все" : "Отметить все"}
-					</Button>
-				)}
-			</div>
-			<div role="status" className="space-y-1">
-				{accept.progress && (
-					<p className="text-muted-foreground">
-						{progressLine(accept.progress.done, accept.progress.total)}
-					</p>
-				)}
-				{accept.summary && (
-					<p className="font-medium">{summaryLine(accept.summary)}</p>
-				)}
-				{accept.error && <p className="text-destructive">{accept.error}</p>}
-				{accept.loaded === null && !accept.error && (
-					<p className="text-muted-foreground">Читаю карточки…</p>
-				)}
-				{accept.loaded !== null && accept.shown.length === 0 && (
-					<p className="text-muted-foreground">Рекомендаций сейчас нет.</p>
-				)}
-			</div>
-		</header>
-	);
+const ASK =
+	"Уверены? Перед запуском перечитаю каждую задачу: изменившуюся не трону.";
+const NOTHING = "Всё рекомендованное лучше решить самому — список ниже.";
+
+const statusOf = (accept: Accept, count: number) => {
+	if (accept.items === null) {
+		return "Читаю карточки…";
+	}
+
+	if (accept.phase === Phase.Wait) {
+		return countdownLine(accept.left ?? 0);
+	}
+
+	if (accept.phase === Phase.Run) {
+		return accept.progress
+			? progressLine(accept.progress.done, accept.progress.total)
+			: "Применяю…";
+	}
+
+	if (accept.summary) {
+		return summaryLine(accept.summary);
+	}
+
+	return count > 0 ? ASK : NOTHING;
 };
+
+// «Применю N рекомендаций», and under it «Уверены?», the countdown, the progress or the summary.
+export const AcceptHead = (props: { accept: Accept; count: number }) => (
+	<header className="space-y-1">
+		<h2 className="text-sm font-semibold">
+			{props.accept.items === null ? ACCEPT_ALL : applyTitle(props.count)}
+		</h2>
+		<p
+			role="status"
+			className={props.accept.summary ? "font-medium" : "text-muted-foreground"}
+		>
+			{statusOf(props.accept, props.count)}
+		</p>
+	</header>
+);

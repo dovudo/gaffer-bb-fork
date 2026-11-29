@@ -1,15 +1,15 @@
-// The words of «Принять все рекомендации» around a run: its button, the progress line while it applies and the
-// summary once it ends.
+// The words of «Принять все рекомендации» around a run: the dialog's title, the progress line while it applies and
+// the summary once it ends.
 import { plural } from "../notify/plural.js";
 import { type AcceptResult, AcceptState } from "./accept-all-run.js";
 
 export type AcceptCounts = { applied: number; failed: number; skipped: number };
 
-// With nothing ticked the button says what to do instead of standing grey without a reason.
-export const applyLabel = (count: number) =>
+// With nothing to run the title says so instead of «Применю 0».
+export const applyTitle = (count: number) =>
 	count === 0
-		? "Отметьте, что принять"
-		: `Принять ${count} ${plural(count, "рекомендацию", "рекомендации", "рекомендаций")}`;
+		? "Применять автоматически нечего"
+		: `Применю ${count} ${plural(count, "рекомендацию", "рекомендации", "рекомендаций")}`;
 
 // `done` rows of `total` have ended; the one under way is the next.
 export const progressLine = (done: number, total: number) =>

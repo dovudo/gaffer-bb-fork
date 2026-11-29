@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { briefAcceptRow, checkedByDefault, lookOf } from "./accept-all.js";
+import { type AcceptRow, briefAcceptRow } from "./accept-all.js";
 import {
 	KANBAN_PARKED,
 	KANBAN_REVIEW,
@@ -8,10 +8,16 @@ import {
 	TPG3,
 	TPG4,
 } from "./accept-fixtures.js";
+import { guardOf } from "./accept-guard.js";
 import { AcceptLook, gateOf, needsTaskPanel } from "./accept-look.js";
 import { action } from "./decision-fixtures.js";
 
 const task = (key: string) => ({ key, title: key });
+
+// The guard with option `index` recommended.
+const lookOf = (row: AcceptRow, index: number) =>
+	guardOf({ ...row, recommended: index });
+const runs = (row: AcceptRow) => guardOf(row) === null;
 
 describe("which option «Принять все» runs and which row the owner looks at himself", () => {
 	it("runs a built-in action that has its own board RPC, and a spec action", () => {
@@ -27,23 +33,22 @@ describe("which option «Принять все» runs and which row the owner lo
 		expect(needsTaskPanel(KANBAN_REVIEW, "investigate")).toBe(true);
 	});
 
-	it("ticks a rework (TPG-2) and an investigation (TPG-4) and looks at nothing", () => {
+	it("runs an investigation (TPG-4), but not a rework whose brief left the agent's text empty (TPG-2)", () => {
 		const tpg2 = briefAcceptRow(task("TPG-2"), TPG2, KANBAN_REVIEW);
 		const tpg4 = briefAcceptRow(task("TPG-4"), TPG4, KANBAN_PARKED);
 
-		expect(lookOf(tpg2, 0)).toBeNull();
+		expect(lookOf(tpg2, 0)).toBe(AcceptLook.Text);
 		expect(lookOf(tpg4, 0)).toBeNull();
-		expect(checkedByDefault(tpg2)).toBe(true);
-		expect(checkedByDefault(tpg4)).toBe(true);
+		expect(runs(tpg4)).toBe(true);
 	});
 
-	it("leaves unticked a rebuild (TPG-3, «проверьте сами») and an approve", () => {
+	it("leaves to the owner a rebuild (TPG-3, «проверьте сами») and an approve (a merge)", () => {
 		const tpg3 = briefAcceptRow(task("TPG-3"), TPG3, KANBAN_PARKED);
 		const tpg2 = briefAcceptRow(task("TPG-2"), TPG2, KANBAN_REVIEW);
 
 		expect(lookOf(tpg3, 0)).toBe(AcceptLook.Confirm);
-		expect(checkedByDefault(tpg3)).toBe(false);
-		expect(lookOf(tpg2, 1)).toBe(AcceptLook.Confirm);
+		expect(runs(tpg3)).toBe(false);
+		expect(lookOf(tpg2, 1)).toBe(AcceptLook.Merge);
 	});
 
 	it("sends to the task panel an option only it runs, and an option past the row's list", () => {
@@ -58,7 +63,7 @@ describe("which option «Принять все» runs and which row the owner lo
 
 		expect(lookOf(row, 0)).toBe(AcceptLook.Open);
 		expect(lookOf(row, 5)).toBe(AcceptLook.Open);
-		expect(checkedByDefault(row)).toBe(false);
+		expect(runs(row)).toBe(false);
 	});
 
 	it("looks at a budget stop or a goal whatever the option, but an option only the task panel runs stays there", () => {
@@ -82,7 +87,7 @@ describe("which option «Принять все» runs and which row the owner lo
 		);
 
 		expect(lookOf(budget, 0)).toBe(AcceptLook.Budget);
-		expect(checkedByDefault(budget)).toBe(false);
+		expect(runs(budget)).toBe(false);
 		expect(lookOf(goal, 0)).toBe(AcceptLook.Goal);
 		expect(lookOf(lost, 0)).toBe(AcceptLook.Open);
 	});

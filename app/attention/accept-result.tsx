@@ -1,8 +1,8 @@
 import { type AcceptResult, AcceptState } from "../../src/ui/index.js";
 import { Button } from "../shared/index.js";
 
-// How the row's last run went: under way, or refused in plain words with «Повторить». An applied row has left
-// the list.
+// How the task's last run went: under way, or refused in plain words with «Повторить». An applied task shows ✓ on
+// its own line.
 export const AcceptResultLine = (props: {
 	result: AcceptResult | undefined;
 	busy: boolean;

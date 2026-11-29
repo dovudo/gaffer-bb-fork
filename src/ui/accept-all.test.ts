@@ -6,11 +6,12 @@ import type { HermesCardView } from "../hermes/view.js";
 import {
 	acceptAllShown,
 	briefAcceptRow,
-	checkedByDefault,
 	hermesAcceptRow,
 	recommends,
 } from "./accept-all.js";
 import { AcceptState, applyInOrder } from "./accept-all-run.js";
+import { guardOf } from "./accept-guard.js";
+import { AcceptLook } from "./accept-look.js";
 import type { OwnerBrief } from "./decision-owner.js";
 import { pickAnswer } from "./hermes-card.js";
 
@@ -85,7 +86,7 @@ describe("«Принять все рекомендации» (ADR 0074)", () => 
 		expect(acceptAllShown([briefed, hermes, plain])).toBe(true);
 	});
 
-	it("checks the recommended option unless it closes, merges or throws work away", () => {
+	it("runs the recommended option unless it closes, merges or throws work away", () => {
 		const keeps = briefAcceptRow(
 			{ key: "ABC-1", title: "t" },
 			owner(1),
@@ -102,8 +103,8 @@ describe("«Принять все рекомендации» (ADR 0074)", () => 
 			false,
 			false,
 		]);
-		expect(checkedByDefault(keeps)).toBe(true);
-		expect(checkedByDefault(closes)).toBe(false);
+		expect(guardOf(keeps)).toBeNull();
+		expect(guardOf(closes)).toBe(AcceptLook.Close);
 	});
 
 	it("answers a Hermes card with its first decision, the default recommended, as its card would", () => {

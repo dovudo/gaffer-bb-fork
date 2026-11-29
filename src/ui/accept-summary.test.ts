@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type AcceptResult, AcceptState } from "./accept-all-run.js";
 import {
 	acceptCounts,
-	applyLabel,
+	applyTitle,
 	progressLine,
 	summaryLine,
 } from "./accept-summary.js";
@@ -15,11 +15,11 @@ const refused: AcceptResult = {
 };
 
 describe("the words around a run of «Принять все рекомендации»", () => {
-	it("names the ticked rows on the one primary button", () => {
-		expect(applyLabel(1)).toBe("Принять 1 рекомендацию");
-		expect(applyLabel(3)).toBe("Принять 3 рекомендации");
-		expect(applyLabel(7)).toBe("Принять 7 рекомендаций");
-		expect(applyLabel(0)).toBe("Отметьте, что принять");
+	it("names how many recommendations the dialog will run, or that there is nothing to run", () => {
+		expect(applyTitle(1)).toBe("Применю 1 рекомендацию");
+		expect(applyTitle(3)).toBe("Применю 3 рекомендации");
+		expect(applyTitle(7)).toBe("Применю 7 рекомендаций");
+		expect(applyTitle(0)).toBe("Применять автоматически нечего");
 	});
 
 	it("counts the row under way while it applies", () => {
