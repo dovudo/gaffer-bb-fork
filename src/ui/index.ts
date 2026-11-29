@@ -150,6 +150,7 @@ export {
 	tokensNear,
 } from "./tokens.js";
 export * from "./toolbar.js";
+export * from "./toolbar-row.js";
 export * from "./tooltip.js";
 export {
 	type TriageHermesView,
