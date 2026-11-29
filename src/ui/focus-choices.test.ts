@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ReviewMark } from "../board/ui.js";
 import { briefAcceptRow } from "./accept-all.js";
 import { KANBAN_PARKED, KANBAN_REVIEW, TPG2, TPG3 } from "./accept-fixtures.js";
+import type { AcceptHarm } from "./accept-harm.js";
 import { AcceptLook } from "./accept-look.js";
 import { decisionBrief } from "./decision-brief.js";
 import { OPS_CHECK, TPOPS8 } from "./decision-fixtures.js";
@@ -40,6 +41,32 @@ describe("acceptAsk", () => {
 
 		expect(ask.choices[0]?.confirm).toBe(true);
 		expect(ask.choices[0]?.outcome).toMatch(/бюджет/);
+	});
+
+	it("asks a second press for an option the guard calls harmful, and keeps one that needs text", () => {
+		const row = briefAcceptRow(task, TPG3, KANBAN_PARKED);
+		const [first] = row.options;
+		const harm: AcceptHarm = AcceptLook.Merge;
+		const harmful = {
+			...row,
+			gate: null,
+			options: first
+				? [
+						{
+							...first,
+							open: false,
+							confirm: false,
+							harm,
+							text: true,
+						},
+					]
+				: [],
+		};
+		const ask = acceptAsk(harmful, null);
+
+		expect(ask.choices[0]?.confirm).toBe(true);
+		expect(ask.choices[0]?.outcome).toMatch(/сливает/);
+		expect(ask.choices[0]?.text).toBe(true);
 	});
 });
 

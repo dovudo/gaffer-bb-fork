@@ -1,3 +1,4 @@
 export { AcceptAllButton } from "./accept-button.js";
-export { type Loaded, loadAccept } from "./load.js";
+export { loadAccept } from "./load.js";
 export { AcceptAllProvider } from "./provider.js";
+export type { Loaded } from "./types.js";
