@@ -1,6 +1,6 @@
 // Which rows of «Принять все рекомендации» the owner should look at himself, and which option the dialog can run
 // at all: it runs the card's «Ответить» without the task panel open (detachedActions), so an action that needs
-// that panel is never sent in bulk (ADR 0090).
+// that panel is never sent in bulk (ADR 0091).
 import type { LayoutAction } from "../board/ui.js";
 
 export enum AcceptLook {

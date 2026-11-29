@@ -25,7 +25,7 @@ const hermesRow = (labels: string[]) => {
 	return hermesAcceptRow({ key: "HRM-1", title: "t" }, view);
 };
 
-describe("a Hermes option has no kind: its words decide (ADR 0090)", () => {
+describe("a Hermes option has no kind: its words decide (ADR 0091)", () => {
 	it("names a merge, a close, a stop, an outward step and a destroying step in Russian or English", () => {
 		expect(harmOfLabel("Слить ветку в основную")).toBe(AcceptLook.Merge);
 		expect(harmOfLabel("Отменить задачу")).toBe(AcceptLook.Close);

@@ -40,7 +40,7 @@ const pick = (actionId: string, message = ""): OwnerOption => ({
 	message,
 });
 
-describe("the guard of «Принять все рекомендации» (ADR 0090)", () => {
+describe("the guard of «Принять все рекомендации» (ADR 0091)", () => {
 	it("runs a safe recommendation and says it as «option → outcome»", () => {
 		const brief = ownerBrief("Что дальше?", [SAFE, pick("rebuild")]);
 		const row = briefAcceptRow(task, brief, [action("investigate")]);

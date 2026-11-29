@@ -8,7 +8,7 @@ const stop = (stage: string, brief = TPG4) => ({
 	brief: { state: BriefState.Ready, since: 1, brief },
 });
 
-describe("the check right before a task runs (ADR 0090)", () => {
+describe("the check right before a task runs (ADR 0091)", () => {
 	it("runs only while the task is at the stop, question and recommendation the dialog showed", () => {
 		const moved = ownerBrief("Другой вопрос?", TPG4.options);
 

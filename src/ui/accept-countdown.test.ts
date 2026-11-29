@@ -16,7 +16,7 @@ const manual = () => {
 	return { every, tick: () => tick(), stopped: () => stopped };
 };
 
-describe("the pause before «Принять все рекомендации» runs (ADR 0090)", () => {
+describe("the pause before «Принять все рекомендации» runs (ADR 0091)", () => {
 	it("counts five seconds down, then runs once", () => {
 		const timer = manual();
 		const left: number[] = [];

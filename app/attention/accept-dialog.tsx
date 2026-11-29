@@ -13,7 +13,7 @@ import { useAccept } from "./use-accept.js";
 const DIALOG =
 	"flex max-h-[calc(100vh-8rem)] w-[32rem] max-w-full flex-col gap-3 overflow-y-auto rounded-md border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg";
 
-// «Принять все рекомендации» (ADR 0090): a short «Уверены?» over the tasks it will run, one line each, and the ones
+// «Принять все рекомендации» (ADR 0091): a short «Уверены?» over the tasks it will run, one line each, and the ones
 // it leaves to the owner with the reason. Escape cancels: the countdown while it runs, else the dialog; a run
 // under way is not closed.
 export const AcceptDialog = (props: {

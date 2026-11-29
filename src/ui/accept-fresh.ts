@@ -1,4 +1,4 @@
-// Right before «Принять все рекомендации» runs a task's option it reads the task again (ADR 0090): the option
+// Right before «Принять все рекомендации» runs a task's option it reads the task again (ADR 0091): the option
 // goes only while the task is at the stop the dialog showed, with the same question and recommendation.
 import type { BriefView } from "../board/schema-brief.js";
 import { readyBrief } from "./decision-owner.js";

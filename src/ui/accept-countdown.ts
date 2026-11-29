@@ -1,4 +1,4 @@
-// The pause between «Да, применить» and the first task of «Принять все рекомендации» (ADR 0090): `seconds` are
+// The pause between «Да, применить» and the first task of «Принять все рекомендации» (ADR 0091): `seconds` are
 // counted down once a second and `end` runs once they are out; the stop it returns cancels it, and after a stop
 // nothing runs. The timer is passed in, so a test counts the seconds itself.
 export const ACCEPT_DELAY_SECONDS = 5;

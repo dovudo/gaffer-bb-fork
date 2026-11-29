@@ -13,7 +13,7 @@ import { AcceptDialog } from "./accept-dialog.js";
 
 const AcceptAllContext = createContext<(() => void) | null>(null);
 
-/** Opens «Принять все рекомендации» from the Needs you header of the list or the board (ADR 0074, 0090). */
+/** Opens «Принять все рекомендации» from the Needs you header of the list or the board (ADR 0074, 0091). */
 export const AcceptAllProvider = (props: {
 	rows: readonly BoardRow[] | null;
 	board: BoardStore;

@@ -1,4 +1,4 @@
-// The guard of «Принять все рекомендации» (ADR 0090): whether the dialog may run a task's recommended option by
+// The guard of «Принять все рекомендации» (ADR 0091): whether the dialog may run a task's recommended option by
 // itself, else why the owner looks at it himself. A run that cannot be taken back is never automatic.
 import type { AcceptRow } from "./accept-all.js";
 import { AcceptLook } from "./accept-look.js";

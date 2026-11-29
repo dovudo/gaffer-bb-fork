@@ -194,7 +194,7 @@ const STARTING =
 	"Gaffer: the investigation is starting; its thread will appear on the task shortly";
 const MOVED = "Gaffer: Rework is not allowed in merging";
 
-describe("«Принять все рекомендации» over the live TPG board (ADR 0090)", () => {
+describe("«Принять все рекомендации» over the live TPG board (ADR 0091)", () => {
 	it("opens: the investigations and the rework with the brief's text run, the rest is held with its reason", async () => {
 		const dialog = await openDialog(acceptWorld(TASKS));
 		const { ready, held } = splitItems(dialog.items);

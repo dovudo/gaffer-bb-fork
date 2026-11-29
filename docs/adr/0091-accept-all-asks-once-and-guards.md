@@ -1,4 +1,4 @@
-# ADR 0090: «Принять все рекомендации» asks once, counts down, and never runs what cannot be taken back
+# ADR 0091: «Принять все рекомендации» asks once, counts down, and never runs what cannot be taken back
 
 ## Status
 

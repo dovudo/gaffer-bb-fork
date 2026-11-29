@@ -1,4 +1,4 @@
-// «Принять все рекомендации» (ADR 0074, 0090): the Needs you tasks whose card already recommends an answer, one
+// «Принять все рекомендации» (ADR 0074, 0091): the Needs you tasks whose card already recommends an answer, one
 // row each with what the guard (accept-guard.ts) needs to know about every option.
 import { Column, type LayoutAction } from "../board/ui.js";
 import type { HermesCardView } from "../hermes/view.js";

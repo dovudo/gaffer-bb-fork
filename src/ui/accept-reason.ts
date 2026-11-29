@@ -1,4 +1,4 @@
-// Why «Принять все рекомендации» leaves a task to the owner, in plain Russian (ADR 0090).
+// Why «Принять все рекомендации» leaves a task to the owner, in plain Russian (ADR 0091).
 import { AcceptLook } from "./accept-look.js";
 
 export const LOOK_REASON: Readonly<Record<AcceptLook, string>> = {

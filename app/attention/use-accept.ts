@@ -8,7 +8,7 @@ import type { AcceptItem } from "./types.js";
 import { useItems } from "./use-items.js";
 import { useRun } from "./use-run.js";
 
-/** The dialog's state (ADR 0090): its tasks, the countdown after «Да, применить» and the run after it. Nothing
+/** The dialog's state (ADR 0091): its tasks, the countdown after «Да, применить» and the run after it. Nothing
  * runs before the countdown is out; «Отменить», Escape or closing the dialog stops it. */
 export const useAccept = (
 	rows: readonly BoardRow[],

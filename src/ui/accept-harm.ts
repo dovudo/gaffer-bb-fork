@@ -1,4 +1,4 @@
-// Options «Принять все рекомендации» never runs by itself (ADR 0090): they merge, close or cancel the task, stop
+// Options «Принять все рекомендации» never runs by itself (ADR 0091): they merge, close or cancel the task, stop
 // its agent, reach outside (push, deploy, release, publish, send), or destroy work. A stage action is judged by
 // its kind: its effect id, the stage it leads to and its tone. Only a Hermes option, which has a label and no
 // kind, is judged by its words.

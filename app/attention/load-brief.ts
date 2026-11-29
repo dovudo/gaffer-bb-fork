@@ -20,7 +20,7 @@ import type { Loaded } from "./types.js";
 type Board = Pick<BoardStore, "act" | "markHuman" | "approve">;
 
 // A briefed task: the decision card's «Ответить» with the brief's option (ADR 0069), read fresh, and read once more
-// right before it runs: a task that moved on since gets nothing (ADR 0090).
+// right before it runs: a task that moved on since gets nothing (ADR 0091).
 export const loadBrief = async (
 	rpc: Rpc,
 	board: Board,
