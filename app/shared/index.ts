@@ -19,6 +19,7 @@ export {
 export { useOutsideClose } from "./filter-menu/use-outside-close.js";
 export { FlowProvider, useFlowStats } from "./flow-context.js";
 export * from "./hotkeys/index.js";
+export * from "./icons/index.js";
 export {
 	LayoutContext,
 	LayoutProvider,

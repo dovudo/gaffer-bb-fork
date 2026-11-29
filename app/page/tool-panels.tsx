@@ -1,3 +1,4 @@
+import { DigestPanel } from "../digest/index.js";
 import { ProjectsPanel } from "../projects/index.js";
 import { RulesPanel } from "../rules/index.js";
 import { TriageConfirm, TriageSummary } from "./triage-panel.js";
@@ -8,6 +9,7 @@ export enum Tool {
 	Summary = "summary",
 	Rules = "rules",
 	Projects = "projects",
+	Digest = "digest",
 }
 
 // The floating panel of the tool picked in the toolbar's «⋯».
@@ -34,6 +36,7 @@ export const ToolPanels = (props: {
 			)}
 			{tool === Tool.Rules && <RulesPanel onClose={close} />}
 			{tool === Tool.Projects && <ProjectsPanel close={close} />}
+			{tool === Tool.Digest && <DigestPanel onClose={close} />}
 		</>
 	);
 };

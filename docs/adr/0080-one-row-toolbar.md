@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Proposed. The toolbar contents are amended by [ADR 0090](0090-calm-one-row-toolbar.md).
 
 ## Context
 

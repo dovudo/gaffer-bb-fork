@@ -5,17 +5,19 @@ import {
 	isFiltered,
 	toggleFilter,
 } from "../../src/ui/index.js";
-import { Button, CONTROL, FilterChip } from "../shared/index.js";
+import { Button, FilterChip } from "../shared/index.js";
 import { FiltersButton } from "./filters-button.js";
+import { SearchBox } from "./search-box.js";
 
 export { NeedsYouCount } from "./needs-you-count.js";
 export { ProjectPicker } from "./project-picker.js";
 export { QuestionsCount } from "./questions-count.js";
 export { ReviewCount } from "./review-count.js";
 export { SoundToggle } from "./sound-toggle.js";
+export { WaitingChip } from "./waiting-chip.js";
 
-// The left half of the toolbar's filters: the text box (focused with /), «Фильтры» (Priority, Label, Hide
-// done/canceled), the Epic chip while an epic is picked, and Clear while anything is filtered.
+// The left half of the toolbar's filters: the text box folded to a search icon (opened with /), «Фильтры»
+// (Priority, Label, Hide done/canceled), the Epic chip while an epic is picked, and Clear while anything is filtered.
 export const FilterBar = (props: {
 	filters: Filters;
 	setFilters: (filters: Filters) => void;
@@ -27,16 +29,10 @@ export const FilterBar = (props: {
 
 	return (
 		<>
-			<input
-				ref={props.search}
-				type="search"
-				placeholder="Filter…  /"
-				aria-label="Filter by key or title"
-				value={filters.text}
-				onChange={(event) =>
-					setFilters({ ...filters, text: event.target.value })
-				}
-				className={`${CONTROL} w-40 min-w-0`}
+			<SearchBox
+				filters={filters}
+				setFilters={setFilters}
+				search={props.search}
 			/>
 			<FiltersButton
 				filters={filters}
