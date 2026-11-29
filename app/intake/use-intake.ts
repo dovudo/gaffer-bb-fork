@@ -100,9 +100,14 @@ export const useIntake = () => {
 		error,
 		busy,
 		forget,
-		start: (tracker: string, text: string) =>
+		// `preset`: the task's own preset (ADR 0092); null runs on the project's.
+		start: (tracker: string, text: string, preset: string | null) =>
 			guard("start", async () => {
-				const started = await rpc.call("intakeStart", { tracker, text });
+				const started = await rpc.call("intakeStart", {
+					tracker,
+					text,
+					...(preset === null ? {} : { preset }),
+				});
 
 				setView(null);
 				setId(started.id);
@@ -154,6 +159,7 @@ export const useIntake = () => {
 				const started = await rpc.call("intakeStart", {
 					tracker: view.tracker,
 					text: view.text,
+					...(view.preset === null ? {} : { preset: view.preset }),
 				});
 
 				setView(null);

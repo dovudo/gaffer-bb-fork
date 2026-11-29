@@ -16,6 +16,8 @@ export const taskInput = z.object({
 	priority: z.enum(Priority).optional(),
 	parentTaskId: text.optional(),
 	position: z.number().optional(),
+	// The task's own preset (ADR 0092); absent runs on the project's preset.
+	presetOverride: text.optional(),
 });
 
 export const taskPatch = z.object({

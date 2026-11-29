@@ -69,6 +69,8 @@ export type Session = {
 	taskKey: string | null;
 	error: string | null;
 	model: string | null;
+	// The preset the owner chose for the task (ADR 0092); null is the project's.
+	presetOverride: string | null;
 	createdAt: string;
 	updatedAt: string;
 };

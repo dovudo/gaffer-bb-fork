@@ -26,6 +26,7 @@ export const createCommands = (options: CommandOptions) => {
 					tracker: input.tracker ?? options.requireTracker(),
 					title: input.title,
 					...(input.description ? { description: input.description } : {}),
+					...(input.preset ? { preset: input.preset } : {}),
 					status: input.start ? "todo" : "backlog",
 				}),
 			),

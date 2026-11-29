@@ -17,7 +17,8 @@ export const stepsOf = (ports: BoardPorts, key: string): TaskSteps => {
 	const { store } = ports;
 	const task = requireTaskByKey(ports, key);
 	const settings = store.getSettings(task.projectId);
-	const { presetName } = settings;
+	// The task's own preset wins over the project's (ADR 0092).
+	const presetName = store.taskPresetOverride(task.id) ?? settings.presetName;
 	const preset = presetName === null ? undefined : store.getPreset(presetName);
 
 	return [

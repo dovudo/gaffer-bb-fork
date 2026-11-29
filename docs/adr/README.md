@@ -94,3 +94,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0089](0089-checks-run-detached-on-the-machine.md) | Checks run detached on the machine and are polled | Proposed |
 | [0090](0090-calm-one-row-toolbar.md) | Calm one-row toolbar: view icons, folded search, «Ждут меня», Settings gear, rare tools in «⋯» | Proposed |
 | [0091](0091-accept-all-asks-once-and-guards.md) | «Принять все рекомендации» asks once, counts down, and never runs what cannot be taken back | Proposed |
+| [0092](0092-per-task-model-and-machine.md) | A task's own model from the New task window; its own machine waits (disabled, with the reason) | Proposed |

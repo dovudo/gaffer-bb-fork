@@ -41,6 +41,7 @@ const noopStore: PortStore = {
 	changedFilesOf: () => null,
 	recordReviewReturn: () => {},
 	clearReviewReturn: () => {},
+	taskPresetOverride: () => null,
 };
 
 export const noopPorts: Ports = {

@@ -26,6 +26,7 @@ import { stageVisitFunctions } from "./stage-visits.js";
 import { syncFunctions } from "./sync.js";
 import { taskFileFunctions } from "./task-files.js";
 import { taskPinFunctions } from "./task-pins.js";
+import { taskPresetFunctions } from "./task-preset.js";
 import { taskFunctions } from "./tasks.js";
 import { threadTidyFunctions } from "./thread-tidy.js";
 import { threadFunctions } from "./threads.js";
@@ -129,6 +130,7 @@ export const createStore = (db: Database.Database) => {
 		...backlogReviewFunctions(db),
 		...backlogFlagFunctions(db),
 		...reviewReturnFunctions(db),
+		...taskPresetFunctions(db),
 	};
 };
 

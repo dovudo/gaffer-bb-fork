@@ -31,9 +31,9 @@ export const taskCreate = (
 
 		db.prepare(
 			`INSERT INTO tasks (id, project_id, number, title, description, priority,
-				parent_task_id, position, created_at, updated_at, flow_version_id)
+				parent_task_id, position, created_at, updated_at, flow_version_id, preset_override)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-				(SELECT MAX(id) FROM flow_versions WHERE project_id = ?))`,
+				(SELECT MAX(id) FROM flow_versions WHERE project_id = ?), ?)`,
 		).run(
 			id,
 			data.projectId,
@@ -46,6 +46,7 @@ export const taskCreate = (
 			now,
 			now,
 			data.projectId,
+			data.presetOverride ?? null,
 		);
 
 		return requireTask(id);
