@@ -3,7 +3,9 @@
 ## Status
 
 Proposed. Branch `feat/attention`. Extends [0045](0045-agent-autonomy-and-attention.md) (push notifications),
-[0069](0069-owner-brief.md) (the brief) and [0071](0071-hermes-in-gaffer.md) (Hermes cards).
+[0069](0069-owner-brief.md) (the brief) and [0071](0071-hermes-in-gaffer.md) (Hermes cards). The panel of
+«Принять все рекомендации» (ticks, «Изменить ▾», «Нужно посмотреть самому») is superseded by
+[0090](0090-accept-all-asks-once-and-guards.md); the push, the digest and the reminders stand.
 
 ## Context
 

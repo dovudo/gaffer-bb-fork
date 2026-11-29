@@ -1,13 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-	type BulkPick,
-	firstChoices,
-	picksOf,
-	settle,
-	shownOf,
-} from "../../app/attention/bulk.js";
+import { picksOf, splitItems } from "../../app/attention/bulk.js";
 import { runBulk } from "../../app/attention/bulk-run.js";
-import { type Loaded, loadAccept } from "../../app/attention/load.js";
+import { loadAll } from "../../app/attention/load.js";
+import type { AcceptItem } from "../../app/attention/types.js";
 import { stageEffect } from "../../app/detail/banner/submit-decision.js";
 import type { TaskActions } from "../../app/detail/task-actions/index.js";
 import { Tone } from "../../src/board/ui.js";
@@ -23,9 +18,9 @@ import { action } from "../../src/ui/decision-fixtures.js";
 import {
 	AcceptLook,
 	type AcceptResult,
-	lookOf,
+	countdown,
+	type Every,
 	RUNS_DETACHED,
-	recommends,
 	summaryLine,
 } from "../../src/ui/index.js";
 import { acceptWorld, LAYOUT, type SimTask } from "./acceptall-world.js";
@@ -80,7 +75,7 @@ const TASKS: SimTask[] = [
 		actions: KANBAN_REVIEW,
 		brief: { ...TPG2, recommended: 1 },
 	},
-	// A rework the server refuses: the task moved on while the panel was open.
+	// A rework with the brief's own text, which the server refuses: the task moved on while the dialog was open.
 	{
 		key: "TPG-9",
 		stage: "review",
@@ -122,192 +117,219 @@ const TASKS: SimTask[] = [
 	},
 ];
 
-// The panel as use-accept.ts holds it, on the world's RPC and board.
-const openPanel = async (world: ReturnType<typeof acceptWorld>) => {
-	const all = await Promise.all(
-		world.rows
-			.filter(recommends)
-			.map((row) => loadAccept(world.rpc, world.board, LAYOUT, row)),
-	);
-	const loaded = all.filter((item): item is Loaded => item !== null);
-	let choices = firstChoices(loaded);
-	let results: Readonly<Record<string, AcceptResult>> = {};
+// A timer the test drives: `tick()` is one second.
+const manualTimer = () => {
+	let tick: () => void = () => undefined;
+	const every: Every = (next) => {
+		tick = next;
+
+		return () => undefined;
+	};
+
+	return { every, tick: () => tick() };
+};
+
+// The dialog as use-accept.ts holds it, on the world's RPC and board: «Да, применить» arms the countdown, its end
+// runs every task the guard lets through.
+const openDialog = async (world: ReturnType<typeof acceptWorld>) => {
+	const items = await loadAll(world.rpc, world.board, LAYOUT, world.rows);
+	const results: Record<string, AcceptResult> = {};
 	const progress: string[] = [];
-	const shown = () => shownOf(loaded, results);
-	const run = (picks: readonly BulkPick[], rows: number) =>
+	const timer = manualTimer();
+	const run = (picks: ReturnType<typeof picksOf>, shown: number) =>
 		runBulk(
 			picks,
-			rows,
+			shown,
 			(key, result) => {
-				results = { ...results, [key]: result };
-				choices = settle(choices, key, result);
+				results[key] = result;
 			},
 			(done, total) => progress.push(`${done}/${total}`),
 		);
+	let ran: ReturnType<typeof run> | null = null;
 
 	return {
-		loaded,
-		shown,
+		items,
 		progress,
-		choices: () => choices,
+		timer,
 		result: (key: string) => results[key],
-		pick: (key: string, next: { checked?: boolean; index?: number }) => {
-			const now = choices[key];
-
-			if (now) {
-				choices = { ...choices, [key]: { ...now, ...next } };
-			}
-		},
-		apply: () => run(picksOf(shown(), choices), shown().length),
-		retry: (key: string) => {
-			const item = shown().find((each) => each.row.key === key);
-			const index = choices[key]?.index ?? 0;
-
-			return run(item ? [{ loaded: item, index }] : [], 1);
-		},
+		confirm: () =>
+			countdown(
+				5,
+				() => undefined,
+				() => {
+					ran = run(picksOf(items), items.length);
+				},
+				timer.every,
+			),
+		ran: () => ran,
+		retry: (item: AcceptItem) =>
+			run([{ loaded: item, index: item.row.recommended }], 1),
 	};
 };
 
-const keysOf = (items: readonly Loaded[]) => items.map((item) => item.row.key);
-const methodsOf = (world: ReturnType<typeof acceptWorld>) =>
+const keysOf = (items: readonly AcceptItem[]) =>
+	items.map((item) => item.row.key);
+const actionsSent = (world: ReturnType<typeof acceptWorld>) =>
 	world.calls
 		.filter((call) => call.method !== "task" && call.method !== "questionList")
 		.map((call) => `${call.method} ${JSON.stringify(call.input)}`);
+
+const applyAll = async (dialog: Awaited<ReturnType<typeof openDialog>>) => {
+	dialog.confirm();
+
+	for (let second = 0; second < 5; second++) {
+		dialog.timer.tick();
+	}
+
+	const counts = await dialog.ran();
+
+	if (!counts) {
+		throw new Error("the countdown did not run");
+	}
+
+	return counts;
+};
 
 const STARTING =
 	"Gaffer: the investigation is starting; its thread will appear on the task shortly";
 const MOVED = "Gaffer: Rework is not allowed in merging";
 
-describe("«Принять все рекомендации» over the live TPG board", () => {
-	it("opens: every briefed task one row, the rework and the investigations ticked, the rest to look at", async () => {
-		const panel = await openPanel(acceptWorld(TASKS));
-		const look = Object.fromEntries(
-			panel.loaded.map((item) => [
-				item.row.key,
-				lookOf(item.row, item.row.recommended),
-			]),
-		);
+describe("«Принять все рекомендации» over the live TPG board (ADR 0090)", () => {
+	it("opens: the investigations and the rework with the brief's text run, the rest is held with its reason", async () => {
+		const dialog = await openDialog(acceptWorld(TASKS));
+		const { ready, held } = splitItems(dialog.items);
 
-		expect(keysOf(panel.loaded)).toEqual(TASKS.map((task) => task.key));
-		expect(look).toEqual({
-			"TPG-2": null,
+		expect(keysOf(ready)).toEqual(["TPG-4", "TPG-5", "TPG-6", "TPG-9"]);
+		expect(
+			Object.fromEntries(held.map((item) => [item.row.key, item.hold])),
+		).toEqual({
+			"TPG-2": AcceptLook.Text,
 			"TPG-3": AcceptLook.Confirm,
-			"TPG-4": null,
-			"TPG-5": null,
-			"TPG-6": null,
-			"TPG-8": AcceptLook.Confirm,
-			"TPG-9": null,
+			"TPG-8": AcceptLook.Merge,
 			"TPG-10": AcceptLook.Open,
 		});
-		expect(
-			Object.entries(panel.choices())
-				.filter(([, choice]) => choice.checked)
-				.map(([key]) => key),
-		).toEqual(["TPG-2", "TPG-4", "TPG-5", "TPG-6", "TPG-9"]);
 	});
 
-	it("applies the ticked rows with no input refused: rework with the option's words, investigations, one refusal in Russian", async () => {
+	it("applies the guarded tasks after the countdown, one by one, a refusal in Russian", async () => {
 		const world = acceptWorld(TASKS);
-		const panel = await openPanel(world);
+		const dialog = await openDialog(world);
 
 		world.refusals.set("investigate TPG-6", STARTING);
 		world.refusals.set("requestChanges TPG-9", MOVED);
 
-		const counts = await panel.apply();
+		const counts = await applyAll(dialog);
 
-		expect(methodsOf(world)).toEqual([
-			`requestChanges {"key":"TPG-2","comment":"Доработать недостающие проверки: Вы пишете агенту, что добавить: тесты сбоев отправки и итоговой проверки получателей; стенд всё равно недоступен."}`,
+		expect(actionsSent(world)).toEqual([
 			`investigate {"key":"TPG-4"}`,
 			`investigate {"key":"TPG-5"}`,
 			`investigate {"key":"TPG-6"}`,
 			`requestChanges {"key":"TPG-9","comment":"Добавь тесты."}`,
 		]);
-		expect(summaryLine(counts)).toBe("Применено 4, не удалось 1, пропущено 3");
-		expect(panel.progress).toEqual(["0/5", "1/5", "2/5", "3/5", "4/5", "5/5"]);
-		expect(keysOf(panel.shown())).toEqual([
-			"TPG-3",
-			"TPG-8",
-			"TPG-9",
-			"TPG-10",
-		]);
-		expect(panel.result("TPG-9")).toEqual({
+		expect(summaryLine(counts)).toBe("Применено 3, не удалось 1, пропущено 4");
+		expect(dialog.progress).toEqual(["0/4", "1/4", "2/4", "3/4", "4/4"]);
+		expect(dialog.result("TPG-9")).toEqual({
 			state: "refused",
 			reason: "Это действие сейчас недоступно: задача уже в другом состоянии.",
 			raw: MOVED,
 		});
-		expect(panel.choices()["TPG-9"]?.checked).toBe(false);
-		expect(world.marked).toEqual(["TPG-2", "TPG-4", "TPG-5", "TPG-6", "TPG-9"]);
+		expect(world.marked).toEqual(["TPG-4", "TPG-5", "TPG-6", "TPG-9"]);
 	});
 
-	it("never sends what the task panel alone runs, even ticked, and counts it skipped", async () => {
+	it("applies nothing when «Отменить» stops the countdown", async () => {
 		const world = acceptWorld(TASKS);
-		const panel = await openPanel(world);
+		const dialog = await openDialog(world);
+		const stop = dialog.confirm();
 
-		panel.pick("TPG-10", { checked: true });
+		dialog.timer.tick();
+		dialog.timer.tick();
+		stop();
 
-		const counts = await panel.apply();
-
-		expect(methodsOf(world).some((call) => call.includes("TPG-10"))).toBe(
-			false,
-		);
-		expect(counts.skipped).toBe(3);
-	});
-
-	it("runs a look-yourself row once the owner ticks it, and another option picked under «Изменить»", async () => {
-		const world = acceptWorld(TASKS);
-		const panel = await openPanel(world);
-
-		for (const key of ["TPG-2", "TPG-4", "TPG-5", "TPG-6", "TPG-9"]) {
-			panel.pick(key, { checked: false });
+		for (let second = 0; second < 10; second++) {
+			dialog.timer.tick();
 		}
 
-		panel.pick("TPG-8", { checked: true });
-		panel.pick("TPG-4", { checked: true, index: 1 });
-
-		const counts = await panel.apply();
-
-		expect(methodsOf(world)).toEqual([
-			`markMerged {"key":"TPG-4","version":3,"force":false}`,
-			`approve {"key":"TPG-8"}`,
-		]);
-		expect(summaryLine(counts)).toBe("Применено 2, не удалось 0, пропущено 6");
+		expect(dialog.ran()).toBeNull();
+		expect(actionsSent(world)).toEqual([]);
 	});
 
-	it("retries a refused row alone, and a second press after the run sends nothing again", async () => {
-		const world = acceptWorld(TASKS);
-		const panel = await openPanel(world);
-
-		world.refusals.set("requestChanges TPG-9", MOVED);
-		await panel.apply();
-
-		const sent = methodsOf(world).length;
-		const again = await panel.apply();
-
-		expect(methodsOf(world)).toHaveLength(sent);
-		expect(again).toEqual({ applied: 0, failed: 0, skipped: 4 });
-
-		const retried = await panel.retry("TPG-9");
-
-		expect(summaryLine(retried)).toBe("Применено 1, не удалось 0, пропущено 0");
-		expect(methodsOf(world).at(-1)).toBe(
-			`requestChanges {"key":"TPG-9","comment":"Добавь тесты."}`,
+	it("has nothing to apply when every recommendation is held, and sends nothing", async () => {
+		const world = acceptWorld(
+			TASKS.filter((task) =>
+				["TPG-2", "TPG-3", "TPG-8", "TPG-10"].includes(task.key),
+			),
 		);
-		expect(keysOf(panel.shown())).toEqual(["TPG-3", "TPG-8", "TPG-10"]);
+		const dialog = await openDialog(world);
+
+		expect(splitItems(dialog.items).ready).toEqual([]);
+		expect(picksOf(dialog.items)).toEqual([]);
+		expect(await applyAll(dialog)).toEqual({
+			applied: 0,
+			failed: 0,
+			skipped: 4,
+		});
+		expect(actionsSent(world)).toEqual([]);
 	});
 
-	it("says a lost Gaffer in Russian and keeps the row for «Повторить»", async () => {
-		const world = acceptWorld(TASKS.slice(0, 1));
-		const panel = await openPanel(world);
+	it("lists a task with no recommendation now, or one it could not read, and never runs either", async () => {
+		const gone = { ...TASKS[3], key: "TPG-7", stage: "building" };
+		const world = acceptWorld([...TASKS.slice(3, 4), gone]);
+		const lost = { ...world.rows[0], key: "TPG-404" };
+		const items = await loadAll(world.rpc, world.board, LAYOUT, [
+			...world.rows,
+			lost,
+		]);
 
-		world.refusals.set("requestChanges TPG-2", "Failed to fetch");
+		expect(items.map((item) => [item.row.key, item.hold])).toEqual([
+			["TPG-5", null],
+			["TPG-7", AcceptLook.None],
+			["TPG-404", AcceptLook.Unread],
+		]);
+		expect(picksOf(items).map((pick) => pick.loaded.row.key)).toEqual([
+			"TPG-5",
+		]);
+	});
 
-		const counts = await panel.apply();
+	it("does not run a task that moved to another stop after the dialog opened", async () => {
+		const tasks = TASKS.slice(3, 4).map((task) => ({ ...task }));
+		const world = acceptWorld(tasks);
+		const dialog = await openDialog(world);
+		const moved = tasks[0];
+
+		if (moved) {
+			moved.brief = ownerBrief("Новый вопрос?", moved.brief.options);
+		}
+
+		const counts = await applyAll(dialog);
 
 		expect(counts).toEqual({ applied: 0, failed: 1, skipped: 0 });
-		expect(panel.result("TPG-2")).toMatchObject({
+		expect(dialog.result("TPG-5")).toMatchObject({
+			reason:
+				"Задача изменилась после разбора; ничего не применено. Откройте задачу.",
+		});
+		expect(actionsSent(world)).toEqual([]);
+	});
+
+	it("retries a refused task alone and says a lost Gaffer in Russian", async () => {
+		const world = acceptWorld(TASKS.filter((task) => task.key === "TPG-9"));
+		const dialog = await openDialog(world);
+
+		world.refusals.set("requestChanges TPG-9", "Failed to fetch");
+
+		expect(await applyAll(dialog)).toEqual({
+			applied: 0,
+			failed: 1,
+			skipped: 0,
+		});
+		expect(dialog.result("TPG-9")).toMatchObject({
 			reason: "Gaffer не ответил. Проверьте, что плагин запущен, и повторите.",
 		});
-		expect(keysOf(panel.shown())).toEqual(["TPG-2"]);
+
+		const item = dialog.items[0];
+		const retried = item && (await dialog.retry(item));
+
+		expect(retried && summaryLine(retried)).toBe(
+			"Применено 1, не удалось 0, пропущено 0",
+		);
 	});
 });
 

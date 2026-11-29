@@ -1,6 +1,6 @@
-// Which rows of «Принять все рекомендации» the owner should look at himself, and which option the panel can run
+// Which rows of «Принять все рекомендации» the owner should look at himself, and which option the dialog can run
 // at all: it runs the card's «Ответить» without the task panel open (detachedActions), so an action that needs
-// that panel is not offered for bulk.
+// that panel is never sent in bulk (ADR 0090).
 import type { LayoutAction } from "../board/ui.js";
 
 export enum AcceptLook {
@@ -12,6 +12,20 @@ export enum AcceptLook {
 	Goal = "goal",
 	// Only the task panel runs it: «Откройте задачу».
 	Open = "open",
+	// The option merges, closes or cancels the task, stops its agent, reaches outside, or destroys work
+	// (accept-harm.ts).
+	Merge = "merge",
+	Close = "close",
+	Stop = "stop",
+	Outward = "outward",
+	Destroy = "destroy",
+	// The option sends the agent a text the brief did not write: only the owner can.
+	Text = "text",
+	// The brief itself says the task is stale.
+	Stale = "stale",
+	// No ready recommendation for the current stop, or the card could not be read.
+	None = "none",
+	Unread = "unread",
 }
 
 export type AcceptGate = AcceptLook.Budget | AcceptLook.Goal;
@@ -39,14 +53,6 @@ export const needsTaskPanel = (
 	const action = actions.find((item) => item.effect === effect);
 
 	return !action || (action.builtIn && !RUNS_DETACHED.has(effect));
-};
-
-export const LOOK_REASON: Readonly<Record<AcceptLook, string>> = {
-	[AcceptLook.Confirm]:
-		"Сливает, закрывает или отменяет работу: проверьте сами.",
-	[AcceptLook.Budget]: "Задачу остановил бюджет токенов: решение за вами.",
-	[AcceptLook.Goal]: "Это цель с задачами внутри: решение за вами.",
-	[AcceptLook.Open]: "Это действие запускается только из панели задачи.",
 };
 
 // The stop's own gate, whatever the option: the budget stopped it, or it is a goal.

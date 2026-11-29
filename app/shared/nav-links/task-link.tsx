@@ -3,8 +3,13 @@ import { type ReactNode, useContext } from "react";
 import { PANEL_PATH, taskSubPath } from "../links.js";
 import { GafferNavContext, LINK_CLASS } from "./context.js";
 
-// Opens a task's detail inside the Gaffer panel. The label defaults to the key.
-export const TaskLink = (props: { taskKey: string; children?: ReactNode }) => {
+// Opens a task's detail inside the Gaffer panel. The label defaults to the key; `onOpen` runs after, for an
+// overlay that should get out of the way.
+export const TaskLink = (props: {
+	taskKey: string;
+	children?: ReactNode;
+	onOpen?: () => void;
+}) => {
 	const navigate = useBbNavigate();
 	const nav = useContext(GafferNavContext);
 
@@ -22,6 +27,8 @@ export const TaskLink = (props: { taskKey: string; children?: ReactNode }) => {
 						subPath: taskSubPath(props.taskKey),
 					});
 				}
+
+				props.onOpen?.();
 			}}
 		>
 			{props.children ?? props.taskKey}

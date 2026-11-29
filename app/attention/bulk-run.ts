@@ -5,7 +5,7 @@ import {
 	acceptCounts,
 	applyInOrder,
 } from "../../src/ui/index.js";
-import type { BulkPick } from "./bulk.js";
+import type { BulkPick } from "./types.js";
 
 // Applies `picks` one after another out of `shown` rows in the list: each result and the progress are reported as
 // they come; the counts are the summary of the run.
