@@ -34,6 +34,8 @@ export const syncService = (deps: SyncDeps) => {
 		lastTry = deps.now();
 		running ??= once().finally(() => {
 			running = null;
+			// An Inbox read on this sees the sync over and its record, failed ones too.
+			deps.changed();
 		});
 
 		return running;

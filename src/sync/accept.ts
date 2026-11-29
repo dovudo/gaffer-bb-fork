@@ -1,7 +1,7 @@
 import { SyncStatus } from "../store/index.js";
 import type { SyncDeps } from "./deps.js";
-import { issueOfRow } from "./item.js";
 import { parseTeamProjects, priorityOf, projectForTeam } from "./mapping.js";
+import { linkNamed, pendingIssue } from "./pending.js";
 import { LINEAR_LABEL, type LinearIssue, SyncSource } from "./types.js";
 
 const LINEAR = SyncSource.Linear;
@@ -16,24 +16,20 @@ export const taskDescription = (issue: LinearIssue) => {
 	return issue.description ? `${issue.description}\n\n${link}` : link;
 };
 
-const pendingIssue = (deps: SyncDeps, identifier: string) => {
-	const item = deps.store.syncItem(LINEAR, identifier);
-	const issue = item && issueOfRow(item);
-
-	if (!item || item.status !== SyncStatus.Pending || !issue) {
-		throw new Error(`Gaffer: ${identifier} уже не ждёт решения во «Входящих»`);
-	}
-
-	return issue;
-};
-
 // «В бэклог»: a backlog task in the project given, else the team's (mapping); the task carries the identifier.
+// A task that already names the issue is linked instead (no duplicate).
 export const acceptItem = async (
 	deps: SyncDeps,
 	identifier: string,
 	projectId: string | null,
 ): Promise<{ identifier: string; key: string }> => {
 	const issue = pendingIssue(deps, identifier);
+	const named = linkNamed(deps, identifier);
+
+	if (named) {
+		return named;
+	}
+
 	const projects = deps.store.listProjects();
 	const project =
 		projectId === null
@@ -68,15 +64,4 @@ export const acceptItem = async (
 	);
 
 	return { identifier, key: task.key };
-};
-
-// «Не нужно»: never offered again.
-export const dismissItem = (deps: SyncDeps, identifier: string): void => {
-	pendingIssue(deps, identifier);
-	deps.store.decideSyncItem(
-		LINEAR,
-		identifier,
-		{ status: SyncStatus.Dismissed, taskId: null },
-		deps.now(),
-	);
 };

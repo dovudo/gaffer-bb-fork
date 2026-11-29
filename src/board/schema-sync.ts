@@ -19,6 +19,7 @@ export const inboxView = z.object({
 			identifier: z.string(),
 			url: z.string(),
 			title: z.string(),
+			description: z.string(),
 			stateName: z.string(),
 			stateType: z.string(),
 			priority: z.enum(Priority),
