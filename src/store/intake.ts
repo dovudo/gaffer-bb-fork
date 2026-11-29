@@ -14,6 +14,8 @@ const sessionRow = z.object({
 	taskKey: z.string().nullable(),
 	error: z.string().nullable(),
 	model: z.string().nullable(),
+	// The preset the owner chose for the task in the New task window (ADR 0090); null is the project's.
+	presetOverride: z.string().nullable(),
 	createdAt: z.string(),
 	updatedAt: z.string(),
 });
@@ -22,7 +24,10 @@ export type IntakeRow = z.infer<typeof sessionRow>;
 
 // The columns a write may change; the JSON ones are written as the text the intake module made.
 export type IntakePatch = Partial<
-	Omit<IntakeRow, "id" | "projectId" | "text" | "createdAt" | "updatedAt">
+	Omit<
+		IntakeRow,
+		"id" | "projectId" | "text" | "presetOverride" | "createdAt" | "updatedAt"
+	>
 >;
 
 const COLUMN: Record<keyof IntakePatch, string> = {
@@ -38,7 +43,7 @@ const COLUMN: Record<keyof IntakePatch, string> = {
 };
 
 const select = `SELECT id, project_id AS projectId, thread_id AS threadId, status, text, pending, brief,
-	asked, workspace, task_key AS taskKey, error, model, created_at AS createdAt, updated_at AS updatedAt
+	asked, workspace, task_key AS taskKey, error, model, preset_override AS presetOverride, created_at AS createdAt, updated_at AS updatedAt
 	FROM intake_sessions`;
 
 // Interview sessions (ADR 0051): the store keeps rows, the intake module owns their meaning.
@@ -66,13 +71,22 @@ export const intakeFunctions = (db: Database.Database) => {
 		projectId: string;
 		status: string;
 		text: string;
+		presetOverride?: string | undefined;
 	}): IntakeRow => {
 		const now = new Date().toISOString();
 
 		db.prepare(
-			`INSERT INTO intake_sessions (id, project_id, status, text, created_at, updated_at)
-			VALUES (?, ?, ?, ?, ?, ?)`,
-		).run(input.id, input.projectId, input.status, input.text, now, now);
+			`INSERT INTO intake_sessions (id, project_id, status, text, preset_override, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		).run(
+			input.id,
+			input.projectId,
+			input.status,
+			input.text,
+			input.presetOverride ?? null,
+			now,
+			now,
+		);
 
 		return sessionRow.parse(getIntakeSession(input.id));
 	};

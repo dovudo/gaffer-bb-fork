@@ -23,6 +23,8 @@ export const intakeView = z.strictObject({
 	asked: z.number(),
 	taskKey: z.string().nullable(),
 	model: z.string().nullable(),
+	// The preset the owner chose for the task (ADR 0090), so a retry keeps it; null is the project's.
+	preset: z.string().nullable(),
 	threadStatus: z.string().nullable(),
 });
 
@@ -47,5 +49,6 @@ export const viewOf = (
 	asked: session.asked,
 	taskKey: session.taskKey,
 	model: session.model,
+	preset: session.presetOverride,
 	threadStatus,
 });

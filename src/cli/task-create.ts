@@ -40,6 +40,12 @@ export const taskCreate = (deps: CliDeps) =>
 				placeholder: "key",
 				description: "Parent task key",
 			},
+			preset: {
+				type: "string",
+				placeholder: "name",
+				description:
+					"Preset the task's build and investigate agents run on, instead of the project's (ADR 0090)",
+			},
 			json: JSON_OPTION,
 		},
 		run: (input, ctx) =>
@@ -51,6 +57,13 @@ export const taskCreate = (deps: CliDeps) =>
 				store.assertNotArchived(project.id);
 
 				const parent = options.parent && resolveTask(store, options.parent);
+
+				if (options.preset !== undefined && !store.getPreset(options.preset)) {
+					throw new Error(
+						`preset ${options.preset} does not exist: see bb gaffer-bb preset list`,
+					);
+				}
+
 				const created = store.createTask({
 					projectId: project.id,
 					title: options.title,
@@ -62,6 +75,7 @@ export const taskCreate = (deps: CliDeps) =>
 					),
 					priority: options.priority && parsePriority(options.priority),
 					parentTaskId: parent ? parent.id : undefined,
+					presetOverride: options.preset,
 				});
 
 				for (const name of options.label) {
@@ -69,7 +83,7 @@ export const taskCreate = (deps: CliDeps) =>
 				}
 
 				deps.changed();
-				const text = `Created ${created.key}  ${created.title}`;
+				const text = `Created ${created.key}  ${created.title}${options.preset === undefined ? "" : `  (preset ${options.preset})`}`;
 
 				return reply(options.json, { task: taskView(store, created) }, text);
 			}),

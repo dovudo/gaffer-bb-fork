@@ -92,3 +92,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0087](0087-a-lost-link-waits-for-the-machine.md) | A lost link waits for the machine instead of going to the owner | Proposed |
 | [0088](0088-heavy-steps-one-at-a-time-per-machine.md) | Heavy steps run one at a time per machine; a retry takes a slot | Proposed |
 | [0089](0089-checks-run-detached-on-the-machine.md) | Checks run detached on the machine and are polled | Proposed |
+| [0090](0090-per-task-model-and-machine.md) | A task's own model from the New task window; its own machine waits (disabled, with the reason) | Proposed |

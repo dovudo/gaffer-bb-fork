@@ -41,6 +41,7 @@ const view = (patch: Partial<IntakeView>): IntakeView => ({
 	asked: 0,
 	taskKey: null,
 	model: null,
+	preset: null,
 	threadStatus: null,
 	...patch,
 });

@@ -27,6 +27,9 @@ const approveTask = async (
 			tracker: session.projectId,
 			title: brief.title,
 			description: brief.description,
+			...(session.presetOverride === null
+				? {}
+				: { preset: session.presetOverride }),
 		}));
 
 	deps.store.patchIntakeSession(session.id, { taskKey: task.key });

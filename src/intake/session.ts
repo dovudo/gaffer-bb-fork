@@ -29,6 +29,7 @@ export const sessionOf = (row: IntakeRow): Session => ({
 	taskKey: row.taskKey,
 	error: row.error,
 	model: row.model,
+	presetOverride: row.presetOverride,
 	createdAt: row.createdAt,
 	updatedAt: row.updatedAt,
 });

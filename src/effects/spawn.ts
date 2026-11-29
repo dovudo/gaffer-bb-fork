@@ -12,6 +12,7 @@ import { linkProblem } from "./link-guard.js";
 import type { Ports } from "./ports.js";
 import { messageOf, type Run, say } from "./say.js";
 import { spawnTarget } from "./target.js";
+import { stageChoice } from "./task-preset.js";
 
 // The owner's answers to this task's questions join a fresh round's prompt (ADR 0057); none, no change.
 const withAnswers = (
@@ -29,7 +30,7 @@ type Options = {
 	extra: string;
 	model?: string;
 	title?: string;
-	// The stage's preset (a block param); without it the project's preset.
+	// The stage's preset (a block param); without it the project's preset. The task's own preset wins (ADR 0090).
 	preset?: string;
 	// A service thread (the investigator) starts hidden when the project tidies threads (ADR 0072).
 	service?: boolean;
@@ -47,7 +48,11 @@ export const spawnAgent = async (
 	options: Options,
 ): Promise<Spawned> => {
 	const { store } = ports;
-	const target = spawnTarget(ports, run.task.data, settings, options.preset);
+	const chosen = stageChoice(
+		store.taskPresetOverride(run.task.data.taskId),
+		options,
+	);
+	const target = spawnTarget(ports, run.task.data, settings, chosen.preset);
 
 	if ("error" in target) {
 		return { error: target.error };
@@ -75,7 +80,7 @@ export const spawnAgent = async (
 			const threadId = await ports.agents.spawn({
 				projectId: target.bbProjectId,
 				preset,
-				...(options.model === undefined ? {} : { model: options.model }),
+				...(chosen.model === undefined ? {} : { model: chosen.model }),
 				title,
 				prompt: seedPrompt({
 					task,

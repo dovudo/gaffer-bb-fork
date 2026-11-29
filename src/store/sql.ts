@@ -16,6 +16,7 @@ import { replyMigrations } from "./sql-migrations-replies.js";
 import { reviewReturnMigrations } from "./sql-migrations-review-returns.js";
 import { ruleMigrations } from "./sql-migrations-rules.js";
 import { syncMigrations } from "./sql-migrations-sync.js";
+import { taskPresetMigrations } from "./sql-migrations-task-preset.js";
 import { threadTidyMigrations } from "./sql-migrations-thread-tidy.js";
 import { touchesMigrations } from "./sql-migrations-touches.js";
 import { triageMigrations } from "./sql-migrations-triage.js";
@@ -49,6 +50,7 @@ export const migrations: string[] = [
 	...touchesMigrations,
 	...backlogMigrations,
 	...reviewReturnMigrations,
+	...taskPresetMigrations,
 ];
 
 export const projectColumns = `id, prefix, name, next_task_number AS nextTaskNumber,

@@ -142,6 +142,9 @@ export const taskDetail = z.object({
 	queue: queueView.optional(),
 	// Why the task waits in its stage for a machine (ADR 0087); absent from an older server.
 	machineLine: z.string().nullable().optional(),
+	// The task's own model (ADR 0090), as «preset (provider · model)»; null on the project's preset, absent from an
+	// older server.
+	taskModel: z.string().nullable().optional(),
 	// Token use by thread (ADR 0044); absent from an older server.
 	tokenUsage: tokenUsage.optional(),
 	// The owner brief of the current stop (ADR 0069); null without one, absent from an older server.

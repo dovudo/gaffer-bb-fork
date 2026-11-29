@@ -55,6 +55,47 @@ describe("projects", () => {
 });
 
 describe("tasks", () => {
+	it("creates a task on its own preset, and refuses an unknown one (ADR 0090)", async () => {
+		const cli = createTestCli();
+
+		await cli.run([
+			"preset",
+			"create",
+			"--name",
+			"haiku-builder",
+			"--provider",
+			"claude-code",
+			"--model",
+			"claude-haiku-5-5",
+			"--reasoning",
+			"low",
+			"--permission",
+			"auto",
+		]);
+
+		const created = await cli.run([
+			"create",
+			"--title",
+			"Fix it",
+			"--preset",
+			"haiku-builder",
+		]);
+		const refused = await cli.run([
+			"create",
+			"--title",
+			"Other",
+			"--preset",
+			"ghost",
+		]);
+
+		expect(created.stdout).toContain("(preset haiku-builder)");
+		expect(
+			cli.store.taskPresetOverride(cli.store.listTasks()[0]?.id ?? ""),
+		).toBe("haiku-builder");
+		expect(refused.stderr).toContain("preset ghost does not exist");
+		expect(cli.store.listTasks()).toHaveLength(1);
+	});
+
 	it("creates a task with labels in the only project", async () => {
 		const cli = createTestCli({ "/spec.md": "the spec" });
 

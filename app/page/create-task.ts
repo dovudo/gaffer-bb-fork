@@ -16,6 +16,7 @@ export const createTask =
 				title: draft.title,
 				description: draft.description,
 				start: draft.start,
+				...(draft.preset ? { preset: draft.preset } : {}),
 			});
 
 			writePersisted(LAST_PROJECT_KEY, draft.tracker);

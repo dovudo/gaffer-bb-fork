@@ -37,6 +37,8 @@ export interface NewTask {
 	title: string;
 	description?: string;
 	start: boolean;
+	// The task's own preset (ADR 0090); absent runs on the project's.
+	preset?: string;
 }
 
 // A person's move of `key` to a stage id: the refusal message, or null once the server took it.

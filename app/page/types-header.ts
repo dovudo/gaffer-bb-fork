@@ -34,6 +34,8 @@ export interface NewTaskDraft {
 	title: string;
 	description: string;
 	start: boolean;
+	// The task's own preset (ADR 0090); absent runs on the project's.
+	preset?: string;
 }
 
 export interface HeaderProps extends BoardControlsProps {
