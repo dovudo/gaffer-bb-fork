@@ -8,6 +8,7 @@ import type { MainViewProps } from "./main-props.js";
 
 // How the error boundary names each view.
 const VIEW_LABELS: Record<View, string> = {
+	focus: "focus view",
 	list: "list",
 	board: "board",
 	activity: "activity feed",

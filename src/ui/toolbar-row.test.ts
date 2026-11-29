@@ -10,12 +10,12 @@ import {
 } from "./toolbar-row.js";
 
 describe("VIEW_ORDER", () => {
-	it("puts Board first, then List and Activity", () => {
-		expect(VIEW_ORDER).toEqual(["board", "list", "activity"]);
+	it("puts Focus first, then Board, List and Activity", () => {
+		expect(VIEW_ORDER).toEqual(["focus", "board", "list", "activity"]);
 	});
 
 	it("names each view's shortcut letter", () => {
-		expect(VIEW_ORDER.map(viewKey)).toEqual(["b", "l", "a"]);
+		expect(VIEW_ORDER.map(viewKey)).toEqual(["f", "b", "l", "a"]);
 	});
 });
 

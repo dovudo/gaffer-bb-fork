@@ -35,6 +35,14 @@ export const ActivityIcon = () => (
 	</Glyph>
 );
 
+// Focus (ADR 0091): a target.
+export const FocusIcon = () => (
+	<Glyph>
+		<circle cx="8" cy="8" r="5.5" />
+		<circle cx="8" cy="8" r="2" />
+	</Glyph>
+);
+
 export const SearchIcon = () => (
 	<Glyph>
 		<circle cx="7" cy="7" r="4.5" />

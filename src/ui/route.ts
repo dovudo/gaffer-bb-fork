@@ -3,19 +3,24 @@ import { defaultTracker, trackerOfKey } from "./projects.js";
 import type { Route, View } from "./types.js";
 
 export const VIEWS: Record<View, string> = {
+	focus: "Focus",
 	list: "List",
 	board: "Board",
 	activity: "Activity",
 };
 
 export const VIEW_KEYS: Record<string, View> = {
+	f: "focus",
 	l: "list",
 	b: "board",
 	a: "activity",
 };
 
 export const isView = (value: unknown): value is View =>
-	value === "list" || value === "board" || value === "activity";
+	value === "focus" ||
+	value === "list" ||
+	value === "board" ||
+	value === "activity";
 
 const decode = (segment: string | undefined) => {
 	if (!segment) {

@@ -14,6 +14,7 @@ import { PageBody } from "./page-body.js";
 import { PageHeader } from "./page-header.js";
 import { PageShell } from "./page-shell.js";
 import type { BoardPageProps } from "./types.js";
+import { useDefaultView } from "./use-default-view.js";
 import { usePageData } from "./use-page-data.js";
 import { usePageKeys } from "./use-page-keys.js";
 import { usePanelPrefs } from "./use-panel-prefs.js";
@@ -26,6 +27,8 @@ export const BoardPage = (props: BoardPageProps) => {
 	const data = usePageData(tracker?.id ?? null, view);
 	const { board, layout, rows, locked, activity, filters } = data;
 	const flow = useFlowQuery(tracker?.id ?? null);
+
+	useDefaultView(route, tracker, rows, layout.layout, go);
 	const panel = usePanelRoute(route, tracker, view, go);
 	const screen = useScreen(tracker, panel);
 	const prefs = usePanelPrefs();
@@ -108,6 +111,7 @@ export const BoardPage = (props: BoardPageProps) => {
 								trackers={props.trackers}
 								newTaskOpen={newTaskOpen}
 								closeNewTask={() => setNewTaskOpen(false)}
+								showView={(next) => tracker && go(tracker.id, next, taskKey)}
 							/>
 						</PageShell>
 					</ReviewVerdictProvider>
