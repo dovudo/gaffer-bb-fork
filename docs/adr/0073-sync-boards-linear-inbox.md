@@ -34,16 +34,23 @@ never come back.
 - **Inbox, not a lane.** Suggestions are not tasks and have no stage, and lanes are made of stage roles (ADR
   0060), so the Inbox is a section above the board and the list (`app/inbox/`), not an entry of
   `src/ui/lane-table.ts`. Collapsed by default (remembered per browser) with the count and the last sync line;
-  «Синхронизировать» runs a sync now. A row: pick box, «Linear» badge, the identifier linked to the issue,
-  title, Linear state, priority, age, the project it would go to, «В бэклог», «Не нужно». Above the rows: a
-  project picker («по команде Linear» by default), «В бэклог (n)» and «Не нужно (n)» for the picked rows,
-  «Взять все начатые (n)» (state type `started`). RPCs `inbox`, `inboxSync`, `inboxAccept`,
+  «Синхронизировать» runs a sync now. Opened, the body (`InboxBody`) scrolls on its own, at most 45vh in the
+  strip; `fill` makes it take its parent's height, for a later view of its own. A row: pick box, «▸» that
+  unfolds the issue's description (a preview cut at 1000 characters, sent as `description` in the `inbox`
+  item), the identifier linked to the issue, title, Linear state, priority, age, the project it would go to (the
+  picked one, else the team's; amber «нет проекта» when neither), «В бэклог», «Не нужно», «Открыть в Linear».
+  Every suggestion is assigned to the owner (the query's filter), so no assignee is shown; the «Linear» badge
+  comes back when a second source does. Above the rows, stuck to the top of the scroll area: a project picker
+  («по команде Linear» by default), «В бэклог (n)» and «Не нужно (n)» for the picked rows, «Взять все начатые
+  (n)» (state type `started`). The end of every sync, failed ones too, publishes `gaffer-changed` after its
+  record is kept, so the Inbox line never stays on «синхронизирую…». RPCs `inbox`, `inboxSync`, `inboxAccept`,
   `inboxAcceptStarted`, `inboxDismiss` (`src/board/contract-sync.ts`); decisions answer
   `{accepted, dismissed, failed}` per identifier, never throw for one bad item. An identifier being decided is
   refused to a second click, and only a pending row can be decided, so a double click makes one task.
 - **Accept.** «В бэклог» makes the board's ordinary backlog task: title `TRA-123: <title>`, description the
   issue's (trimmed to 4000 characters) plus `Linear: [TRA-123](url)`, label `linear`, priority mapped (Linear 1
-  urgent, 2 high, 3 medium, 4 low, 0 none), and links the row to it. No agent runs. «Не нужно» dismisses for
+  urgent, 2 high, 3 medium, 4 low, 0 none), and links the row to it. A task made since the last sync that
+  already names the issue is linked instead, with no second task. No agent runs. «Не нужно» dismisses for
   good.
 - **Team → project.** Plugin setting `syncLinearProjects`, `TEAM=PREFIX` pairs (default `TRA=TP`); a team
   without a pair goes to the project whose prefix is the team key; archived and Hermes projects never. Without

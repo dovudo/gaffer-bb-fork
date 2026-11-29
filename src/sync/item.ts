@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { LinearIssue } from "./types.js";
+import { type LinearIssue, PREVIEW_LIMIT } from "./types.js";
 
 const stored = z.object({
 	id: z.string(),
@@ -37,3 +37,9 @@ export const snapshotOf = (issue: LinearIssue) => ({
 	url: issue.url,
 	item: JSON.stringify(issue),
 });
+
+// The start of a description for the Inbox's preview, cut at PREVIEW_LIMIT with «…».
+export const previewOf = (description: string) =>
+	description.length > PREVIEW_LIMIT
+		? `${description.slice(0, PREVIEW_LIMIT).trimEnd()}…`
+		: description;

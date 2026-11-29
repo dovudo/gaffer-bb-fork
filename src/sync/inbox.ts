@@ -1,6 +1,6 @@
 import { type Priority, SyncStatus } from "../store/index.js";
 import type { SyncDeps } from "./deps.js";
-import { issueOfRow } from "./item.js";
+import { issueOfRow, previewOf } from "./item.js";
 import { parseTeamProjects, priorityOf, projectForTeam } from "./mapping.js";
 import type { SyncRecord } from "./record.js";
 import { isClosedState, SyncSource } from "./types.js";
@@ -10,6 +10,8 @@ export type InboxItem = {
 	identifier: string;
 	url: string;
 	title: string;
+	// The issue's description, cut for a preview (PREVIEW_LIMIT); "" when it has none.
+	description: string;
 	stateName: string;
 	stateType: string;
 	priority: Priority;
@@ -52,6 +54,7 @@ export const inboxItems = async (deps: SyncDeps): Promise<InboxItem[]> => {
 					identifier: issue.identifier,
 					url: issue.url,
 					title: issue.title,
+					description: previewOf(issue.description),
 					stateName: issue.stateName,
 					stateType: issue.stateType,
 					priority: priorityOf(issue.priority),
