@@ -43,6 +43,8 @@ export * from "./decision-types.js";
 export * from "./digest-since.js";
 export * from "./draft-poll.js";
 export { dropRefusal } from "./drop-refusal.js";
+export * from "./drop-strip.js";
+export * from "./edge-scroll.js";
 export { effectErrorLine } from "./effect-error.js";
 export {
 	explainStop,

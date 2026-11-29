@@ -3,10 +3,16 @@ import type { BoardLayout } from "../../src/board/ui.js";
 import { dropRefusal, laneRefusalIn } from "../../src/ui/index.js";
 import type { ColumnProps } from "./column-props.js";
 
+// What a lane's drop target needs: a board column or a drop strip target.
+export type DropProps = Pick<
+	ColumnProps,
+	"lane" | "lanes" | "state" | "locked" | "onMove"
+>;
+
 // The drag events of one lane as a drop target; `target` says whether the drag may land here.
 // `layout` is the shown layout (useBoardLayout) the refusal reads.
 export const dropHandlers = (
-	props: ColumnProps,
+	props: DropProps,
 	target: boolean,
 	layout: BoardLayout,
 ) => {
