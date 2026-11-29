@@ -1,9 +1,15 @@
 import type { ReactNode } from "react";
 import { VIEW_ORDER, VIEWS, type View, viewKey } from "../../src/ui/index.js";
-import { ActivityIcon, BoardIcon, ListIcon } from "../shared/index.js";
+import {
+	ActivityIcon,
+	BoardIcon,
+	FocusIcon,
+	ListIcon,
+} from "../shared/index.js";
 
-// Every view needs its icon: a new view (Focus) fails the type check until it has one here and in VIEW_ORDER.
+// Every view needs its icon: a new view fails the type check until it has one here and in VIEW_ORDER.
 const ICON: Record<View, ReactNode> = {
+	focus: <FocusIcon />,
 	board: <BoardIcon />,
 	list: <ListIcon />,
 	activity: <ActivityIcon />,

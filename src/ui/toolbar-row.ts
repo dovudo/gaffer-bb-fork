@@ -4,8 +4,13 @@ import { isAllTracker } from "../board/ui.js";
 import { VIEW_KEYS } from "./route.js";
 import type { View } from "./types.js";
 
-// The view switch, left to right. A new view (the coming Focus) goes in here, first.
-export const VIEW_ORDER: readonly View[] = ["board", "list", "activity"];
+// The view switch, left to right: Focus first (ADR 0093).
+export const VIEW_ORDER: readonly View[] = [
+	"focus",
+	"board",
+	"list",
+	"activity",
+];
 
 // The letter that shows `view` (VIEW_KEYS), for its tooltip.
 export const viewKey = (view: View): string | undefined =>

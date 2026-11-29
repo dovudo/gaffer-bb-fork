@@ -33,6 +33,7 @@ export const PageBody = (props: {
 	newTaskOpen: boolean;
 	closeNewTask: () => void;
 	manager: ManagerPanelState;
+	showView: (view: View) => void;
 }) => {
 	const { panel } = props;
 	// Feed rows are not tasks: a task has many events, so the feed keeps its own row selection.

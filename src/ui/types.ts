@@ -61,7 +61,7 @@ export interface Point {
 	y: number;
 }
 
-export type View = "list" | "board" | "activity";
+export type View = "focus" | "list" | "board" | "activity";
 
 export interface Route {
 	trackerId: string | null;

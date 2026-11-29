@@ -9,7 +9,6 @@ import {
 	type View,
 } from "../../../src/ui/index.js";
 import { PANEL_PATH } from "../links.js";
-import { useLastView } from "./last-view.js";
 
 // Navigates to a location; `replace` rewrites the current history entry.
 export type Go = (
@@ -19,8 +18,11 @@ export type Go = (
 	replace?: boolean,
 ) => void;
 
-// The location in `subPath`, its tracker once `trackers` loaded, and the view (the last one
-// picked for a bare route).
+// What a route without a view shows until the page picks Focus or Board by what waits (useDefaultView, ADR 0093).
+const PENDING_VIEW: View = "focus";
+
+// The location in `subPath`, its tracker once `trackers` loaded, and the view (Focus for a bare route until the
+// page picks).
 export const useRoute = (
 	subPath: string,
 	trackers: readonly Tracker[] | null,
@@ -28,7 +30,7 @@ export const useRoute = (
 	const navigate = useBbNavigate();
 	const route = parseRoute(subPath);
 	const tracker = trackers === null ? null : pickTracker(trackers, route);
-	const view = useLastView(route.view);
+	const view = route.view ?? PENDING_VIEW;
 
 	const go = useCallback<Go>(
 		(trackerId, nextView, taskKey, replace = false) =>
@@ -39,13 +41,18 @@ export const useRoute = (
 		[navigate],
 	);
 
-	// Canonicalise a partial route (empty, or a bare `task/<KEY>`) once a tracker is known.
+	// Canonicalise a route with a view but another tracker once a tracker is known; a route without a view is
+	// canonicalised by the page once its rows say what waits (useDefaultView).
 	const { trackerId, view: routedView, taskKey } = route;
 
 	useEffect(() => {
 		const current = { trackerId, view: routedView, taskKey };
 
-		if (tracker !== null && needsCanonical(current, tracker)) {
+		if (
+			tracker !== null &&
+			routedView !== null &&
+			needsCanonical(current, tracker)
+		) {
 			go(tracker.id, view, taskKey, true);
 		}
 	}, [tracker, trackerId, routedView, taskKey, view, go]);

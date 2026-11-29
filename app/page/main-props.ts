@@ -25,4 +25,6 @@ export interface MainViewProps {
 	store: BoardStore;
 	onEpic: (key: string) => void;
 	selection: SelectionProps;
+	// Switches the page to another view (Focus links to the board).
+	showView: (view: View) => void;
 }

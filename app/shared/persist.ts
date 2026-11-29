@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-// UI preferences of the Gaffer page (panel width, collapsed columns, last view) kept in
+// UI preferences of the Gaffer page (panel width, collapsed columns, Focus choices) kept in
 // localStorage, so they survive reloads on this browser.
 const PREFIX = "gaffer-board:";
 
