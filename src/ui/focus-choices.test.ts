@@ -115,6 +115,19 @@ describe("reviewAsk", () => {
 		expect(ask.choices[1]?.text).toBe(true);
 	});
 
+	it("asks a second press for an accept that merges or closes the task, not for one that only moves it on", () => {
+		expect(reviewAsk(review).choices[0]).toMatchObject({
+			confirm: true,
+			outcome: "Ветка задачи вливается в основную; это не отменить.",
+		});
+		expect(reviewAsk({ ...review, accept: "accept" }).choices[0]?.confirm).toBe(
+			true,
+		);
+		expect(reviewAsk({ ...review, accept: "toPr" }).choices[0]?.confirm).toBe(
+			false,
+		);
+	});
+
 	it("recommends nothing when a mark failed or there are no marks", () => {
 		const failed = { ...marks, checks: ReviewMark.Failed };
 

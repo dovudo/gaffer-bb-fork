@@ -37,6 +37,8 @@ no option: it was read as a stop brief, and the board gives such a task no stage
     task panel runs it), `text` without `--text`, `--text` on a choice that takes none, `confirm` without `--confirm`
     (the refusal repeats the outcome), and any agent thread of the task (`owner_only`, as `answer`).
   - `steer <KEY> --text`: `runInstruct` for a waiting task, else a comment to its live agent («Поправить курс»).
+- A Review task's «Принять» whose stage action merges or closes the task (`harmOfAction`: approve, accept, …) is a
+  `confirm` choice: a second press on the card, `--confirm` for `decide`, as ADR 0093 promised for merges.
 - **Order**: Focus start questions are longest-waiting first, priority only between equal waits; the board's Needs
   you lane is longest-waiting first (no record after, then oldest created).
 - **«Ждут меня»** counts `focusQueue` (decide + start not put off), the number Focus shows.
@@ -46,7 +48,10 @@ no option: it was read as a stop brief, and the board gives such a task no stage
 ## Consequences
 
 - The JSON of `queue` and the codes of `decide`/`steer` are a public contract; a change needs a new ADR.
-- The voice client never needs the page: it reads `queue`, reads out `question`, `choices` and `outcome`, and asks
-  the owner again before passing `--confirm`.
+- The voice client never needs the page: it reads `queue`, reads out `question`, `choices` and `outcome`, asks
+  the owner again before passing `--confirm`, and should always pass `--id`: without it a repeated `decide` runs
+  choice `n` of whatever the task asks by then.
+- `queue` reads each task with its own project's layout, the page on «Все проекты» with the merged one; they differ
+  only where two flows give one stage id different lanes.
 - The CLI's writes are said to be by the owner, like the page's.
 - A Hermes card in Focus no longer falls back to the stop brief; its «Дать указание» goes to Hermes, not a comment.

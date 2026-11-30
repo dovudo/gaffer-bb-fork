@@ -39,7 +39,7 @@ describe("queue", () => {
 			waitingSince: 3_000,
 			question: "Принять результат?",
 			choices: [
-				{ n: 1, label: "Принять", confirm: false, open: false, text: false },
+				{ n: 1, label: "Принять", confirm: true, open: false, text: false },
 				{
 					n: 2,
 					label: "Вернуть с указанием",
@@ -142,7 +142,10 @@ describe("decide", () => {
 		);
 		expect(cli.calls).toEqual([]);
 
-		await cli.json(["decide", "TP-1", "1", "--id", id]);
+		expect(
+			(await cli.json(["decide", "TP-1", "1", "--id", id])).body.error.code,
+		).toBe("needs_confirm");
+		await cli.json(["decide", "TP-1", "1", "--id", id, "--confirm"]);
 
 		expect(cli.calls).toEqual([
 			{ call: "effect", args: ["approve", undefined] },
@@ -159,7 +162,7 @@ describe("decide", () => {
 
 	it("passes the server's refusal on with a non-zero exit", async () => {
 		const cli = focusCli("effect");
-		const refused = await cli.json(["decide", "TP-1", "1"]);
+		const refused = await cli.json(["decide", "TP-1", "1", "--confirm"]);
 
 		expect(refused.exitCode).not.toBe(0);
 		expect(refused.body.error).toMatchObject({
