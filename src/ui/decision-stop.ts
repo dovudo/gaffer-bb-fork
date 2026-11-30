@@ -8,6 +8,7 @@ import {
 import { clipLine } from "./decision-happened.js";
 import { splitActions } from "./decision-options.js";
 import { outageQuestion, retriesUsedUp } from "./decision-retry.js";
+import { whyOf } from "./decision-stop-why.js";
 import {
 	AnswerTo,
 	type BriefInput,
@@ -42,14 +43,6 @@ const QUESTION: Readonly<Record<AskKind, string>> = {
 	[AskKind.Budget]:
 		"Задача израсходовала свой бюджет токенов. Поднять бюджет и продолжить?",
 	[AskKind.Other]: "Gaffer остановил задачу. Запустить её снова?",
-};
-
-// Fixed English explanations of needsYouAsk in Russian; a raw reason (the agent's or gaffer's words) stays as is.
-const WHY: Readonly<Partial<Record<AskKind, string>>> = {
-	[AskKind.Outage]: "Сбой связи или сервиса, а не проблема задачи.",
-	[AskKind.Question]: "Агенту нужен ваш ответ, чтобы продолжить.",
-	[AskKind.Checks]:
-		"Проверки падали на каждой попытке; вывод — в «Подробностях».",
 };
 
 const questionOf = (ask: NeedsYouAsk, reason: string) => {
@@ -93,7 +86,7 @@ export const stopBrief = (input: BriefInput): DecisionBrief => {
 				: "Нужно ваше решение",
 		blocking: null,
 		askedAt: null,
-		happened: (budget ? budgetHappened(budget) : (WHY[ask.kind] ?? ask.why))
+		happened: (budget ? budgetHappened(budget) : whyOf(ask, reason))
 			.split("\n")
 			.slice(0, 2)
 			.map((line) => clipLine(line)),

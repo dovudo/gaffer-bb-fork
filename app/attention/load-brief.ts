@@ -1,83 +1,37 @@
 import type { BoardLayout, BoardRow } from "../../src/board/ui.js";
-import {
-	briefAcceptRow,
-	CHANGED_SINCE,
-	gateOf,
-	ownerSubmission,
-	readyBrief,
-	sameStop,
-} from "../../src/ui/index.js";
-import { decisionOf } from "../detail/banner/decision-of.js";
-import {
-	stageEffect,
-	submitDecision,
-} from "../detail/banner/submit-decision.js";
-import { detachedActions } from "../detail/detached-actions.js";
-import { offerRule } from "../rules/index.js";
+import { answerBrief, briefAcceptOf, decisionOf } from "../../src/ui/index.js";
+import { focusReads, focusWrites } from "../detail/index.js";
+import { offerFor } from "../rules/index.js";
 import type { BoardStore, Rpc } from "../shared/index.js";
 import type { Loaded } from "./types.js";
 
 type Board = Pick<BoardStore, "act" | "markHuman" | "approve">;
 
 // A briefed task: the decision card's «Ответить» with the brief's option (ADR 0069), read fresh, and read once more
-// right before it runs: a task that moved on since gets nothing (ADR 0091).
+// right before it runs: a task that moved on since gets nothing (ADR 0091). The Focus card answers alike.
 export const loadBrief = async (
 	rpc: Rpc,
 	board: Board,
 	layout: BoardLayout | null,
 	row: BoardRow,
 ): Promise<Loaded | null> => {
+	const reads = focusReads(rpc);
 	const [detail, questions] = await Promise.all([
-		rpc.call("task", { key: row.key }),
-		rpc.call("questionList", { key: row.key }),
+		reads.task(row.key),
+		reads.questions(row.key),
 	]);
 	const decision = decisionOf(detail, layout, questions);
-	const owner = readyBrief(decision?.owner);
+	const accept = briefAcceptOf(detail, decision);
 
-	if (!decision || !owner) {
+	if (!decision || !accept) {
 		return null;
 	}
 
-	const actions = detachedActions(rpc, board, row.key, detail.task.version);
+	const writes = focusWrites(rpc, board, detail, offerFor(detail));
 
 	return {
-		row: briefAcceptRow(detail.task, owner, detail.actions, gateOf(detail)),
-		answer: async (index) => {
-			const option = owner.options[index];
-
-			if (!option) {
-				return "Такого варианта больше нет.";
-			}
-
-			if (!sameStop(detail, await rpc.call("task", { key: row.key }))) {
-				return CHANGED_SINCE;
-			}
-
-			const sent = ownerSubmission(
-				decision,
-				detail.actions,
-				option,
-				option.message,
-			);
-			const done = await submitDecision(
-				rpc,
-				stageEffect(actions, detail.actions),
-				sent,
-			);
-
-			// «Не спрашивать о таком?» under the row, as on the card (ADR 0077).
-			if (done.refused === null) {
-				offerRule({
-					taskKey: row.key,
-					projectId: detail.task.tracker,
-					projectName: detail.tracker?.projectName ?? null,
-					owner,
-					option,
-					actions: detail.actions,
-				});
-			}
-
-			return done.refused;
-		},
+		row: accept,
+		answer: (index) =>
+			answerBrief(reads, writes, { detail, decision }, { index, text: "" }),
 	};
 };

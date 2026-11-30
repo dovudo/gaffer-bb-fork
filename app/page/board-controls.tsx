@@ -8,6 +8,7 @@ import type { BoardControlsProps } from "./types-header.js";
 export const BoardControls = (props: BoardControlsProps): ReactNode => (
 	<>
 		<WaitingChip
+			total={props.focus}
 			needsYou={props.needsYou}
 			review={props.review}
 			questions={props.questions}

@@ -1,10 +1,14 @@
 import { type ReactNode, useMemo } from "react";
 import {
+	focusQueue,
+	laneOfStage,
 	needsYouTotal,
 	pageLayout,
 	questionCount,
+	queueCount,
 	reviewTotal,
 } from "../../src/ui/index.js";
+import { readSnoozed } from "../focus/index.js";
 import { Header } from "./header.js";
 import type { PageHeaderProps } from "./types-header.js";
 
@@ -32,6 +36,14 @@ export const PageHeader = (props: PageHeaderProps): ReactNode => {
 		[layout.layout, layout.error, rows],
 	);
 	const questions = useMemo(() => questionCount(rows ?? []), [rows]);
+	// «Ждут меня»: exactly what Focus shows, decisions and start questions not put off (focusQueue, ADR 0094).
+	const focus = useMemo(() => {
+		const shown = pageLayout(layout.layout, layout.error, rows ?? []);
+		const laneOf = (row: { stage: string }) =>
+			shown ? laneOfStage(shown, row.stage) : undefined;
+
+		return queueCount(focusQueue(rows ?? [], laneOf, readSnoozed()));
+	}, [layout.layout, layout.error, rows]);
 
 	return (
 		<Header
@@ -53,6 +65,7 @@ export const PageHeader = (props: PageHeaderProps): ReactNode => {
 			newTaskOpen={props.newTask.open}
 			screen={props.screen}
 			needsYou={waiting}
+			focus={focus}
 			review={review}
 			questions={questions}
 			extra={props.extra}

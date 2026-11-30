@@ -1,9 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import {
-	type Filters,
-	WAITING_LABEL,
-	waitingTotal,
-} from "../../src/ui/index.js";
+import { type Filters, WAITING_LABEL } from "../../src/ui/index.js";
 import {
 	PillTone,
 	pillClass,
@@ -14,9 +10,11 @@ import { NeedsYouCount } from "./needs-you-count.js";
 import { QuestionsCount } from "./questions-count.js";
 import { ReviewCount } from "./review-count.js";
 
-// «Ждут меня: N» (ADR 0090): needs you, review and questions as one amber number; a press opens their three
-// filters with their own counts. Filled while any of them is on.
+// «Ждут меня: N» (ADR 0090, 0094): what the Focus view shows as one amber number; a press opens the Needs you,
+// review and questions filters with their own counts. Filled while any of them is on.
 export const WaitingChip = (props: {
+	// What Focus shows: its decisions and start questions (focusQueue).
+	total: number;
 	needsYou: number;
 	review?: number;
 	questions?: number;
@@ -27,7 +25,7 @@ export const WaitingChip = (props: {
 	const root = useRef<HTMLDivElement>(null);
 	const close = useCallback(() => setOpen(false), []);
 	const { filters, setFilters } = props;
-	const total = waitingTotal(props);
+	const { total } = props;
 	const on = filters.attention || filters.review || filters.questions;
 	const pair = { filters, setFilters };
 
@@ -40,7 +38,7 @@ export const WaitingChip = (props: {
 				type="button"
 				aria-haspopup="true"
 				aria-expanded={open}
-				title="Needs you, review and questions"
+				title="Решения и вопросы о старте, как в Фокусе"
 				onClick={() => setOpen(!open)}
 				className={pillClass(PillTone.Amber, total, on)}
 			>

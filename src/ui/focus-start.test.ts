@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { activityEvent } from "./activity-fixture.js";
-import { defaultView, focusWaiting } from "./focus-default.js";
+import { defaultView } from "./focus-default.js";
+import { focusQueue, queueCount } from "./focus-queue.js";
 import { latestLines, runningLine } from "./focus-running.js";
-import { FocusSection } from "./focus-section.js";
 import {
 	isIdList,
 	liveSnoozes,
 	shownStarts,
 	startLine,
 } from "./focus-start.js";
+import { LaneId } from "./lane-table.js";
 
 const start = (id: string) => ({ proposal: { id } });
 
@@ -33,14 +34,14 @@ describe("start questions", () => {
 
 describe("defaultView", () => {
 	it("opens Focus while a decision or a start question not put off waits, else Board", () => {
-		const groups = {
-			[FocusSection.Decide]: [],
-			[FocusSection.Start]: [start("p1")],
-			[FocusSection.Running]: [start("r")],
-		};
+		const rows = [
+			{ key: "A-1", priority: "none", attention: false, ...start("p1") },
+			{ key: "A-2", priority: "none", attention: false, lane: LaneId.Working },
+		];
+		const laneOf = (row: { lane?: LaneId }) => row.lane;
 
-		expect(focusWaiting(groups, [])).toBe(1);
-		expect(focusWaiting(groups, ["p1"])).toBe(0);
+		expect(queueCount(focusQueue(rows, laneOf))).toBe(1);
+		expect(queueCount(focusQueue(rows, laneOf, ["p1"]))).toBe(0);
 		expect(defaultView(1)).toBe("focus");
 		expect(defaultView(0)).toBe("board");
 	});

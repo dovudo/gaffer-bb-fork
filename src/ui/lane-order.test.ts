@@ -63,9 +63,10 @@ describe("needsYouCount", () => {
 	it("is the lane's cards, the effect-error cards of other stages among them, once each", () => {
 		const groups = groupByLane(layout, rows);
 
+		// Without a record of the wait, the oldest created first (oldestWaitingFirst).
 		expect(
 			groups.find((g) => g.id === "needsYou")?.rows.map((row) => row.key),
-		).toEqual(["P-5", "P-4", "P-2"]);
+		).toEqual(["P-2", "P-4", "P-5"]);
 		expect(groups.find((g) => g.id === "working")?.rows).toHaveLength(1);
 		expect(needsYouCount(groups)).toBe(3);
 		expect(needsYouTotal(layout, rows)).toBe(3);

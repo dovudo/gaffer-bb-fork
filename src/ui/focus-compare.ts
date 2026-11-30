@@ -1,5 +1,5 @@
-// The order inside each Focus section (ADR 0093): decisions longest-waiting first, start questions by priority,
-// agents at work longest-running first.
+// The order inside each Focus section (ADR 0093, 0094): decisions and start questions longest-waiting first, priority
+// only between equal waits; agents at work longest-running first.
 import { type FocusRow, FocusSection } from "./focus-section.js";
 import { PRIORITIES } from "./priorities.js";
 
@@ -39,7 +39,7 @@ export const FOCUS_ORDER: Readonly<
 	[FocusSection.Decide]: (left, right) =>
 		byWait(left, right) || byPriority(left, right) || byKey(left, right),
 	[FocusSection.Start]: (left, right) =>
-		byPriority(left, right) || byWait(left, right) || byKey(left, right),
+		byWait(left, right) || byPriority(left, right) || byKey(left, right),
 	[FocusSection.Running]: (left, right) =>
 		byWait(left, right) || byKey(left, right),
 };

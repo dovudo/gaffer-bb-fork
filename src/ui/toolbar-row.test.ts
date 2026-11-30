@@ -6,7 +6,6 @@ import {
 	settingsMode,
 	VIEW_ORDER,
 	viewKey,
-	waitingTotal,
 } from "./toolbar-row.js";
 
 describe("VIEW_ORDER", () => {
@@ -16,17 +15,6 @@ describe("VIEW_ORDER", () => {
 
 	it("names each view's shortcut letter", () => {
 		expect(VIEW_ORDER.map(viewKey)).toEqual(["f", "b", "l", "a"]);
-	});
-});
-
-describe("waitingTotal", () => {
-	it("adds needs you, review and questions", () => {
-		expect(waitingTotal({ needsYou: 3, review: 2, questions: 1 })).toBe(6);
-	});
-
-	it("counts a missing review or questions as none", () => {
-		expect(waitingTotal({ needsYou: 4 })).toBe(4);
-		expect(waitingTotal({ needsYou: 0, review: 0, questions: 0 })).toBe(0);
 	});
 });
 

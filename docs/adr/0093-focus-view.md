@@ -24,22 +24,23 @@ was done, what happens now, and a way to correct an agent going the wrong way.
   - «Нужно моё решение»: Needs you tasks that are not start questions (a stop, a failed effect, a Hermes card),
     Review lane tasks, and tasks with an open owner question. Oldest wait first, then priority. A queue on the left
     (key, title, project, wait, a kind tag) and the selected task as one decision card on the right.
-  - «Что начинать»: tasks with a pending triage proposal (the proposal is the kind, ADR 0063, not the text). By
-    priority, then wait. A ticked list with the proposal's first sentence; «Начать выбранные» runs `proposalAccept`
+  - «Что начинать»: tasks with a pending triage proposal (the proposal is the kind, ADR 0063, not the text). Oldest
+    wait first, priority only between equal waits ([ADR 0094](0094-focus-queue-cli.md)). A ticked list with the proposal's first sentence; «Начать выбранные» runs `proposalAccept`
     one after another (`applyInOrder`); «Отложить» keeps the proposal ids in this browser, so they leave Focus until
     the proposal is decided or replaced (the board still shows them under Needs you). Folded state is kept.
   - «Идёт сейчас»: tasks in Planning, Working or Checking, longest first: stage, the task's newest activity line,
     time in the stage, tokens; «Поправить курс» sends a comment, which the `comment` RPC hands to the live agent
     thread; «Открыть тред».
   - Nothing in the first two: «Ничего не ждёт тебя» with a link to Board.
-- **The decision card**, top to bottom: the goal (the brief's, else the task text's first sentence), project, stage,
-  wait; «Что сделано» (`doneFacts`, at most five: the packet's lines or the agent's newest result, what the briefer
-  checked, checks, criteria, the newest commits, the PR); «Что сейчас / почему остановилась» (`nowOf`: the brief's
+- **The decision card**, top to bottom: the goal (the brief's, else the task text's first sentence), project, the
+  kind of decision (in Russian), wait; «Что сделано» (`doneFacts`, at most five: the packet's lines or the agent's
+  newest result, what the briefer checked, checks, criteria, the newest commits, the PR); «Что сейчас / почему остановилась» (`nowOf`: the brief's
   `now`, else the failed step, the Review state or the card's own lines); the question with every option, what it
   leads to and the recommended one marked; «Принять рекомендацию», the options, «Дать указание», «Открыть тред»,
   «Открыть задачу». No model is asked for any of it.
-- **Paths reused** (`askOf`, `useCardRun`): a Review task answers through its stage's accept and send-back
-  (`useVerdict`); a task with a ready brief or a Hermes choice through `loadAccept` of «Принять все рекомендации»;
+- **Paths reused** (`askOf`, `useCardRun`, shared with the server since [ADR 0094](0094-focus-queue-cli.md)): a
+  Review task answers through its stage's accept and send-back; a mirrored Hermes card through its Hermes card; a
+  task with a ready brief through the answer of «Принять все рекомендации»;
   any other through the decision card's `submission` and `submitDecision` over `detachedActions`. An option that
   merges or throws work away keeps its second press; one only the task panel runs opens the panel. «Дать указание»
   sends a Review task back with the words, answers through the card's answer box when it has one, else comments.
@@ -50,7 +51,8 @@ was done, what happens now, and a way to correct an agent going the wrong way.
 ## Consequences
 
 - The owner's default page changes: a bare open lands on Focus when something waits.
-- A put-off start question is put off in one browser only, and still counts in «Ждут меня».
+- A put-off start question is put off in one browser only; «Ждут меня» counts what this browser's Focus shows
+  ([ADR 0094](0094-focus-queue-cli.md)).
 - Focus reads the activity feed (as the Activity view does) and, per selected or running task, its detail.
 - Not shown, because Gaffer does not keep it: a step-by-step log of what a running agent is doing beyond the feed's
   newest line, and evidence links for commits (commits are lines of text).

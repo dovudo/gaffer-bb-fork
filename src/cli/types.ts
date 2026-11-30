@@ -1,5 +1,6 @@
 import type { Engine } from "../engine/index.js";
 import type { EngineHealthView } from "../engine-health/index.js";
+import type { FocusSource } from "../focus/index.js";
 import type { ProjectHealth } from "../project-health/index.js";
 import type { Store } from "../store/index.js";
 import type { Threads } from "../threads/index.js";
@@ -19,6 +20,8 @@ export type CliDeps = {
 	health?: ProjectHealth;
 	// The engine's and the project machines' health for `status` (ADR 0076); absent prints no health line.
 	engineHealth?: () => Promise<EngineHealthView>;
+	// What the Focus view reads and writes, over the board's handlers (ADR 0094); absent refuses queue, decide, steer.
+	focus?: FocusSource;
 };
 
 export type PingInfo = {
@@ -51,7 +54,13 @@ export type MachinePort = {
 
 export type CliBase = Pick<
 	CliDeps,
-	"store" | "engine" | "threads" | "machine" | "health" | "engineHealth"
+	| "store"
+	| "engine"
+	| "threads"
+	| "machine"
+	| "health"
+	| "engineHealth"
+	| "focus"
 >;
 
 // What a positional names, for knownName's message (ADR 0037).

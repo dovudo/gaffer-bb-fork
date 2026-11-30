@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 import type { BoardLayout, BoardRow } from "../../src/board/ui.js";
+import { askOf } from "../../src/ui/index.js";
 import { ErrorLine } from "../shared/index.js";
-import { askOf } from "./ask-of.js";
 import { CardActions } from "./card-actions.js";
 import { CardAsk } from "./card-ask.js";
 import { CardFacts } from "./card-facts.js";
@@ -30,7 +30,7 @@ export const CardBody = (props: CardProps & { model: CardModel }) => {
 
 	return (
 		<article className="min-w-0 flex-1 space-y-4 rounded-lg border border-border p-4">
-			<CardHead row={row} layout={props.layout} model={model} />
+			<CardHead row={row} model={model} />
 			<CardFacts row={row} model={model} />
 			{ask && <CardAsk ask={ask} busy={step.busy} pick={card.pick} />}
 			<CardActions

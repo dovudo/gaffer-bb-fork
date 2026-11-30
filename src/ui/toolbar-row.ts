@@ -18,13 +18,6 @@ export const viewKey = (view: View): string | undefined =>
 
 export const WAITING_LABEL = "Ждут меня";
 
-// The one number of the chip: needs you, review and questions together.
-export const waitingTotal = (counts: {
-	needsYou: number;
-	review?: number;
-	questions?: number;
-}) => counts.needsYou + (counts.review ?? 0) + (counts.questions ?? 0);
-
 // The filter box is open while it has the focus or any text; else it is a search icon.
 export const searchExpanded = (focused: boolean, text: string) =>
 	focused || text !== "";

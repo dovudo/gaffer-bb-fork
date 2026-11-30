@@ -4,7 +4,7 @@ import { useCard } from "./use-card.js";
 
 // The selected task as one large decision card, once its data is read.
 export const DecisionCard = (props: CardProps) => {
-	const { model, error } = useCard(props.row, props.layout, props.board);
+	const { model, error } = useCard(props.row, props.layout);
 
 	if (model === null) {
 		return (

@@ -4,7 +4,7 @@ import type { rpcContract } from "../../src/board/index.js";
 import type { BoardLayout, BoardRow } from "../../src/board/ui.js";
 import { messageOf, useLatestRef } from "../shared/index.js";
 import { loadCard } from "./load-card.js";
-import type { Board, CardModel } from "./types.js";
+import type { CardModel } from "./types.js";
 
 type CardState = { model: CardModel | null; error: string | null };
 
@@ -19,18 +19,18 @@ const stampOf = (row: BoardRow) =>
 	].join("|");
 
 // The decision card's data for `row`, read again whenever the task changes; a failed read keeps what was shown.
-export const useCard = (row: BoardRow, layout: BoardLayout, board: Board) => {
+export const useCard = (row: BoardRow, layout: BoardLayout) => {
 	const rpc = useRpc<typeof rpcContract>();
 	const [state, setState] = useState<CardState>({ model: null, error: null });
-	const latest = useLatestRef({ row, layout, board });
+	const latest = useLatestRef({ row, layout });
 	const stamp = stampOf(row);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: read again when the task changes (stamp); the row, layout and board come from `latest`.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: read again when the task changes (stamp); the row and layout come from `latest`.
 	useEffect(() => {
 		let live = true;
-		const { row: current, layout: shown, board: writes } = latest.current;
+		const { row: current, layout: shown } = latest.current;
 
-		loadCard(rpc, writes, shown, current).then(
+		loadCard(rpc, shown, current).then(
 			(model) => live && setState({ model, error: null }),
 			(cause: unknown) =>
 				live && setState((before) => ({ ...before, error: messageOf(cause) })),

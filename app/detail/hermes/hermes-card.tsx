@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { HermesCardData } from "../../../src/board/contract-hermes.js";
 import {
 	defaultPicks,
+	HERMES_QUESTION,
 	HermesMode,
 	hermesFull,
 	hermesMode,
@@ -19,13 +20,6 @@ import { HermesMenu } from "./hermes-menu.js";
 import { ExtraDecisions, HermesReply, UserActions } from "./hermes-parts.js";
 import { useHermes } from "./use-hermes.js";
 
-const QUESTION: Partial<Record<HermesMode, string>> = {
-	[HermesMode.Write]: "Что ответить Hermes?",
-	[HermesMode.Wait]: "Ждём ответа Hermes; карточка обновится сама.",
-	[HermesMode.Check]: "Проверьте ответ: закрыть или ответить ещё?",
-	[HermesMode.Closed]: "Задача не ждёт вас.",
-};
-
 export const HermesCard = (props: {
 	view: HermesCardData;
 	taskKey: string;
@@ -35,7 +29,7 @@ export const HermesCard = (props: {
 	const mode = hermesMode(view);
 	const base = hermesOwner(view);
 	const full = hermesFull(view);
-	const owner = { ...base, question: QUESTION[mode] ?? base.question };
+	const owner = { ...base, question: HERMES_QUESTION[mode] ?? base.question };
 	const [picked, setPicked] = useState<Picked>(owner.recommended);
 	const [picks, setPicks] = useState(defaultPicks(view));
 	const [text, setText] = useState("");

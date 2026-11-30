@@ -2,9 +2,9 @@ import { useEffect } from "react";
 import type { BoardLayout, BoardRow, Tracker } from "../../src/board/ui.js";
 import {
 	defaultView,
-	focusGroups,
-	focusWaiting,
+	focusQueue,
 	laneOfStage,
+	queueCount,
 	type Route,
 } from "../../src/ui/index.js";
 import { readSnoozed } from "../focus/index.js";
@@ -26,15 +26,12 @@ export const useDefaultView = (
 			return;
 		}
 
-		const groups = focusGroups(rows, (row) =>
-			layout ? laneOfStage(layout, row.stage) : undefined,
+		const queue = focusQueue(
+			rows,
+			(row) => (layout ? laneOfStage(layout, row.stage) : undefined),
+			readSnoozed(),
 		);
 
-		go(
-			tracker.id,
-			defaultView(focusWaiting(groups, readSnoozed())),
-			taskKey,
-			true,
-		);
+		go(tracker.id, defaultView(queueCount(queue)), taskKey, true);
 	}, [view, taskKey, tracker, rows, layout, go]);
 };

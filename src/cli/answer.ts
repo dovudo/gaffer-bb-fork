@@ -1,9 +1,9 @@
 import { cliCommand } from "@get-bb/plugin-sdk";
 import { answerQuestion, MAX_ANSWER } from "../owner-questions/index.js";
-import { REFERENCE_PRESET } from "../store/index.js";
 import { fail, guarded } from "./errors.js";
 import { reply } from "./format.js";
 import { JSON_OPTION, KEY_HELP } from "./options.js";
+import { refuseOwnAgent } from "./own-agent.js";
 import { resolveTask } from "./resolve.js";
 import type { CliDeps } from "./types.js";
 
@@ -41,17 +41,8 @@ export const answerCommand = (deps: CliDeps) =>
 		run: (input, ctx) =>
 			guarded(async () => {
 				const task = resolveTask(deps.store, input.positionals.key);
-				const link = ctx.threadId
-					? deps.store.getThread(ctx.threadId)
-					: undefined;
 
-				if (link?.taskId === task.id && link.presetName !== REFERENCE_PRESET) {
-					return fail(
-						`questions of ${task.key} are answered by its owner, not by an agent of the task`,
-						"owner_only",
-						"write what you need in a comment or under `Needs owner` in PROGRESS.md",
-					);
-				}
+				refuseOwnAgent(deps.store, ctx, task, "answers to the questions");
 
 				const answered = await answerQuestion(deps, {
 					id: input.options["question-id"],

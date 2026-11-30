@@ -34,7 +34,7 @@ describe("focusGroups", () => {
 		expect(keys(groups.decide)).toEqual(["A-3", "A-1", "A-4", "A-5", "A-2"]);
 	});
 
-	it("orders start questions by priority, then by wait", () => {
+	it("orders start questions longest-waiting first, priority only between equal waits", () => {
 		const proposal = { proposal: { id: "p" } };
 		const groups = focusGroups(
 			[
@@ -42,11 +42,20 @@ describe("focusGroups", () => {
 				row("S-2", { waitingSince: 90, priority: "urgent" }, proposal),
 				row("S-3", { waitingSince: 10, priority: "urgent" }, proposal),
 				row("S-4", { waitingSince: 1 }, proposal),
+				row("S-5", { waitingSince: 50, priority: "high" }, proposal),
+				row("S-6", { waitingSince: null, priority: "urgent" }, proposal),
 			],
 			(item) => item.lane,
 		);
 
-		expect(keys(groups.start)).toEqual(["S-3", "S-2", "S-1", "S-4"]);
+		expect(keys(groups.start)).toEqual([
+			"S-4",
+			"S-3",
+			"S-5",
+			"S-1",
+			"S-2",
+			"S-6",
+		]);
 	});
 
 	it("orders agents at work longest-running first and drops rows of no section", () => {

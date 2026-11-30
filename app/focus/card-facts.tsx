@@ -1,10 +1,5 @@
 import type { BoardRow } from "../../src/board/ui.js";
-import {
-	doneFacts,
-	happenedOf,
-	nowOf,
-	readyBrief,
-} from "../../src/ui/index.js";
+import { cardFacts } from "../../src/ui/index.js";
 import type { CardModel } from "./types.js";
 
 const HEAD =
@@ -12,25 +7,7 @@ const HEAD =
 
 // «Что сделано» and «Что сейчас / почему остановилась», from the data Gaffer keeps (ADR 0093).
 export const CardFacts = (props: { row: BoardRow; model: CardModel }) => {
-	const { row, model } = props;
-	const { detail } = model;
-	const brief = readyBrief(detail.brief);
-	const marks = row.review?.marks ?? null;
-	const facts = doneFacts({
-		done: model.packet?.done ?? [],
-		happened: happenedOf(detail.comments),
-		verified: brief?.verified ?? "",
-		checks: detail.review?.packet.verify ?? [],
-		criteria: marks ? { passed: marks.passed, total: marks.total } : null,
-		commits: detail.review?.packet.commits ?? [],
-		pr: detail.pr ?? null,
-	});
-	const now = nowOf({
-		briefNow: brief?.now ?? null,
-		effectError: detail.effectError ?? null,
-		review: Boolean(row.review),
-		happened: model.decision?.happened ?? [],
-	});
+	const { done: facts, now } = cardFacts(props.row, props.model);
 
 	return (
 		<div className="space-y-3 text-sm">

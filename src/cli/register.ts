@@ -6,6 +6,7 @@ import { answerCommand } from "./answer.js";
 import { askCommand } from "./ask.js";
 import { commentCommand } from "./comments.js";
 import { contractCommands } from "./contract.js";
+import { decideCommand } from "./decide.js";
 import { bbReadFile } from "./files.js";
 import { flowCommands } from "./flow.js";
 import { goalBranchCommand } from "./goal-branch.js";
@@ -13,9 +14,11 @@ import { machineCommands } from "./machine.js";
 import { planCreate, planShow } from "./plan.js";
 import { presetCommands } from "./presets.js";
 import { projectCommands } from "./projects.js";
+import { queueCommand } from "./queue.js";
 import { ruleCommands } from "./rules.js";
 import { settingsCommands } from "./settings.js";
 import { statusCommand } from "./status.js";
+import { steerCommand } from "./steer.js";
 import { taskCommands } from "./task-commands.js";
 import { threadCommands } from "./threads.js";
 import type { CliBase, CliDeps } from "./types.js";
@@ -35,6 +38,9 @@ export const cliSpec = (deps: CliDeps) =>
 			...contractCommands(deps),
 			ask: askCommand(deps),
 			answer: answerCommand(deps),
+			queue: queueCommand(deps),
+			decide: decideCommand(deps),
+			steer: steerCommand(deps),
 			...actionCommands(deps),
 			plan: planCreate(deps),
 			"plan-show": planShow(deps),

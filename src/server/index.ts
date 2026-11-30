@@ -3,6 +3,7 @@ import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { createSweep, escalateWaiting } from "../autonomy/index.js";
 import { BACKLOG_REVIEW_SETTINGS } from "../backlog-review/index.js";
 import {
+	boardHandlers,
 	boardMark,
 	boardRealtime,
 	gatherBrief,
@@ -70,6 +71,7 @@ import { engineHost } from "./engine-host.js";
 import { engineRef } from "./engine-ref.js";
 import { evaluatorWiring } from "./evaluator.js";
 import { registerEvents } from "./events.js";
+import { focusSource } from "./focus-source.js";
 import { hermesWiring } from "./hermes.js";
 import { intakeWiring } from "./intake.js";
 import { managerWiring } from "./manager.js";
@@ -360,6 +362,8 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		threads,
 		health,
 		engineHealth: healthNow,
+		// queue, decide, steer: the Focus view's reads and writes over the board's handlers (ADR 0094).
+		focus: focusSource(boardHandlers(boardPorts), store),
 		machine: {
 			sourcePath: sourcePathOf(bb),
 			sourceHosts: sourceHostsOf(bb),
