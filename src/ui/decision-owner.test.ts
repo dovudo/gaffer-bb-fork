@@ -65,15 +65,15 @@ describe("the briefer's decision card (ADR 0069)", () => {
 					fallback,
 					OPS_CHECK,
 					option,
-					"Встраивай в mail_triage.",
+					"Встраивай в report_import.",
 				),
 		).toEqual({
 			call: SubmitCall.Answer,
 			questionId: 6,
-			text: "Встраивай в mail_triage.",
+			text: "Встраивай в report_import.",
 			next: {
 				effect: "rework",
-				comment: "Ответ на вопрос #6: Встраивай в mail_triage.",
+				comment: "Ответ на вопрос #6: Встраивай в report_import.",
 			},
 		});
 	});

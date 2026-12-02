@@ -8,9 +8,7 @@ on owner questions), 0066 and the outage retries (`selfHealing`), 0052 (the eval
 ## Context
 
 The decision card's text comes from the working agent itself: its `ask` question, the stop reason, the evaluator's
-note. It is written from inside the work. Live TPOPS-8 asked "Куда встраивать T5: в существующий TRA-413 mail_triage
-(decision rc_import → …) или делать отдельный routeClassifiedEmailInternal …?"; the owner, who did not work on the
-task, could not tell what was asked, what the goal was or what each answer led to. Older questions have no options,
+note. It is written from inside the work. A question full of internal identifiers can leave the owner unsure what decision is needed, what the goal is or what each answer would change. Older questions have no options,
 engine stops read as a template, and the goal is not shown. The owner's Hermes plugin solves the same problem well
 with a separate reader (`lib/review.ts`): a clean context, read-only checks of the real state, a strict report with
 owner-facing fields apart from the message for the agent, options with a default, the usual stall reasons, and a

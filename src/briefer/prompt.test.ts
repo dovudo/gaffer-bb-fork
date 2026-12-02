@@ -36,7 +36,7 @@ describe("the briefer's prompt (ADR 0069)", () => {
 			"- accept (no text): Принять результат — задача закрывается как готовая",
 		);
 		expect(prompt).toContain("also answers the open question #6");
-		expect(prompt).toContain("- #6 (does not block) Куда встраивать T5");
+		expect(prompt).toContain("- #6 (does not block) Куда встраивать импорт");
 		expect(prompt).toContain(
 			"### You · 2026-11-15T21:39:08.635Z\nпроверить актуальность этой задачи!",
 		);
@@ -51,7 +51,7 @@ describe("the briefer's prompt (ADR 0069)", () => {
 		expect(prompt).toContain(
 			"Gaffer parked the task for a person. The stop reason: AI review did not run",
 		);
-		expect(prompt).toContain("- c1 [passed] npm run test:convex");
+		expect(prompt).toContain("- c1 [passed] npm run test:reports");
 		expect(prompt).toContain(
 			"You are in /work/projects/example/TP-6, the task's working directory (branch gaffer/tp-6)",
 		);

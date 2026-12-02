@@ -19,18 +19,18 @@ describe("plain owner text (ADR 0069)", () => {
 
 		expect(found).toEqual(
 			expect.arrayContaining([
-				expect.stringContaining('"mail_triage" is a snake_case identifier'),
-				expect.stringContaining('"rc_import" is a snake_case identifier'),
+				expect.stringContaining('"report_import" is a snake_case identifier'),
+				expect.stringContaining('"csv_parse" is a snake_case identifier'),
 				expect.stringContaining(
-					'"routeClassifiedEmailInternal" is a camelCase identifier',
+					'"loadTableInternal" is a camelCase identifier',
 				),
-				expect.stringContaining('"TRA-413" is an outside ticket id'),
+				expect.stringContaining('"DEM-413" is an outside ticket id'),
 			]),
 		);
 	});
 
 	it.each([
-		["a file path", "Агент поменял convex/lib/mailAssistant/triage.ts и ушёл."],
+		["a file path", "Агент поменял src/reports/import.ts и ушёл."],
 		["a file name", "Агент поменял файл PROGRESS.md и ушёл."],
 		["text in backticks", "Агент вызвал `deploy` и ушёл."],
 		["a dotted name", "Падает проверка mailAssistant.safety в отчёте."],
@@ -43,9 +43,9 @@ describe("plain owner text (ADR 0069)", () => {
 	});
 
 	it("names a path once, not each of its parts", () => {
-		expect(
-			problems("Агент поменял convex/lib/mailAssistant/triage.ts вчера."),
-		).toHaveLength(1);
+		expect(problems("Агент поменял src/reports/import.ts вчера.")).toHaveLength(
+			1,
+		);
 	});
 
 	it("allows a key of this board only with a few words about that task", () => {

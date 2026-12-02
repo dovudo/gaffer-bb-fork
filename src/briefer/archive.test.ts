@@ -16,7 +16,7 @@ const flush = async () => {
 const setup = async () => {
 	const store = openStore();
 	const fake = fakeThreads();
-	const project = store.createProject({ prefix: "OC", name: "Outreach" });
+	const project = store.createProject({ prefix: "OC", name: "Sample inbox" });
 	const task = store.createTask({ projectId: project.id, title: "panel" });
 	const clock = { now: 1_000_000 };
 	const briefer = createBriefer({

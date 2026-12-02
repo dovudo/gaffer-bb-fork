@@ -24,7 +24,7 @@ New task → окно интервью (сильная модель спраши
 
 ## 2. Где и как работать
 
-- Репозиторий: `gaffer-stack/gaffer-bb` (GitHub `dovudo/gaffer-bb-fork`, ветка `main`). Из `main` работает живой плагин. Работай в отдельной рабочей копии git: `git worktree add ../wt/<фаза> -b feat/<фаза>`, `node_modules` сделай симлинком на основной. Новых зависимостей не добавляй.
+- Work in a separate worktree for each phase. See [AGENTS.md](../../AGENTS.md) for the current contribution instructions.
 - Прочитай перед началом: `AGENTS.md`, `FORK.md`, `docs/adr/0039`, `0043`–`0048`, и код по теме фазы.
 - Образцы, которым надо следовать (не изобретай своё):
   - тред с инструментом и структурным ответом: планировщик, `src/plan/*`, `src/effects/plan*.ts`, `src/server/agent-config.ts` (один `agents.configure` на весь плагин, роль треда в метаданных `gafferRole`);

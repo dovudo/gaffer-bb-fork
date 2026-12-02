@@ -1,5 +1,4 @@
-// Live tasks seen in «Принять все рекомендации» on 2026-11-24 (read with `bb gaffer-bb show`), for tests: TPG-2 in
-// the kanban `review` stage, TPG-3/4 parked in `needs_human`; every action of both stages is built-in.
+// Examples for bulk decisions in the kanban review and needs_human stages.
 import { Tone } from "../board/ui.js";
 import { action } from "./decision-fixtures.js";
 import type { OwnerBrief, OwnerOption } from "./decision-owner.js";

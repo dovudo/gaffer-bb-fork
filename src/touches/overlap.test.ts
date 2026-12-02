@@ -4,9 +4,9 @@ import { overlap } from "./overlap.js";
 describe("overlap", () => {
 	it.each([
 		[
-			["scripts/mail-driver-eval-runner.ts"],
+			["scripts/evaluate-reports.ts"],
 			["scripts/"],
-			"scripts/mail-driver-eval-runner.ts",
+			"scripts/evaluate-reports.ts",
 		],
 		[["./src/a"], ["src/a/b.ts"], "./src/a"],
 		[

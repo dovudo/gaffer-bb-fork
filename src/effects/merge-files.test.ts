@@ -34,7 +34,7 @@ describe("the files a task changed", () => {
 			.mockResolvedValueOnce("base0000")
 			.mockResolvedValueOnce("merged11");
 		const numstat = vi.fn(async () => [
-			{ path: "scripts/mail-driver-eval-runner.ts", added: 3, deleted: 1 },
+			{ path: "scripts/evaluate-reports.ts", added: 3, deleted: 1 },
 		]);
 		const ports = fakePorts({ git: fakeGit({ headOf, numstat }), store });
 
@@ -47,7 +47,7 @@ describe("the files a task changed", () => {
 			expect.anything(),
 		);
 		expect(store.changedFilesOf(earlier.id)).toEqual([
-			"scripts/mail-driver-eval-runner.ts",
+			"scripts/evaluate-reports.ts",
 		]);
 	});
 
@@ -55,17 +55,17 @@ describe("the files a task changed", () => {
 		const { store, earlier, later } = world();
 		const rebaseOnto = vi.fn(async () => ({
 			ok: false as const,
-			conflicts: ["scripts/mail-driver-eval-runner.ts"],
+			conflicts: ["scripts/evaluate-reports.ts"],
 			output: "",
 		}));
 		const ports = fakePorts({ git: fakeGit({ rebaseOnto }), store });
 
-		store.setChangedFiles(earlier.id, ["scripts/mail-driver-eval-runner.ts"]);
+		store.setChangedFiles(earlier.id, ["scripts/evaluate-reports.ts"]);
 
 		const result = await merge(ports, done).run(fakeContext(data(later.id)));
 
 		expect(result.data?.(data(later.id))).toMatchObject({
-			reason: `merge conflict in: scripts/mail-driver-eval-runner.ts (changed by ${earlier.key} of the same goal)`,
+			reason: `merge conflict in: scripts/evaluate-reports.ts (changed by ${earlier.key} of the same goal)`,
 		});
 	});
 });

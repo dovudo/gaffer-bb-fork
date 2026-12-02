@@ -7,8 +7,7 @@ Proposed
 ## Context
 
 The owner wants one place in Gaffer to talk to a top-level agent that sees every task, can act on the board and can
-change the plugin itself, instead of opening a separate bb thread each time. The outreach plugin has such a «Менеджер»
-panel; Gaffer's runs on bb agent threads.
+change the plugin itself. A persistent bb agent thread provides that conversation.
 
 ## Decision
 

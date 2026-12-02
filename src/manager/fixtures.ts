@@ -16,7 +16,7 @@ export const BOARD: BoardSnapshot = {
 			name: "Hermes",
 			lanes: [{ title: "Needs you", count: 4 }],
 		},
-		{ prefix: "OC", name: "Outreach", lanes: [] },
+		{ prefix: "OC", name: "Sample inbox", lanes: [] },
 	],
 	waiting: [
 		{

@@ -45,7 +45,7 @@ describe("needsYouAsk", () => {
 	it("retries a reviewer or evaluator that timed out, gave no verdict or had no checkout", () => {
 		const cases: [string, string][] = [
 			[
-				"AI review did not run: the reviewer thread thr_u4bi3q7gtj ended as timeout",
+				"AI review did not run: the reviewer thread thr_demo_review ended as timeout",
 				"aiRetry",
 			],
 			["AI review did not run: the reviewer gave no VERDICT line", "aiRetry"],

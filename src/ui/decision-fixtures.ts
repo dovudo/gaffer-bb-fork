@@ -1,4 +1,4 @@
-// Stage actions and comments of live tasks (TPOPS-8 in ops `check`, TP-7 parked by an AI review outage), for tests.
+// Example stage actions and comments for an operations check and a review outage.
 import { type LayoutAction, Tone } from "../board/ui.js";
 import type { BriefInput, BriefQuestion } from "./decision-types.js";
 
@@ -43,12 +43,12 @@ export const SOL_PARKED = [
 ];
 
 export const TPOPS8_RESULT =
-	"Проверка актуальности (main на 2026-11-13): задача актуальна, не сделана, но описание частично устарело. routeClassifiedEmailInternal нет; classification в схеме всё ещё literal rate_confirmation; T4-классификатор смержен, но не подключён. Новое: TRA-413 mail_triage уже принимает Gmail. Подробности в PROGRESS.md.";
+	"В основной ветке уже есть импорт таблиц с проверкой заголовков. Для отчётов нужно добавить проверку дат. Подробности в PROGRESS.md.";
 
 export const TPOPS8_QUESTION: BriefQuestion = {
 	id: 6,
 	question:
-		"Куда встраивать T5: в существующий TRA-413 mail_triage или делать отдельный routeClassifiedEmailInternal поверх классификатора T4? Оба пути дублируют приём.",
+		"Куда добавить импорт отчётов: в существующий DEM-413 report_import или отдельный loadTableInternal? Оба пути используют общую проверку заголовков.",
 	blocking: false,
 	answer: null,
 	askedAt: 1_000,

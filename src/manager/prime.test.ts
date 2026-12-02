@@ -24,7 +24,7 @@ describe("managerPrime", () => {
 		expect(text).toContain(
 			"- TPG (ExampleProject Gaffer): Needs you 6, Working 1",
 		);
-		expect(text).toContain("- OC (Outreach): empty");
+		expect(text).toContain("- OC (Sample inbox): empty");
 		expect(text).toContain("Waiting for the owner (2):");
 		expect(text).toContain(
 			"TPG-3 «TRA-463 · evaluate final code on driver cases»: Нужен ключ OpenRouter",

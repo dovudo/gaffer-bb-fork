@@ -10,7 +10,7 @@ describe("cardQuestion", () => {
 			ownerQuestion: { text: TPOPS8_QUESTION.question, blocking: false },
 		});
 
-		expect(line.startsWith("❓ Куда встраивать T5")).toBe(true);
+		expect(line.startsWith("❓ Куда добавить импорт отчётов")).toBe(true);
 		expect(line.length).toBeLessThanOrEqual(102);
 		expect(line.endsWith("…")).toBe(true);
 	});
