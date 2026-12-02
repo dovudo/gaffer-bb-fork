@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { Tracker } from "../../src/board/ui.js";
 import type { Filters, View } from "../../src/ui/index.js";
 import type { BoardPageProps, ScreenState } from "./types.js";
@@ -20,6 +20,10 @@ export interface BoardControlsProps {
 	newTaskOpen: boolean;
 	// Cards that wait on a person, over every row of the board.
 	needsYou: number;
+	// What the Focus view shows: decisions and start questions not put off (the «Ждут меня» number, ADR 0094).
+	focus: number;
+	// Finished results that wait for the owner's verdict (the Review lane, ADR 0082).
+	review?: number;
 	// Questions that wait for the owner over every row of the board (ADR 0057).
 	questions?: number;
 	trackers: readonly Tracker[] | null;
@@ -32,16 +36,16 @@ export interface NewTaskDraft {
 	title: string;
 	description: string;
 	start: boolean;
-}
-
-// Setup and Settings buttons for a non-null tracker: screen.open(next), or screen.close() on the open one.
-export interface ScreenButtonsProps {
-	tracker: Tracker | null;
-	screen: ScreenState;
+	// The task's own preset (ADR 0092); absent runs on the project's.
+	preset?: string;
 }
 
 export interface HeaderProps extends BoardControlsProps {
 	error: string | null;
+	// The error dot's press: fetch the board and the projects again.
+	retry: () => void;
+	// More at the right end of the toolbar, before the error dot (the manager's button).
+	extra?: ReactNode;
 	onProject: (trackerId: string) => void;
 	screen: ScreenState;
 }
@@ -54,4 +58,6 @@ export interface PageHeaderProps {
 	taskKey: string | null;
 	screen: ScreenState;
 	newTask: { open: boolean; toggle: () => void };
+	// The manager's button at the right end of the toolbar.
+	extra?: ReactNode;
 }

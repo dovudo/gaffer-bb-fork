@@ -23,7 +23,7 @@ const setup = () => {
 	return { store, task };
 };
 
-const bad = { ...TPOPS8_BRIEF, now: "Агент спрашивает про mail_triage." };
+const bad = { ...TPOPS8_BRIEF, now: "Агент спрашивает про report_import." };
 
 describe("the briefer's tool (ADR 0069)", () => {
 	it("stores a good brief as the task's brief for that stop", () => {
@@ -51,7 +51,9 @@ describe("the briefer's tool (ADR 0069)", () => {
 
 			expect(handed.ok).toBe(false);
 			expect(handed.text).toContain("Fix these and call gaffer_brief again");
-			expect(handed.text).toContain('"mail_triage" is a snake_case identifier');
+			expect(handed.text).toContain(
+				'"report_import" is a snake_case identifier',
+			);
 		}
 
 		expect(store.getBrief(task.id)?.state).toBe(BriefState.Running);

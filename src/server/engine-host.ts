@@ -19,6 +19,9 @@ export const engineHost = (
 	queue?: Host["queue"],
 	mirror?: Host["mirror"],
 	reviewers?: Host["reviewers"],
+	machines?: Host["machines"],
+	locks?: Host["locks"],
+	detached?: Host["detached"],
 ) => {
 	const modules = async () => {
 		const source = await bb.sdk.plugins.getSource({ pluginId: bb.pluginId });
@@ -42,6 +45,9 @@ export const engineHost = (
 			...(queue ? { queue } : {}),
 			...(mirror ? { mirror } : {}),
 			...(reviewers ? { reviewers } : {}),
+			...(machines ? { machines } : {}),
+			...(locks ? { locks } : {}),
+			...(detached ? { detached } : {}),
 		},
 		store,
 		async () => (await modules()).core,

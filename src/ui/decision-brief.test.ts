@@ -20,8 +20,8 @@ describe("decisionBrief", () => {
 		expect(brief.question).toBe(TPOPS8_QUESTION.question);
 		expect(brief.blocking).toBe(false);
 		expect(brief.happened).toEqual([
-			"Проверка актуальности (main на 2026-11-13): задача актуальна, не сделана, но описание частично устарело.",
-			"routeClassifiedEmailInternal нет; classification в схеме всё ещё literal rate_confirmation; T4-классификатор смержен, но не подключён.",
+			"В основной ветке уже есть импорт таблиц с проверкой заголовков.",
+			"Для отчётов нужно добавить проверку дат.",
 		]);
 		expect(brief.answer).toEqual({
 			to: AnswerTo.Question,
@@ -80,7 +80,7 @@ describe("decisionBrief", () => {
 		const brief = decisionBrief({
 			...TP7,
 			reason:
-				"verify did not run: core: machine host_trbpquuuwa: Host is not connected",
+				"verify did not run: core: machine host_example123: Host is not connected",
 			actions: [...TP7.actions, action("verifyRetry", { target: "verifying" })],
 		});
 
@@ -159,11 +159,11 @@ describe("decisionBrief", () => {
 					context: "Задача актуальна. Описание устарело. Готово в main: RC.",
 					options: [
 						{
-							label: "Расширить TRA-413 mail_triage",
+							label: "Расширить DEM-413 report_import",
 							consequence: "один путь приёма",
 						},
 						{
-							label: "Новый routeClassifiedEmailInternal",
+							label: "Новый loadTableInternal",
 							consequence: "как в спецификации",
 						},
 					],

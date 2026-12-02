@@ -7,7 +7,7 @@ import { FailureKind } from "./types.js";
 
 const world = (issues = fixtureIssues()) => {
 	const store = openStore();
-	const project = store.createProject({ prefix: "TP", name: "TruckPanel" });
+	const project = store.createProject({ prefix: "TP", name: "ExampleProject" });
 
 	return { store, project, ...syncDeps(store, { issues }) };
 };

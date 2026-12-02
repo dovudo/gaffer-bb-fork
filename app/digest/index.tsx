@@ -7,9 +7,9 @@ import { PANEL } from "../attention/panel-class.js";
 import { Button, messageOf } from "../shared/index.js";
 import { DigestSections } from "./sections.js";
 
-// «Сводка» (ADR 0074): what happened since the last daily push or the owner's last look. Closing it counts as
+// «Сводка» (ADR 0074), opened from the toolbar's «⋯» (ADR 0090): what happened since the last daily push or the owner's last look. Closing it counts as
 // the look, so the next one starts from then.
-const DigestPanel = (props: { onClose: () => void }) => {
+export const DigestPanel = (props: { onClose: () => void }) => {
 	const rpc = useRpc<typeof rpcContract>();
 	const [digest, setDigest] = useState<DigestView | null>(null);
 	const [error, setError] = useState<string | null>(null);
@@ -57,19 +57,5 @@ const DigestPanel = (props: { onClose: () => void }) => {
 			)}
 			{digest && <DigestSections digest={digest} />}
 		</section>
-	);
-};
-
-// The toolbar's «Сводка» button and its panel.
-export const DigestButton = () => {
-	const [open, setOpen] = useState(false);
-
-	return (
-		<div className="relative">
-			<Button aria-expanded={open} onClick={() => setOpen(!open)}>
-				{DIGEST_BUTTON}
-			</Button>
-			{open && <DigestPanel onClose={() => setOpen(false)} />}
-		</div>
 	);
 };

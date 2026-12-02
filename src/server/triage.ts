@@ -37,6 +37,7 @@ export const triageWiring = (
 	send: Send,
 	// The Hermes half of each run (ADR 0071).
 	hermes: TriageDeps["hermes"],
+	hermesEnabled: TriageDeps["hermesEnabled"],
 	// The Linear half (ADR 0073).
 	linear: TriageDeps["linear"],
 ) => {
@@ -123,6 +124,7 @@ export const triageWiring = (
 		now: () => Date.now(),
 		newId: () => randomUUID().slice(0, 8),
 		...(hermes ? { hermes } : {}),
+		...(hermesEnabled ? { hermesEnabled } : {}),
 		...(linear ? { linear } : {}),
 	});
 };

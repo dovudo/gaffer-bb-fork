@@ -9,11 +9,11 @@ import type { BoardLayout, BoardRow } from "../../src/board/ui.js";
 import { pageLayout } from "../../src/ui/index.js";
 import type { BoardStore } from "../shared/index.js";
 import { ErrorBoundary } from "../shared/index.js";
-import { AcceptPanel } from "./accept-panel.js";
+import { AcceptDialog } from "./accept-dialog.js";
 
 const AcceptAllContext = createContext<(() => void) | null>(null);
 
-/** Opens «Принять все рекомендации» from the Needs you header of the list or the board (ADR 0074). */
+/** Opens «Принять все рекомендации» from the Needs you header of the list or the board (ADR 0074, 0091). */
 export const AcceptAllProvider = (props: {
 	rows: readonly BoardRow[] | null;
 	board: BoardStore;
@@ -34,7 +34,7 @@ export const AcceptAllProvider = (props: {
 			{props.children}
 			{open && (
 				<ErrorBoundary label="accept all" resetKey="accept-all">
-					<AcceptPanel
+					<AcceptDialog
 						rows={props.rows ?? []}
 						board={props.board}
 						layout={shown}
@@ -46,5 +46,5 @@ export const AcceptAllProvider = (props: {
 	);
 };
 
-/** Opens the panel; null outside the provider (the button is not shown then). */
+/** Opens the dialog; null outside the provider (the button is not shown then). */
 export const useAcceptAll = () => useContext(AcceptAllContext);

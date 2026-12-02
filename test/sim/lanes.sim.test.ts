@@ -28,6 +28,7 @@ describe("all projects lanes from the real flows", () => {
 			["waiting", "Waiting"],
 			["needsYou", "Needs you"],
 			["goals", "Goals"],
+			["review", "Review"],
 			["pr", "PR / merge"],
 			["done", "Done"],
 			["canceled", "Canceled"],
@@ -48,14 +49,9 @@ describe("all projects lanes from the real flows", () => {
 		);
 	});
 
-	it("holds every attention stage under Needs you and splits the machine stages by what gaffer does", () => {
-		expect(stagesOf("needsYou")).toEqual([
-			"check",
-			"checking",
-			"needs_human",
-			"plan_review",
-			"review",
-		]);
+	it("holds what cannot move without the owner under Needs you, finished results under Review, and splits the machine stages by what gaffer does", () => {
+		expect(stagesOf("needsYou")).toEqual(["checking", "needs_human"]);
+		expect(stagesOf("review")).toEqual(["check", "plan_review", "review"]);
 		expect(stagesOf("planning")).toEqual(["planning"]);
 		expect(stagesOf("working")).toEqual([
 			"building",
@@ -75,13 +71,14 @@ describe("all projects lanes from the real flows", () => {
 		expect(stagesOf("goals")).toEqual(["epic"]);
 	});
 
-	it("draws eight lanes on an empty board, Needs you first, without Planning, Waiting and Goals", () => {
+	it("draws nine lanes on an empty board, Needs you first, without Planning, Waiting and Goals", () => {
 		expect(boardLanes(lanes).map((lane) => lane.id)).toEqual([
 			"needsYou",
 			"backlog",
 			"start",
 			"working",
 			"checking",
+			"review",
 			"pr",
 			"done",
 			"canceled",

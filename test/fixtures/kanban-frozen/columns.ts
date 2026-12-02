@@ -2,7 +2,7 @@ import { StageName } from "../../../src/flow/index.js";
 import { ColumnRole, DragRule } from "../../../src/spec/index.js";
 
 // Today's board columns (src/ui/columns.ts before ADR 0022): order, title, icon, drag rule, drop target, and
-// the role ADR 0060 gives the stage.
+// the role ADR 0060 gives the stage (review: ADR 0082).
 export const FROZEN_COLUMNS = [
 	[
 		StageName.Backlog,
@@ -43,7 +43,7 @@ export const FROZEN_COLUMNS = [
 		"eye",
 		DragRule.Stop,
 		false,
-		ColumnRole.Attention,
+		ColumnRole.Review,
 	],
 	[
 		StageName.Merging,

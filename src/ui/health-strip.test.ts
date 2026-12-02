@@ -14,7 +14,7 @@ const ready: EngineHealthView["core"] = {
 
 const machine = (waiting: number, drops: number) => ({
 	machine: "host-1",
-	machineName: "dov-server",
+	machineName: "build-server",
 	projects: ["TP"],
 	waiting,
 	since: waiting > 0 ? at(11, 44) : null,
@@ -47,10 +47,10 @@ describe("the health strip (ADR 0076)", () => {
 
 	it("names the machine the tasks wait for, and a link that keeps dropping", () => {
 		expect(healthLines({ core: ready, machines: [machine(3, 20)] })).toEqual([
-			"Машина проекта dov-server недоступна с 11:44 — 3 задачи ждут связи, Gaffer повторит сам",
+			"Машина проекта build-server недоступна с 11:44 — 3 задачи ждут связи, Gaffer повторит сам",
 		]);
 		expect(healthLines({ core: ready, machines: [machine(0, 14)] })).toEqual([
-			"Связь с dov-server рвалась 14 раз за час",
+			"Связь с build-server рвалась 14 раз за час",
 		]);
 		expect(healthBlocking({ core: ready, machines: [machine(0, 14)] })).toBe(
 			false,

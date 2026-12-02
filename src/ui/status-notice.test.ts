@@ -44,4 +44,29 @@ describe("statusNotice", () => {
 		expect(statusNotice(null)).toBeNull();
 		expect(statusNotice("x")).toBeNull();
 	});
+
+	it("is quiet for a result ready for review and for a return to work (ADR 0082, 0083)", () => {
+		expect(
+			statusNotice({ ...base, status: "check", attention: true, review: true }),
+		).toEqual({
+			key: "T-1",
+			tone: "info",
+			text: "T-1 · Fix it — result ready for review (check)",
+			chime: null,
+		});
+		expect(
+			statusNotice({
+				...base,
+				status: "returned",
+				reason: "AI review не пройден",
+				round: 2,
+				maxRounds: 6,
+			}),
+		).toEqual({
+			key: "T-1",
+			tone: "warning",
+			text: "T-1 · Fix it — не прошла проверку перед Review: AI review не пройден. Возвращена в работу, круг 2/6",
+			chime: null,
+		});
+	});
 });

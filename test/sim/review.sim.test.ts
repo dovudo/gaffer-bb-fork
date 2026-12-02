@@ -243,6 +243,32 @@ describe("stage presets", () => {
 		expect(w.spawned[0]?.preset.name).toBe("haiku-demo");
 	});
 
+	it("the task's own preset wins over the build stage's preset (ADR 0092)", async () => {
+		const w = await world();
+
+		w.db
+			.prepare("UPDATE tasks SET preset_override = ? WHERE id = ?")
+			.run("opus-plan", w.task.id);
+		await startBuild(w);
+
+		expect(w.spawned[0]?.preset.name).toBe("opus-plan");
+		expect(w.store.listTaskThreads(w.task.id)[0]?.presetName).toBe("opus-plan");
+	});
+
+	it("the task's own preset runs investigate without the project's investigate model", async () => {
+		const w = await world();
+
+		w.db
+			.prepare("UPDATE tasks SET preset_override = ? WHERE id = ?")
+			.run("sonnet-build", w.task.id);
+		w.core.effectName = "investigate";
+		w.core.stageName = "needs_human";
+		await w.settle();
+
+		expect(w.spawned[0]?.preset.name).toBe("sonnet-build");
+		expect(w.spawned[0]).not.toHaveProperty("model");
+	});
+
 	it("an unknown preset is refused when the flow is validated", async () => {
 		const w = await world();
 		const spec = simSpec();

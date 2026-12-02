@@ -7,8 +7,7 @@ Proposed. Branch `feat/final`. Extends [0046](0046-goal-to-plan.md) (the planner
 
 ## Context
 
-Two tasks of one goal (TP-6 and TP-10) ran in parallel, both changed `scripts/mail-driver-eval-runner.ts` and the
-replay fixtures, and stopped on merge conflicts with each other five times in a week. Each conflict costs a
+Two tasks of one goal can run in parallel, change the same script and test data, and stop on repeated merge conflicts. Each conflict costs a
 builder round, a full verify, an AI review and an evaluation. The planner keeps dependencies minimal on purpose and
 had no way to know the two would collide.
 

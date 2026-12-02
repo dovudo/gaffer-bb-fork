@@ -4,12 +4,7 @@ export type { Kv, SyncDeps } from "./deps.js";
 export type { Inbox, InboxItem } from "./inbox.js";
 export { issueOfRow } from "./item.js";
 export * from "./linear/index.js";
-export {
-	DEFAULT_TEAM_PROJECTS,
-	parseTeamProjects,
-	priorityOf,
-	projectForTeam,
-} from "./mapping.js";
+export { parseTeamProjects, priorityOf, projectForTeam } from "./mapping.js";
 export { identifiersIn, tasksByIdentifier } from "./match.js";
 export { newSyncPart, type SyncPart, SyncPhase } from "./part.js";
 export { type SyncCounts, syncLinear } from "./pass.js";

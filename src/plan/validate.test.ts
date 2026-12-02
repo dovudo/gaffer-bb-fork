@@ -123,14 +123,14 @@ describe("validatePlan: the areas a task changes (ADR 0078)", () => {
 	it("refuses two parallel tasks that change the same area, naming both", () => {
 		const checked = validatePlan(
 			plan(
-				touching("runner", ["scripts/mail-driver-eval-runner.ts"]),
+				touching("runner", ["scripts/evaluate-reports.ts"]),
 				touching("replay", ["scripts/", "test/fixtures/replay/**"]),
 			),
 			15,
 		);
 
 		expect(!checked.ok && checked.errors).toEqual([
-			'tasks "runner" and "replay" both change scripts/mail-driver-eval-runner.ts: add a dependency (the later one depends on the earlier) and say so in the summary',
+			'tasks "runner" and "replay" both change scripts/evaluate-reports.ts: add a dependency (the later one depends on the earlier) and say so in the summary',
 		]);
 	});
 

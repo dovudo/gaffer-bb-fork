@@ -71,6 +71,21 @@ const unfinished = (...refs: string[]) =>
 	Object.fromEntries(refs.map((ref) => [ref, Verdict.Unfinished]));
 
 describe("1. one click, both sources", () => {
+	it("scans bb threads without invoking disabled Hermes review", async () => {
+		const x = await inCheck();
+		const hermes = vi.fn(async () => {});
+		const h = triageHarness(x.w, {
+			hermes,
+			hermesEnabled: async () => false,
+		});
+
+		h.outside("thr_local");
+		expect(await h.service.preview()).toMatchObject({ hermes: false });
+		expect(await h.run()).toMatchObject({ phase: "done", hermes: null });
+		expect(h.spawnedCount()).toBeGreaterThan(0);
+		expect(hermes).not.toHaveBeenCalled();
+	});
+
 	it("checks outside threads and a stopped Gaffer task and ends in proposals", async () => {
 		const x = await inCheck();
 		const h = triageHarness(x.w);
@@ -209,9 +224,16 @@ describe("1b. the bottleneck line", () => {
 
 		const h = triageHarness(x.w);
 
+		// ABC-1 waits under Review (ADR 0082); the two proposals (ABC-2, ABC-3) are the Needs you lane.
 		h.outside("thr_a");
-		h.script.verdicts = { thr_a: Verdict.Unfinished };
+		h.outside("thr_b");
+		h.script.verdicts = {
+			thr_a: Verdict.Unfinished,
+			thr_b: Verdict.Unfinished,
+		};
 		await h.run();
+		// The proposals' backlog visits start on the pass after the run; then they wait an hour.
+		await x.w.time(60 * 60_000);
 		await x.w.time(60 * 60_000);
 
 		expect(x.w.stageOf("ABC-2")).toBe("backlog");
@@ -736,18 +758,19 @@ describe("10. the Needs you lane", () => {
 			lanes.find((lane) => lane.id === id)?.rows.map((row) => row.key);
 		const proposed = rows.find((row) => row.key === "ABC-2");
 
-		// ABC-1 waits in `check`; ABC-2 is a backlog task with a proposal
-		expect(keysIn("needsYou")?.sort()).toEqual(["ABC-1", "ABC-2"]);
+		// ABC-1 waits in `check`, a finished result under Review (ADR 0082); ABC-2 is a backlog task with a proposal
+		expect(keysIn("needsYou")).toEqual(["ABC-2"]);
+		expect(keysIn("review")).toEqual(["ABC-1"]);
 		expect(keysIn("backlog") ?? []).not.toContain("ABC-2");
 		expect(proposed?.stage).toBe("backlog");
 		expect(proposed && needsYou(proposed)).toBe(true);
-		expect(needsYouTotal(layout, rows)).toBe(2);
+		expect(needsYouTotal(layout, rows)).toBe(1);
 
 		await x.w.board.proposalDismiss({ key: "ABC-2" });
 
 		const after = await x.w.board.board({ trackerId: x.w.project.id });
 
-		expect(needsYouTotal(layout, after)).toBe(1);
+		expect(needsYouTotal(layout, after)).toBe(0);
 	});
 });
 

@@ -11,6 +11,8 @@ export enum LaneId {
 	Waiting = "waiting",
 	NeedsYou = "needsYou",
 	Goals = "goals",
+	// The result is ready: the owner accepts it or sends it back (ADR 0082).
+	Review = "review",
 	Done = "done",
 	Canceled = "canceled",
 }
@@ -65,6 +67,12 @@ export const LANES: readonly {
 		role: ColumnRole.Attention,
 	},
 	{ id: LaneId.Goals, title: "Goals", icon: "target", role: ColumnRole.Goal },
+	{
+		id: LaneId.Review,
+		title: "Review",
+		icon: "eye",
+		role: ColumnRole.Review,
+	},
 	{
 		id: LaneId.Pr,
 		title: "PR / merge",

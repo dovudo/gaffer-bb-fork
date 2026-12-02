@@ -19,6 +19,7 @@ import { goalSpendOf } from "./goal-spend.js";
 import { hermesDetailOf } from "./hermes-rows.js";
 import { historyOf } from "./history.js";
 import { ledgerRowOf } from "./ledger-row.js";
+import { machineLineOf, machineNames } from "./machine-line.js";
 import { outageRetryOf } from "./outage-retry.js";
 import { prOf } from "./pr.js";
 import { queueViewOf } from "./queue.js";
@@ -26,6 +27,7 @@ import { reviewOf } from "./review.js";
 import { taskRowOf } from "./rows.js";
 import type { TaskDetail } from "./schema-detail.js";
 import { linearDetailOf } from "./sync-rows.js";
+import { taskModelOf } from "./task-model.js";
 import { tokenUsageOf } from "./token-fields.js";
 import type { BoardPorts } from "./types.js";
 import { waitingOf } from "./waiting.js";
@@ -93,6 +95,8 @@ export const detailOf = async (
 		waiting: pinned ? waitingOf(pinned, core) : null,
 		outageRetry: outageRetryOf(ports, task.id, core),
 		queue: await queueViewOf(ports, task, core, pinned),
+		machineLine: machineLineOf(ports, await machineNames(ports), core),
+		taskModel: taskModelOf(store, task.id),
 		tokenUsage: tokenUsageOf(ports, task, core),
 		brief: briefViewOf(store.getBrief(task.id), core),
 		ruleUse: ruleUseOf(store, task.id),

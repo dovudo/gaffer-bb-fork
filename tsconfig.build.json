@@ -14,7 +14,12 @@
 		"src/board/index.ts",
 		"src/board/contract.ts",
 		"src/board/register.ts",
+		"src/remote/contract.ts",
 		"src/**/*.test.ts",
+		"src/backlog-review/review-world.ts",
+		"src/contract/world.ts",
+		"src/digest/digest-world.ts",
+		"src/notify/attention-rig.ts",
 		"src/store/test-db.ts"
 	]
 }

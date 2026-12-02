@@ -13,6 +13,8 @@ export const intakeContract = {
 			.object({
 				tracker: identifier,
 				text: z.string().trim().min(1).max(50_000),
+				// The task's own preset (ADR 0092); absent runs on the project's.
+				preset: identifier.optional(),
 			})
 			.strict(),
 		output: z.strictObject({ id: z.string() }),

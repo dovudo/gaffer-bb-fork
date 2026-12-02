@@ -17,7 +17,7 @@ const errorsOf = (input: unknown) => {
 };
 
 describe("judgeBrief (ADR 0069)", () => {
-	it("accepts the expected briefs of the live tasks TPOPS-8 and TP-6", () => {
+	it("accepts the expected briefs of the example tasks TPOPS-8 and TP-6", () => {
 		expect(errorsOf(TPOPS8_BRIEF)).toEqual([]);
 		expect(judgeBrief(TP6_BRIEF, contextOf(TP6_FACTS), KEYS)).toMatchObject({
 			ok: true,

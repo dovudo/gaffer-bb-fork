@@ -1,6 +1,6 @@
 import type { ActivityRow } from "../../src/ui/index.js";
 import { useScrollIfSelected } from "../list/index.js";
-import { formatTime } from "../shared/index.js";
+import { ClampedText, formatTime } from "../shared/index.js";
 import { ActorMark, ToneDot } from "./actor-mark.js";
 
 const toneClass = (row: ActivityRow, selected: boolean) => {
@@ -46,9 +46,12 @@ export const Row = (props: {
 			</span>
 			<ToneDot tone={row.tone} />
 			<ActorMark row={row} />
-			<span className={`min-w-0 flex-1 truncate ${textClass(row)}`}>
-				{row.text}
-			</span>
+			<ClampedText
+				text={row.text}
+				clamp="truncate"
+				className={`min-w-0 flex-1 ${textClass(row)}`}
+				inControl
+			/>
 			<span className="w-28 shrink-0 text-right text-xs text-muted-foreground">
 				{formatTime(row.at)}
 			</span>

@@ -34,6 +34,7 @@ export type EngineStore = Pick<
 	| "setAutostart"
 	| "strandedBlocks"
 	| "recordStageVisit"
+	| "listStageVisits"
 	| "getGoalBranch"
 	| "listGoalBranches"
 	| "saveGoalState"
@@ -45,4 +46,5 @@ export type EngineStore = Pick<
 	| "rulesFor"
 	| "hermesByTask"
 	| "taskTouches"
+	| "getReviewReturn"
 >;

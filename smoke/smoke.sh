@@ -2,9 +2,9 @@
 # Smoke test of gaffer-bb on ~/projects/gaffer-demo through `bb gaffer-bb` and the engine RPC.
 # Needs the plugin installed and running, a "haiku-demo" preset (permission full), and a clean gaffer-demo main checkout.
 set -uo pipefail
-REPO=${REPO:-/home/bb/projects/gaffer-demo}
+: "${REPO:?Set REPO to the path of the demo repository}"
 PREFIX=${PREFIX:-GDM}
-BB_PROJECT=${BB_PROJECT:-proj_45e84af39g}
+: "${BB_PROJECT:?Set BB_PROJECT to the demo bb project ID}"
 PLUGIN=${PLUGIN:-gaffer-bb}
 OUT=${OUT:-/tmp/gaffer-bb-smoke}
 mkdir -p "$OUT"

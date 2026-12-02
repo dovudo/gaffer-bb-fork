@@ -8,6 +8,7 @@ import {
 } from "../../src/ui/index.js";
 import {
 	activateOnKey,
+	ClampedText,
 	PriorityIcon,
 	type ProjectTag,
 	ProjectTagChip,
@@ -76,7 +77,7 @@ export const CardBody = (
 					<PriorityIcon priority={row.priority} />
 				</span>
 			</span>
-			<span className="line-clamp-2">{row.title}</span>
+			<ClampedText text={row.title} clamp="line-clamp-2" inControl />
 			{row.effectError && (
 				<span role="alert" className="line-clamp-2 text-[12px] text-red-500">
 					{effectErrorLine(row.effectError)}
@@ -90,6 +91,11 @@ export const CardBody = (
 			{row.waiting && (
 				<span className="line-clamp-2 text-[12px] text-muted-foreground">
 					{waitingLine(row.waiting, localTime)}
+				</span>
+			)}
+			{row.machineLine && (
+				<span className="line-clamp-2 text-[12px] text-muted-foreground">
+					{row.machineLine}
 				</span>
 			)}
 			{row.queue && (

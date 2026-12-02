@@ -11,6 +11,7 @@ export const MIN_WAIT_MS = 30 * 60_000;
 // Where work can pile up, in the order a tie is settled: the owner is the usual constraint.
 const CANDIDATES: readonly LaneId[] = [
 	LaneId.NeedsYou,
+	LaneId.Review,
 	LaneId.Start,
 	LaneId.Waiting,
 	LaneId.Pr,

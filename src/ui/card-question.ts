@@ -42,20 +42,24 @@ const stopLine = (row: CardQuestionRow) => {
 	return ask.kind === AskKind.Question ? ask.ask : SHORT[ask.kind];
 };
 
-export const cardQuestion = (row: CardQuestionRow): string => {
+const questionText = (row: CardQuestionRow): string => {
 	const parked = kanbanColumnOf(row) === Column.NeedsHuman;
-	const text =
-		row.hermes && parked
-			? row.hermes.line
-			: row.proposal
-				? `Взять в работу? ${firstSentences(row.proposal.summary, 1)[0] ?? ""}`.trim()
-				: row.briefQuestion
-					? row.briefQuestion
-					: row.ownerQuestion
-						? row.ownerQuestion.text
-						: parked
-							? stopLine(row)
-							: "Принять результат?";
-
-	return `❓ ${clipLine(text, MAX_LINE)}`;
+	return row.hermes && parked
+		? row.hermes.line
+		: row.proposal
+			? `Взять в работу? ${firstSentences(row.proposal.summary, 1)[0] ?? ""}`.trim()
+			: row.briefQuestion
+				? row.briefQuestion
+				: row.ownerQuestion
+					? row.ownerQuestion.text
+					: parked
+						? stopLine(row)
+						: "Принять результат?";
 };
+
+export const cardQuestion = (row: CardQuestionRow): string =>
+	`❓ ${clipLine(questionText(row), MAX_LINE)}`;
+
+// The same line uncut, for the tooltip of a clamped question (app/shared/tooltip).
+export const cardQuestionFull = (row: CardQuestionRow): string =>
+	`❓ ${clipLine(questionText(row), Number.POSITIVE_INFINITY)}`;

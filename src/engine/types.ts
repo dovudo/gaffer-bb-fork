@@ -5,9 +5,11 @@ import type {
 	Flow,
 	Task,
 } from "gaffer";
+import type { Detached } from "../detached/index.js";
 import type { Plans } from "../effects/index.js";
 import type { BoardData } from "../flow/index.js";
 import type { Git } from "../git/index.js";
+import type { MachineLocks } from "../machine-lock/index.js";
 import type { PrWatchConfig } from "../pr/index.js";
 import type { Health } from "../project-health/index.js";
 import type { QueueConfig } from "../queue/index.js";
@@ -81,6 +83,14 @@ export type Queue = {
 	now: () => number;
 };
 
+// What the machine watcher needs from bb (ADR 0087): whether a machine is connected now (null: unknown), its
+// name for the owner, and how long a task may wait for it before it is handed to a person.
+export type Machines = {
+	online: (hostId: string) => Promise<boolean | null>;
+	name: (hostId: string) => Promise<string | null>;
+	waitLimitMs: () => Promise<number>;
+};
+
 export type Engine = {
 	core: EngineCore;
 	flow: Flow<BoardData>;
@@ -100,6 +110,8 @@ export type Engine = {
 	outages?: OutageState;
 	// Absent mirrors nothing.
 	mirror?: Mirror;
+	// Absent: machines count as connected under unknown names, and the default wait limit holds.
+	machines?: Machines;
 };
 
 // What the plugin host gives the engine; moved here from plugin.ts.
@@ -135,4 +147,10 @@ export type Host = {
 	mirror?: Mirror;
 	// Reviewers that are down (ADR 0076); absent records and holds nothing.
 	reviewers?: ReviewerHealthPort;
+	// bb's machines (ADR 0087); absent: see Engine.machines.
+	machines?: Machines;
+	// One heavy step at a time per machine (ADR 0088); absent runs them at once.
+	locks?: MachineLocks;
+	// Checks run detached on the machine (ADR 0089); absent runs them as one host call.
+	detached?: Detached;
 };

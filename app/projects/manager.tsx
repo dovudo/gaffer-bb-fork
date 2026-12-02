@@ -12,7 +12,7 @@ import { NewProjectForm } from "./new-project-form.js";
 import { ProjectRow } from "./project-row.js";
 import { useManagerData } from "./use-manager-data.js";
 
-const Panel = (props: { close: () => void }): ReactNode => {
+export const ProjectsPanel = (props: { close: () => void }): ReactNode => {
 	const { trackers, counts, error, refresh } = useManagerData();
 	const projects = useProjects();
 	const lists = managerLists(trackers ?? []);
@@ -82,7 +82,7 @@ export const ProjectsButton = (props: { label?: string }): ReactNode => {
 			<Button aria-expanded={open} onClick={() => setOpen(!open)}>
 				{props.label ?? "Projects"}
 			</Button>
-			{open && <Panel close={close} />}
+			{open && <ProjectsPanel close={close} />}
 		</div>
 	);
 };

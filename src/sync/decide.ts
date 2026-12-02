@@ -1,5 +1,6 @@
-import { acceptItem, dismissItem } from "./accept.js";
+import { acceptItem } from "./accept.js";
 import type { SyncDeps } from "./deps.js";
+import { dismissItem } from "./pending.js";
 
 export type Decided = {
 	accepted: { identifier: string; key: string }[];

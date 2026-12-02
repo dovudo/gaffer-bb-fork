@@ -8,6 +8,7 @@ export type IntakeStore = ContractStore &
 	Pick<
 		Store,
 		| "getProject"
+		| "getPreset"
 		| "listProjects"
 		| "assertNotArchived"
 		| "getSettings"
@@ -43,6 +44,8 @@ export type IntakeDeps = {
 		tracker: string;
 		title: string;
 		description: string;
+		// The task's own preset (ADR 0092); absent runs on the project's.
+		preset?: string;
 	}) => Promise<{ id: string; key: string }>;
 	// A goal through the planner path (`planCreate`).
 	createGoal: (input: {

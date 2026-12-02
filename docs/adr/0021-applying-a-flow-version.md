@@ -22,7 +22,7 @@ A new version (ADR 0016) must reach tasks already in flight. Tasks idle in a sta
 - Reconciliation resumes or drops intents at build, before a gated call of that task, and in `migrateFlow`. It is lock-free; callers hold the project key.
 - RPC: `flowVersions` (each version with its stored spec and an `issue` when unreadable, and each task's key and pin), `applyFlow`, `migrateFlow`. Results name tasks by key and versions by their per-project number.
 
-Mechanics (the per-task loop order, what counts as closed, re-displacing a task already at the target, the gate's refetch after reconciliation) are in the [README, Applying a version](../../README.md#applying-a-version).
+Mechanics (the per-task loop order, what counts as closed, re-displacing a task already at the target, the gate's refetch after reconciliation) are in the [Reference, Applying a version](../reference.md#applying-a-version).
 
 ## Alternatives
 

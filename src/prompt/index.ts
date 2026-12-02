@@ -12,6 +12,7 @@ export {
 	PROGRESS_SECTIONS,
 	progressRules,
 } from "./autonomy.js";
+export { checkSectionOf } from "./check-section.js";
 export {
 	EVAL_DESIGN,
 	EVAL_DESIGN_TITLE,

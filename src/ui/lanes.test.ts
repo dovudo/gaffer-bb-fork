@@ -43,6 +43,7 @@ describe("groupByLane", () => {
 			"Working",
 			"Checking",
 			"Needs you",
+			"Review",
 			"PR / merge",
 			"Done",
 			"Canceled",
@@ -76,14 +77,26 @@ describe("groupByLane", () => {
 			),
 			fallback: [],
 		};
-		const needs = (layout: typeof ops) =>
+		const asked = {
+			columns: ops.columns.map((column) =>
+				column.stage === "check"
+					? { ...column, role: ColumnRole.Attention }
+					: column,
+			),
+			fallback: [],
+		};
+		const lane = (layout: typeof ops, id: string) =>
 			groupByLane(layout, [])
-				.find((group) => group.id === "needsYou")
+				.find((group) => group.id === id)
 				?.columns.map((column) => column.stage);
 
-		expect(needs(plain)).toEqual(["needs_human"]);
-		expect(needs(mergeLayouts([plain, ops]))).toEqual(["check", "needs_human"]);
-		expect(needs(mergeLayouts([ops, plain]))).toEqual(["check", "needs_human"]);
+		expect(lane(plain, "needsYou")).toEqual(["needs_human"]);
+		expect(lane(mergeLayouts([plain, ops]), "review")).toEqual(["check"]);
+		expect(lane(mergeLayouts([ops, plain]), "review")).toEqual(["check"]);
+		expect(lane(mergeLayouts([ops, asked]), "needsYou")).toEqual([
+			"check",
+			"needs_human",
+		]);
 	});
 
 	it("hides Planning, Waiting and Goals while empty on the board, and empty lanes in the list", () => {
@@ -98,6 +111,7 @@ describe("groupByLane", () => {
 			"start",
 			"working",
 			"checking",
+			"review",
 			"pr",
 			"done",
 			"canceled",
@@ -110,7 +124,7 @@ describe("groupByLane", () => {
 		expect(idsOf(listLanes(held))).toEqual(["goals"]);
 	});
 
-	it("lists Needs you first, then the lanes in flow order with PR / merge right before Done", () => {
+	it("lists Needs you first, then the lanes in flow order with Review and PR / merge right before Done", () => {
 		const layout = layoutOf(flows["claude-sol.v8"] ?? KANBAN_SPEC);
 		const stages = layout.columns.map((column) => column.stage);
 		const rows = stages.map((stage, index) =>
@@ -126,6 +140,7 @@ describe("groupByLane", () => {
 			"checking",
 			"waiting",
 			"goals",
+			"review",
 			"pr",
 			"done",
 			"canceled",

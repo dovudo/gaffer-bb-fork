@@ -17,12 +17,14 @@ import { boardHandlers } from "../../src/board/handlers.js";
 import { rulePort } from "../../src/board/rule-port.js";
 import type { BbProjectSource, BoardPorts } from "../../src/board/types.js";
 import { cliSpec } from "../../src/cli/index.js";
+import { abortableSleep } from "../../src/detached/index.js";
 import type { Ports } from "../../src/effects/index.js";
 import { createProjection, type Observer } from "../../src/engine/index.js";
 import { enginePorts } from "../../src/engine/ports.js";
 import type { BoardData } from "../../src/flow/index.js";
 import { bindGit, type Exec, type Git, realExec } from "../../src/git/index.js";
 import { lifecycleHandlers } from "../../src/lifecycle/index.js";
+import { createMachineLocks } from "../../src/machine-lock/index.js";
 import {
 	createNotifier,
 	type Message,
@@ -127,6 +129,9 @@ export const createE2e = (
 		queue?: { maxTotal?: number };
 		// Decides stops by the owner's rules (ADR 0077), as the server does; absent leaves it out.
 		rules?: boolean;
+		// The project lives on this bb machine (ADR 0087): `world.linkDown` makes every command on it fail as a lost
+		// host call, and the engine asks `world.online` (default: not linkDown) whether bb sees it connected.
+		machine?: { hostId: string; name: string };
 	} = {},
 ) => {
 	const dir = mkdtempSync(join(tmpdir(), "gaffer-e2e-"));
@@ -160,6 +165,8 @@ export const createE2e = (
 		ce: process.env.GIT_COMMITTER_EMAIL,
 	};
 	process.env.PATH = `${gh.dir}:${bin}:/usr/bin:/bin`;
+	const originalActive = process.env.GAFFER_CHECKS_ACTIVE;
+	process.env.GAFFER_CHECKS_ACTIVE = join(dir, "checks-active");
 	process.env.GIT_AUTHOR_NAME = "Test";
 	process.env.GIT_AUTHOR_EMAIL = "test@local";
 	process.env.GIT_COMMITTER_NAME = "Test";
@@ -171,6 +178,15 @@ export const createE2e = (
 	const warns: string[] = [];
 	const spy: Exec = async (file, args, cwd, signal) => {
 		execCalls.push({ file, args, cwd });
+
+		if (world.linkDown && options.machine) {
+			return {
+				ok: false,
+				code: null,
+				stdout: "",
+				output: `machine ${options.machine.hostId}: Host is not connected`,
+			};
+		}
 
 		const throws = world.execThrows;
 
@@ -207,6 +223,7 @@ export const createE2e = (
 		verify: [{ name: "tests", run: "true" }],
 		delivery: "pr",
 		autoApprove: "when-green",
+		...(options.machine ? { machineId: options.machine.hostId } : {}),
 		...options.settings,
 	});
 
@@ -263,6 +280,16 @@ export const createE2e = (
 		sourcesDown: null as string | null,
 		// The bb projects `bbProjects` lists (ADR 0058), edited by tests.
 		bbProjects: [] as BbProjectSource[],
+		// The link to `options.machine` is down: its commands fail as lost host calls.
+		linkDown: false,
+		// What bb says of the machine; null follows linkDown.
+		online: null as boolean | null,
+		// How long a task waits for its machine (the plugin setting machineWaitHours).
+		machineWaitMs: 2 * 60 * MINUTE,
+		// Checks run detached on the machine (ADR 0089, plugin setting detachedChecks), polled every 10 ms; polls
+		// that lose the link for this long report it.
+		detachedOn: true,
+		patienceMs: 2_000,
 	};
 	const sourceHosts = options.sources
 		? async (bbProjectId: string): Promise<string[]> => {
@@ -363,10 +390,28 @@ export const createE2e = (
 		),
 	};
 	// `now` is the clock of the wait limits (ADR 0053): the world's own.
+	const machineName = async (hostId: string) =>
+		options.machine?.hostId === hostId ? options.machine.name : null;
+	// One heavy step at a time on the machine (ADR 0088), shared with the board as in the server.
+	const locks = createMachineLocks();
 	const loggedPorts: Ports = {
 		...ports,
 		git: bindGit(spy),
 		now: () => world.now,
+		...(options.machine
+			? {
+					machines: { name: machineName },
+					locks,
+					detached: {
+						on: async () => world.detachedOn,
+						sleep: abortableSleep,
+						pollMs: 10,
+						get patienceMs() {
+							return world.patienceMs;
+						},
+					},
+				}
+			: {}),
 	};
 	const v = createVersionedEngine({ db, ports: loggedPorts });
 
@@ -452,6 +497,17 @@ export const createE2e = (
 			};
 		}
 
+		if (options.machine) {
+			// The watchers read the world's clock, as the effects do.
+			v.engine.now = () => world.now;
+			v.engine.wake = { now: () => world.now };
+			v.engine.machines = {
+				online: async () => world.online ?? !world.linkDown,
+				name: machineName,
+				waitLimitMs: async () => world.machineWaitMs,
+			};
+		}
+
 		if (options.prWatch) {
 			v.engine.prWatch = {
 				config: async () => world.prWatch,
@@ -505,6 +561,15 @@ export const createE2e = (
 		queueLimits: async () => ({ maxTotal: world.queueTotal }),
 		bbProjects: async () => world.bbProjects,
 		now: () => world.now,
+		...(options.machine
+			? {
+					locks,
+					hostNames: async () =>
+						new Map([
+							[options.machine?.hostId ?? "", options.machine?.name ?? ""],
+						]),
+				}
+			: {}),
 	};
 	const board = boardHandlers(boardPorts);
 
@@ -1033,6 +1098,12 @@ export const createE2e = (
 			}),
 		cleanup: () => {
 			process.env.PATH = originalPath;
+
+			if (originalActive === undefined) {
+				delete process.env.GAFFER_CHECKS_ACTIVE;
+			} else {
+				process.env.GAFFER_CHECKS_ACTIVE = originalActive;
+			}
 
 			for (const [name, value] of [
 				["GIT_AUTHOR_NAME", originalEnv.an],

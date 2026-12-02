@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { factsOf } from "./facts.js";
+import { action } from "../ui/decision-fixtures.js";
+import { briefActionOf, factsOf } from "./facts.js";
 import { TP6_FACTS } from "./fixtures-tp6.js";
 import { TPOPS8_FACTS } from "./fixtures-tpops8.js";
 import { buildBriefPrompt } from "./prompt.js";
@@ -35,11 +36,11 @@ describe("the briefer's prompt (ADR 0069)", () => {
 			"- accept (no text): Принять результат — задача закрывается как готовая",
 		);
 		expect(prompt).toContain("also answers the open question #6");
-		expect(prompt).toContain("- #6 (does not block) Куда встраивать T5");
+		expect(prompt).toContain("- #6 (does not block) Куда встраивать импорт");
 		expect(prompt).toContain(
 			"### You · 2026-11-15T21:39:08.635Z\nпроверить актуальность этой задачи!",
 		);
-		expect(prompt).toContain("bb thread messages thr_2z7vx369qg --limit 20");
+		expect(prompt).toContain("bb thread messages thr_example123 --limit 20");
 		expect(prompt).toContain("It has waited 3 d 14 h");
 		expect(prompt).toContain("The task has no contract");
 	});
@@ -50,9 +51,9 @@ describe("the briefer's prompt (ADR 0069)", () => {
 		expect(prompt).toContain(
 			"Gaffer parked the task for a person. The stop reason: AI review did not run",
 		);
-		expect(prompt).toContain("- c1 [passed] npm run test:convex");
+		expect(prompt).toContain("- c1 [passed] npm run test:reports");
 		expect(prompt).toContain(
-			"You are in /home/dov/gaffer-worktrees/tp/TP-6, the task's working directory (branch gaffer/tp-6)",
+			"You are in /work/projects/example/TP-6, the task's working directory (branch gaffer/tp-6)",
 		);
 	});
 
@@ -84,5 +85,19 @@ describe("factsOf", () => {
 		expect(facts.description.length).toBe(4000);
 		expect(facts.workerTail?.endsWith(" end")).toBe(true);
 		expect(facts.workerTail?.length).toBe(3000);
+	});
+});
+
+describe("briefActionOf", () => {
+	it("tells the briefer the built-in rework takes text, so the option carries the change request", () => {
+		const rework = action("rework", { builtIn: true });
+
+		expect(briefActionOf(rework).takesText).toBe(true);
+		expect(briefActionOf(action("rebuild", { builtIn: true })).takesText).toBe(
+			false,
+		);
+		expect(
+			briefActionOf(action("answer", { needsComment: true })).takesText,
+		).toBe(true);
 	});
 });

@@ -1,9 +1,11 @@
 import { memo } from "react";
 import type { BoardRow } from "../../src/board/ui.js";
-import { needsYou } from "../../src/ui/index.js";
+import { cardQuestionFull, needsYou } from "../../src/ui/index.js";
 import { LinearChip } from "../inbox/index.js";
 import { useScrollIfSelected } from "../list/index.js";
+import { ReturnNotice, ReviewStrip } from "../review/index.js";
 import {
+	ClampedText,
 	LabelChip,
 	PrChip,
 	type SelectionProps,
@@ -32,6 +34,8 @@ type CardProps = {
 	stageChip?: string | null;
 	// In the Needs you lane: the one-line question (Russian) that replaces the stage chip.
 	question?: string | null;
+	// In the Review lane: the marks, the recommendation and the two answers (ADR 0082).
+	reviewing?: boolean;
 } & Pick<SelectionProps, "onOpen">;
 
 const borderClass = (props: CardProps) => {
@@ -93,13 +97,16 @@ export const Card = memo(function Card(props: CardProps) {
 				</>
 			)}
 			{props.question && (
-				<p
-					className="line-clamp-2 rounded bg-amber-400/10 px-1.5 py-1 text-[12px] font-medium text-amber-600"
+				<ClampedText
+					text={props.question}
+					full={cardQuestionFull(row)}
+					clamp="line-clamp-2"
+					className="rounded bg-amber-400/10 px-1.5 py-1 text-[12px] font-medium text-amber-600"
 					title={props.stageChip ?? undefined}
-				>
-					{props.question}
-				</p>
+				/>
 			)}
+			{props.reviewing && <ReviewStrip row={row} onOpen={props.onOpen} />}
+			{!props.reviewing && <ReturnNotice row={row} />}
 			{(chip || row.labels.length > 0 || row.epic || row.pr || row.linear) && (
 				<div className="relative flex flex-wrap gap-1 self-start">
 					{chip && (

@@ -7,6 +7,7 @@ import {
 } from "../settings/delivery.js";
 import { HumanCheck } from "../settings/human-check.js";
 import { ThreadsMode } from "../settings/threads-mode.js";
+import { WatchdogMode } from "../settings/watchdog-mode.js";
 import {
 	ATTEMPTS_FIELDS,
 	NULLABLE_FIELDS,
@@ -118,6 +119,16 @@ export const settingsPatchOf = (
 		patch.threads = threads;
 	} else if (changed("threads")) {
 		issues.push({ field: "threads", message: "must be tidy or keep" });
+	}
+
+	const watchdog = Object.values(WatchdogMode).find(
+		(value) => value === draft.watchdog.trim(),
+	);
+
+	if (changed("watchdog") && watchdog) {
+		patch.watchdog = watchdog;
+	} else if (changed("watchdog")) {
+		issues.push({ field: "watchdog", message: "must be on or off" });
 	}
 
 	if (changed("tokenBudget")) {

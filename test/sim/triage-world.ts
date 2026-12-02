@@ -48,7 +48,7 @@ export const badBrief = () => ({
 // `extra` adds the Hermes half (ADR 0071) and the Linear half (ADR 0073).
 export const triageHarness = (
 	w: E2e,
-	extra: Pick<TriageDeps, "hermes" | "linear"> = {},
+	extra: Pick<TriageDeps, "hermes" | "hermesEnabled" | "linear"> = {},
 ) => {
 	const threads: ThreadRow[] = [];
 	const bbProject = new Map<string, string>();

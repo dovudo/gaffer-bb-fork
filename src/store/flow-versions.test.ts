@@ -69,8 +69,8 @@ describe("flow versions", () => {
 
 		const store = createStore(db);
 
-		// 12 base migrations, 1 for token accounting (id 12), 4 for the planner (ids 13-16), 1 for pending replies (id 17), 1 for task contracts (id 18), 1 for evaluator verdicts (id 19), 1 for interview sessions (id 20), 1 for the owner question queue (id 21), 1 for archived projects (id 22), 1 for stage visits (id 23), 1 for the owner questions' options (id 24), 1 for the owner briefs (id 25), 1 for triage marks and proposals (id 26), 1 for the Hermes mirror (id 27), 1 for the Hermes review last mirrored (id 28), 1 for the stop of a brief (id 29), 1 for tidied threads (id 30), 1 for the Sync boards items (id 31), 1 for goal branches and pull request statuses (id 32), 1 for the owner's rules (id 33), 1 for the files of a task (id 34), 1 for the backlog review (id 35).
-		expect(migrations).toHaveLength(36);
+		// 12 base migrations, 1 for token accounting (id 12), 4 for the planner (ids 13-16), 1 for pending replies (id 17), 1 for task contracts (id 18), 1 for evaluator verdicts (id 19), 1 for interview sessions (id 20), 1 for the owner question queue (id 21), 1 for archived projects (id 22), 1 for stage visits (id 23), 1 for the owner questions' options (id 24), 1 for the owner briefs (id 25), 1 for triage marks and proposals (id 26), 1 for the Hermes mirror (id 27), 1 for the Hermes review last mirrored (id 28), 1 for the stop of a brief (id 29), 1 for tidied threads (id 30), 1 for the Sync boards items (id 31), 1 for goal branches and pull request statuses (id 32), 1 for the owner's rules (id 33), 1 for the files of a task (id 34), 1 for the backlog review (id 35), 1 for the review return notices (id 36), 2 for the task presets (ids 37-38).
+		expect(migrations).toHaveLength(39);
 		expect(store.getTaskById("t1")?.title).toBe("kept");
 		expect(store.taskFlowVersion("t1")).toBeNull();
 		expect(store.flowMigrationOf("t1")).toBeUndefined();

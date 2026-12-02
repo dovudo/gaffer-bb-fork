@@ -19,6 +19,12 @@ export {
 	refreshGoalPr,
 	watchGoals,
 } from "./goal-watch.js";
+export {
+	activeWait,
+	DEFAULT_MACHINE_WAIT_MS,
+} from "./machine-check.js";
+export { durationText, machineWaitLine } from "./machine-text.js";
+export { watchMachineWaits } from "./machine-watch.js";
 export { migrateFlow } from "./migrate.js";
 export { moveEffect } from "./move-effect.js";
 export { builtIn, kanbanRouted, sameAsKanban } from "./move-guard.js";
@@ -44,6 +50,7 @@ export type {
 	Engine,
 	EngineCore,
 	Host,
+	Machines,
 	Mirror,
 	Observer,
 	PrWatch,

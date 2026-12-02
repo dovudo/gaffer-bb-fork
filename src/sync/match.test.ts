@@ -7,9 +7,9 @@ describe("identifiers in a task's text", () => {
 	it("finds whole identifiers only", () => {
 		expect(
 			identifiersIn(
-				"TRA-463: fix the panel (see tra-413, XTRA-9, TRA-4630x, TRA-1)",
+				"TRA-463: fix the panel (see dem-413, XTRA-9, TRA-4630x, TRA-1)",
 			),
-		).toEqual(["TRA-463", "TRA-413", "XTRA-9", "TRA-1"]);
+		).toEqual(["TRA-463", "DEM-413", "XTRA-9", "TRA-1"]);
 		expect(identifiersIn("TRA-12345")).toEqual(["TRA-12345"]);
 		expect(identifiersIn("9TRA-5 abcdefghijklTRA-6")).toEqual([]);
 		expect(identifiersIn("TRA-12 and TRA-123")).not.toContain("TRA-1234");

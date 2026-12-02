@@ -1,13 +1,13 @@
 import type { BoardRow } from "../../src/board/ui.js";
 import type { MoveTask, SelectionProps } from "../shared/index.js";
+import { BoardFooter } from "./board-footer.js";
 import { BoardColumn } from "./column.js";
-import { DropConfirm } from "./drop-confirm.js";
 import { GoalRows } from "./goal-rows.js";
-import { Notice } from "./notice.js";
 import type { DangerFor, StopHandler } from "./types.js";
 import { useBoardColumns } from "./use-board-columns.js";
 import { useBoardMove } from "./use-board-move.js";
 import { useDrag } from "./use-drag.js";
+import { useEdgeScroll } from "./use-edge-scroll.js";
 
 export type { DangerFor, StopHandler } from "./types.js";
 
@@ -15,7 +15,8 @@ export type { DangerFor, StopHandler } from "./types.js";
 // to a lane `laneMoveIn` allows (the lane's only stage that takes it); other lanes dim while the drag runs,
 // and hovering one says why it is refused. A lane header click collapses it to a narrow strip; the choice
 // is kept per lane. `locked` keys (approved, waiting for the merge) cannot be dragged. A drop that cancels
-// the task or stops its agent asks first (useBoardMove).
+// the task or stops its agent asks first (useBoardMove). While a card is dragged the board scrolls near its
+// left and right edges (useEdgeScroll), and a strip at the bottom takes drops into Done and Canceled.
 export const BoardView = (
 	props: {
 		rows: readonly BoardRow[];
@@ -32,7 +33,8 @@ export const BoardView = (
 	const state = useDrag();
 	const board = useBoardColumns(props.rows, props);
 	const move = useBoardMove(props.all, props.onMove, state);
-	const notice = state.refused ?? state.dropNotice;
+
+	useEdgeScroll(board.container, state.drag !== null);
 
 	return (
 		<div className="relative flex min-h-0 flex-1">
@@ -64,16 +66,15 @@ export const BoardView = (
 					))}
 				</div>
 			</GoalRows.Provider>
-			{move.pending ? (
-				<DropConfirm
-					key={`${move.pending.key}:${move.pending.to}`}
-					copy={move.pending.copy}
-					onConfirm={move.confirm}
-					onCancel={move.dismiss}
-				/>
-			) : (
-				notice && <Notice text={notice} />
-			)}
+			<BoardFooter
+				move={move}
+				strip={{
+					lanes: board.lanes,
+					state,
+					locked: props.locked,
+					onMove: move.request,
+				}}
+			/>
 		</div>
 	);
 };

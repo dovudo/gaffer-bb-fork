@@ -6,6 +6,7 @@ import { pinnedSpecs } from "../versions/index.js";
 import { detailOf } from "./detail.js";
 import type { CreateInput } from "./input-types.js";
 import { setLabels } from "./labels.js";
+import { checkedPreset } from "./task-model.js";
 import type { BoardPorts } from "./types.js";
 
 // Why a new task stays in backlog instead of todo: its own pin's spec has no todo, or cannot be read.
@@ -29,11 +30,13 @@ export const createTask = async (ports: BoardPorts, input: CreateInput) => {
 
 	store.assertNotArchived(input.tracker);
 
+	const preset = checkedPreset(store, input.preset);
 	const created = store.createTask({
 		projectId: input.tracker,
 		title: input.title,
 		description: input.description,
 		priority: input.priority,
+		...(preset === undefined ? {} : { presetOverride: preset }),
 	});
 	const reason =
 		input.status === "todo" ? noTodoReason(ports, created.id) : undefined;

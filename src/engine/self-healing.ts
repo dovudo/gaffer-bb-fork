@@ -2,6 +2,8 @@ import type { Task } from "gaffer";
 import { type BoardData, FLOW_NAME, StageName } from "../flow/index.js";
 import { outageRetry } from "../ui/needs-you-ask.js";
 import { conflictOf } from "./conflict.js";
+import { activeWait } from "./machine-check.js";
+import { legacyLinkStop } from "./machine-legacy.js";
 import { MAX_OUTAGE_RETRIES, type OutageState } from "./outage.js";
 import type { Engine } from "./types.js";
 
@@ -22,7 +24,12 @@ export const selfHealing = (
 		return false;
 	}
 
-	if (conflictOf(engine, core) !== null) {
+	// A lost link Gaffer waits out by itself (ADR 0087), an older park of one included.
+	if (
+		conflictOf(engine, core) !== null ||
+		activeWait(core) !== null ||
+		legacyLinkStop(core.data.reason ?? "")
+	) {
 		return true;
 	}
 

@@ -2,12 +2,11 @@
 
 The owner reported: the task panel can sometimes be scrolled past its bounds to the right and down; on a
 phone it is uneven and the close button is almost invisible. This note records what was measured on the
-live board (main at 0437075, 2026-11-20), what changed, and how to check it again.
+board, what changed, and how to check it again.
 
 ## What was wrong
 
-Measured with the script below in a headless browser, List and Board views, tasks TP-10, OC-8, HRM-3,
-TPOPS-8. Widths are of the viewport; on 768 px and wider bb shows its own sidebar, so the plugin gets less
+Measured with the script below in a headless browser, List and Board views, using example task details. Widths are of the viewport; on 768 px and wider bb shows its own sidebar, so the plugin gets less
 (about 437 px of a 768 px viewport, about 690 px of 1024).
 
 1. **The panel ignored the page width.** The aside took its stored width (`style="width: 420px"`) and
@@ -18,11 +17,11 @@ TPOPS-8. Widths are of the viewport; on 768 px and wider bb shows its own sideba
    509 of 844 px; the board beside it had no width at all.
 3. **"Wide" made the panel narrower on small screens.** Wide was `width: 66%` of the plugin area: at a
    768 px viewport that is 296 px, against 420 px for the normal panel.
-4. **Long unbroken text widened the panel's scroll area.** OC-8 at 1024 px: the panel's scroll container
+4. **Long unbroken text widened the panel's scroll area.** A task at 1024 px: the panel's scroll container
    had `scrollWidth 536` for `clientWidth 419`, so it scrolled sideways. The cause was the Verify section
    (`packet-sections.tsx`): a `font-mono` list item `pass core: ......` with a long run of dots and no
-   break. TP-10 in the 296 px Wide panel: the Steps section's verify step names
-   (`verify convex: PATH=/home/…/bin:$PATH npx vitest …`, `steps/index.tsx`) ran 336 px wide, past the
+   break. A task in the 296 px Wide panel: the Steps section's verify step names
+   (`verify app: npx vitest …`, `steps/index.tsx`) ran 336 px wide, past the
    panel's right edge.
 5. **The header scrolled away and the close button was faint and small.** The toolbar was the first child
    of the scroll container (position static), so it left with the content. The close button was a ghost
@@ -61,7 +60,7 @@ Escape still closes the panel and focus still returns to the card (`use-page-key
 ## How to check again
 
 Open a headless session and run the script for each width (390, 768, 1024, 1440), view (`list`,
-`board`) and Wide on and off. A task opens by its route (`/all/list/task/OC-8`).
+`board`) and Wide on and off. A task opens by its route (`/all/list/task/DEMO-8`).
 
 ```sh
 bb browser-automation open --backend local --headless --machine <host> --json
@@ -69,7 +68,7 @@ bb browser-automation run <session> --timeout 120s --script "$(cat measure.js)"
 ```
 
 ```js
-const W = 390, H = 844, PATH = "list/task/OC-8", WIDE = false;
+const W = 390, H = 844, PATH = "list/task/DEMO-8", WIDE = false;
 const p = await browser.getPage("main");
 await p.setViewport({ width: W, height: H });
 await p.goto(`http://127.0.0.1:38886/plugins/gaffer-bb/gaffer-bb/all/${PATH}`);

@@ -1,7 +1,3 @@
-import type { Ports } from "./ports.js";
-import { type Run, say } from "./say.js";
-import { needsHuman } from "./shared.js";
-
 // A command on the project's machine that never got an answer: the host call failed (src/remote/client.ts
 // writes `machine <id>: <error>`) on the connection, so its result says nothing about the task.
 const CONNECTION =
@@ -21,13 +17,3 @@ export const connectionLost = (message: string) =>
 export const checkUnreachable = (output: string) => CHECK.test(output.trim());
 
 export const stepUnreachable = (message: string) => STEP.test(message);
-
-// A lost connection to the project's machine is not a failed attempt: the task parks with a reason the engine
-// retries as an outage (src/ui/needs-you-ask.ts), and the attempts stay as they were.
-export const lost = async (ports: Ports, run: Run, why: string) => {
-	const reason = `verify did not run: ${why}`;
-
-	await say(ports, run, `${reason} (not counted as an attempt)`);
-
-	return needsHuman(reason);
-};

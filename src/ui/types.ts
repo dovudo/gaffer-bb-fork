@@ -12,6 +12,8 @@ export interface Filters {
 	attention: boolean;
 	// Only the cards with a question that waits for the owner (ADR 0057).
 	questions: boolean;
+	// Only the finished results that wait for the owner's verdict (inReview, ADR 0082).
+	review: boolean;
 }
 
 export type FilterKind =
@@ -21,7 +23,8 @@ export type FilterKind =
 	| "epic"
 	| "project"
 	| "attention"
-	| "questions";
+	| "questions"
+	| "review";
 
 export interface ActiveChip {
 	kind: FilterKind;
@@ -38,6 +41,8 @@ export interface FilterRow {
 	stage: string;
 	// The stage waits on a person (server-side, by the task's pin).
 	attention: boolean;
+	// The stage's review actions when it is a Review stage (ADR 0082); absent everywhere else.
+	review?: unknown;
 	// Questions to the owner that wait on this card (ADR 0057); absent from an older server.
 	openQuestions?: number | undefined;
 	priority: Priority | string;
@@ -56,7 +61,7 @@ export interface Point {
 	y: number;
 }
 
-export type View = "list" | "board" | "activity";
+export type View = "focus" | "list" | "board" | "activity";
 
 export interface Route {
 	trackerId: string | null;

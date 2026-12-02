@@ -6,7 +6,12 @@ import {
 	GoalDelivery,
 	MergeMethod,
 } from "../settings/delivery.js";
-import { Autonomy, HumanCheck, ThreadsMode } from "../settings/index.js";
+import {
+	Autonomy,
+	HumanCheck,
+	ThreadsMode,
+	WatchdogMode,
+} from "../settings/index.js";
 import {
 	boardControlsShown,
 	canRecheck,
@@ -126,6 +131,7 @@ const loaded: LoadedSettings = {
 	autonomy: Autonomy.Strict,
 	humanCheck: HumanCheck.Always,
 	threads: ThreadsMode.Tidy,
+	watchdog: WatchdogMode.On,
 	runbook: null,
 };
 
@@ -185,6 +191,14 @@ describe("settings form", () => {
 		expect(edit({ threads: "keep" })).toEqual({ patch: { threads: "keep" } });
 		expect(edit({ threads: "hide" })).toEqual({
 			issues: [{ field: "threads", message: "must be tidy or keep" }],
+		});
+	});
+
+	it("reads the watchdog: on or off, anything else is an issue (ADR 0086)", () => {
+		expect(settingsDraft(loaded).watchdog).toBe("on");
+		expect(edit({ watchdog: "off" })).toEqual({ patch: { watchdog: "off" } });
+		expect(edit({ watchdog: "maybe" })).toEqual({
+			issues: [{ field: "watchdog", message: "must be on or off" }],
 		});
 	});
 

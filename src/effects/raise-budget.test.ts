@@ -17,7 +17,7 @@ const ports = () =>
 			listTaskThreads: () => [
 				{
 					taskId: "t1",
-					threadId: "thr_7spwg8zsyt",
+					threadId: "thr_demo_builder",
 					presetName: "claude-builder",
 					title: "OC-7",
 					liveStatus: LiveStatus.Idle,

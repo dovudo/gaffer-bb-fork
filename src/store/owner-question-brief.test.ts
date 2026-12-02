@@ -8,7 +8,7 @@ import { openStore } from "./test-db.js";
 const BRIEF = {
 	context: "Задача актуальна, но описание устарело.",
 	options: [
-		{ label: "Расширить mail_triage", consequence: "один путь приёма" },
+		{ label: "Расширить report_import", consequence: "один путь приёма" },
 		{ label: "Новый роутер", consequence: "как в спецификации" },
 	],
 	recommended: 0,

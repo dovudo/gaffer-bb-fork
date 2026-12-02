@@ -15,11 +15,14 @@ const result = decisionBrief({ ...TPOPS8, questions: [] });
 
 describe("submission", () => {
 	it("answers the question and starts the next round with the answer when it only waits", () => {
-		expect(submission(question, null, " в mail_triage ")).toEqual({
+		expect(submission(question, null, " в report_import ")).toEqual({
 			call: SubmitCall.Answer,
 			questionId: 6,
-			text: "в mail_triage",
-			next: { effect: "rework", comment: "Ответ на вопрос #6: в mail_triage" },
+			text: "в report_import",
+			next: {
+				effect: "rework",
+				comment: "Ответ на вопрос #6: в report_import",
+			},
 		});
 		expect(submitLabel(question, null)).toBe("Ответить и продолжить");
 		expect(briefQuestionId(question)).toBe(6);
@@ -51,7 +54,7 @@ describe("submission of an agent's option", () => {
 			{
 				...TPOPS8_QUESTION,
 				options: [
-					{ label: "mail_triage", consequence: "a" },
+					{ label: "report_import", consequence: "a" },
 					{ label: "router", consequence: "b" },
 				],
 				recommended: 1,
@@ -65,10 +68,10 @@ describe("submission of an agent's option", () => {
 			text: "Выбран вариант: router",
 		});
 		expect(submission(brief, "choice-0", " и тест ")).toMatchObject({
-			text: "Выбран вариант: mail_triage\nи тест",
+			text: "Выбран вариант: report_import\nи тест",
 			next: {
 				effect: "rework",
-				comment: "Ответ на вопрос #6: Выбран вариант: mail_triage\nи тест",
+				comment: "Ответ на вопрос #6: Выбран вариант: report_import\nи тест",
 			},
 		});
 		expect(submitLabel(brief, "choice-0")).toBe("Ответить и продолжить");

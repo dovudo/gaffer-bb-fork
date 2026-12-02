@@ -10,8 +10,11 @@ const need = (ports: BoardPorts): IntakeService => {
 };
 
 export const intakeHandlers = (ports: BoardPorts) => ({
-	intakeStart: async (input: { tracker: string; text: string }) =>
-		need(ports).start(input),
+	intakeStart: async (input: {
+		tracker: string;
+		text: string;
+		preset?: string | undefined;
+	}) => need(ports).start(input),
 	intakeState: async (input: { id: string }) => need(ports).state(input.id),
 	intakeAnswer: async (input: { id: string; text: string }) => {
 		await need(ports).answer(input.id, input.text);

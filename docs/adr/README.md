@@ -77,9 +77,24 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0071](0071-hermes-in-gaffer.md) | Hermes review cards mirrored into Gaffer | Proposed |
 | [0072](0072-tidy-agent-threads.md) | Gaffer keeps bb's sidebar to the work in progress: hidden service threads, closed tasks' threads archived | Proposed |
 | [0073](0073-sync-boards-linear-inbox.md) | Sync boards: Linear issues offered in an Inbox | Proposed |
-| [0074](0074-owner-attention.md) | A push that asks, accept all recommendations, a daily digest, reminders of long waits | Proposed |
+| [0074](0074-owner-attention.md) | A push that asks, accept all recommendations, a daily digest, reminders of long waits | Proposed; accept-all panel superseded by [0091](0091-accept-all-asks-once-and-guards.md) |
 | [0075](0075-a-pull-request-per-goal.md) | A branch and a pull request per goal | Proposed |
 | [0076](0076-owner-sees-what-is-wrong.md) | The owner sees what is wrong: a reviewer that is down, engine and link health, spend per goal | Proposed |
 | [0077](0077-owner-rules.md) | Owner rules: "do not ask me about this again" | Proposed |
 | [0078](0078-same-files-not-side-by-side.md) | Tasks of one goal that change the same files do not run side by side | Proposed |
 | [0079](0079-weekly-backlog-review.md) | A weekly look at the backlog for stale tasks | Proposed |
+| [0080](0080-one-row-toolbar.md) | One-row toolbar: project picker, «Фильтры», «⋯», error dot, bottleneck in its lane | Proposed |
+| [0081](0081-manager-session.md) | The manager session: one bb thread with the board's context that can change the plugin | Proposed |
+| [0082](0082-review-lane.md) | Review lane: finished results apart from tasks that are stuck | Proposed |
+| [0083](0083-check-before-review.md) | The check before Review: a task enters Review only clean, else back to work with a notice | Proposed |
+| [0084](0084-decision-packet.md) | The decision packet of a Review task: how to check by hand, a grounded recommendation | Proposed |
+| [0086](0086-stuck-task-watchdog.md) | A watchdog for running tasks that hang: one nudge, then a person | Proposed |
+| [0087](0087-a-lost-link-waits-for-the-machine.md) | A lost link waits for the machine instead of going to the owner | Proposed |
+| [0088](0088-heavy-steps-one-at-a-time-per-machine.md) | Heavy steps run one at a time per machine; a retry takes a slot | Proposed |
+| [0089](0089-checks-run-detached-on-the-machine.md) | Checks run detached on the machine and are polled | Proposed |
+| [0090](0090-calm-one-row-toolbar.md) | Calm one-row toolbar: view icons, folded search, «Ждут меня», Settings gear, rare tools in «⋯» | Proposed |
+| [0091](0091-accept-all-asks-once-and-guards.md) | «Принять все рекомендации» asks once, counts down, and never runs what cannot be taken back | Proposed |
+| [0092](0092-per-task-model-and-machine.md) | A task's own model from the New task window; its own machine waits (disabled, with the reason) | Proposed |
+| [0093](0093-focus-view.md) | Focus view: one calm monitor of decisions, start questions and running agents; the default for a bare route | Proposed |
+| [0094](0094-focus-queue-cli.md) | The Focus queue as a CLI contract (`queue`, `decide`, `steer`), guarded in the server; one card assembly for the page and the server | Proposed |
+| [0095](0095-optional-integrations-on-new-installs.md) | Optional Hermes review and installation-specific Linear mappings | Proposed |

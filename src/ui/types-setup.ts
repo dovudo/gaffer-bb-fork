@@ -40,4 +40,6 @@ export interface SettingsDraft {
 	humanCheck: string;
 	// tidy or keep (ADR 0072).
 	threads: string;
+	// on or off (ADR 0086).
+	watchdog: string;
 }

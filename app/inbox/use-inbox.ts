@@ -11,6 +11,8 @@ export const useInbox = () => {
 	const [inbox, setInbox] = useState<InboxData | null>(null);
 	const [notice, setNotice] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
+	// A sync asked here; the server's `running` only shows once the Inbox is read again.
+	const [syncing, setSyncing] = useState(false);
 
 	const refresh = useCallback(async () => {
 		try {
@@ -50,7 +52,12 @@ export const useInbox = () => {
 		inbox,
 		notice,
 		busy,
-		sync: () => act(() => rpc.call("inboxSync", {})),
+		syncing,
+		sync: async () => {
+			setSyncing(true);
+			await act(() => rpc.call("inboxSync", {}));
+			setSyncing(false);
+		},
 		accept: (identifiers: string[], projectId: string | null) =>
 			act(() => rpc.call("inboxAccept", { identifiers, projectId })),
 		acceptStarted: (projectId: string | null) =>

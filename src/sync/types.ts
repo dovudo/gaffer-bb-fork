@@ -52,6 +52,8 @@ export type Outcome<Value = unknown> =
 	| { ok: false; failure: Failure };
 
 export const DESCRIPTION_LIMIT = 4000;
+// What the Inbox shows of a description; the accepted task gets it whole (DESCRIPTION_LIMIT).
+export const PREVIEW_LIMIT = 1000;
 export const LINEAR_LABEL = "linear";
 // The background pass reads Linear at most this often.
 export const SYNC_EVERY_MS = 30 * 60_000;

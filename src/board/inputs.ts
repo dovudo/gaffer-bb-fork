@@ -31,6 +31,8 @@ export const createInput = z
 		status: z.enum(["backlog", "todo"]).optional(),
 		priority: priority.optional(),
 		labels: labels.optional(),
+		// The task's own preset (ADR 0092); absent runs on the project's preset.
+		preset: identifier.optional(),
 	})
 	.strict();
 export const updateInput = z

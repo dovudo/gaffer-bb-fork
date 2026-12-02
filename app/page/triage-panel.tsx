@@ -13,13 +13,16 @@ import {
 } from "../../src/ui/index.js";
 import { ProjectsButton } from "../projects/index.js";
 import { Button, messageOf, TaskLink, ThreadLink } from "../shared/index.js";
-import { useTriageRun } from "./use-triage.js";
+import type { useTriageRun } from "./use-triage.js";
 
 const PANEL =
 	"fixed right-4 top-24 z-50 flex max-h-[calc(100vh-7rem)] w-[36rem] max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto rounded-md border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg";
 
 // What one click will run, and the Run button; nothing starts before it.
-const Confirm = (props: { close: () => void; started: () => void }) => {
+export const TriageConfirm = (props: {
+	close: () => void;
+	started: () => void;
+}) => {
 	const rpc = useRpc<typeof rpcContract>();
 	const [preview, setPreview] = useState<TriagePreviewData | null>(null);
 	const [error, setError] = useState<string | null>(null);
@@ -116,7 +119,7 @@ const LinearLine = (props: { linear: NonNullable<TriageRunData["linear"]> }) =>
 	);
 
 // The last run as a summary: counts, links to proposals, errors, and what has no project to go to.
-const Summary = (props: {
+export const TriageSummary = (props: {
 	run: NonNullable<ReturnType<typeof useTriageRun>["run"]>;
 	close: () => void;
 }) => {
@@ -196,44 +199,5 @@ const Summary = (props: {
 				</List>
 			)}
 		</section>
-	);
-};
-
-// The board's button, its one-line progress in the header and the summary behind that line.
-export const TriageButton = () => {
-	const triage = useTriageRun();
-	const [panel, setPanel] = useState<"confirm" | "summary" | null>(null);
-	const line = triageLine(triage.run);
-
-	return (
-		<div className="relative flex items-center gap-2">
-			<Button
-				aria-expanded={panel === "confirm"}
-				onClick={() => setPanel("confirm")}
-			>
-				{TRIAGE_BUTTON}
-			</Button>
-			{line && triage.run && (
-				<button
-					type="button"
-					className="text-xs text-muted-foreground underline-offset-2 hover:underline"
-					onClick={() => setPanel("summary")}
-				>
-					{line}
-				</button>
-			)}
-			{panel === "confirm" && (
-				<Confirm
-					close={() => setPanel(null)}
-					started={() => {
-						setPanel(null);
-						void triage.refresh();
-					}}
-				/>
-			)}
-			{panel === "summary" && triage.run && (
-				<Summary run={triage.run} close={() => setPanel(null)} />
-			)}
-		</div>
 	);
 };

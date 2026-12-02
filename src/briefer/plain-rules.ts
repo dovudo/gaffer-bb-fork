@@ -73,7 +73,7 @@ export const PLAIN_RULES: readonly PlainRule[] = [
 	},
 ];
 
-// A task key of this board or another tracker's id: ABC-12, TRA-413, DRV-004.
+// A task key of this board or another tracker's id: ABC-12, DEM-413, DRV-004.
 export const KEY_PATTERN = /\b[A-Z][A-Z0-9]{1,9}-\d+\b/g;
 
 // A key of this board is allowed only with a few words about it right after: «TP-10 (разбор ошибок в письмах)».

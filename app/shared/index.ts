@@ -19,6 +19,7 @@ export {
 export { useOutsideClose } from "./filter-menu/use-outside-close.js";
 export { FlowProvider, useFlowStats } from "./flow-context.js";
 export * from "./hotkeys/index.js";
+export * from "./icons/index.js";
 export {
 	LayoutContext,
 	LayoutProvider,
@@ -27,7 +28,7 @@ export {
 } from "./layout-context.js";
 export * from "./links.js";
 export { MarkdownBody, TaskPrefixesContext } from "./markdown/index.js";
-export { MoreMenu } from "./more-menu/index.js";
+export { MenuItem, MoreMenu } from "./more-menu/index.js";
 export { moveWithToast } from "./move-with-toast.js";
 export * from "./nav-links/index.js";
 export {
@@ -41,6 +42,7 @@ export {
 	usePersistentState,
 	writePersisted,
 } from "./persist.js";
+export { PillTone, pillClass } from "./pill.js";
 export { PriorityIcon } from "./priority-icon/index.js";
 export * from "./projects/index.js";
 export { emptySnapshot } from "./query-entry/index.js";
@@ -59,6 +61,12 @@ export { type TaskSnapshot, useTaskCard } from "./task-store.js";
 export { Thumbs } from "./thumbs/index.js";
 export * from "./time.js";
 export { TONE_DOT } from "./tone.js";
+export {
+	ClampedText,
+	TooltipBubble,
+	tooltipHandlers,
+	useTooltip,
+} from "./tooltip/index.js";
 export type {
 	Approval,
 	BoardSnapshot,

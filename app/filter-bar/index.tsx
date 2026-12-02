@@ -5,54 +5,36 @@ import {
 	isFiltered,
 	toggleFilter,
 } from "../../src/ui/index.js";
-import { Button, CONTROL, FilterChip } from "../shared/index.js";
-import { FilterMenus } from "./menus.js";
-import { NeedsYouCount } from "./needs-you-count.js";
-import { ProjectsBar } from "./projects-bar.js";
-import { QuestionsCount } from "./questions-count.js";
-import { SoundToggle } from "./sound-toggle.js";
+import { Button, FilterChip } from "../shared/index.js";
+import { FiltersButton } from "./filters-button.js";
+import { SearchBox } from "./search-box.js";
 
-// The toolbar's filter controls: "Needs you: N" (only the cards that wait on a person), "Questions: N" (only the cards
-// with a question for the owner), the text box
-// (focused with /), the Priority and Label chips, the Epic chip while an epic is picked,
-// "Hide done/canceled", the project toggles on the "all projects" board with the Projects button, and Clear.
+export { NeedsYouCount } from "./needs-you-count.js";
+export { ProjectPicker } from "./project-picker.js";
+export { QuestionsCount } from "./questions-count.js";
+export { ReviewCount } from "./review-count.js";
+export { SoundToggle } from "./sound-toggle.js";
+export { WaitingChip } from "./waiting-chip.js";
+
+// The left half of the toolbar's filters: the text box folded to a search icon (opened with /), «Фильтры»
+// (Priority, Label, Hide done/canceled), the Epic chip while an epic is picked, and Clear while anything is filtered.
 export const FilterBar = (props: {
 	filters: Filters;
 	setFilters: (filters: Filters) => void;
 	labels: readonly string[];
 	search: RefObject<HTMLInputElement | null>;
-	needsYou: number;
-	// Questions that wait for the owner, over every row (ADR 0057).
-	questions?: number;
 }) => {
 	const { filters, setFilters } = props;
 	const { epic } = filters;
 
 	return (
 		<>
-			<NeedsYouCount
-				count={props.needsYou}
+			<SearchBox
 				filters={filters}
 				setFilters={setFilters}
+				search={props.search}
 			/>
-			<QuestionsCount
-				count={props.questions ?? 0}
-				filters={filters}
-				setFilters={setFilters}
-			/>
-			<SoundToggle />
-			<input
-				ref={props.search}
-				type="search"
-				placeholder="Filter…  /"
-				aria-label="Filter by key or title"
-				value={filters.text}
-				onChange={(event) =>
-					setFilters({ ...filters, text: event.target.value })
-				}
-				className={`${CONTROL} w-48`}
-			/>
-			<FilterMenus
+			<FiltersButton
 				filters={filters}
 				setFilters={setFilters}
 				labels={props.labels}
@@ -64,12 +46,6 @@ export const FilterBar = (props: {
 					onClick={() => setFilters(toggleFilter(filters, "epic", epic))}
 				/>
 			)}
-			<FilterChip
-				label="Hide done/canceled"
-				active={filters.hideClosed}
-				onClick={() => setFilters(toggleFilter(filters, "hideClosed"))}
-			/>
-			<ProjectsBar filters={filters} setFilters={setFilters} />
 			{isFiltered(filters) && (
 				<Button tone="ghost" onClick={() => setFilters(clearFilters())}>
 					Clear

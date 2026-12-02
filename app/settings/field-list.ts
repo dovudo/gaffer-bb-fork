@@ -65,6 +65,11 @@ export const INPUT_FIELDS: readonly { field: InputField; label: string }[] = [
 		label:
 			"Agent threads: tidy (service threads hidden in bb, a done or canceled task's threads archived after 10 minutes) or keep (all stay visible)",
 	},
+	{
+		field: "watchdog",
+		label:
+			"Зависшие задачи: on (задачу без признаков жизни Gaffer один раз подталкивает, потом отдаёт вам) или off",
+	},
 ];
 
 const FORM_FIELDS: ReadonlySet<string> = new Set([

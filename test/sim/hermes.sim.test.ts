@@ -51,8 +51,8 @@ describe("Hermes as a triage source", () => {
 				.map((task) => task.title)
 				.sort(),
 		).toEqual([
-			"Ответить на письмо клиента Outreach",
-			"Перенести бэкапы TruckPanel на новый сервер",
+			"Ответить на вопрос о демо",
+			"Перенести бэкапы ExampleProject на новый сервер",
 		]);
 		expect(() => h.keyOf(CLOSED)).toThrow();
 		expect(h.keyOf(WAITING)).toMatch(/^HRM-\d+$/);
@@ -243,13 +243,13 @@ describe("Hermes as a triage source", () => {
 		// The daily review finishes with a new card waiting for the owner, and one Hermes works on.
 		h.w.world.now += 3 * 60 * 60_000;
 		h.hermes.reviewed(
-			{ ...card, sessionId: FRESH, title: "Продлить домен outreach.io" },
+			{ ...card, sessionId: FRESH, title: "Продлить домен example.org" },
 			{ ...card, sessionId: BUSY, bucket: Bucket.HermesWorking },
 		);
 		await h.minute();
 
 		expect(h.stageOf(FRESH)).toBe(HermesStage.Owner);
-		expect(h.w.taskOf(h.keyOf(FRESH)).title).toBe("Продлить домен outreach.io");
+	expect(h.w.taskOf(h.keyOf(FRESH)).title).toBe("Продлить домен example.org");
 		expect(h.w.store.listTaskLabels(h.w.taskOf(h.keyOf(FRESH)).id)).toEqual([
 			HERMES_LABEL,
 		]);

@@ -10,12 +10,15 @@ import { goalHandlers } from "./goal-handlers.js";
 import { hermesHandlers } from "./hermes-handlers.js";
 import { intakeHandlers } from "./intake-handlers.js";
 import { linkHandlers } from "./link-handlers.js";
+import { managerHandlers } from "./manager-handlers.js";
+import { newTaskOptionsOf } from "./new-task-options.js";
 import { planHandlers } from "./plan-handlers.js";
 import { projectHandlers } from "./project-handlers.js";
 import { questionHandlers } from "./question-handlers.js";
 import { readHandlers } from "./reads.js";
 import { realProject } from "./real-project.js";
 import { relationHandlers } from "./relations.js";
+import { reviewReturnHandlers } from "./review-returns.js";
 import { reviewerHandlers } from "./reviewer-handlers.js";
 import { ruleHandlers } from "./rule-handlers.js";
 import { stubHandlers } from "./stubs.js";
@@ -59,8 +62,13 @@ export const boardHandlers = (ports: BoardPorts) => {
 		...questionHandlers(ports),
 		...briefHandlers(ports),
 		...digestHandlers(ports),
+		...managerHandlers(ports),
 		...reviewerHandlers(ports),
 		...ruleHandlers(ports),
+		...reviewReturnHandlers(ports),
+		newTaskOptions: realProject((input: { tracker: string }) =>
+			newTaskOptionsOf(ports, input.tracker),
+		),
 		planCreate: realProject(plans.planCreate),
 		projectLink: realProject(link.projectLink),
 		projectArchive: realProject(projects.projectArchive),

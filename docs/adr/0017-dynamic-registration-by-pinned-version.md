@@ -17,7 +17,7 @@ The single core flow `board` is registered as the union of all versions and chan
 - A person may call only the actions of the pinned spec's stage; internal effects are never callable.
 - A new version refreshes the registered definition in place; the newest plugin load's `Ports` build it.
 
-Mechanics (union order, `onEnter` merging into `enter`, the per-version cache, escalation of a missing effect, the registrar, the gate order) are in the [README, Flow versions](../../README.md#flow-versions).
+Mechanics (union order, `onEnter` merging into `enter`, the per-version cache, escalation of a missing effect, the registrar, the gate order) are in the [Reference, Flow versions](../reference.md#flow-versions).
 
 ## Alternatives
 

@@ -9,7 +9,7 @@ import { PANEL } from "../attention/panel-class.js";
 import { Button, messageOf } from "../shared/index.js";
 import { RuleRow } from "./rule-row.js";
 
-const RulesPanel = (props: { onClose: () => void }) => {
+export const RulesPanel = (props: { onClose: () => void }) => {
 	const rpc = useRpc<typeof rpcContract>();
 	const [rules, setRules] = useState<RuleView[] | null>(null);
 	const [error, setError] = useState<string | null>(null);
@@ -106,19 +106,5 @@ const RulesPanel = (props: { onClose: () => void }) => {
 				</pre>
 			)}
 		</section>
-	);
-};
-
-// The toolbar's «Правила» button and its panel.
-export const RulesButton = () => {
-	const [open, setOpen] = useState(false);
-
-	return (
-		<div className="relative">
-			<Button aria-expanded={open} onClick={() => setOpen(!open)}>
-				{RULES_BUTTON}
-			</Button>
-			{open && <RulesPanel onClose={() => setOpen(false)} />}
-		</div>
 	);
 };

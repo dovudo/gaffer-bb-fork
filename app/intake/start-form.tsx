@@ -13,6 +13,8 @@ import {
 	readPersisted,
 	writePersisted,
 } from "../shared/index.js";
+import { RunChoices } from "./run-choices.js";
+import { useNewTaskOptions } from "./use-new-task-options.js";
 
 const isText = (value: unknown): value is string => typeof value === "string";
 
@@ -23,8 +25,9 @@ export const StartForm = (props: {
 	trackers: readonly Tracker[];
 	busy: "start" | "skip" | null;
 	error: string | null;
-	onStart: (tracker: string, text: string) => void;
-	onSkip: (tracker: string, text: string) => void;
+	// `preset`: the task's own preset (ADR 0092); null runs on the project's.
+	onStart: (tracker: string, text: string, preset: string | null) => void;
+	onSkip: (tracker: string, text: string, preset: string | null) => void;
 }) => {
 	const all = isAllTracker(props.tracker.id);
 	const [project, setProject] = useState(() =>
@@ -36,16 +39,17 @@ export const StartForm = (props: {
 			: props.tracker.id,
 	);
 	const [text, setText] = useState("");
+	const [preset, setPreset] = useState<string | null>(null);
+	const choices = useNewTaskOptions(project);
 	const chosen = props.trackers.find((item) => item.id === project);
 	const blocked = chosen !== undefined && noNewTasks(chosen) !== null;
 	const ready =
 		project !== "" && text.trim() !== "" && props.busy === null && !blocked;
-	const machine = chosen?.machine;
 
 	const start = () => {
 		if (ready) {
 			writePersisted(LAST_PROJECT_KEY, project);
-			props.onStart(project, text.trim());
+			props.onStart(project, text.trim(), preset);
 		}
 	};
 
@@ -119,9 +123,12 @@ export const StartForm = (props: {
 					project (Projects, then Relink) or pick another one.
 				</p>
 			)}
-			{machine && (
-				<p className="text-xs text-muted-foreground">Runs on {machine.name}.</p>
-			)}
+			<RunChoices
+				options={choices.options}
+				error={choices.error}
+				preset={preset}
+				onPreset={setPreset}
+			/>
 			{props.error && (
 				<p role="alert" className="text-xs text-destructive">
 					{props.error}
@@ -131,7 +138,7 @@ export const StartForm = (props: {
 				<button
 					type="button"
 					disabled={!ready}
-					onClick={() => props.onSkip(project, text)}
+					onClick={() => props.onSkip(project, text, preset)}
 					className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
 					title="Create the task in the backlog as written, with no definition of done"
 				>

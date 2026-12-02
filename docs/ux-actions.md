@@ -98,6 +98,7 @@ and toasts without changes to its files.
 | Into Canceled | ran at once by drag (the status menu asked) | asks in a panel at the bottom of the board: "TP-6 is cancelled. You can reopen it later." · Cancel task · Keep task |
 | Out of a stop column (agent running) | ran at once, stopping the agent | asks: "The agent stops and its uncommitted work is lost; the branch is kept." · Stop and move to Backlog · Cancel |
 | Into a lane that refuses it | hover notice with the reason | unchanged |
+| Into a lane off screen | the board did not scroll during a drag; Done and Canceled were out of reach | the board scrolls while the card nears its left or right edge (80 px, faster nearer the edge); a strip at the bottom offers Done and Canceled, enabled only where the lane takes the card, and drops there as on the lane (Canceled still asks) |
 
 ## Problems found
 

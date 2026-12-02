@@ -10,6 +10,7 @@ import {
 	pinnedOf,
 	repinEffect,
 } from "./internal.js";
+import { machineResumeEffect } from "./machine-resume.js";
 import { registeredOptions } from "./options.js";
 import { pinnedEffects } from "./pinned-effects.js";
 import { keepPin, leaveMarks, missingEffect } from "./results.js";
@@ -63,5 +64,6 @@ export const dispatchers = (
 		[InternalEffect.OverBudget]: overBudgetEffect(ports),
 		[InternalEffect.BudgetResume]: budgetResumeEffect(pinned),
 		[InternalEffect.Block]: blockEffect(),
+		[InternalEffect.MachineResume]: machineResumeEffect(pinned),
 	};
 };

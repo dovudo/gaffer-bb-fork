@@ -36,7 +36,7 @@ const goalWith = async (areas: (string[] | null)[]) => {
 describe("tasks of one goal that touch the same files", () => {
 	it("run one after the other: the second waits in the queue, named, then starts", async () => {
 		const { x, keys } = await goalWith([
-			["scripts/mail-driver-eval-runner.ts"],
+			["scripts/evaluate-reports.ts"],
 			["scripts/", "test/fixtures/replay/**"],
 		]);
 		const [first = "", second = ""] = keys;

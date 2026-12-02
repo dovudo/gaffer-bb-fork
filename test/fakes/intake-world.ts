@@ -96,6 +96,7 @@ export const intakeWorld = (options: WorldOptions = {}) => {
 				projectId: input.tracker,
 				title: input.title,
 				description: input.description,
+				...(input.preset === undefined ? {} : { presetOverride: input.preset }),
 			});
 
 			return { id: created.id, key: created.key };

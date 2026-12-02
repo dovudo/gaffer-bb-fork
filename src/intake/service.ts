@@ -91,7 +91,11 @@ export const intakeService = (deps: IntakeDeps) => {
 
 	return {
 		// Creates the session and starts its thread in the background; the window polls `state`.
-		start: async (input: { tracker: string; text: string }) => {
+		start: async (input: {
+			tracker: string;
+			text: string;
+			preset?: string | undefined;
+		}) => {
 			const text = input.text.trim();
 
 			if (text === "" || text.length > MAX_TEXT) {
@@ -107,6 +111,12 @@ export const intakeService = (deps: IntakeDeps) => {
 			deps.store.assertNotArchived(project.id);
 			await refuseGoneProject(deps, project);
 
+			if (input.preset !== undefined && !deps.store.getPreset(input.preset)) {
+				throw refuse(
+					`preset ${input.preset} does not exist; pick another model or the project's default`,
+				);
+			}
+
 			const id = `int_${deps.newId()}`;
 
 			deps.store.createIntakeSession({
@@ -114,6 +124,7 @@ export const intakeService = (deps: IntakeDeps) => {
 				projectId: input.tracker,
 				status: IntakeStatus.Interviewing,
 				text,
+				presetOverride: input.preset,
 			});
 			starting.add(id);
 

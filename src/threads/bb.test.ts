@@ -81,3 +81,35 @@ describe("bbThreads.spawn", () => {
 		expect(await spawnWith(false)).not.toHaveProperty("visibility");
 	});
 });
+
+describe("bbThreads.lastEventAt", () => {
+	const threadsWith = (rows: { createdAt: number }[]) => {
+		const calls: Record<string, unknown>[] = [];
+		const threads = bbThreads({
+			sdk: {
+				threads: {
+					events: {
+						list: async (args: Record<string, unknown>) => {
+							calls.push(args);
+
+							return rows;
+						},
+					},
+				},
+			},
+		} as unknown as BbPluginApi);
+
+		return { threads, calls };
+	};
+
+	it("reads the newest event of any type, the sign of life of a streaming turn (ADR 0086)", async () => {
+		const { threads, calls } = threadsWith([{ createdAt: 1234 }]);
+
+		expect(await threads.lastEventAt("thr_1")).toBe(1234);
+		expect(calls).toEqual([{ threadId: "thr_1", order: "desc", limit: "1" }]);
+	});
+
+	it("is null for a thread with no events", async () => {
+		expect(await threadsWith([]).threads.lastEventAt("thr_1")).toBeNull();
+	});
+});

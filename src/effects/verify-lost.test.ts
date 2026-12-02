@@ -9,7 +9,7 @@ const data = { taskId: "t1", worktreePath: "/wt/OC-4" };
 const check = (output: string) => ({
 	run: vi.fn(async () => ({ ok: false, code: null, stdout: "", output })),
 });
-const LOST = "machine host_trbpquuuwa: Host is not connected";
+const LOST = "machine host_example123: Host is not connected";
 
 const run = async (
 	git: ReturnType<typeof fakeGit>,
@@ -30,27 +30,31 @@ const run = async (
 };
 
 describe("verify on a lost connection", () => {
-	it("parks a check that never reached the machine as an outage, without counting the attempt", async () => {
+	it("waits for the machine on a check that never reached it, without counting the attempt or a comment", async () => {
 		const { result, next, ports } = await run(fakeGit(check(LOST)), 2);
 
-		expect(result.goto).toBe(StageName.NeedsHuman);
-		expect(next?.reason).toBe(`verify did not run: tests: ${LOST}`);
+		expect(result.goto).toBeUndefined();
+		expect(next?.machineWait).toMatchObject({
+			hostId: "host_example123",
+			why: `tests: ${LOST}`,
+			tries: 1,
+			told: false,
+		});
 		expect(next?.attempts).toBe(2);
-		expect(ports.comment).toHaveBeenCalledWith(
-			"t1",
-			`Gaffer: verify did not run: tests: ${LOST} (not counted as an attempt)`,
-		);
+		expect(next?.reason).toBeUndefined();
+		expect(ports.comment).not.toHaveBeenCalled();
 	});
 
-	it("does not send the builder another round for it", async () => {
-		const { result } = await run(
+	it("does not send the builder another round for a timed-out call", async () => {
+		const { result, next } = await run(
 			fakeGit(check("machine host_x: Timed out waiting for command result")),
 		);
 
-		expect(result.goto).toBe(StageName.NeedsHuman);
+		expect(result.goto).toBeUndefined();
+		expect(next?.machineWait?.hostId).toBe("host_x");
 	});
 
-	it("parks a git step that lost the machine the same way", async () => {
+	it("waits the same way on a git step that lost the machine", async () => {
 		const git = fakeGit({
 			isDirty: vi.fn(async () => {
 				throw new Error(`git status --porcelain: ${LOST}`);
@@ -58,10 +62,8 @@ describe("verify on a lost connection", () => {
 		});
 		const { result, next } = await run(git, 1);
 
-		expect(result.goto).toBe(StageName.NeedsHuman);
-		expect(next?.reason).toBe(
-			`verify did not run: git status --porcelain: ${LOST}`,
-		);
+		expect(result.goto).toBeUndefined();
+		expect(next?.machineWait?.why).toBe(`git status --porcelain: ${LOST}`);
 		expect(next?.attempts).toBe(1);
 	});
 

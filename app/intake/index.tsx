@@ -35,6 +35,7 @@ export const IntakeWindow = (props: {
 	const skip = async (
 		tracker: string,
 		text: string,
+		preset: string | null,
 		dead?: () => Promise<unknown>,
 	) => {
 		setSkipping(true);
@@ -48,6 +49,7 @@ export const IntakeWindow = (props: {
 				tracker,
 				...skipTaskDraft(text),
 				start: false,
+				...(preset === null ? {} : { preset }),
 			});
 			await dead?.();
 			intake.forget();
@@ -75,7 +77,9 @@ export const IntakeWindow = (props: {
 					busy={intake.busy === "start" || skipping}
 					onRetry={() => void intake.retry(view)}
 					onStartOver={() => void intake.discard()}
-					onSkip={() => void skip(view.tracker, view.text, intake.discard)}
+					onSkip={() =>
+						void skip(view.tracker, view.text, view.preset, intake.discard)
+					}
 				/>
 			);
 		}
@@ -129,8 +133,10 @@ export const IntakeWindow = (props: {
 						trackers={props.trackers}
 						busy={intake.busy === "start" ? "start" : skipping ? "skip" : null}
 						error={skipError ?? intake.error}
-						onStart={(tracker, text) => void intake.start(tracker, text)}
-						onSkip={(tracker, text) => void skip(tracker, text)}
+						onStart={(tracker, text, preset) =>
+							void intake.start(tracker, text, preset)
+						}
+						onSkip={(tracker, text, preset) => void skip(tracker, text, preset)}
 					/>
 				</div>
 			) : step === Step.Done && view ? (

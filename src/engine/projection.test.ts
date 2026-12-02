@@ -103,11 +103,13 @@ describe("projection pass", () => {
 					title: "One",
 					status: "done",
 					attention: false,
+					review: false,
 				},
 			},
 		]);
 
-		// A stage that waits on a person carries `attention`, so the page chimes for it.
+		// A stage that waits on a person carries `attention`; a Review stage also `review`, so the page stays quiet
+		// for it (ADR 0082).
 		fake.enter(coreTaskId, StageName.Review);
 		await pass();
 
@@ -122,6 +124,7 @@ describe("projection pass", () => {
 				title: "One",
 				status: "review",
 				attention: true,
+				review: true,
 			},
 		});
 	});

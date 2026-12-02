@@ -45,7 +45,7 @@ describe("needsYouAsk", () => {
 	it("retries a reviewer or evaluator that timed out, gave no verdict or had no checkout", () => {
 		const cases: [string, string][] = [
 			[
-				"AI review did not run: the reviewer thread thr_u4bi3q7gtj ended as timeout",
+				"AI review did not run: the reviewer thread thr_demo_review ended as timeout",
 				"aiRetry",
 			],
 			["AI review did not run: the reviewer gave no VERDICT line", "aiRetry"],
@@ -206,13 +206,13 @@ describe("a verify that lost the project's machine", () => {
 	it("is an outage in the older reasons too: a last check or a git step that never reached the machine", () => {
 		expect(
 			outageRetry(
-				"verify failed after 3 attempts: core: machine host_trbpquuuwa: Host is not connected",
+				"verify failed after 3 attempts: core: machine host_example123: Host is not connected",
 				["verifyRetry"],
 			),
 		).toEqual({ effect: "verifyRetry", step: "checks" });
 		expect(
 			outageRetry(
-				"verify failed: git status --porcelain: machine host_trbpquuuwa: Host is not connected",
+				"verify failed: git status --porcelain: machine host_example123: Host is not connected",
 			)?.step,
 		).toBe("checks");
 	});

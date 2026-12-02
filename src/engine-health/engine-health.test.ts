@@ -110,6 +110,7 @@ const world = () => {
 			stageName: "needs_human",
 			effectName: null,
 			counter: 1,
+			enteredAt: 1,
 			data: {
 				taskId: task.id,
 				reason: reasons[index] ?? null,
@@ -164,7 +165,7 @@ describe("tasks waiting for their machine's link", () => {
 			projects: () => store.listProjects(),
 			machineOf: () => "host-1",
 			links,
-			hostNames: async () => new Map([["host-1", "dov-server"]]),
+			hostNames: async () => new Map([["host-1", "build-server"]]),
 			warn: () => {},
 		});
 
@@ -177,7 +178,7 @@ describe("tasks waiting for their machine's link", () => {
 		expect(view.machines).toEqual([
 			{
 				machine: "host-1",
-				machineName: "dov-server",
+				machineName: "build-server",
 				projects: [project.prefix],
 				waiting: 2,
 				since: 5_000,

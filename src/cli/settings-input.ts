@@ -55,6 +55,7 @@ export const settingsPatchOf = (
 		maxRunning: options["max-running"],
 		humanCheck: options["human-check"],
 		threads: options.threads,
+		watchdog: options.watchdog,
 	};
 
 	return Object.fromEntries(

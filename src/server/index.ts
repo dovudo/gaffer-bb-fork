@@ -3,6 +3,7 @@ import type { BbPluginApi } from "@get-bb/plugin-sdk";
 import { createSweep, escalateWaiting } from "../autonomy/index.js";
 import { BACKLOG_REVIEW_SETTINGS } from "../backlog-review/index.js";
 import {
+	boardHandlers,
 	boardMark,
 	boardRealtime,
 	gatherBrief,
@@ -14,6 +15,7 @@ import {
 import type { BoardPorts } from "../board/types.js";
 import { registerCli } from "../cli/index.js";
 import { getRuntime, pluginPlace } from "../core/index.js";
+import { abortableSleep } from "../detached/index.js";
 import {
 	createDigest,
 	DIGEST_SETTINGS,
@@ -26,8 +28,20 @@ import {
 	engineHealth,
 } from "../engine-health/index.js";
 import { bindGit, realExec } from "../git/index.js";
+import {
+	HERMES_SETTINGS,
+	hermesOn,
+	hermesReviewEnabled,
+} from "../hermes/index.js";
 import { IMPORT_SETTINGS } from "../import/settings.js";
 import { lifecycleHandlers } from "../lifecycle/index.js";
+import { createMachineLocks } from "../machine-lock/index.js";
+import {
+	MACHINE_SETTINGS,
+	machineStatus,
+	machineWaitLimitMs,
+} from "../machines/index.js";
+import { MANAGER_SETTINGS } from "../manager/index.js";
 import {
 	bbSend,
 	createNotifier,
@@ -49,6 +63,11 @@ import { SYNC_SETTINGS } from "../sync/index.js";
 import { bbThreads } from "../threads/index.js";
 import { bbThreadTokens } from "../threads/tokens.js";
 import { createTidy } from "../tidy/index.js";
+import {
+	createWatchdog,
+	WATCHDOG_SETTINGS,
+	watchdogConfig,
+} from "../watchdog/index.js";
 import { registerAutonomy } from "./autonomy.js";
 import { backlogReviewWiring } from "./backlog-review.js";
 import { bbProjectsOf } from "./bb-projects.js";
@@ -57,8 +76,10 @@ import { engineHost } from "./engine-host.js";
 import { engineRef } from "./engine-ref.js";
 import { evaluatorWiring } from "./evaluator.js";
 import { registerEvents } from "./events.js";
+import { focusSource } from "./focus-source.js";
 import { hermesWiring } from "./hermes.js";
 import { intakeWiring } from "./intake.js";
+import { managerWiring } from "./manager.js";
 import { pluginObserver } from "./observer.js";
 import { plannerWiring } from "./planner.js";
 import { healthOf } from "./project-health.js";
@@ -100,8 +121,14 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		...SYNC_SETTINGS,
 		...DIGEST_SETTINGS,
 		...BACKLOG_REVIEW_SETTINGS,
+		...MANAGER_SETTINGS,
+		...WATCHDOG_SETTINGS,
+		...MACHINE_SETTINGS,
+		...HERMES_SETTINGS,
 	});
 	const health = healthOf(bb, store);
+	// Checks and installs run one at a time per machine (ADR 0088); the board shows who waits for whom.
+	const locks = createMachineLocks();
 	const notifier = createNotifier({
 		db,
 		send: bbSend(bb.sdk.plugins),
@@ -114,6 +141,11 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		ask: ownerAsk(store),
 		remindAfterHours: async () =>
 			remindHoursOf((await settings.get()).remindAfterHours),
+		// Tasks the check before Review sent back, from the second return on (ADR 0083).
+		returns: {
+			list: () => store.listReviewReturns(),
+			pushed: (taskIds, at) => store.markReviewReturnsPushed(taskIds, at),
+		},
 	});
 	// «Сводка» (ADR 0074): the panel's view and the daily push; the push rides the projection pass.
 	const digest = createDigest({
@@ -159,6 +191,11 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	});
 	// Hermes cards mirrored into Gaffer (ADR 0071); the sync runs on the projection pass.
 	const hermes = hermesWiring(store, current, () => boardPorts, warn);
+	const hermesEnabled = async () =>
+		hermesReviewEnabled(
+			(await settings.get()).hermesReview,
+			() => store.listHermes().length > 0 || hermesOn(store),
+		);
 	// Sync boards (ADR 0073): Linear issues offered in the Inbox; the background tick rides the projection pass
 	// (at most every 30 minutes, never awaited, so it never holds the pass up).
 	const sync = syncWiring(bb, store, () => boardPorts, settings, warn);
@@ -197,6 +234,16 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			briefer,
 			unbriefed: hermes.isHermesTask,
 			tidy: createTidy({ store, threads, now: Date.now, warn }),
+			// Running tasks that hang get one nudge, then go to a person (ADR 0086).
+			watchdog: createWatchdog({
+				engine: current,
+				store,
+				threads,
+				ended: (threadId) => lifecycle.failed(threadId),
+				config: async () => watchdogConfig(await settings.get()),
+				now: Date.now,
+				warn,
+			}),
 			digest,
 			// Owner rules (ADR 0077): the card's own handlers, said to be by Gaffer; the ports are set up below.
 			rules: createRuleApplier({
@@ -221,9 +268,25 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			sync.tick();
 			backlogReview.tick();
 			reviewers.tick();
-			await hermes.watch(pass);
+			if (await hermesEnabled()) {
+				await hermes.watch(pass);
+			}
 		},
 		reviewers.port,
+		// bb's machines for the waits on a lost link (ADR 0087).
+		machineStatus({
+			list: () => bb.sdk.hosts.list(),
+			now: Date.now,
+			waitLimitMs: async () => machineWaitLimitMs(await settings.get()),
+		}),
+		locks,
+		// Checks survive a dropped link (ADR 0089): polled every 5 s, a lost link reported after 10 minutes.
+		{
+			on: async () => (await settings.get()).detachedChecks !== false,
+			sleep: abortableSleep,
+			pollMs: 5_000,
+			patienceMs: 10 * 60_000,
+		},
 	);
 	const publish = (channel: string, payload: unknown) =>
 		bb.realtime.publish(channel, payload);
@@ -266,6 +329,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		changed: realtime.changed,
 		settled: realtime.settled,
 		sleep: sleepFor,
+		locks,
 		warn,
 		sourcePath: sourcePathOf(bb),
 		sourceHosts: sourceHostsOf(bb),
@@ -290,9 +354,18 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		settings,
 		bbSend(bb.sdk.plugins),
 		hermes.triage,
+		hermesEnabled,
 		sync.triage,
 	);
 	boardPorts.intake = intakeWiring(bb, store, threads, boardPorts);
+	// The owner's manager session (ADR 0081): one visible thread with the board's context.
+	boardPorts.manager = managerWiring(
+		bb,
+		threads,
+		() => boardPorts,
+		async () => (await settings.get()).managerWorkdir ?? "",
+		warn,
+	);
 	void boardPorts.intake
 		.sweep()
 		.catch((error: unknown) => warn(`intake sweep: ${String(error)}`));
@@ -303,6 +376,8 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		threads,
 		health,
 		engineHealth: healthNow,
+		// queue, decide, steer: the Focus view's reads and writes over the board's handlers (ADR 0094).
+		focus: focusSource(boardHandlers(boardPorts), store),
 		machine: {
 			sourcePath: sourcePathOf(bb),
 			sourceHosts: sourceHostsOf(bb),

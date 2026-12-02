@@ -16,5 +16,6 @@ export {
 	settingsPatch,
 	settingsSchema,
 	ThreadsMode,
+	WatchdogMode,
 } from "./schema.js";
 export type { Settings, SettingsPatch, VerifyCommand } from "./types.js";

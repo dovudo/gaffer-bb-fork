@@ -46,7 +46,10 @@ describe("sync items", () => {
 
 	it("keeps a link when its task is deleted, without the task", () => {
 		const store = openStore();
-		const project = store.createProject({ prefix: "TP", name: "TruckPanel" });
+		const project = store.createProject({
+			prefix: "TP",
+			name: "ExampleProject",
+		});
 		const task = store.createTask({ projectId: project.id, title: "TRA-2: x" });
 
 		store.addSyncItem(item("TRA-2", SyncStatus.Linked, task.id), 5);

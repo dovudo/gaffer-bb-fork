@@ -11,6 +11,7 @@ import { goalRowFields } from "./goal-rows.js";
 import { goalSpendOf } from "./goal-spend.js";
 import { hermesRows } from "./hermes-rows.js";
 import { ledgerOf } from "./ledger.js";
+import { machineLineOf, machineNames } from "./machine-line.js";
 import { prOf } from "./pr.js";
 import { pendingProposals } from "./proposal-rows.js";
 import {
@@ -19,13 +20,31 @@ import {
 	questionFields,
 } from "./question-counts.js";
 import { queueViews } from "./queue.js";
+import { returnNoticeOf } from "./review-returns.js";
+import { reviewOf } from "./review-row.js";
 import { taskRowOf } from "./rows.js";
+import type { ReturnNotice, ReviewView } from "./schema-review-lane.js";
 import type { BoardRow } from "./schema-row.js";
 import { linearRows } from "./sync-rows.js";
 import { tokenFields } from "./token-fields.js";
 import type { BoardPorts } from "./types.js";
 import { waitingOf } from "./waiting.js";
 import { waitingSinceOf } from "./waiting-since.js";
+
+// The row's review fields only where they apply: absent elsewhere, as an older server sends them.
+const reviewFieldOf = (
+	review: ReviewView | undefined,
+	notice: ReturnNotice | undefined,
+) => ({
+	...(review ? { review } : {}),
+	...(notice ? { reviewReturn: notice } : {}),
+});
+
+const reviewRowFields = (
+	review: ReviewView | undefined,
+	notice: Parameters<typeof returnNoticeOf>[0],
+	stage: string,
+) => reviewFieldOf(review, returnNoticeOf(notice, stage, review !== undefined));
 
 export const boardRows = async (
 	ports: BoardPorts,
@@ -39,6 +58,7 @@ export const boardRows = async (
 	const questions = questionCounts(open);
 	const firsts = firstQuestions(open);
 	const queues = await queueViews(ports, cores);
+	const names = await machineNames(ports);
 	const briefs = new Map(
 		ports.store.listBriefs().map((item) => [item.taskId, item]),
 	);
@@ -46,6 +66,9 @@ export const boardRows = async (
 	const hermes = hermesRows(ports.store);
 	const waits = waitingSinceOf(ports, trackerId);
 	const linear = linearRows(ports.store);
+	const returns = new Map(
+		ports.store.listReviewReturns().map((item) => [item.taskId, item]),
+	);
 
 	return tasks.map((task) => {
 		const core = cores.get(task.id);
@@ -84,8 +107,20 @@ export const boardRows = async (
 			waiting: waitingOf(pinned, core),
 			waitingSince: waits.get(task.id) ?? null,
 			queue: queues.get(task.id) ?? null,
+			machineLine: machineLineOf(ports, names, core),
 			proposal: proposals.get(task.id) ?? null,
 			effectError: core ? shownFailure(pinned, core) : null,
+			...reviewRowFields(
+				reviewOf(
+					ports,
+					pinned,
+					core,
+					stageFields.stage,
+					questions.get(task.id)?.blocking ?? 0,
+				),
+				returns.get(task.id),
+				stageFields.stage,
+			),
 			stopping: false,
 			...tokenFields(ports, task, core),
 			...(cycle ? { cycle: briefOf(cycle) } : {}),

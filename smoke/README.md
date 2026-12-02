@@ -1,6 +1,6 @@
 # Smoke test
 
-End-to-end run of the pipeline on `/home/bb/projects/gaffer-demo` (bb project `proj_45e84af39g`), through `bb gaffer-bb` and the engine RPC (`engineStatus`, `engineStates`, `engineCall`). It runs a real agent and merges into the real `main` of gaffer-demo. Run it only with approval.
+End-to-end run of the pipeline on a demo repository and its linked bb project, through `bb gaffer-bb` and the engine RPC (`engineStatus`, `engineStates`, `engineCall`). It runs a real agent and merges into the demo repository's `main`. Run it only with approval.
 
 ## Needs
 
@@ -12,10 +12,10 @@ End-to-end run of the pipeline on `/home/bb/projects/gaffer-demo` (bb project `p
 ## Run
 
 ```sh
-smoke/smoke.sh
+REPO=/path/to/gaffer-demo BB_PROJECT=proj_example smoke/smoke.sh
 ```
 
-Settings through the environment: `REPO`, `PREFIX` (task key prefix, default `GDM`), `BB_PROJECT`, `PLUGIN` (default `gaffer-bb`), `OUT` (default `/tmp/gaffer-bb-smoke`), `REVERT=0` to keep the merged change on main.
+Set `REPO` and `BB_PROJECT` for your demo environment. Optional settings are `PREFIX` (task key prefix, default `GDM`), `PLUGIN` (default `gaffer-bb`), `OUT` (default `/tmp/gaffer-bb-smoke`), and `REVERT=0` to keep the merged change on main.
 
 ## Scenarios
 

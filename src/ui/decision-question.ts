@@ -17,6 +17,10 @@ const choicesOf = (question: BriefQuestion): BriefOption[] =>
 		id: `choice-${index}`,
 		label: clipLine(item.label, 120),
 		consequence: clipLine(item.consequence, 300),
+		full: {
+			label: clipLine(item.label, Number.POSITIVE_INFINITY),
+			consequence: clipLine(item.consequence, Number.POSITIVE_INFINITY),
+		},
 		confirm: false,
 		run: OptionRun.Choice,
 	}));

@@ -6,6 +6,7 @@ import {
 	parseRoute,
 	pickTracker,
 	routePath,
+	VIEW_KEYS,
 } from "./route.js";
 
 const tracker = (id: string): Tracker => ({
@@ -79,10 +80,16 @@ it("needsCanonical rewrites a partial route once a tracker is known", () => {
 	expect(needsCanonical(parseRoute(""), null)).toBe(false);
 });
 
-it("isView accepts the three views only", () => {
+it("isView accepts the four views only", () => {
 	expect(isView("list")).toBe(true);
 	expect(isView("board")).toBe(true);
 	expect(isView("activity")).toBe(true);
 	expect(isView("task")).toBe(false);
 	expect(isView(null)).toBe(false);
+});
+
+it("reads Focus as a view, with its letter", () => {
+	expect(isView("focus")).toBe(true);
+	expect(parseRoute("BBP/focus").view).toBe("focus");
+	expect(VIEW_KEYS.f).toBe("focus");
 });

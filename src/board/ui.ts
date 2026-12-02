@@ -6,6 +6,7 @@ export { isStageName } from "../flow/rules.js";
 export { EffectName, Tone } from "../flow/types.js";
 export { GoalPhase } from "../goals/types.js";
 export { ChecksState } from "../pr/checks-state.js";
+export { ReviewMark } from "../precheck/types.js";
 export { HealthState } from "../project-health/state.js";
 export { GoalDelivery, MergeMethod } from "../settings/delivery.js";
 export { DraftState } from "../setup/draft-state.js";
@@ -36,6 +37,7 @@ export {
 export { BUTTON_EFFECTS, ButtonId } from "./button-effects.js";
 export { Column, columnOfStageId } from "./column.js";
 export type { BacklogCardView } from "./contract-backlog.js";
+export type { NewTaskOptions } from "./contract-new-task.js";
 export { GoalPrAct } from "./goal-act-kind.js";
 export type { GoalBranchView } from "./goal-rows.js";
 export type { CycleBrief, CycleView } from "./schema-cycle.js";
@@ -47,6 +49,11 @@ export type {
 	LayoutAction,
 	LayoutColumn,
 } from "./schema-layout.js";
+export type {
+	ReturnNotice,
+	ReviewDecision,
+	ReviewView,
+} from "./schema-review-lane.js";
 export type { ReviewersView } from "./schema-reviewers.js";
 export type { ActivityEvent, BoardRow, LedgerSummary } from "./schema-row.js";
 export type { DetailStageFields, RowStageFields } from "./schema-stage.js";

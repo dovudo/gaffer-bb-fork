@@ -55,7 +55,7 @@ const RETRY_OF: [RegExp, string[], string][] = [
 
 // Checks that ran to the end failed on their own; their output may mention anything. Only a stop whose last
 // check never reached the machine is an outage: its whole text is the host call's error (src/remote/client.ts).
-// The verify effect now parks such a stop as "verify did not run" itself (src/effects/verify-lost.ts).
+// An older verify parked such a stop as "verify did not run"; it now waits for the machine (ADR 0087).
 const CHECK_LOST =
 	/^verify failed after \d+ attempts: [^\n:]+: machine \S+: [^\n]*$/i;
 

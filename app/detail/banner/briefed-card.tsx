@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { LayoutAction } from "../../../src/board/ui.js";
 import {
 	type BriefOption,
+	commentNeeded,
 	type DecisionBrief,
 	hardAction,
 	OptionRun,
@@ -60,7 +61,7 @@ export const BriefedCard = (
 	const option = index === null ? undefined : owner.options[index];
 	const message = index === null ? "" : (messages[index] ?? "");
 	const takesText = actions.some(
-		(item) => item.effect === option?.action && item.needsComment,
+		(item) => item.effect === option?.action && commentNeeded(item),
 	);
 	const sent = option
 		? ownerSubmission(brief, actions, option, message)

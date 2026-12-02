@@ -80,6 +80,7 @@ it("activeChips lists only the set filters", () => {
 			projects: [],
 			attention: false,
 			questions: false,
+			review: false,
 		}),
 	).toEqual([
 		{ kind: "priority", value: "high" },
@@ -99,6 +100,7 @@ it("clearFilters resets everything", () => {
 		projects: [],
 		attention: false,
 		questions: false,
+		review: false,
 	});
 });
 
@@ -137,4 +139,28 @@ it("hideClosed keeps a custom stage whose column field says done", () => {
 			(r) => r.key,
 		),
 	).toEqual(["BBP-1", "BBP-4"]);
+});
+
+it("the review filter keeps only finished results that wait for a verdict", () => {
+	const review = { accept: "approve", back: "rework", plan: false };
+	const row = (stage: string, extra: object) => ({
+		key: stage,
+		title: stage,
+		column: Column.Review,
+		stage,
+		attention: true,
+		priority: "none",
+		labels: [],
+		...extra,
+	});
+	const rows = [
+		row("review", { review }),
+		row("needs_human", {}),
+		row("review", { review, effectError: { effect: "approve", message: "x" } }),
+	];
+	const on = toggleFilter(NO_FILTERS, "review");
+
+	expect(applyFilters(rows, on)).toEqual([rows[0]]);
+	expect(activeChips(on)).toEqual([{ kind: "review", value: "" }]);
+	expect(toggleFilter(on, "review").review).toBe(false);
 });

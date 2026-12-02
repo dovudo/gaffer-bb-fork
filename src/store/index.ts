@@ -18,6 +18,7 @@ import { planFunctions } from "./plans.js";
 import { presetFunctions } from "./presets.js";
 import { projectFunctions } from "./projects.js";
 import { replyFunctions } from "./replies.js";
+import { reviewReturnFunctions } from "./review-returns.js";
 import { ruleUseFunctions } from "./rule-uses.js";
 import { ruleFunctions } from "./rules.js";
 import { settingFunctions } from "./settings.js";
@@ -25,6 +26,7 @@ import { stageVisitFunctions } from "./stage-visits.js";
 import { syncFunctions } from "./sync.js";
 import { taskFileFunctions } from "./task-files.js";
 import { taskPinFunctions } from "./task-pins.js";
+import { taskPresetFunctions } from "./task-preset.js";
 import { taskFunctions } from "./tasks.js";
 import { threadTidyFunctions } from "./thread-tidy.js";
 import { threadFunctions } from "./threads.js";
@@ -52,6 +54,7 @@ export {
 	type OwnerQuestion,
 	QuestionSource,
 } from "./owner-questions.js";
+export type { ReturnInput, ReviewReturn } from "./review-returns.js";
 export {
 	type RuleOutcome,
 	RuleOutcomeKind,
@@ -126,6 +129,8 @@ export const createStore = (db: Database.Database) => {
 		...taskFileFunctions(db),
 		...backlogReviewFunctions(db),
 		...backlogFlagFunctions(db),
+		...reviewReturnFunctions(db),
+		...taskPresetFunctions(db),
 	};
 };
 

@@ -39,6 +39,7 @@ export type TriageDeps = {
 	// The Hermes half of the run (ADR 0071), run beside the threads; it changes `part` and saves through `save`.
 	// Absent leaves Hermes out.
 	hermes?: (part: HermesPart, save: () => Promise<void>) => Promise<void>;
+	hermesEnabled?: () => Promise<boolean>;
 	// The Linear half (ADR 0073): one sync of the Inbox with Linear, the same way. Absent leaves Linear out.
 	linear?: (part: SyncPart, save: () => Promise<void>) => Promise<void>;
 };

@@ -30,6 +30,10 @@ import { HermesSection, hermesStore } from "../hermes/index.js";
 import { PlanSection } from "../plan/index.js";
 import { ProposalSection } from "../proposal/index.js";
 import { QuestionsSection } from "../questions/index.js";
+import {
+	ReviewPacketSection,
+	reviewDecisionStore,
+} from "../review-packet/index.js";
 import { Section } from "../section/index.js";
 import { StepsSection } from "../steps/index.js";
 import { ActionSections } from "./action-sections.js";
@@ -57,7 +61,9 @@ export const DetailBody = (props: {
 	const briefed = useDecision(detail, props.layout);
 	// A mirrored Hermes card has its own decision card and no stage buttons (ADR 0071).
 	const { value: hermes } = useQuery(hermesStore, task.key);
-	const decision = hermes ? null : briefed;
+	// A Review task's decision packet (ADR 0084) replaces the decision card and the stage's buttons.
+	const { value: packet } = useQuery(reviewDecisionStore, task.key);
+	const decision = hermes || packet ? null : briefed;
 
 	return (
 		<TaskPrefixesContext.Provider value={props.taskPrefixes}>
@@ -72,6 +78,9 @@ export const DetailBody = (props: {
 					<LinearChip linear={detail.linear} />
 				</div>
 			)}
+			{packet && (
+				<ReviewPacketSection packet={packet} actions={detail.actions} />
+			)}
 			<ProposalSection taskKey={task.key} />
 			<HermesSection taskKey={task.key} />
 			<GoalSection detail={detail} />
@@ -81,12 +90,12 @@ export const DetailBody = (props: {
 				description={task.description}
 				locked={detail.stageDrag !== DragRule.Free}
 				attachments={detail.attachments}
-				folded={decision !== null || Boolean(hermes)}
+				folded={decision !== null || Boolean(hermes) || Boolean(packet)}
 			/>
 			<StatusSections
 				detail={detail}
 				approval={props.approval}
-				buttons={decision === null && !hermes}
+				buttons={decision === null && !hermes && !packet}
 			/>
 			<CycleSection cycle={detail.cycle} actions={detail.actions} />
 			<QuestionsSection taskKey={task.key} except={briefQuestionId(decision)} />

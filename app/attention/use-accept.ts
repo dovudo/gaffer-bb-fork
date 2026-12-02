@@ -1,82 +1,51 @@
-import { useRpc } from "@get-bb/plugin-sdk/app";
-import { useEffect, useState } from "react";
-import type { rpcContract } from "../../src/board/index.js";
+import { useEffect, useRef, useState } from "react";
 import type { BoardLayout, BoardRow } from "../../src/board/ui.js";
-import {
-	type AcceptResult,
-	applyInOrder,
-	checkedByDefault,
-	recommends,
-} from "../../src/ui/index.js";
-import { type BoardStore, messageOf } from "../shared/index.js";
-import { type Loaded, loadAccept } from "./load.js";
+import { ACCEPT_DELAY_SECONDS, countdown } from "../../src/ui/index.js";
+import type { BoardStore } from "../shared/index.js";
+import { picksOf } from "./bulk.js";
+import { phaseOf } from "./phase.js";
+import type { AcceptItem } from "./types.js";
+import { useItems } from "./use-items.js";
+import { useRun } from "./use-run.js";
 
-/** The panel's rows, read fresh when it opens, which are checked, and each row's result once answered. */
+/** The dialog's state (ADR 0091): its tasks, the countdown after «Да, применить» and the run after it. Nothing
+ * runs before the countdown is out; «Отменить», Escape or closing the dialog stops it. */
 export const useAccept = (
 	rows: readonly BoardRow[],
 	board: BoardStore,
 	layout: BoardLayout | null,
 ) => {
-	const rpc = useRpc<typeof rpcContract>();
-	const [loaded, setLoaded] = useState<Loaded[] | null>(null);
-	const [error, setError] = useState<string | null>(null);
-	const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
-	const [results, setResults] = useState<
-		Readonly<Record<string, AcceptResult>>
-	>({});
-	const [busy, setBusy] = useState(false);
+	const items = useItems(rows, board, layout);
+	const runner = useRun();
+	const [left, setLeft] = useState<number | null>(null);
+	const stop = useRef<(() => void) | null>(null);
 
-	// Read once per opening; the panel shows the cards as they were when it opened.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: loaded once when the panel opens
-	useEffect(() => {
-		let open = true;
+	useEffect(() => () => stop.current?.(), []);
 
-		Promise.all(
-			rows.filter(recommends).map((row) => loadAccept(rpc, board, layout, row)),
-		)
-			.then((all) => {
-				const shown = all.filter((item): item is Loaded => item !== null);
-
-				if (open) {
-					setLoaded(shown);
-					setChecked(
-						new Set(
-							shown
-								.filter((item) => checkedByDefault(item.row))
-								.map((item) => item.row.key),
-						),
-					);
-				}
-			})
-			.catch((cause) => open && setError(messageOf(cause)));
-
-		return () => {
-			open = false;
-		};
-	}, []);
-
-	const report = (item: { loaded: Loaded }, result: AcceptResult) =>
-		setResults((all) => ({ ...all, [item.loaded.row.key]: result }));
-
-	// Rows one after another, each with its option; a refusal never stops the rows after it.
-	const run = async (picks: { loaded: Loaded; index: number }[]) => {
-		setBusy(true);
-		await applyInOrder(picks, (item) => item.loaded.answer(item.index), report);
-		setBusy(false);
+	const cancel = () => {
+		stop.current?.();
+		stop.current = null;
+		setLeft(null);
 	};
 
-	const toggle = (key: string) =>
-		setChecked((now) => {
-			const next = new Set(now);
-
-			if (next.has(key)) {
-				next.delete(key);
-			} else {
-				next.add(key);
-			}
-
-			return next;
+	const confirm = (all: readonly AcceptItem[]) => {
+		stop.current = countdown(ACCEPT_DELAY_SECONDS, setLeft, () => {
+			stop.current = null;
+			setLeft(null);
+			void runner.run(picksOf(all), all.length);
 		});
+	};
 
-	return { loaded, error, checked, results, busy, run, toggle };
+	const retry = (item: AcceptItem) =>
+		void runner.run([{ loaded: item, index: item.row.recommended }], 1);
+
+	return {
+		...runner,
+		items,
+		left,
+		phase: phaseOf(left, runner.busy, runner.summary),
+		confirm,
+		cancel,
+		retry,
+	};
 };

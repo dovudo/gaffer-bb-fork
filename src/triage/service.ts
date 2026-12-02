@@ -42,6 +42,10 @@ export const triageService = (deps: TriageDeps) => {
 	// Set before the first await: two clicks that arrive before the first run is saved would both pass the check.
 	let starting = false;
 	const save = (run: TriageRun) => deps.kv.set(LAST, run);
+	const activeHermes = async () =>
+		deps.hermes && ((await deps.hermesEnabled?.()) ?? true)
+			? deps.hermes
+			: undefined;
 
 	const last = async (): Promise<TriageRun | null> => {
 		const run = await deps.kv.get<TriageRun>(LAST);
@@ -94,7 +98,7 @@ export const triageService = (deps: TriageDeps) => {
 				maxProposals: MAX_PROPOSALS,
 				problem,
 				busy: going,
-				hermes: deps.hermes !== undefined,
+				hermes: (await activeHermes()) !== undefined,
 				linear: deps.linear !== undefined,
 			};
 		},
@@ -113,7 +117,13 @@ export const triageService = (deps: TriageDeps) => {
 					throw new Error(`Gaffer: ${RUNNING}`);
 				}
 
-				const run = newRun(deps, `trg_${deps.newId()}`, await deps.days());
+				const hermes = await activeHermes();
+				const run = newRun(
+					deps,
+					`trg_${deps.newId()}`,
+					await deps.days(),
+					hermes !== undefined,
+				);
 
 				await save(run);
 				live.add(run.runId);
@@ -128,13 +138,11 @@ export const triageService = (deps: TriageDeps) => {
 					},
 				);
 				// Both halves change the same run, so each save keeps the other's progress.
-				const hermes =
-					deps.hermes && run.hermes
-						? deps
-								.hermes(run.hermes, () => save(run))
-								.catch((error) =>
-									deps.warn(`triage ${run.runId} hermes: ${String(error)}`),
-								)
+				const hermesWork =
+					hermes && run.hermes
+						? hermes(run.hermes, () => save(run)).catch((error) =>
+								deps.warn(`triage ${run.runId} hermes: ${String(error)}`),
+							)
 						: Promise.resolve();
 
 				const linear =
@@ -146,7 +154,7 @@ export const triageService = (deps: TriageDeps) => {
 								)
 						: Promise.resolve();
 
-				void Promise.all([threads, hermes, linear]).finally(() =>
+				void Promise.all([threads, hermesWork, linear]).finally(() =>
 					live.delete(run.runId),
 				);
 
