@@ -97,3 +97,4 @@ Format and rules: `AGENTS.md`, section ADR Rules.
 | [0092](0092-per-task-model-and-machine.md) | A task's own model from the New task window; its own machine waits (disabled, with the reason) | Proposed |
 | [0093](0093-focus-view.md) | Focus view: one calm monitor of decisions, start questions and running agents; the default for a bare route | Proposed |
 | [0094](0094-focus-queue-cli.md) | The Focus queue as a CLI contract (`queue`, `decide`, `steer`), guarded in the server; one card assembly for the page and the server | Proposed |
+| [0095](0095-optional-integrations-on-new-installs.md) | Optional Hermes review and installation-specific Linear mappings | Proposed |

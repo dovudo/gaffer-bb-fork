@@ -28,6 +28,11 @@ import {
 	engineHealth,
 } from "../engine-health/index.js";
 import { bindGit, realExec } from "../git/index.js";
+import {
+	HERMES_SETTINGS,
+	hermesOn,
+	hermesReviewEnabled,
+} from "../hermes/index.js";
 import { IMPORT_SETTINGS } from "../import/settings.js";
 import { lifecycleHandlers } from "../lifecycle/index.js";
 import { createMachineLocks } from "../machine-lock/index.js";
@@ -119,6 +124,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		...MANAGER_SETTINGS,
 		...WATCHDOG_SETTINGS,
 		...MACHINE_SETTINGS,
+		...HERMES_SETTINGS,
 	});
 	const health = healthOf(bb, store);
 	// Checks and installs run one at a time per machine (ADR 0088); the board shows who waits for whom.
@@ -185,6 +191,11 @@ export const setupPlugin = (bb: BbPluginApi) => {
 	});
 	// Hermes cards mirrored into Gaffer (ADR 0071); the sync runs on the projection pass.
 	const hermes = hermesWiring(store, current, () => boardPorts, warn);
+	const hermesEnabled = async () =>
+		hermesReviewEnabled(
+			(await settings.get()).hermesReview,
+			() => store.listHermes().length > 0 || hermesOn(store),
+		);
 	// Sync boards (ADR 0073): Linear issues offered in the Inbox; the background tick rides the projection pass
 	// (at most every 30 minutes, never awaited, so it never holds the pass up).
 	const sync = syncWiring(bb, store, () => boardPorts, settings, warn);
@@ -257,7 +268,9 @@ export const setupPlugin = (bb: BbPluginApi) => {
 			sync.tick();
 			backlogReview.tick();
 			reviewers.tick();
-			await hermes.watch(pass);
+			if (await hermesEnabled()) {
+				await hermes.watch(pass);
+			}
 		},
 		reviewers.port,
 		// bb's machines for the waits on a lost link (ADR 0087).
@@ -341,6 +354,7 @@ export const setupPlugin = (bb: BbPluginApi) => {
 		settings,
 		bbSend(bb.sdk.plugins),
 		hermes.triage,
+		hermesEnabled,
 		sync.triage,
 	);
 	boardPorts.intake = intakeWiring(bb, store, threads, boardPorts);

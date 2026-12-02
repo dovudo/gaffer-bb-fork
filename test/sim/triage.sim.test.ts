@@ -71,6 +71,21 @@ const unfinished = (...refs: string[]) =>
 	Object.fromEntries(refs.map((ref) => [ref, Verdict.Unfinished]));
 
 describe("1. one click, both sources", () => {
+	it("scans bb threads without invoking disabled Hermes review", async () => {
+		const x = await inCheck();
+		const hermes = vi.fn(async () => {});
+		const h = triageHarness(x.w, {
+			hermes,
+			hermesEnabled: async () => false,
+		});
+
+		h.outside("thr_local");
+		expect(await h.service.preview()).toMatchObject({ hermes: false });
+		expect(await h.run()).toMatchObject({ phase: "done", hermes: null });
+		expect(h.spawnedCount()).toBeGreaterThan(0);
+		expect(hermes).not.toHaveBeenCalled();
+	});
+
 	it("checks outside threads and a stopped Gaffer task and ends in proposals", async () => {
 		const x = await inCheck();
 		const h = triageHarness(x.w);

@@ -1,8 +1,5 @@
 import { Priority } from "../store/index.js";
 
-// The plugin setting's default: Linear team TRA goes to the Gaffer project TP.
-export const DEFAULT_TEAM_PROJECTS = "TRA=TP";
-
 // `TEAM=PREFIX` pairs, one per line or comma separated; a malformed pair is skipped.
 export const parseTeamProjects = (text: string | null | undefined) =>
 	new Map(

@@ -1,8 +1,60 @@
-# gaffer-bb (autonomous fork)
+# Gaffer for bb
 
 A task pipeline for [bb](https://getbb.app) that takes a task from a one-paragraph description to a verified result with as little of your time as possible. You describe what you want and approve what "done" means; agents build it, a second model checks it against the real system, and you are called only for decisions and irreversible actions.
 
-This is a fork of [offcall/gaffer-bb](https://github.com/offcall/gaffer-bb) (the bb wrapper of [Gaffer](https://github.com/offcall/gaffer)). Everything upstream is still here; the fork adds the autonomy loop, an all-projects board, projects on remote machines and the tooling around them. What changed, wave by wave, is in [FORK.md](FORK.md); every decision has an ADR in [docs/adr](docs/adr/README.md).
+This fork builds on the original [gaffer-bb plugin](https://github.com/offcall/gaffer-bb) and [Gaffer core](https://github.com/offcall/gaffer) by Offcall. It adds a shared board across projects, the task contract and evaluator loop, and support for projects on other bb machines. See [FORK.md](FORK.md) and the [architecture decisions](docs/adr/README.md).
+
+## Quick start
+
+On the machine running the bb server, install bb, Git and Node.js 22.12 or later with npm. The plugin declares bb 0.46.0 and Plugin SDK 0.6.37 as minimums. You need access to both private GitHub repositories. Put the two checkouts next to each other because npm links the core from `../gaffer`. [Get bb](https://getbb.app)
+
+```sh
+git clone https://github.com/offcall/gaffer.git
+git -C gaffer checkout --detach aa9f783383c026e83fb96c40945c8438df2a8f44
+npm --prefix gaffer ci
+npm --prefix gaffer run build
+
+git clone https://github.com/dovudo/gaffer-bb-fork.git gaffer-bb
+cd gaffer-bb
+# If you were given a review branch, check it out here.
+npm ci
+npm run build:plugin
+bb plugin install "$PWD"
+bb gaffer-bb status
+```
+
+For a source checkout supplied by the maintainer, put it in `gaffer-bb` beside `gaffer` and start at `cd gaffer-bb`. Keep both directories at their installation paths. Gaffer starts its own embedded PostgreSQL on local port 54342 and keeps its database in the plugin's data directory. Run the bb server as a regular user so PostgreSQL can start. When `status` shows `Engine: ready`, open **Gaffer** in bb. For startup errors, check `bb plugin logs gaffer-bb`.
+
+### Set up a first project
+
+Add a Git repository as a project in bb. Choose an available coding provider and model with `bb provider list` and `bb provider models <provider-id>`. The provider must be configured on the machine where the builder will run. Replace the three placeholders below with your provider, model and bb project ID from `bb project list`. Set `--base` and `--verify` to match your repository.
+
+```sh
+bb gaffer-bb preset create --name builder --provider '<provider-id>' \
+  --model '<model-id>' --reasoning medium --permission accept-edits
+bb gaffer-bb project create --name "Example service" --prefix SVC \
+  --bb-project '<proj_id>'
+bb gaffer-bb settings set --project SVC --preset builder --base main \
+  --verify 'tests=npm test'
+bb gaffer-bb create --project SVC --title "Try Gaffer on a small change"
+```
+
+Use a reasoning level and permission mode supported by your provider. In Gaffer, open the backlog card and start it when you are ready. The built-in kanban is enough for a first task. Repository-based projects can adapt the [sample code flow](flows-proposed/claude-sol.v10.flow.json) to their models. For operations without a Git repository, start from the [sample operations flow](flows-proposed/ops.v6.flow.json). See [Flow versions](#flow-versions) and [Settings](#settings) for setup.
+
+Set `intakeModels` for the interview and `plannerModels` for goal planning under **Settings → Installed plugins → Gaffer**. When adapting a flow with evaluation or AI review, select models available on the execution machine and use a different model from the builder.
+
+## Optional integrations
+
+| Integration | Setup and use |
+| --- | --- |
+| **Jarvis Voice** | If you have the separate `jarvis-voice` plugin, use it to dictate into Gaffer's linked bb threads, follow them and answer their questions. Jarvis Voice needs bb 0.50+, a configured bb voice service, and Claude Code with Haiku access on the bb server. Open the linked thread for approvals. |
+| **Hermes Bridge** | Install and configure a Hermes Bridge that supports `bb hermes review --json` on your bb server. Set `bb plugin config gaffer-bb set hermesReview on` and run **Найти незаконченное** (Find unfinished) to mirror Hermes review cards into Focus. The default `auto` keeps existing mirrors in sync and skips Hermes on a fresh install. Set `off` to pause imports and background sync. |
+| **Linear** | Put `LINEAR_API_KEY=…` in `~/.config/gaffer-bb/sync.env` on the bb server with owner-only permissions. Set `syncLinearProjects` to your own `TEAM=PREFIX` pairs, one per line. Without a mapping, Gaffer tries a project with the same prefix as the Linear team, then asks where to file the issue. |
+| **GitHub pull requests** | Install and authenticate `gh` on the project's execution machine. Set project delivery to `--delivery pr` for task PRs or `--goal-delivery pr` for one draft PR per goal. |
+| **bb push notifications** | Enable the `push-notifications` plugin to receive review requests and decisions. Use Gaffer's `notify` setting to choose which task events to receive. |
+| **Thread List Plus** | Threads you hide with `thread-list-plus` are excluded from Gaffer's Find unfinished scan. |
+
+Voice clients that support Gaffer's Focus commands can read `bb gaffer-bb queue --json` and act through `decide` and `steer`. Pass the current queue item ID to `decide` with `--id` to guard against stale choices. When a choice requires confirmation, ask the owner before passing `--confirm`. See the [Focus CLI contract](docs/adr/0094-focus-queue-cli.md).
 
 ## How it works
 
@@ -35,23 +87,6 @@ This is a fork of [offcall/gaffer-bb](https://github.com/offcall/gaffer-bb) (the
 
 You see the loop on the task panel (round 2 of 6, criteria passed, what the evaluator asked for, until when it waits) and the flow on the board (time per lane, and how long the cards wait in the lane where work piles up).
 
-## Quick start
-
-```sh
-# once: build the core and the plugin, install it in bb
-npm --prefix ../gaffer ci && npm --prefix ../gaffer run build
-npm ci && npm run check
-bb plugin install .
-
-# a project = a bb project (folder) + settings
-bb gaffer-bb project create --name "My service" --prefix SVC --bb-project proj_xxxxxxxx
-bb gaffer-bb settings set --project SVC --reset --preset claude-builder --verify 'tests=npm test'
-bb gaffer-bb flow apply flows-proposed/claude-sol.v8.flow.json --project SVC --base builtin   # code projects
-# or flows-proposed/ops.v4.flow.json for work without a repository (servers, research, chores)
-```
-
-Then open Gaffer in bb, press **New task**, answer the interview, approve, and drag the card to **To start**. Or from the panel: **Projects** → New project, pick an existing bb project.
-
 ## Daily use
 
 - **Focus.** The first view, and the one a bare open lands on while anything waits for you (else Board). «Нужно моё решение» lists the stops, failed effects, Review results, Hermes cards and open questions, oldest first; the selected one is one card: the goal, what was done (with checks, commits, PR), what is happening now, the question with each option's outcome and the recommended one, «Принять рекомендацию», «Дать указание», «Открыть тред», «Открыть задачу» (`j`/`k` move, Enter goes to the actions). «Что начинать» lists the triage proposals («Взять в работу?»), oldest first, with ticks, «Начать выбранные» and «Отложить». «Идёт сейчас» shows each running agent's newest line, time and tokens, with «Поправить курс» ([ADR 0093](docs/adr/0093-focus-view.md)). A mirrored Hermes card is answered through its Hermes card: Hermes' decision or your reply, «Перепроверить», «Отложить на 12 ч», «Не нужно», «Сделано». «Ждут меня: N» counts exactly what Focus shows; `bb gaffer-bb queue`, `decide` and `steer` walk the same queue from a script or by voice ([ADR 0094](docs/adr/0094-focus-queue-cli.md)).
@@ -62,8 +97,8 @@ Then open Gaffer in bb, press **New task**, answer the interview, approve, and d
 - **Projects.** The Projects panel shows each project's bb link and machine with a health badge (ok, bb project missing, no folder on that machine), and lets you rename, relink, archive, restore and delete (only archived and empty), and create projects.
 - **Machines.** A project can run on another bb machine (`settings set --machine`): worktrees, checks and agents run there. The command refuses a machine the linked bb project has no folder on (`--force` overrides).
 - **Runbook.** `settings set --runbook-file RUNBOOK.md` stores how to run and verify the project; the interviewer, builders and the evaluator all read it.
-- **Найти незаконченное** (find unfinished). Scans your bb threads that ended without finishing, has a cheap model sort them and a strong one propose tasks in Needs you. It also runs the Hermes review and mirrors every Hermes card waiting for you or with Hermes at work into the "Hermes" project (ADR 0071); answer them from the same decision card, and they follow Hermes every minute. After the first run, new cards waiting for you in Hermes' own review appear in the Hermes project by themselves. With a Linear key in `~/.config/gaffer-bb/sync.env` (`LINEAR_API_KEY=…`) it also syncs your open Linear issues (ADR 0073).
-- **Входящие** (Inbox), above the board and the list: Linear issues assigned to you that are not in Gaffer yet, as suggestions. «В бэклог» makes a backlog task (`TRA-123: title`, label `linear`) in the team's project (setting `syncLinearProjects`, default `TRA=TP`); «Не нужно» never offers it again. Synced every 30 minutes, by «Синхронизировать», and by «Найти незаконченное». A task carrying an issue shows its Linear state, and a note when Linear closed it.
+- **Найти незаконченное** (Find unfinished) scans idle bb threads and proposes follow-up tasks in Needs you. Choose its screening and analysis models with `importCheapModels` and `importStrongModels`. It can also import Hermes review cards and sync Linear issues when you configure those integrations.
+- **Входящие** (Inbox) offers Linear issues assigned to you. «В бэклог» creates a backlog task with the issue key and `linear` label. «Не нужно» dismisses the suggestion. Gaffer syncs every 30 minutes and when you click «Синхронизировать» or «Найти незаконченное».
 - **Проверка бэклога**: once a week (plugin setting `backlogReview`: `weekly` default, `off`) and from «Проверить бэклог» in the Backlog header, a hidden agent per project reads the backlog tasks older than a week against the repository; the ones that look stale, duplicated or already done appear in the Inbox as «Бэклог: N задач выглядят устаревшими» with why. «Закрыть» cancels the task with a comment naming the review, «Оставить» keeps it off the list for 30 days; nothing is closed without your click ([ADR 0079](docs/adr/0079-weekly-backlog-review.md)).
 - **Зависшие задачи** (stuck tasks): every hour Gaffer looks at tasks in stages where an agent or an effect works. One with no sign of life for 4 h (plugin settings `stuckAfterHours`, `stuckCheckMinutes`) gets one nudge: a silent builder is asked to continue or say what blocks it, a builder thread that failed or is gone has its step completed, a hanging effect gets a comment. Still stuck 4 h later, it waits for you under Needs you with «Задача зависла: …» and a push. A project turns it off with `settings set --watchdog off` ([ADR 0086](docs/adr/0086-stuck-task-watchdog.md)).
 
@@ -85,7 +120,7 @@ Then open Gaffer in bb, press **New task**, answer the interview, approve, and d
 | `src/contract`, `src/evaluator`, `src/intake` | The contract, the evaluator's tool and rules, the interview |
 | `src/prompt` | Seed prompts, autonomy rules, round and evaluator prompts |
 | `src/board`, `src/ui`, `app/` | RPCs and the board, panel and windows |
-| `flows-proposed/` | Ready flows: `claude-sol.v8` (code) and `ops.v4` (no repository), planner; `hermes.v1` (applied by Gaffer to the Hermes project) |
+| `flows-proposed/` | Flow examples for code projects, operations, planning and Hermes cards |
 | `skills/` | The agent skills shipped with the plugin (`gaffer-bb`, `gaffer-intake`) |
 | `docs/adr/`, `docs/plans/` | Decisions and the autonomy plan |
 
@@ -118,16 +153,6 @@ npm run check
 | `npm run build` | Compile `src/` to `dist/`, except the plugin-checked paths (`src/rpc`, `src/server` and the board entry files), which `build:plugin` bundles. |
 | `npm run build:plugin` | Build the bb plugin bundles (`bb plugin build .`). |
 | `npm run coverage` | Test coverage into `coverage/tests`. |
-
-## Install in bb
-
-Need the `bb` CLI (0.46.0+).
-
-```sh
-npm ci
-npm run check
-bb plugin install <path-to-this-repo>
-```
 
 ## CLI
 
@@ -360,6 +385,8 @@ bb gaffer-bb settings set --project ABC --preset builder --verify 'tests=npm tes
 ```
 
 ## Upgrading
+
+Check the optional integration settings after upgrading. Existing Hermes mirror projects keep syncing in `auto` mode. Set `hermesReview on` to import from a configured Hermes Bridge for the first time. If you relied on the previous built-in Linear team mapping, set your pairs explicitly in `syncLinearProjects`.
 
 Settings replace the built-in demo values, and the effects take a new first step. Before installing this version:
 

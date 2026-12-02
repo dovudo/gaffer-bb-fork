@@ -33,6 +33,7 @@ export const newRun = (
 	deps: TriageDeps,
 	runId: string,
 	days: number,
+	hermes: boolean,
 ): TriageRun => ({
 	runId,
 	startedAt: deps.now(),
@@ -57,7 +58,7 @@ export const newRun = (
 	noProject: [],
 	errors: [],
 	stale: false,
-	hermes: deps.hermes ? newHermesPart() : null,
+	hermes: hermes ? newHermesPart() : null,
 	linear: deps.linear ? newSyncPart() : null,
 });
 
