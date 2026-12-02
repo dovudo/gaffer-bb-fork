@@ -34,7 +34,7 @@ export const fakeFocus = (tasks: FocusTask[], refuse: string | null = null) => {
 			hermes: async (key) => find(key).hermes ?? null,
 		},
 		writes: () => writes,
-		projectName: () => "TruckPanel",
+		projectName: () => "ExampleProject",
 		now: () => 3 * 3_600_000,
 	};
 

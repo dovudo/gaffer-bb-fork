@@ -89,7 +89,7 @@ describe("machineAware", () => {
 	it("closes the outage with one line and clears the wait, once across a replay", async () => {
 		const ports = fakePorts({
 			now: () => 23 * MINUTE,
-			machines: { name: async () => "dov-server" },
+			machines: { name: async () => "build-server" },
 		});
 		const effect = machineAware(ports, passing);
 		const context = fakeContext({ taskId: "t1", machineWait: wait });
@@ -105,7 +105,7 @@ describe("machineAware", () => {
 		expect(ports.comment).toHaveBeenCalledTimes(1);
 		expect(ports.comment).toHaveBeenCalledWith(
 			"t1",
-			"Gaffer: сервер dov-server вернулся через 23 мин, продолжаю",
+			"Gaffer: сервер build-server вернулся через 23 мин, продолжаю",
 		);
 	});
 

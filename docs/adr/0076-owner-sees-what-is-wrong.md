@@ -49,8 +49,8 @@ hour), and the tasks just stopped moving without a word on the board. Task OC-7 
   (`countedHostCall`) records a failure whose message is a lost connection (`connectionLost`, the pattern of
   `src/effects/verify-lost.ts`) per host id. In memory only, a rolling hour; a restart starts the count again.
 - The board shows one line above the view while something is wrong, nothing when all is well: «Движок запускается
-  (попытка 3, следующая в 19:24)», «Машина проекта dov-server недоступна с 11:44 — 3 задачи ждут связи, Gaffer
-  повторит сам», «Связь с dov-server рвалась 14 раз за час» (from 5 an hour). A click opens the machines' projects,
+  (попытка 3, следующая в 19:24)», «Машина проекта build-server недоступна с 11:44 — 3 задачи ждут связи, Gaffer
+  повторит сам», «Связь с build-server рвалась 14 раз за час» (from 5 an hour). A click opens the machines' projects,
   waiting tasks, lost calls and newest errors. It polls every 30 s, since a sleeping engine sends no events.
 - `bb gaffer-bb status` prints the same lines as `Health`.
 

@@ -15,8 +15,8 @@ let w: E2e;
 afterEach(() => w?.cleanup());
 
 const KEY = "ABC-1";
-const HOST = "host_trbpquuuwa";
-const MACHINE = { hostId: HOST, name: "dov-server" };
+const HOST = "host_example123";
+const MACHINE = { hostId: HOST, name: "build-server" };
 const HOUR = 60 * MINUTE;
 
 const single = async (options?: Parameters<typeof createE2e>[0]) => {
@@ -73,12 +73,12 @@ describe("a lost link during verify", () => {
 		});
 		expect(w.dataOf(KEY).attempts ?? 0).toBe(0);
 		expect(opened()).toHaveLength(1);
-		expect(opened()[0]).toContain("dov-server");
-		expect(await lineOf()).toBe("ждёт сервер dov-server, 1 мин");
+		expect(opened()[0]).toContain("build-server");
+		expect(await lineOf()).toBe("ждёт сервер build-server, 1 мин");
 		expect(w.pushed).toEqual([]);
 
 		await w.time(MINUTE);
-		expect(await lineOf()).toBe("ждёт сервер dov-server, 1 мин");
+		expect(await lineOf()).toBe("ждёт сервер build-server, 1 мин");
 		w.world.linkDown = false;
 		await w.time(MINUTE);
 
@@ -87,7 +87,7 @@ describe("a lost link during verify", () => {
 		expect(w.dataOf(KEY).machineWait ?? null).toBeNull();
 		expect(w.dataOf(KEY).review).toBeTruthy();
 		expect(closed()).toEqual([
-			"Gaffer: сервер dov-server вернулся через 2 мин, продолжаю",
+			"Gaffer: сервер build-server вернулся через 2 мин, продолжаю",
 		]);
 		expect(opened()).toHaveLength(1);
 		expect(await lineOf()).toBeNull();
@@ -108,14 +108,14 @@ describe("a lost link during verify", () => {
 
 		expect(runs("enter") + runs("verify")).toBe(before);
 		expect(w.execCalls.length).toBe(calls);
-		expect(await lineOf()).toBe("ждёт сервер dov-server, 30 мин");
+		expect(await lineOf()).toBe("ждёт сервер build-server, 30 мин");
 
 		w.world.linkDown = false;
 		await w.time(MINUTE);
 
 		expect(w.stageOf(KEY)).not.toBe(StageName.Verifying);
 		expect(closed()).toEqual([
-			"Gaffer: сервер dov-server вернулся через 31 мин, продолжаю",
+			"Gaffer: сервер build-server вернулся через 31 мин, продолжаю",
 		]);
 		expect(opened()).toHaveLength(1);
 		expect(w.pushed).toEqual([]);
@@ -133,7 +133,7 @@ describe("a lost link during verify", () => {
 
 		expect(w.stageOf(KEY)).toBe(StageName.NeedsHuman);
 		expect(w.dataOf(KEY).reason).toBe(
-			"Сервер dov-server недоступен уже 2 ч: Gaffer ждал его и ничего не менял в задаче. Проверьте, что машина включена и подключена к bb, затем запустите шаг снова.",
+			"Сервер build-server недоступен уже 2 ч: Gaffer ждал его и ничего не менял в задаче. Проверьте, что машина включена и подключена к bb, затем запустите шаг снова.",
 		);
 		expect(w.dataOf(KEY).machineWait ?? null).toBeNull();
 		const parked = w

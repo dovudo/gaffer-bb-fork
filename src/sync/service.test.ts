@@ -6,7 +6,7 @@ import { openStore } from "../store/test-db.js";
 const logged = () => {
 	const store = openStore();
 
-	store.createProject({ prefix: "TP", name: "TruckPanel" });
+	store.createProject({ prefix: "TP", name: "ExampleProject" });
 
 	const w = syncDeps(store);
 	const log: string[] = [];

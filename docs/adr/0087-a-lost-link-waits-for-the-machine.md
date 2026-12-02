@@ -6,7 +6,7 @@ Proposed. Branch `fix/outage`.
 
 ## Context
 
-When the project's machine (dov-server) was overloaded, its link to the bb server dropped about ten times an hour.
+When the project's machine (build-server) was overloaded, its link to the bb server dropped about ten times an hour.
 Every drop during a check or a claim parked the task in `needs_human` ("verify did not run: … Host is not
 connected", "claim failed: …"). The outage retry (`src/engine/outage.ts`) repeated it 2 minutes later, 3 times per
 plugin start, and each park made a new owner brief and a push with the same recommendation. A parked task left its
@@ -32,7 +32,7 @@ plugin start, and each park made a new owner brief and a push with the same reco
     with a plain Russian reason the outage retry does not read as an outage, and clears the wait. It gives up only
     when the machine is still away, or a try made after the limit lost the link again.
 - **The run that gets through closes the outage** (`machineAware`, `src/effects/machine-aware.ts`): any outcome but
-  another wait writes one durable line «сервер dov-server вернулся через 23 мин, продолжаю» and clears the wait. A
+  another wait writes one durable line «сервер build-server вернулся через 23 мин, продолжаю» and clears the wait. A
   real test failure is an attempt as before.
 - **Older parks** (`verify did not run: …`, `claim failed: …`, `workdir failed: …` with a lost host call) found in
   `needs_human` are taken over as a wait from their park time (the open stage visit), already told; the new internal
@@ -42,7 +42,7 @@ plugin start, and each park made a new owner brief and a push with the same reco
 - **Machine status** from `bb.sdk.hosts.list()` (`status`, `name`), cached 10 s (`src/machines/`), wired as
   `Engine.machines` and `Ports.machines.name`. Absent: machines count as connected under their ids.
 - **Setting** `machineWaitHours` (plugin setting, default 2, 0.25 to 48).
-- **What the owner sees:** the card and the task panel show one line «ждёт сервер dov-server, 12 мин»
+- **What the owner sees:** the card and the task panel show one line «ждёт сервер build-server, 12 мин»
   (`machineLine`), the health strip counts the task as parked on the link, the task stays in Working and keeps its
   `maxRunning` slot (its stage is still a running stage, ADR 0059).
 - No migration: the wait lives in the core task's data.

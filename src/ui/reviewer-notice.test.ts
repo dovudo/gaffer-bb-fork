@@ -8,7 +8,7 @@ const down = (provider: string, model: string, error: string) => ({
 	provider,
 	model,
 	machine: "host-1",
-	machineName: "dov-server",
+	machineName: "build-server",
 	error,
 	firstAt: NOV_13,
 	lastAt: NOV_13,
@@ -32,7 +32,7 @@ describe("the reviewer notice (ADR 0076)", () => {
 
 		expect(notice).toEqual({
 			title:
-				"Основной ревьюер недоступен с 13 ноября: Codex на dov-server не авторизован. Проверки идут на запасном (Claude проверяет Claude).",
+				"Основной ревьюер недоступен с 13 ноября: Codex на build-server не авторизован. Проверки идут на запасном (Claude проверяет Claude).",
 			fix: "Войдите в Codex на сервере: codex login",
 			both: false,
 		});

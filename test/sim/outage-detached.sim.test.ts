@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 const KEY = "ABC-1";
-const MACHINE = { hostId: "host_trbpquuuwa", name: "dov-server" };
+const MACHINE = { hostId: "host_example123", name: "build-server" };
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const gatePath = () => join(w.dir, "gate");
 const startsPath = () => join(w.dir, "starts");

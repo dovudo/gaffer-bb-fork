@@ -5,7 +5,7 @@ export const BOARD: BoardSnapshot = {
 	projects: [
 		{
 			prefix: "TPG",
-			name: "TruckPanel Gaffer",
+			name: "ExampleProject Gaffer",
 			lanes: [
 				{ title: "Needs you", count: 6 },
 				{ title: "Working", count: 1 },
@@ -28,8 +28,8 @@ export const BOARD: BoardSnapshot = {
 		},
 		{
 			key: "HRM-8",
-			title: "Рассылки Moldova и TruckPanel",
-			question: "Что делать с лимитом TruckPanel?",
+			title: "Рассылки ExampleRegion и ExampleProject",
+			question: "Что делать с лимитом ExampleProject?",
 			recommended: null,
 		},
 	],

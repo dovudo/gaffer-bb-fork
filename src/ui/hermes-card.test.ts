@@ -33,7 +33,7 @@ describe("a Hermes card as the decision card", () => {
 		const owner = hermesOwner(waiting());
 
 		expect(owner).toMatchObject({
-			goal: "Ночные бэкапы TruckPanel идут на новый сервер.",
+			goal: "Ночные бэкапы ExampleProject идут на новый сервер.",
 			now: "Включить расписание на 03:00. Включить расписание и удалить старые копии.",
 			question: "Когда запускать бэкап?",
 			recommended: 0,

@@ -52,7 +52,7 @@ describe("Hermes as a triage source", () => {
 				.sort(),
 		).toEqual([
 			"Ответить на письмо клиента Outreach",
-			"Перенести бэкапы TruckPanel на новый сервер",
+			"Перенести бэкапы ExampleProject на новый сервер",
 		]);
 		expect(() => h.keyOf(CLOSED)).toThrow();
 		expect(h.keyOf(WAITING)).toMatch(/^HRM-\d+$/);

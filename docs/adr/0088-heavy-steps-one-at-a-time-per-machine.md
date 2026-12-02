@@ -6,7 +6,7 @@ Proposed. Branch `fix/outage`.
 
 ## Context
 
-Three verify runs (tsc and vitest with three workers each) ran on dov-server at once although the project's
+Three verify runs (tsc and vitest with three workers each) ran on build-server at once although the project's
 `maxRunning` was 2: the outage retry and the owner's «Run the checks again» do not go through the queue, and a task
 parked in `needs_human` leaves its slot, so the queue starts another one before the retry brings the first back.
 The load made the machine drop its link more often.

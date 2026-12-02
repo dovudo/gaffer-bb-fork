@@ -21,7 +21,7 @@ const lockLine = (ports: BoardPorts, core: CoreTask) => {
 		: `ждёт очереди на проверку: идёт ${holder.key}`;
 };
 
-// The card's line while a task waits for its machine (ADR 0087): "ждёт сервер dov-server, 12 мин", or for the
+// The card's line while a task waits for its machine (ADR 0087): "ждёт сервер build-server, 12 мин", or for the
 // machine's lock (ADR 0088): "ждёт очереди на проверку: идёт TP-33"; null otherwise.
 export const machineLineOf = (
 	ports: BoardPorts,

@@ -7,7 +7,7 @@ import {
 } from "./new-task-machines.js";
 
 const hosts = new Map([
-	["host_server", "dov-server"],
+	["host_server", "build-server"],
 	["host_mac", "MacBook"],
 	["host_lab", "lab"],
 ]);
@@ -15,14 +15,14 @@ const hosts = new Map([
 describe("machineChoices", () => {
 	it("offers the project's machine first and enabled", () => {
 		const [first] = machineChoices({
-			project: { id: "host_server", name: "dov-server" },
+			project: { id: "host_server", name: "build-server" },
 			hosts,
 			repoHosts: ["host_server"],
 		});
 
 		expect(first).toEqual({
 			id: "host_server",
-			name: "dov-server",
+			name: "build-server",
 			project: true,
 			disabled: null,
 		});
@@ -30,7 +30,7 @@ describe("machineChoices", () => {
 
 	it("disables a machine without the project's repository, with the reason", () => {
 		const choices = machineChoices({
-			project: { id: "host_server", name: "dov-server" },
+			project: { id: "host_server", name: "build-server" },
 			hosts,
 			repoHosts: ["host_server", "host_mac"],
 		});
@@ -44,7 +44,7 @@ describe("machineChoices", () => {
 	it("disables every other machine when the repository hosts cannot be read", () => {
 		const choices = machineChoices({
 			project: { id: null, name: "local" },
-			hosts: new Map([["host_server", "dov-server"]]),
+			hosts: new Map([["host_server", "build-server"]]),
 			repoHosts: null,
 		});
 
@@ -52,7 +52,7 @@ describe("machineChoices", () => {
 			{ id: null, name: "local", project: true, disabled: null },
 			{
 				id: "host_server",
-				name: "dov-server",
+				name: "build-server",
 				project: false,
 				disabled: UNCHECKED,
 			},

@@ -35,9 +35,9 @@ machine (ADR 0040), which `Ports.route(taskId)` uses for every block.
 Routing alone (`Ports.route` reading a task override) would move git, scripts and agents, but the project's
 settings are tied to its machine, and per-task routing would break them:
 
-- `worktreeRoot` is a path on the project's machine (TP: `/home/dov/gaffer-worktrees/tp`); there is no per-machine
+- `worktreeRoot` is a path on the project's machine (TP: `/work/projects/example`); there is no per-machine
   root, so a claim on another machine makes its worktree in a path that does not exist there.
-- `verify` and `install` commands carry the machine's paths (TP: `PATH=/home/dov/.nvm/...`); they fail elsewhere.
+- `verify` and `install` commands carry the machine's paths (TP: `PATH=/home/user/.nvm/...`); they fail elsewhere.
 - `Projects.locate` returns the bb project's *default* source path, not the source on the routed machine, so the
   claim would use the server's repository path on the Mac.
 - Delivery "merge (local fast-forward)" merges into the base branch of the clone on the machine the task ran on; the

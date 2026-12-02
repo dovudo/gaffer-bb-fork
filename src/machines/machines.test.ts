@@ -8,7 +8,7 @@ describe("bb's machines (ADR 0087)", () => {
 	it("answers connected, away and unknown from one list read per 10 seconds", async () => {
 		let now = 0;
 		const list = vi.fn(async () => [
-			{ id: "h1", name: "dov-server", status: "connected" },
+			{ id: "h1", name: "build-server", status: "connected" },
 			{ id: "h2", name: "laptop", status: "disconnected" },
 		]);
 		const machines = machineStatus({
@@ -20,7 +20,7 @@ describe("bb's machines (ADR 0087)", () => {
 		expect(await machines.online("h1")).toBe(true);
 		expect(await machines.online("h2")).toBe(false);
 		expect(await machines.online("h3")).toBeNull();
-		expect(await machines.name("h1")).toBe("dov-server");
+		expect(await machines.name("h1")).toBe("build-server");
 		expect(list).toHaveBeenCalledTimes(1);
 		now = 10_000;
 		await machines.online("h1");

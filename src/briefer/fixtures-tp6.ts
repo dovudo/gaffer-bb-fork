@@ -23,7 +23,7 @@ const action = (
 });
 
 export const TP6_REASON =
-	"AI review did not run: could not read the diff: git rev-parse HEAD: machine host_trbpquuuwa: Timed out waiting for command result";
+	"AI review did not run: could not read the diff: git rev-parse HEAD: machine host_example123: Timed out waiting for command result";
 
 export const TP6_FACTS: BriefFacts = {
 	key: "TP-6",
@@ -128,9 +128,9 @@ export const TP6_FACTS: BriefFacts = {
 	questions: [],
 	waitingSince: Date.parse("2026-11-18T01:16:00Z"),
 	now: Date.parse("2026-11-19T12:00:00Z"),
-	directory: "/home/dov/gaffer-worktrees/tp/TP-6",
+	directory: "/work/projects/example/TP-6",
 	branch: "gaffer/tp-6",
-	workerThreadId: "thr_2dpiahqy3y",
+	workerThreadId: "thr_example456",
 	workerTail: null,
 	rules: [],
 };
@@ -168,7 +168,7 @@ export const TP6_BRIEF = {
 	verified:
 		"Последний коммит ветки — до ревью с замечаниями; рабочая копия чистая; машина проекта сейчас отвечает.",
 	details:
-		"Ветка gaffer/tp-6, остановка 2026-11-18 01:15: «could not read the diff: git rev-parse HEAD: machine host_trbpquuuwa: Timed out». Автоповторы 3 из 3 исчерпаны. Ревью с замечаниями — 2026-11-17 22:29 (claude-opus-5-5): triage.ts:49, safety.ts:21/22/38. После него сборка шла 15 секунд. Критерии c1–c5 оценщик отметил выполненными в раунде 1.",
+		"Ветка gaffer/tp-6, остановка 2026-11-18 01:15: «could not read the diff: git rev-parse HEAD: machine host_example123: Timed out». Автоповторы 3 из 3 исчерпаны. Ревью с замечаниями — 2026-11-17 22:29 (claude-opus-5-5): triage.ts:49, safety.ts:21/22/38. После него сборка шла 15 секунд. Критерии c1–c5 оценщик отметил выполненными в раунде 1.",
 	stale: false,
 	staleReason: "",
 	rule: "Если ревью не состоялось из-за недоступной машины, а прошлое ревью просило правки — сначала отправлять правки агенту.",

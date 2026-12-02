@@ -12,7 +12,7 @@ let w: E2e;
 
 afterEach(() => w?.cleanup());
 
-const MACHINE = { hostId: "host_trbpquuuwa", name: "dov-server" };
+const MACHINE = { hostId: "host_example123", name: "build-server" };
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const lineOf = async (key: string) => {

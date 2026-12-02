@@ -46,4 +46,4 @@ reason. Nothing of this was visible in the task panel: a person saw the loop onl
 - The row costs one contract read per task that has loop counters; tasks without them do no read.
 - The reason prefixes are matched in `src/ui/cycle-stop.ts`; a new stop reason in `src/evaluator/decide.ts` shows no
   cycle sentence until a pattern is added (the Needs-human banner still shows the raw reason).
-- Not verified in a browser (see `REPORT-pui.md`).
+- Not verified in a browser at the time of this decision.

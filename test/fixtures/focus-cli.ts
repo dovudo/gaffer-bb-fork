@@ -40,7 +40,7 @@ export const focusCli = (refuse: string | null = null) => {
 	const base = createTestEngine();
 	const project = base.store.createProject({
 		prefix: "TP",
-		name: "TruckPanel",
+		name: "ExampleProject",
 		bbProjectId: "proj_tp",
 	});
 

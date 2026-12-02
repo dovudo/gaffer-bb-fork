@@ -58,12 +58,12 @@ export const TPOPS8_FACTS: BriefFacts = {
 			body: "проверить актуальность этой задачи!",
 		},
 		{
-			author: "thr_2z7vx369qg",
+			author: "thr_example123",
 			at: "2026-11-15T21:39:59.266Z",
 			body: "Проверка актуальности (main на 2026-11-13): задача актуальна, не сделана, но описание частично устарело. routeClassifiedEmailInternal нет; classification в схеме всё ещё literal rate_confirmation; T4-классификатор смержен, но не подключён. Новое: TRA-413 mail_triage (convex/mailPipeline.ts) уже принимает Gmail и для RC вызывает ingestEmailEnvelopeInternal + OCR, а bol/pod/invoice не маршрутизирует — нужно решить, где живёт T5. Версионный pipeline revised RC и тест уже есть в main.",
 		},
 		{
-			author: "thr_2z7vx369qg",
+			author: "thr_example123",
 			at: "2026-11-15T21:40:00.207Z",
 			body: `Agent question #6 (does not block): ${TPOPS8_AGENT_QUESTION}`,
 		},
@@ -79,9 +79,9 @@ export const TPOPS8_FACTS: BriefFacts = {
 	],
 	waitingSince: Date.parse("2026-11-15T21:40:05Z"),
 	now: NOW,
-	directory: "/home/dov/gaffer-ops/tpops/TPOPS-8",
+	directory: "/work/projects/example/TPOPS-8",
 	branch: null,
-	workerThreadId: "thr_2z7vx369qg",
+	workerThreadId: "thr_example123",
 	workerTail:
 		"Задача всё ещё актуальна: ничего из неё в `main` не сделано, но описание отчасти устарело. Я только проверил репозиторий через GitHub API и ничего не реализовывал. Появился второй путь маршрутизации: TRA-413, `convex/mailPipeline.ts` с таблицей `mail_triage`. Для RC он уже вызывает `ingestEmailEnvelopeInternal` и OCR. BOL, POD, invoice и tender он не маршрутизирует. Если владелец подтвердит точку встраивания, останется реализовать все критерии приёмки.",
 	rules: [],
@@ -122,7 +122,7 @@ export const TPOPS8_BRIEF = {
 	verified:
 		"Только по отчёту агента: рабочая папка пустая и без истории изменений, проверить код на этой машине нельзя.",
 	details:
-		"Агент thr_2z7vx369qg, вопрос #6. В main (2026-11-13): routeClassifiedEmailInternal нет; email_intake_messages.classification — только rate_confirmation; классификатор T4 влит, но не подключён. TRA-413: convex/mailPipeline.ts, таблица mail_triage, для RC вызывает ingestEmailEnvelopeInternal + OCR, bol/pod/invoice/tender не маршрутизирует. Версионный pipeline revised RC и тест revisedRateConfirmationLifecycle уже в main. assigned_dispatcher_id сейчас — создатель подключения.",
+		"Агент thr_example123, вопрос #6. В main (2026-11-13): routeClassifiedEmailInternal нет; email_intake_messages.classification — только rate_confirmation; классификатор T4 влит, но не подключён. TRA-413: convex/mailPipeline.ts, таблица mail_triage, для RC вызывает ingestEmailEnvelopeInternal + OCR, bol/pod/invoice/tender не маршрутизирует. Версионный pipeline revised RC и тест revisedRateConfirmationLifecycle уже в main. assigned_dispatcher_id сейчас — создатель подключения.",
 	stale: false,
 	staleReason: "",
 	rule: null,

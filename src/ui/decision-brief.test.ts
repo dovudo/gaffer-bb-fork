@@ -80,7 +80,7 @@ describe("decisionBrief", () => {
 		const brief = decisionBrief({
 			...TP7,
 			reason:
-				"verify did not run: core: machine host_trbpquuuwa: Host is not connected",
+				"verify did not run: core: machine host_example123: Host is not connected",
 			actions: [...TP7.actions, action("verifyRetry", { target: "verifying" })],
 		});
 

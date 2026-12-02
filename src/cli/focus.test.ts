@@ -35,7 +35,7 @@ describe("queue", () => {
 		expect(Object.keys(body.items[0])).toEqual(FIELDS);
 		expect(body.items[2]).toMatchObject({
 			section: "decide",
-			project: "TruckPanel",
+			project: "ExampleProject",
 			waitingSince: 3_000,
 			question: "Принять результат?",
 			choices: [

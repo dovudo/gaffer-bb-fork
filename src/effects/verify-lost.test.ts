@@ -9,7 +9,7 @@ const data = { taskId: "t1", worktreePath: "/wt/OC-4" };
 const check = (output: string) => ({
 	run: vi.fn(async () => ({ ok: false, code: null, stdout: "", output })),
 });
-const LOST = "machine host_trbpquuuwa: Host is not connected";
+const LOST = "machine host_example123: Host is not connected";
 
 const run = async (
 	git: ReturnType<typeof fakeGit>,
@@ -35,7 +35,7 @@ describe("verify on a lost connection", () => {
 
 		expect(result.goto).toBeUndefined();
 		expect(next?.machineWait).toMatchObject({
-			hostId: "host_trbpquuuwa",
+			hostId: "host_example123",
 			why: `tests: ${LOST}`,
 			tries: 1,
 			told: false,

@@ -21,7 +21,9 @@ describe("managerPrime", () => {
 	});
 
 	it("gives the board: counts per project, what waits with its recommendation, what runs, goals", () => {
-		expect(text).toContain("- TPG (TruckPanel Gaffer): Needs you 6, Working 1");
+		expect(text).toContain(
+			"- TPG (ExampleProject Gaffer): Needs you 6, Working 1",
+		);
 		expect(text).toContain("- OC (Outreach): empty");
 		expect(text).toContain("Waiting for the owner (2):");
 		expect(text).toContain(

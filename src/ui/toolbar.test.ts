@@ -9,12 +9,12 @@ import {
 	runEnded,
 } from "./toolbar.js";
 
-const tpg = { prefix: "TPG", projectName: "TruckPanel Gaffer" };
+const tpg = { prefix: "TPG", projectName: "ExampleProject Gaffer" };
 const HOUR = 3_600_000;
 
 describe("pickerLabel", () => {
 	it("names the project of its own board", () => {
-		expect(pickerLabel(tpg, false, [])).toBe("TPG · TruckPanel Gaffer");
+		expect(pickerLabel(tpg, false, [])).toBe("TPG · ExampleProject Gaffer");
 	});
 
 	it("says all projects while the board is not narrowed", () => {

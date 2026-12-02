@@ -85,7 +85,7 @@ The owner wants one Needs you column with one decision card for both, Hermes sta
 - Internal (non-spec) effects for the sync moves: needs changes to the version dispatch; `goto` actions are the
   flow's own and show as labels such as «Hermes ждёт вас» if anyone opens the stage's actions.
 - A second briefer for Hermes cards: the review already has every field the card needs.
-- Mirroring into the project each card is about (TruckPanel, outreach): mixes flows in one project; deferred.
+- Mirroring into the project each card is about (ExampleProject, outreach): mixes flows in one project; deferred.
 
 ## Consequences
 

@@ -40,7 +40,7 @@ describe("the briefer's prompt (ADR 0069)", () => {
 		expect(prompt).toContain(
 			"### You · 2026-11-15T21:39:08.635Z\nпроверить актуальность этой задачи!",
 		);
-		expect(prompt).toContain("bb thread messages thr_2z7vx369qg --limit 20");
+		expect(prompt).toContain("bb thread messages thr_example123 --limit 20");
 		expect(prompt).toContain("It has waited 3 d 14 h");
 		expect(prompt).toContain("The task has no contract");
 	});
@@ -53,7 +53,7 @@ describe("the briefer's prompt (ADR 0069)", () => {
 		);
 		expect(prompt).toContain("- c1 [passed] npm run test:convex");
 		expect(prompt).toContain(
-			"You are in /home/dov/gaffer-worktrees/tp/TP-6, the task's working directory (branch gaffer/tp-6)",
+			"You are in /work/projects/example/TP-6, the task's working directory (branch gaffer/tp-6)",
 		);
 	});
 
